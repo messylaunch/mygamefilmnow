@@ -1,0 +1,25 @@
+{
+  "name": "gfn-migration",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GameFilmNow migration pipeline: live WordPress + WooCommerce -> GFN canonical model. Zero dependencies, Node built-ins only.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "scripts": {
+    "migrate": "node src/cli/migrate.js",
+    "extract": "node src/cli/migrate.js extract",
+    "resolve": "node src/cli/migrate.js resolve",
+    "transform": "node src/cli/migrate.js transform",
+    "load": "node src/cli/migrate.js load",
+    "report": "node src/cli/migrate.js report",
+    "all": "node src/cli/migrate.js all",
+    "fixtures": "node src/cli/migrate.js all --source=fixtures --offline",
+    "verify": "node src/cli/migrate.js verify",
+    "selftest": "node --test"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

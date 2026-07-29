@@ -1,0 +1,22 @@
+# All pipeline output. Contains real customer PII once run against the live site.
+out/
+
+# Real config: holds WP app passwords and Woo consumer secrets. NEVER commit.
+migration.config.json
+*.config.local.json
+.env
+.env.*
+
+# Operator-supplied source dumps (can be many GB, and are real customer data)
+source/
+*.wxr
+*.sql.gz
+*.sql.bz2
+!fixtures/sql/*.sql
+!fixtures/wxr/*.xml
+
+# Scratch
+*.tmp
+*.tmp-*
+.DS_Store
+node_modules/
