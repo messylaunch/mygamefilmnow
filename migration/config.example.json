@@ -1,0 +1,107 @@
+{
+  "//": "Copy to migration.config.json and fill in. That file is gitignored because it holds live credentials.",
+  "//secrets": "Prefer environment variables over this file: WP_URL, WP_USER, WP_APP_PASSWORD, WOO_KEY, WOO_SECRET. Env always wins over the file.",
+
+  "source": {
+    "system": "wordpress",
+    "wpUrl": "https://www.mygamefilmnow.com",
+    "restBase": "/wp-json",
+
+    "//auth": "WP application password: Users -> Profile -> Application Passwords. Read-only usage; never a real login password.",
+    "auth": { "user": "", "appPassword": "" },
+
+    "//woo": "WooCommerce -> Settings -> Advanced -> REST API. Create a READ-ONLY key.",
+    "woo": { "key": "", "secret": "" },
+
+    "//dumps": "Optional but strongly recommended. The SQL dump is the only source that carries password hashes and every order line item.",
+    "wxrPath": "",
+    "sqlDumpPath": "",
+    "tablePrefix": "wp_",
+
+    "fixturesDir": "./fixtures",
+    "fixtureSets": ["wp-rest", "woo-rest"],
+    "fixturesStrict": true,
+
+    "postTypes": ["post", "page", "gfn_team", "gfn_game", "gfn_tournament", "product"],
+    "taxonomies": ["category", "post_tag", "gfn_league", "gfn_division", "product_cat"]
+  },
+
+  "site": {
+    "timezone": "America/New_York",
+    "currency": "USD",
+    "defaultSport": "baseball",
+    "defaultState": "FL",
+    "defaultCity": "",
+    "organizationFallbackName": "GameFilmNow Independent"
+  },
+
+  "http": {
+    "//": "Polite defaults for SiteGround shared hosting. Raising these risks a firewall block.",
+    "concurrency": 2,
+    "requestsPerMinute": 60,
+    "timeoutMs": 30000,
+    "retries": 4,
+    "retryBaseMs": 500,
+    "retryMaxMs": 30000,
+    "cacheDir": "./out/cache",
+    "cacheTtlHours": 168,
+    "userAgent": "gfn-migration/1.0 (+read-only; contact michael@mygamefilmnow.com)"
+  },
+
+  "out": { "dir": "./out" },
+
+  "run": {
+    "//dryRun": "TRUE by default. Nothing writes to a destination until you pass --write.",
+    "dryRun": true,
+    "offline": false,
+    "useFixtures": false,
+    "resume": true,
+    "logLevel": "info",
+    "limit": 0,
+    "stages": ["extract", "resolve", "transform", "load", "report"]
+  },
+
+  "matching": {
+    "//": "The thresholds that decide merge vs review vs new. Lowering autoMergeThreshold is how teams got merged wrongly on the first attempt.",
+    "autoMergeThreshold": 0.92,
+    "reviewThreshold": 0.72,
+    "maxCandidates": 5,
+    "//guards": "Blocks 10U-vs-12U and high-school-vs-little-league merges outright. Leave this ON.",
+    "guards": true,
+    "weights": null
+  },
+
+  "products": {
+    "playerPassCents": 7500,
+    "highlightModeCents": 4000,
+    "defaultStreamCents": null,
+    "defaultRecordingCents": null,
+    "streamWindowLeadMinutes": 60,
+    "streamWindowTailMinutes": 30
+  },
+
+  "entitlements": {
+    "//": "Which historical orders still grant access on day one of the new platform.",
+    "grantOnStatuses": ["completed", "processing"],
+    "revokeOnFullRefund": true,
+    "keepOnPartialRefund": true,
+    "neverExpire": true
+  },
+
+  "quiet": {
+    "//": "Rule 5. Migration must never trigger a customer-facing email or SMS. The announcement is a separate, deliberate step.",
+    "suppressNotifications": true,
+    "suppressGhlSync": true,
+    "suppressWelcomeEmails": true,
+    "announcementIsSeparateStep": true
+  },
+
+  "redirects": {
+    "enabled": true,
+    "oldBase": "",
+    "newBase": "https://app.mygamefilmnow.com",
+    "statusCode": 301
+  },
+
+  "review": { "csvBom": true, "includePii": false }
+}
