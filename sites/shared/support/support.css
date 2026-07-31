@@ -1,0 +1,566 @@
+/* ============================================================
+   GameFilmNow — Live Support ("The Lens")
+   One widget, three sites. Drop-in, dependency-free.
+
+   Design thesis: GFN is a camera company. The support bubble is
+   not a speech balloon — it's a LENS with a REC light. Opening it
+   is a shutter: the lens iris-rings out and the panel unfolds from
+   the bubble's own corner (FLIP, not a fade).
+
+   Theming: every color is inherited from the host site's brand
+   tokens. `--acc` only exists on team. (phosphor cyan), so the
+   fallback chain paints app./start. yellow and team. cyan with
+   ONE stylesheet. Never hardcode brand colors below this block.
+   ============================================================ */
+
+.gfns{
+  /* --- brand bridge (see note above) --- */
+  --gfns-acc:      var(--acc, var(--yellow, #ffd200));
+  --gfns-on-acc:   #08101a;
+  --gfns-page:     var(--bg, #0a0a0c);
+  --gfns-bg:       var(--surface, #141418);
+  --gfns-bg2:      var(--surface-2, #1d1e24);
+  --gfns-line:     var(--line, #2a2b33);
+  --gfns-ink:      var(--ink, #ffffff);
+  --gfns-muted:    var(--muted, #a3a9b5);
+  --gfns-rec:      var(--rec, #ff4d5e);
+  --gfns-green:    var(--green, #2ee06f);
+  --gfns-font:     var(--font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+  --gfns-display:  var(--display, "Anton", "Arial Narrow", Impact, sans-serif);
+
+  /* --- motion tokens --- */
+  --gfns-spring: cubic-bezier(.2,1.35,.32,1);   /* overshoot: pops, badges, chips */
+  --gfns-ease:   cubic-bezier(.22,.8,.28,1);    /* decelerate: entrances */
+  --gfns-swift:  cubic-bezier(.4,0,.2,1);       /* symmetric: state flips */
+
+  /* --- layout --- */
+  --gfns-size: 62px;                            /* bubble diameter (>44px target) */
+  --gfns-edge: 20px;                            /* distance from viewport right */
+  --gfns-floor: 20px;                           /* JS raises this above team.'s tab bar */
+  --gfns-mx: 0px; --gfns-my: 0px;               /* magnetic hover offset */
+
+  position: fixed;
+  right: var(--gfns-edge);
+  bottom: calc(var(--gfns-floor) + env(safe-area-inset-bottom, 0px));
+  z-index: 9999;
+  font-family: var(--gfns-font);
+  color: var(--gfns-ink);
+  line-height: 1.5;
+}
+.gfns *,
+.gfns *::before,
+.gfns *::after{ box-sizing: border-box; }
+/* :where() so the reset carries ZERO specificity — otherwise `.gfns button`
+   (0,1,1) would outrank every single-class component below it and strip the
+   backgrounds off the buttons and chips. */
+:where(.gfns) :where(button){ font: inherit; color: inherit; cursor: pointer; border: none; background: none; text-align: left; }
+.gfns :focus-visible{ outline: 2px solid var(--gfns-acc); outline-offset: 3px; border-radius: 8px; }
+
+/* ============================================================
+   1. THE BUBBLE — a lens barrel with a live REC light
+   ============================================================ */
+.gfns-bubble{
+  position: relative;
+  width: var(--gfns-size); height: var(--gfns-size);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  padding: 0;
+  transform: translate3d(var(--gfns-mx), var(--gfns-my), 0);
+  transition: transform .45s var(--gfns-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+/* the ambient bloom behind the glass */
+.gfns-halo{
+  position: absolute; inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--gfns-acc) 42%, transparent) 0%, transparent 64%);
+  filter: blur(9px);
+  opacity: .55;
+  pointer-events: none;
+  animation: gfns-bloom 5.4s var(--gfns-swift) infinite;
+  will-change: transform, opacity;
+}
+/* the barrel itself */
+.gfns-lens{
+  position: relative;
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,.16) 0%, transparent 42%),
+    var(--gfns-page);
+  border: 2px solid var(--gfns-acc);
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.55),
+    0 10px 26px rgba(0,0,0,.55),
+    inset 0 0 18px color-mix(in srgb, var(--gfns-acc) 16%, transparent);
+  animation: gfns-breathe 5.4s var(--gfns-swift) infinite;
+  transition: box-shadow .25s var(--gfns-ease);   /* never border-color: it would fade in from the inherited ink on first paint */
+  will-change: transform;
+}
+.gfns-bubble:hover .gfns-lens{
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.55),
+    0 14px 34px rgba(0,0,0,.6),
+    0 0 22px color-mix(in srgb, var(--gfns-acc) 45%, transparent),
+    inset 0 0 22px color-mix(in srgb, var(--gfns-acc) 26%, transparent);
+}
+.gfns-bubble:active .gfns-lens{ animation: none; transform: scale(.92); transition: transform .09s var(--gfns-swift); }
+
+/* icons cross-fade + quarter-turn on open */
+.gfns-ico{
+  position: absolute;
+  width: 26px; height: 26px;
+  stroke: var(--gfns-acc); fill: none;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  transition: opacity .22s var(--gfns-swift), transform .34s var(--gfns-spring);
+}
+.gfns-ico--chat{ opacity: 1; transform: rotate(0) scale(1); }
+.gfns-ico--close{ opacity: 0; transform: rotate(-90deg) scale(.5); }
+.gfns[data-state="open"] .gfns-ico--chat{ opacity: 0; transform: rotate(90deg) scale(.5); }
+.gfns[data-state="open"] .gfns-ico--close{ opacity: 1; transform: rotate(0) scale(1); }
+
+/* the REC light — same 1.3s square blink as the film-room brand mark */
+.gfns-rec{
+  position: absolute; top: 9px; right: 10px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--gfns-rec);
+  box-shadow: 0 0 8px var(--gfns-rec);
+  animation: gfns-blink 1.3s steps(1) infinite;
+}
+/* the blink is an animation, so it wins the cascade — it has to be stopped,
+   not just overridden, or the REC light survives the open */
+.gfns[data-state="open"] .gfns-rec{ animation: none; opacity: 0; transition: opacity .2s; }
+
+/* shutter-release ripple, fired once per open */
+.gfns-ring{
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--gfns-acc);
+  opacity: 0; pointer-events: none;
+}
+.gfns-ring.go{ animation: gfns-ripple .62s var(--gfns-ease) forwards; }
+
+/* unread badge */
+.gfns-badge{
+  position: absolute; top: -3px; left: -4px;
+  min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 999px;
+  background: var(--gfns-rec); color: #fff;
+  border: 2px solid var(--gfns-page);
+  font-size: .68rem; font-weight: 800; letter-spacing: .01em;
+  display: grid; place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.gfns-badge[hidden]{ display: none; }
+.gfns-badge.bump{ animation: gfns-badge-pop .5s var(--gfns-spring); }
+
+/* ============================================================
+   2. PROACTIVE NUDGE — slides out of the bubble's left edge
+   ============================================================ */
+.gfns-nudge{
+  position: absolute;
+  right: calc(var(--gfns-size) + 12px);
+  bottom: 8px;
+  width: max-content; max-width: min(268px, calc(100vw - 110px));
+  display: flex; align-items: flex-start; gap: .5rem;
+  padding: .7rem .75rem .7rem .9rem;
+  background: var(--gfns-bg);
+  border: 1px solid var(--gfns-line);
+  border-left: 3px solid var(--gfns-acc);
+  border-radius: 12px 12px 4px 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  font-size: .84rem;
+  transform-origin: 100% 80%;
+  opacity: 0; transform: translateX(10px) scale(.94);
+  pointer-events: none;
+  transition: opacity .3s var(--gfns-ease), transform .44s var(--gfns-spring);
+}
+.gfns-nudge.show{ opacity: 1; transform: none; pointer-events: auto; }
+.gfns-nudge b{ display: block; font-size: .8rem; margin-bottom: .1rem; }
+.gfns-nudge span{ color: var(--gfns-muted); font-size: .78rem; }
+.gfns-nudge .gfns-nudge-open{
+  display: block; text-align: left; padding: 0;
+  color: inherit;
+}
+.gfns-nudge .gfns-nudge-x{
+  flex: none; width: 26px; height: 26px; margin: -.2rem -.2rem 0 0;
+  border-radius: 7px; color: var(--gfns-muted);
+  display: grid; place-items: center; font-size: 1rem; line-height: 1;
+}
+.gfns-nudge .gfns-nudge-x:hover{ color: var(--gfns-ink); background: var(--gfns-bg2); }
+.gfns[data-state="open"] .gfns-nudge{ opacity: 0; transform: translateX(10px) scale(.94); pointer-events: none; }
+
+/* ============================================================
+   3. THE PANEL — unfolds from the bubble's corner
+   ============================================================ */
+.gfns-panel{
+  position: absolute;
+  right: 0; bottom: calc(var(--gfns-size) + 14px);
+  width: min(384px, calc(100vw - 32px));
+  height: min(608px, calc(100vh - var(--gfns-size) - 90px));
+  display: flex; flex-direction: column;
+}
+.gfns-panel[hidden]{ display: none; }
+
+/* the shell is the ONLY thing that scales — a plain rounded rect,
+   so non-uniform FLIP scaling is invisible. Content never distorts. */
+.gfns-shell{
+  position: absolute; inset: 0;
+  background: var(--gfns-bg);
+  border: 1px solid var(--gfns-line);
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.45), 0 34px 70px rgba(0,0,0,.6);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.gfns-inner{
+  position: relative;
+  display: flex; flex-direction: column;
+  height: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* --- header --- */
+.gfns-head{
+  flex: none;
+  display: flex; align-items: center; gap: .7rem;
+  padding: .85rem .8rem .85rem 1rem;
+  border-bottom: 1px solid var(--gfns-line);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gfns-acc) 7%, transparent), transparent);
+}
+.gfns-head-mark{
+  flex: none; width: 34px; height: 34px; border-radius: 9px;
+  background: var(--gfns-acc); color: var(--gfns-on-acc);
+  display: grid; place-items: center; font-size: .95rem;
+}
+.gfns-head-txt{ min-width: 0; flex: 1; }
+.gfns-head-txt h2{
+  font-family: var(--gfns-display); font-weight: 400;
+  font-size: 1.02rem; letter-spacing: .05em; text-transform: uppercase;
+  line-height: 1.1; margin: 0;
+}
+.gfns-status{
+  display: flex; align-items: center; gap: .38rem;
+  font-size: .7rem; color: var(--gfns-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gfns-status i{
+  flex: none; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--gfns-green); box-shadow: 0 0 7px var(--gfns-green);
+}
+.gfns-status.off i{ background: var(--gfns-muted); box-shadow: none; }
+.gfns-min{
+  flex: none; width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center; color: var(--gfns-muted);
+}
+.gfns-min:hover{ background: var(--gfns-bg2); color: var(--gfns-ink); }
+.gfns-min svg{ width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+
+/* --- the deck: two panes side by side, slides forward on sign-in --- */
+.gfns-deck{
+  flex: 1; min-height: 0;
+  /* 50% (not 100%) — percentages resolve against the 200%-wide deck, so
+     each pane is exactly one panel wide and translateX(-50%) lands flush */
+  display: grid; grid-template-columns: 50% 50%;
+  width: 200%;
+  transform: translateX(0);
+  transition: transform .52s var(--gfns-ease);
+}
+.gfns[data-pane="chat"] .gfns-deck{ transform: translateX(-50%); }
+/* Panes stay visible during the slide (that IS the transition); the
+   off-pane is removed from tab order + a11y tree with `inert`. */
+.gfns-pane{
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* ============================================================
+   4. AUTH PANE — the start of the conversation, not a wall
+   ============================================================ */
+.gfns-auth{ overflow-y: auto; padding: 1.1rem 1.1rem 1.2rem; }
+.gfns-eyebrow{
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .64rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--gfns-acc);
+}
+.gfns-auth h3{
+  font-family: var(--gfns-display); font-weight: 400;
+  font-size: 1.5rem; line-height: 1.06; letter-spacing: .01em; text-transform: uppercase;
+  margin: .5rem 0 .35rem;
+}
+.gfns-why{ font-size: .84rem; color: var(--gfns-muted); margin: 0 0 .95rem; }
+.gfns-step{ display: none; }
+.gfns-step.on{ display: block; }
+
+.gfns-label{
+  display: block; font-size: .68rem; font-weight: 800;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--gfns-muted); margin-bottom: .35rem;
+}
+.gfns-input{
+  width: 100%; font: inherit; font-size: 1rem;
+  padding: .78rem .85rem;
+  background: var(--gfns-bg2); color: var(--gfns-ink);
+  border: 1.5px solid var(--gfns-line); border-radius: 10px;
+  transition: border-color .16s var(--gfns-swift), box-shadow .16s var(--gfns-swift);
+}
+.gfns-input::placeholder{ color: color-mix(in srgb, var(--gfns-muted) 70%, transparent); }
+.gfns-input:focus{
+  outline: none;
+  border-color: var(--gfns-acc);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gfns-acc) 20%, transparent);
+}
+.gfns-field + .gfns-field{ margin-top: .7rem; }
+
+.gfns-btn{
+  width: 100%; margin-top: .85rem;
+  min-height: 46px; padding: .78rem 1.1rem;
+  border-radius: 10px;
+  background: var(--gfns-acc); color: var(--gfns-on-acc);
+  font-size: .92rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  transition: transform .18s var(--gfns-spring), filter .18s var(--gfns-swift);
+}
+.gfns-btn:hover{ filter: brightness(1.1); transform: translateY(-1px); }
+.gfns-btn:active{ transform: translateY(0) scale(.985); }
+.gfns-btn[disabled]{ opacity: .55; pointer-events: none; }
+.gfns-alt{
+  display: block; width: 100%; margin-top: .7rem;
+  font-size: .8rem; color: var(--gfns-muted); text-align: center;
+}
+.gfns-alt u{ color: var(--gfns-acc); text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+.gfns-alt:hover u{ filter: brightness(1.15); }
+.gfns-fine{ margin-top: .9rem; font-size: .7rem; color: var(--gfns-muted); }
+.gfns-err{
+  margin-top: .6rem; font-size: .78rem; color: var(--gfns-rec);
+  display: none;
+}
+.gfns-err.on{ display: block; animation: gfns-shake .4s var(--gfns-swift); }
+.gfns-back{
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--gfns-muted); padding: .3rem .1rem; margin-bottom: .2rem;
+}
+.gfns-back:hover{ color: var(--gfns-ink); }
+
+/* ============================================================
+   5. TOPIC CHIPS — the five real tickets
+   ============================================================ */
+.gfns-chips{
+  display: flex; flex-wrap: wrap; gap: .4rem;
+  margin: 0 0 1rem;
+}
+.gfns-chip{
+  padding: .48rem .72rem;
+  min-height: 34px;
+  border: 1px solid var(--gfns-line); border-radius: 999px;
+  background: var(--gfns-bg2); color: var(--gfns-ink);
+  font-size: .78rem; font-weight: 600; text-align: left;
+  transition: transform .22s var(--gfns-spring), border-color .16s, background .16s, color .16s;
+}
+.gfns-chip:hover{ border-color: var(--gfns-acc); transform: translateY(-2px); }
+.gfns-chip[aria-pressed="true"]{
+  background: var(--gfns-acc); border-color: var(--gfns-acc); color: var(--gfns-on-acc); font-weight: 800;
+}
+
+/* ============================================================
+   6. CHAT PANE
+   ============================================================ */
+.gfns-log{
+  flex: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 1rem .9rem .4rem;
+  display: flex; flex-direction: column; gap: .6rem;
+  scrollbar-width: thin;
+}
+.gfns-intro{ padding: 0 .15rem; }
+.gfns-intro p{ font-size: .84rem; color: var(--gfns-muted); margin: 0 0 .8rem; }
+
+.gfns-msg{
+  display: flex; align-items: flex-end; gap: .5rem;
+  max-width: 92%;
+  animation: gfns-pop .42s var(--gfns-spring) both;
+}
+.gfns-msg--me{ align-self: flex-end; flex-direction: row-reverse; }
+.gfns-av{
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--gfns-acc); color: var(--gfns-on-acc);
+  display: grid; place-items: center;
+  font-size: .58rem; font-weight: 800; letter-spacing: .02em;
+}
+.gfns-msg--me .gfns-av{ background: var(--gfns-bg2); color: var(--gfns-ink); border: 1px solid var(--gfns-line); }
+.gfns-bub{
+  padding: .58rem .78rem;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--gfns-bg2);
+  border: 1px solid var(--gfns-line);
+  font-size: .87rem;
+}
+.gfns-msg--me .gfns-bub{
+  border-radius: 14px 14px 4px 14px;
+  background: var(--gfns-acc); color: var(--gfns-on-acc); border-color: transparent; font-weight: 500;
+}
+.gfns-bub p{ margin: 0; }
+.gfns-bub p + p{ margin-top: .5rem; }
+.gfns-bub time{
+  display: block; margin-top: .3rem;
+  font-size: .62rem; opacity: .72; letter-spacing: .04em;
+}
+.gfns-bub img{ border-radius: 8px; margin-top: .45rem; max-height: 150px; width: auto; }
+.gfns-sys{
+  align-self: center; text-align: center;
+  font-size: .7rem; color: var(--gfns-muted);
+  padding: .25rem .7rem; max-width: 100%;
+  animation: gfns-pop .42s var(--gfns-spring) both;
+}
+
+/* typing indicator — three frames advancing through the gate */
+.gfns-typing{ display: flex; align-items: center; gap: .5rem; animation: gfns-pop .3s var(--gfns-ease) both; }
+.gfns-typing .gfns-bub{ display: flex; align-items: center; gap: .3rem; padding: .68rem .8rem; }
+.gfns-typing i{
+  width: 6px; height: 6px; border-radius: 2px;
+  background: var(--gfns-acc);
+  animation: gfns-blip 1.05s var(--gfns-swift) infinite;
+}
+.gfns-typing i:nth-child(2){ animation-delay: .14s; }
+.gfns-typing i:nth-child(3){ animation-delay: .28s; }
+
+/* --- composer --- */
+.gfns-composer{
+  flex: none;
+  border-top: 1px solid var(--gfns-line);
+  padding: .6rem .6rem calc(.6rem + env(safe-area-inset-bottom, 0px) * .4);
+  background: var(--gfns-bg);
+}
+.gfns-attached{
+  display: none; align-items: center; gap: .45rem;
+  margin: 0 .2rem .5rem;
+  font-size: .74rem; color: var(--gfns-muted);
+  background: var(--gfns-bg2); border: 1px solid var(--gfns-line);
+  border-radius: 8px; padding: .35rem .5rem;
+}
+.gfns-attached.on{ display: flex; animation: gfns-pop .34s var(--gfns-spring) both; }
+.gfns-attached img{ width: 28px; height: 28px; border-radius: 5px; object-fit: cover; flex: none; }
+.gfns-attached b{ color: var(--gfns-ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gfns-attached button{ margin-left: auto; color: var(--gfns-muted); padding: .2rem .35rem; }
+.gfns-row{ display: flex; align-items: flex-end; gap: .4rem; }
+.gfns-ta{
+  flex: 1; min-width: 0;
+  font: inherit; font-size: .9rem;
+  resize: none; max-height: 108px;
+  padding: .62rem .7rem;
+  background: var(--gfns-bg2); color: var(--gfns-ink);
+  border: 1.5px solid var(--gfns-line); border-radius: 12px;
+  transition: border-color .16s var(--gfns-swift);
+}
+.gfns-ta:focus{ outline: none; border-color: var(--gfns-acc); }
+.gfns-icon-btn{
+  flex: none; width: 44px; height: 44px; border-radius: 12px;
+  display: grid; place-items: center;
+  color: var(--gfns-muted);
+  border: 1.5px solid var(--gfns-line);
+  transition: color .16s, border-color .16s, transform .2s var(--gfns-spring);
+}
+.gfns-icon-btn:hover{ color: var(--gfns-acc); border-color: var(--gfns-acc); }
+.gfns-icon-btn svg{ width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gfns-send{
+  background: var(--gfns-acc); color: var(--gfns-on-acc); border-color: var(--gfns-acc);
+}
+.gfns-send:hover{ color: var(--gfns-on-acc); filter: brightness(1.1); transform: scale(1.05); }
+.gfns-send[disabled]{ opacity: .4; pointer-events: none; }
+.gfns-foot{
+  margin: .45rem .25rem 0;
+  font-size: .66rem; color: var(--gfns-muted);
+  display: flex; justify-content: space-between; gap: .6rem;
+}
+/* one line, always — the hours label and the account email both ellipsize
+   rather than wrapping into each other */
+.gfns-foot span{ min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gfns-foot span:last-child{ flex: none; max-width: 45%; }
+.gfns-sr{
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ============================================================
+   7. STAGGERED ENTRANCE of panel contents
+   ============================================================ */
+/* The eyebrow, then the active step's contents, ride in one after another.
+   nth-child rather than an authored index so adding a field can't silently
+   break the rhythm. Total stagger stays under ~0.3s: one beat, not a queue.
+   Re-runs when `.on` moves, so each auth step gets its own entrance. */
+.gfns[data-state="open"] .gfns-stagger > .gfns-eyebrow,
+.gfns[data-state="open"] .gfns-step.on > *,
+.gfns[data-state="open"] .gfns-head,
+.gfns[data-state="open"] .gfns-chat > *{
+  animation: gfns-rise .44s var(--gfns-ease) both;
+}
+/* the header rides in with the shell, not ahead of it */
+.gfns[data-state="open"] .gfns-head{ animation-delay: 60ms }
+.gfns[data-state="open"] .gfns-chat > .gfns-log{ animation-delay: 120ms }
+.gfns[data-state="open"] .gfns-chat > .gfns-composer{ animation-delay: 180ms }
+/* NOTE: these must carry the same `[data-state=open]` guard as the shorthand
+   above, or the shorthand's implicit animation-delay:0 outranks them. */
+.gfns[data-state="open"] .gfns-stagger > .gfns-eyebrow{ animation-delay: 70ms }
+.gfns[data-state="open"] .gfns-step.on > *:nth-child(1){ animation-delay: 110ms }
+.gfns[data-state="open"] .gfns-step.on > *:nth-child(2){ animation-delay: 156ms }
+.gfns[data-state="open"] .gfns-step.on > *:nth-child(3){ animation-delay: 202ms }
+.gfns[data-state="open"] .gfns-step.on > *:nth-child(4){ animation-delay: 248ms }
+.gfns[data-state="open"] .gfns-step.on > *:nth-child(5){ animation-delay: 294ms }
+.gfns[data-state="open"] .gfns-step.on > *:nth-child(6){ animation-delay: 340ms }
+.gfns[data-state="open"] .gfns-step.on > *:nth-child(n+7){ animation-delay: 386ms }
+
+/* ============================================================
+   8. KEYFRAMES — transform/opacity/filter only, all compositor-safe
+   ============================================================ */
+@keyframes gfns-breathe{ 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.038); } }
+@keyframes gfns-bloom{ 0%,100%{ transform: scale(1); opacity: .5; } 50%{ transform: scale(1.14); opacity: .78; } }
+@keyframes gfns-blink{ 0%,100%{ opacity: 1; } 50%{ opacity: .2; } }
+@keyframes gfns-ripple{ 0%{ opacity: .75; transform: scale(1); } 100%{ opacity: 0; transform: scale(2.3); } }
+@keyframes gfns-badge-pop{ 0%{ transform: scale(.3); } 55%{ transform: scale(1.28); } 100%{ transform: scale(1); } }
+@keyframes gfns-pop{
+  0%{ opacity: 0; transform: translateY(9px) scale(.93); }
+  62%{ opacity: 1; transform: translateY(0) scale(1.025); }
+  100%{ opacity: 1; transform: none; }
+}
+@keyframes gfns-rise{ from{ opacity: 0; transform: translateY(11px); } to{ opacity: 1; transform: none; } }
+@keyframes gfns-blip{
+  0%,72%,100%{ transform: translateY(0) scaleY(1); opacity: .45; }
+  30%{ transform: translateY(-5px) scaleY(1.35); opacity: 1; }
+}
+@keyframes gfns-shake{ 0%,100%{ transform: translateX(0); } 25%{ transform: translateX(-4px); } 75%{ transform: translateX(4px); } }
+
+/* ============================================================
+   9. MOBILE — bottom sheet, still clear of team.'s tab bar
+   ============================================================ */
+@media (max-width: 540px){
+  .gfns{ --gfns-edge: 14px; }
+  .gfns-panel{
+    position: fixed;
+    left: 12px; right: 12px; width: auto;
+    bottom: calc(var(--gfns-size) + var(--gfns-floor) + 14px + env(safe-area-inset-bottom, 0px));
+    height: min(74vh, calc(100vh - var(--gfns-size) - var(--gfns-floor) - 40px));
+  }
+  .gfns-msg{ max-width: 96%; }
+  .gfns-nudge{ max-width: min(230px, calc(100vw - 100px)); }
+}
+
+/* ============================================================
+   10. REDUCED MOTION — everything collapses to plain opacity
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .gfns *,
+  .gfns *::before,
+  .gfns *::after{
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .12s !important;
+  }
+  .gfns-bubble{ transition: none; transform: none !important; }
+  .gfns-deck{ transition: opacity .12s linear; }
+  .gfns-rec{ opacity: 1; }
+  .gfns-halo{ animation: none; opacity: .55; }
+}

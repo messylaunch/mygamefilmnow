@@ -48,6 +48,51 @@ export async function* streamStatements(source) {
 }
 
 /**
+ * Remove SQL comments from anywhere in a statement, quote-aware.
+ *
+ * mysqldump itself never writes a comment inside a VALUES list, but a
+ * hand-annotated or hand-edited dump does — and the owner's dump may well have
+ * been through phpMyAdmin. Without this, one `--` line in the middle of a
+ * multi-row INSERT silently swallows every row after it.
+ */
+export function stripSqlComments(sql) {
+  const s = String(sql);
+  let out = '';
+  let quote = null, escaped = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quote) {
+      out += c;
+      if (escaped) { escaped = false; continue; }
+      if (c === '\\') { escaped = true; continue; }
+      if (c === quote) {
+        if (s[i + 1] === quote) { out += s[++i]; continue; }
+        quote = null;
+      }
+      continue;
+    }
+    if (c === "'" || c === '"' || c === '`') { quote = c; out += c; continue; }
+    if (c === '-' && s[i + 1] === '-' && /[\s\0]|^$/.test(s[i + 2] ?? '\n')) {
+      const nl = s.indexOf('\n', i);
+      if (nl === -1) break;
+      i = nl; out += '\n'; continue;
+    }
+    if (c === '#') {
+      const nl = s.indexOf('\n', i);
+      if (nl === -1) break;
+      i = nl; out += '\n'; continue;
+    }
+    if (c === '/' && s[i + 1] === '*') {
+      const end = s.indexOf('*/', i + 2);
+      if (end === -1) break;
+      i = end + 1; out += ' '; continue;
+    }
+    out += c;
+  }
+  return out;
+}
+
+/**
  * Drop the comment banner that precedes a statement. mysqldump puts
  * `-- Dumping data for table …` and `/*!40000 ALTER TABLE … *​/` lines between
  * statements, and they arrive glued to the front of the next one.
@@ -103,7 +148,8 @@ const IDENT = "[`\"]?([A-Za-z0-9_$]+)[`\"]?";
  * @param {string} sql a single CREATE TABLE statement
  * @returns {{table:string, columns:string[], types:Record<string,string>}|null}
  */
-export function parseCreateTable(sql) {
+export function parseCreateTable(input) {
+  const sql = stripSqlComments(input);
   const m = sql.match(new RegExp(`^\\s*CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?(?:${IDENT}\\s*\\.\\s*)?${IDENT}\\s*\\(`, 'i'));
   if (!m) return null;
   const table = m[2] || m[1];
@@ -175,7 +221,8 @@ const MYSQL_ESCAPES = {
  * @param {string} sql a single INSERT statement
  * @returns {{table:string, columns:string[]|null, rows:Array<Array<any>>}|null}
  */
-export function parseInsert(sql) {
+export function parseInsert(input) {
+  const sql = stripSqlComments(input);
   const m = sql.match(new RegExp(
     `^\\s*(?:REPLACE|INSERT)\\s+(?:LOW_PRIORITY\\s+|DELAYED\\s+|HIGH_PRIORITY\\s+|IGNORE\\s+)*INTO\\s+(?:${IDENT}\\s*\\.\\s*)?${IDENT}\\s*`,
     'i',

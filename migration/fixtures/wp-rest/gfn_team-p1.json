@@ -1,0 +1,439 @@
+[
+  {
+    "id": 101,
+    "date": "2025-08-05T09:11:02",
+    "date_gmt": "2025-08-05T13:11:02",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=101"
+    },
+    "modified": "2025-08-05T09:11:02",
+    "modified_gmt": "2025-08-05T13:11:02",
+    "slug": "lakeland-eagles-12u",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/lakeland-eagles-12u/",
+    "title": {
+      "rendered": "Lakeland Eagles 12U"
+    },
+    "content": {
+      "rendered": "<p>Lakeland's 12U travel squad. Home field: Simpson Park.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Lakeland",
+      "team_state": "FL",
+      "team_division": "12U",
+      "team_color_1": "#1e8a3c",
+      "team_color_2": "#0b3d1a",
+      "home_venue": "Simpson Park, Lakeland FL",
+      "coach_email": "brian@lakelandeagles.org"
+    },
+    "gfn_league": [
+      20
+    ],
+    "gfn_division": [
+      30
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/101"
+        }
+      ]
+    }
+  },
+  {
+    "id": 102,
+    "date": "2025-09-03T11:40:00",
+    "date_gmt": "2025-09-03T15:40:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=102"
+    },
+    "modified": "2025-09-03T11:40:00",
+    "modified_gmt": "2025-09-03T15:40:00",
+    "slug": "lakeland-eagles-12u-2",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/lakeland-eagles-12u-2/",
+    "title": {
+      "rendered": "Lakeland Eagles - 12U"
+    },
+    "content": {
+      "rendered": "<p>Duplicate created by the coach when he could not find the first one.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 7,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "jet_team_city": "Lakeland",
+      "jet_team_state": "FL",
+      "jet_division": "12-U",
+      "jet_league": "Mid-Florida Youth League"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/102"
+        }
+      ]
+    }
+  },
+  {
+    "id": 104,
+    "date": "2026-01-09T11:22:00",
+    "date_gmt": "2026-01-09T16:22:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=104"
+    },
+    "modified": "2026-01-09T11:22:00",
+    "modified_gmt": "2026-01-09T16:22:00",
+    "slug": "lakeland-eagles-12u-3",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/lakeland-eagles-12u-3/",
+    "title": {
+      "rendered": "Lakeland Eagles (12U)"
+    },
+    "content": {
+      "rendered": "",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 2,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "city": "Lakeland",
+      "age_group": "12u"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/104"
+        }
+      ]
+    }
+  },
+  {
+    "id": 105,
+    "date": "2025-08-11T10:00:00",
+    "date_gmt": "2025-08-11T14:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=105"
+    },
+    "modified": "2025-08-11T10:00:00",
+    "modified_gmt": "2025-08-11T14:00:00",
+    "slug": "lakeland-dreadnaughts",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/lakeland-dreadnaughts/",
+    "title": {
+      "rendered": "Lakeland Dreadnaughts"
+    },
+    "content": {
+      "rendered": "<p>Lakeland High School varsity football. State champions 2018.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Lakeland",
+      "team_state": "FL",
+      "team_division": "Varsity",
+      "program_type": "High School",
+      "sport": "football"
+    },
+    "gfn_division": [
+      32
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/105"
+        }
+      ]
+    }
+  },
+  {
+    "id": 106,
+    "date": "2025-08-11T10:30:00",
+    "date_gmt": "2025-08-11T14:30:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=106"
+    },
+    "modified": "2025-08-11T10:30:00",
+    "modified_gmt": "2025-08-11T14:30:00",
+    "slug": "lakeland-ll-dreadnaughts-10u",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/lakeland-ll-dreadnaughts-10u/",
+    "title": {
+      "rendered": "Lakeland Little League Dreadnaughts 10U"
+    },
+    "content": {
+      "rendered": "<p>Little League affiliate. No relation to the high school program.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Lakeland",
+      "team_division": "10-U",
+      "program_type": "Little League",
+      "sport": "baseball"
+    },
+    "gfn_league": [
+      21
+    ],
+    "gfn_division": [
+      31
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/106"
+        }
+      ]
+    }
+  },
+  {
+    "id": 107,
+    "date": "2025-08-12T09:00:00",
+    "date_gmt": "2025-08-12T13:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=107"
+    },
+    "modified": "2025-08-12T09:00:00",
+    "modified_gmt": "2025-08-12T13:00:00",
+    "slug": "winter-haven-storm-10u",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/winter-haven-storm-10u/",
+    "title": {
+      "rendered": "Winter Haven Storm 10U"
+    },
+    "content": {
+      "rendered": "",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Winter Haven",
+      "team_division": "10U",
+      "team_color_1": "#7c3aed",
+      "coach_email": "jen@winterhavenstorm.com"
+    },
+    "gfn_league": [
+      20
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/107"
+        }
+      ]
+    }
+  },
+  {
+    "id": 108,
+    "date": "2025-08-12T09:05:00",
+    "date_gmt": "2025-08-12T13:05:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=108"
+    },
+    "modified": "2025-08-12T09:05:00",
+    "modified_gmt": "2025-08-12T13:05:00",
+    "slug": "winter-haven-storm-12u",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/winter-haven-storm-12u/",
+    "title": {
+      "rendered": "Winter Haven Storm 12U"
+    },
+    "content": {
+      "rendered": "",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Winter Haven",
+      "team_division": "12U",
+      "team_color_1": "#7c3aed"
+    },
+    "gfn_league": [
+      20
+    ],
+    "gfn_division": [
+      30
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/108"
+        }
+      ]
+    }
+  },
+  {
+    "id": 109,
+    "date": "2025-08-13T09:00:00",
+    "date_gmt": "2025-08-13T13:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=109"
+    },
+    "modified": "2025-08-13T09:00:00",
+    "modified_gmt": "2025-08-13T13:00:00",
+    "slug": "bartow-yellow-jackets-8th-grade",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/bartow-yellow-jackets-8th-grade/",
+    "title": {
+      "rendered": "Bartow Yellow Jackets 8th Grade"
+    },
+    "content": {
+      "rendered": "<p>Middle school program. SEASON ONLY.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Bartow",
+      "team_division": "8th Grade",
+      "program_type": "Middle School"
+    },
+    "gfn_league": [
+      20
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/109"
+        }
+      ]
+    }
+  },
+  {
+    "id": 110,
+    "date": "2025-08-14T09:00:00",
+    "date_gmt": "2025-08-14T13:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=110"
+    },
+    "modified": "2025-08-14T09:00:00",
+    "modified_gmt": "2025-08-14T13:00:00",
+    "slug": "auburndale-bloodhounds-majors",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/auburndale-bloodhounds-majors/",
+    "title": {
+      "rendered": "Auburndale Bloodhounds Majors"
+    },
+    "content": {
+      "rendered": "<p>TOURNAMENT ONLY.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Auburndale",
+      "team_division": "Majors"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/110"
+        }
+      ]
+    }
+  },
+  {
+    "id": 111,
+    "date": "2025-08-15T09:00:00",
+    "date_gmt": "2025-08-15T13:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=111"
+    },
+    "modified": "2025-08-15T09:00:00",
+    "modified_gmt": "2025-08-15T13:00:00",
+    "slug": "chain-o-lakes-chargers",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/chain-o-lakes-chargers/",
+    "title": {
+      "rendered": "Chain O&#8217; Lakes Chargers Coach Pitch"
+    },
+    "content": {
+      "rendered": "<p>Plays a league season AND the Lakeland Fall Classic.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Winter Haven",
+      "team_division": "Coach Pitch"
+    },
+    "gfn_league": [
+      21,
+      22
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/111"
+        }
+      ]
+    }
+  }
+]

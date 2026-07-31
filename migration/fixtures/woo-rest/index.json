@@ -1,0 +1,30 @@
+{
+  "//": "Route table for WooCommerce REST fixture mode. Same matching rules as fixtures/wp-rest/index.json.",
+  "//auth": "The real endpoints need a read-only consumer key/secret (WooCommerce -> Settings -> Advanced -> REST API). In fixture mode no credentials are used at all.",
+  "baseUrl": "https://www.mygamefilmnow.com",
+  "routes": [
+    { "path": "/wp-json/wc/v3/products", "query": { "page": "1" }, "file": "products-p1.json", "status": 200,
+      "headers": { "x-wp-total": "11", "x-wp-totalpages": "1" } },
+
+    { "path": "/wp-json/wc/v3/products/407/variations", "file": "product-407-variations.json", "status": 200,
+      "headers": { "x-wp-total": "3", "x-wp-totalpages": "1" } },
+
+    { "//": "Two pages on purpose: pagination has to be exercised by the fixtures, not just by the live site.",
+      "path": "/wp-json/wc/v3/orders", "query": { "page": "1" }, "file": "orders-p1.json", "status": 200,
+      "headers": { "x-wp-total": "12", "x-wp-totalpages": "2" } },
+    { "path": "/wp-json/wc/v3/orders", "query": { "page": "2" }, "file": "orders-p2.json", "status": 200,
+      "headers": { "x-wp-total": "12", "x-wp-totalpages": "2" } },
+
+    { "path": "/wp-json/wc/v3/orders/5003/refunds", "file": "order-5003-refunds.json", "status": 200,
+      "headers": { "x-wp-total": "1", "x-wp-totalpages": "1" } },
+    { "path": "/wp-json/wc/v3/orders/5004/refunds", "file": "order-5004-refunds.json", "status": 200,
+      "headers": { "x-wp-total": "1", "x-wp-totalpages": "1" } },
+
+    { "path": "/wp-json/wc/v3/customers", "query": { "page": "1" }, "file": "customers-p1.json", "status": 200,
+      "headers": { "x-wp-total": "8", "x-wp-totalpages": "1" } },
+
+    { "//": "429 with Retry-After. Exercises the backoff path in src/lib/http.js without touching a real host.",
+      "path": "/wp-json/wc/v3/reports/sales", "file": "error-429.json", "status": 429,
+      "headers": { "retry-after": "2" } }
+  ]
+}

@@ -1,0 +1,126 @@
+/* ============================================================
+   intake.css — additions only.
+
+   The look is sites/app/assets/base.css + app.css, unchanged: same tokens,
+   same .grid-wrap / table.grid / .toolbar / .combo the admin Schedule Grid
+   uses, so the review screen and the admin screen are the same screen.
+   Everything below is what a schedule importer needs that the store did not.
+   ============================================================ */
+
+/* ---------- step rail ---------- */
+.steps{display:flex;gap:.4rem;flex-wrap:wrap;margin:1.2rem 0 1.4rem;counter-reset:step}
+.step{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:.4rem .95rem .4rem .45rem;font-size:.8rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--muted);cursor:pointer;font-family:var(--font)}
+.step .n{width:22px;height:22px;flex:none;border-radius:50%;background:var(--surface-2);color:var(--muted);
+  display:grid;place-items:center;font-family:var(--display);font-size:.8rem}
+.step[aria-current="true"]{border-color:var(--yellow);color:var(--yellow)}
+.step[aria-current="true"] .n{background:var(--yellow);color:#0a0a0c}
+.step.done{color:var(--ink)}
+.step.done .n{background:var(--green);color:#052e16}
+.step[disabled]{opacity:.4;pointer-events:none}
+
+/* ---------- paste zone ---------- */
+.dropzone{border:2px dashed var(--line);border-radius:var(--radius);background:var(--surface);
+  padding:1.1rem;transition:border-color .15s,background .15s}
+.dropzone.hot{border-color:var(--yellow);background:rgba(255,210,0,.06)}
+.dropzone textarea{width:100%;min-height:260px;resize:vertical;background:var(--surface-2);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.84rem;line-height:1.55;white-space:pre;overflow-x:auto}
+.dropzone textarea:focus{outline:none;border-color:var(--yellow)}
+.dz-hint{display:flex;gap:.6rem;align-items:flex-start;color:var(--muted);font-size:.85rem;margin-bottom:.8rem}
+.dz-hint b{color:var(--ink)}
+.sample-row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin-top:.9rem}
+.sample-row span{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+/* ---------- confidence pills ---------- */
+.pill-c{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  padding:.12rem .4rem;border-radius:4px;vertical-align:middle;white-space:nowrap}
+.pill-ok{background:rgba(46,224,111,.16);color:var(--green)}
+.pill-warn{background:var(--yellow-dim);color:var(--yellow)}
+.pill-bad{background:rgba(255,77,77,.18);color:var(--red)}
+.pill-dim{background:var(--surface-2);color:var(--muted)}
+
+/* ---------- the review grid ---------- */
+table.grid tr.st-ok td:first-child{box-shadow:inset 3px 0 0 var(--green)}
+table.grid tr.st-warn td:first-child{box-shadow:inset 3px 0 0 var(--yellow)}
+table.grid tr.st-bad td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+table.grid tr.st-bad td{background:rgba(255,77,77,.05)}
+table.grid tr.dropped td{opacity:.5}
+table.grid td.cell-match{min-width:250px;white-space:normal}
+.mcell{display:flex;flex-direction:column;gap:.15rem}
+.mcell .top{display:flex;align-items:center;gap:.35rem}
+.mcell input{width:100%;max-width:none!important;font-weight:700}
+.mcell .src{color:var(--muted);font-size:.72rem}
+.mcell .why{color:var(--muted);font-size:.72rem;line-height:1.35}
+.mcell .why.bad{color:var(--red)}
+.rowflags{font-size:.72rem;color:var(--muted);white-space:normal;max-width:260px}
+.rowflags .w{color:var(--yellow);display:block}
+.rowflags .b{color:var(--red);display:block}
+.linecol{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;color:var(--muted)}
+
+/* ---------- bulk fix ---------- */
+.bulk{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:1rem;overflow:hidden}
+.bulk-head{padding:.75rem 1rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.bulk-head h3{font-size:.9rem;text-transform:uppercase;letter-spacing:.04em}
+.bulk-item{padding:.75rem 1rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.bulk-item:last-child{border-bottom:none}
+.bulk-q{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.9rem}
+.bulk-q b{font-size:.95rem}
+.bulk-why{color:var(--muted);font-size:.78rem;margin:.25rem 0 .5rem;line-height:1.4}
+.bulk-opts{display:flex;gap:.45rem;flex-wrap:wrap}
+.opt-btn{display:flex;align-items:center;gap:.5rem;background:var(--surface-2);border:1px solid var(--line);
+  color:var(--ink);border-radius:9px;padding:.4rem .7rem;cursor:pointer;font-family:var(--font);font-size:.82rem;text-align:left}
+.opt-btn:hover{border-color:var(--yellow)}
+.opt-btn .sc{font-family:var(--display);color:var(--yellow);font-size:.9rem}
+.opt-btn small{display:block;color:var(--muted);font-size:.7rem}
+.opt-btn .lvl{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);
+  border:1px solid var(--line);border-radius:4px;padding:.05rem .35rem}
+.opt-btn.new{color:var(--yellow);border-style:dashed}
+
+/* ---------- rules panel ---------- */
+.rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.rule-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.1rem}
+.rule-card h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.6rem}
+.rule-card .field{margin-bottom:.7rem}
+.rule-card .field:last-child{margin-bottom:0}
+.rule-card label{font-size:.75rem}
+.switch{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:700;margin-bottom:.6rem;cursor:pointer}
+.switch input{width:17px;height:17px;accent-color:var(--yellow)}
+.ovr-row{display:grid;grid-template-columns:1.1fr repeat(3,minmax(0,1fr)) auto;gap:.4rem;align-items:center;margin-bottom:.4rem}
+.ovr-row input{width:100%;font-size:.85rem;padding:.4rem .5rem;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink)}
+.ovr-head{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+/* ---------- preview / summary ---------- */
+.preview{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem}
+.preview ul{list-style:none;margin:.5rem 0 0}
+.preview li{padding:.3rem 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.9rem;display:flex;gap:.6rem;align-items:baseline}
+.preview li:last-child{border-bottom:none}
+.preview li b{font-family:var(--display);color:var(--yellow);font-size:1.05rem;min-width:2.4rem}
+.dl-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.dl-btn{display:flex;align-items:center;gap:.55rem;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
+  border-radius:10px;padding:.6rem .9rem;cursor:pointer;font-family:var(--font);font-size:.85rem;font-weight:700}
+.dl-btn:hover{border-color:var(--yellow);color:var(--yellow)}
+.dl-btn .ico{font-size:1.05rem}
+.dl-btn small{display:block;font-weight:600;color:var(--muted);font-size:.7rem}
+pre.json{background:#08080a;border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;overflow:auto;
+  max-height:340px;font-size:.75rem;line-height:1.5;color:#c9cfda;white-space:pre}
+
+/* ---------- misc ---------- */
+.callout{border:1px solid var(--line);border-left:3px solid var(--yellow);background:rgba(255,210,0,.05);
+  border-radius:8px;padding:.7rem .9rem;font-size:.85rem;color:var(--muted);margin:.9rem 0}
+.callout b{color:var(--ink)}
+.callout.bad{border-left-color:var(--red);background:rgba(255,77,77,.06)}
+.tally{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.9rem}
+.tally .t{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.5rem .85rem;font-size:.8rem}
+.tally .t b{font-family:var(--display);font-size:1.25rem;display:block;line-height:1.1}
+.tally .t.ok b{color:var(--green)} .tally .t.warn b{color:var(--yellow)} .tally .t.bad b{color:var(--red)}
+.tally .t small{color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:.65rem;font-weight:800}
+.shield-preview{width:78px;height:78px;flex:none}
+.map-table td{vertical-align:top}
+.map-sample{color:var(--muted);font-size:.75rem;white-space:normal;max-width:320px}
+.map-table select{max-width:170px!important}
+@media(max-width:640px){
+  .ovr-row{grid-template-columns:1fr 1fr;gap:.35rem}
+  .dropzone textarea{min-height:200px;font-size:.78rem}
+}

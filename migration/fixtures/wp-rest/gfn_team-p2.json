@@ -1,0 +1,120 @@
+[
+  {
+    "id": 112,
+    "date": "2025-08-16T09:00:00",
+    "date_gmt": "2025-08-16T13:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=112"
+    },
+    "modified": "2025-08-16T09:00:00",
+    "modified_gmt": "2025-08-16T13:00:00",
+    "slug": "plant-city-raiders-jv",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/plant-city-raiders-jv/",
+    "title": {
+      "rendered": "Plant City Raiders JV"
+    },
+    "content": {
+      "rendered": "",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Plant City",
+      "team_division": "JV",
+      "coach_name": "AndrÃ© Beauchamp",
+      "program_type": "High School"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/112"
+        }
+      ]
+    }
+  },
+  {
+    "id": 113,
+    "date": "2025-08-17T09:00:00",
+    "date_gmt": "2025-08-17T13:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=113"
+    },
+    "modified": "2025-08-17T09:00:00",
+    "modified_gmt": "2025-08-17T13:00:00",
+    "slug": "haines-city-hornets",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/haines-city-hornets/",
+    "title": {
+      "rendered": "Haines City Hornets Senior League"
+    },
+    "content": {
+      "rendered": "",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Haines City",
+      "team_division": "Senior League"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/113"
+        }
+      ]
+    }
+  },
+  {
+    "id": 114,
+    "date": "2025-08-17T10:00:00",
+    "date_gmt": "2025-08-17T14:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_team&p=114"
+    },
+    "modified": "2025-08-17T10:00:00",
+    "modified_gmt": "2025-08-17T14:00:00",
+    "slug": "mulberry-panthers",
+    "status": "publish",
+    "type": "gfn_team",
+    "link": "https://www.mygamefilmnow.com/team/mulberry-panthers/",
+    "title": {
+      "rendered": "Mulberry Panthers"
+    },
+    "content": {
+      "rendered": "",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "team_city": "Mulberry"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_team/114"
+        }
+      ]
+    }
+  }
+]

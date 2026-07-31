@@ -13,8 +13,9 @@
      • --offline serves cache only and throws on a miss, so the
        fixtures/ dataset (and a captured cache) can drive the whole
        pipeline with the network unplugged.
-     • Fixture mode resolves requests against fixtures/*/index.json,
-       so the same extractor code runs against synthetic data.
+     • Fixture mode resolves requests against the index.json in each
+       fixtures subdirectory, so the same extractor code runs
+       unchanged against synthetic data.
    ============================================================ */
 
 import path from 'node:path';
@@ -150,7 +151,20 @@ export function createHttp(config, log = nullLogger) {
 
     if (fixtures) {
       const hit = fixtures.resolve(method, full);
-      if (hit) { stats.fixtureHits++; return hit; }
+      if (hit) {
+        stats.fixtureHits++;
+        // Fixtures model failures too (403 on a protected route, 429 with
+        // Retry-After). Surface them exactly as a live response would, so the
+        // extractors' error handling is exercised offline.
+        if (hit.status >= 400) {
+          stats.errors++;
+          throw new HttpError(`HTTP ${hit.status} for ${full}`, {
+            status: hit.status, url: full, body: String(hit.body).slice(0, 500),
+            retryable: hit.status === 429 || hit.status >= 500,
+          });
+        }
+        return hit;
+      }
       if (fixtures.strict) throw new OfflineMissError(`${full} (no fixture route)`);
     }
 

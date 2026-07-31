@@ -1,0 +1,270 @@
+[
+  {
+    "id": 103,
+    "date": "2024-09-14T08:00:00",
+    "date_gmt": "2024-09-14T12:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?p=103"
+    },
+    "modified": "2024-09-14T08:00:00",
+    "modified_gmt": "2024-09-14T12:00:00",
+    "slug": "lakeland-eagles-12u-roster",
+    "status": "publish",
+    "type": "post",
+    "link": "https://www.mygamefilmnow.com/2024/09/lakeland-eagles-12u-roster/",
+    "title": {
+      "rendered": "LAKELAND EAGLES 12u"
+    },
+    "content": {
+      "rendered": "<p>2024 roster page. Kept for SEO.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "division": "12 and Under",
+      "league_name": "Mid-Florida Youth League"
+    },
+    "category": [
+      41
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/posts/103"
+        }
+      ]
+    }
+  },
+  {
+    "id": 201,
+    "date": "2025-07-17T18:00:00",
+    "date_gmt": "2025-07-17T22:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?p=201"
+    },
+    "modified": "2025-07-17T18:00:00",
+    "modified_gmt": "2025-07-17T22:00:00",
+    "slug": "eagles-vs-storm-7-17-25",
+    "status": "publish",
+    "type": "post",
+    "link": "https://www.mygamefilmnow.com/2025/07/eagles-vs-storm-7-17-25/",
+    "title": {
+      "rendered": "Lakeland Eagles 12U vs Winter Haven Storm 12U &#8212; 7/17/25"
+    },
+    "content": {
+      "rendered": "<p>Final: Eagles 7, Storm 4.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "league_name": "Mid-Florida Youth League",
+      "home_team": "Lakeland Eagles 12U",
+      "away_team": "Winter Haven Storm 12U",
+      "home_score": "7",
+      "away_score": "4",
+      "game_youtube": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=45s",
+      "venue": "Simpson Park"
+    },
+    "category": [
+      40
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/posts/201"
+        }
+      ]
+    }
+  },
+  {
+    "id": 202,
+    "date": "2025-07-24T00:00:00",
+    "date_gmt": "2025-07-24T04:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?p=202"
+    },
+    "modified": "2025-07-24T00:00:00",
+    "modified_gmt": "2025-07-24T04:00:00",
+    "slug": "eagles-vs-storm-7-24-25",
+    "status": "publish",
+    "type": "post",
+    "link": "https://www.mygamefilmnow.com/2025/07/eagles-vs-storm-7-24-25/",
+    "title": {
+      "rendered": "Eagles vs Storm 7-24-25"
+    },
+    "content": {
+      "rendered": "<p>Rematch. Nobody wrote down the start time.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "home_team": "Lakeland Eagles - 12U",
+      "away_team": "Winter Haven Storm 12U"
+    },
+    "category": [
+      40
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/posts/202"
+        }
+      ]
+    }
+  },
+  {
+    "id": 203,
+    "date": "2025-09-05T19:30:00",
+    "date_gmt": "2025-09-05T23:30:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?p=203"
+    },
+    "modified": "2025-09-05T19:30:00",
+    "modified_gmt": "2025-09-05T23:30:00",
+    "slug": "dreadnaughts-vs-kathleen",
+    "status": "publish",
+    "type": "post",
+    "link": "https://www.mygamefilmnow.com/2025/09/dreadnaughts-vs-kathleen/",
+    "title": {
+      "rendered": "Lakeland Dreadnaughts vs Kathleen Red Devils 9/5/25"
+    },
+    "content": {
+      "rendered": "<p>Kathleen is not on GameFilmNow.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 2,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "home_team": "Lakeland Dreadnaughts",
+      "away_team": "Kathleen Red Devils",
+      "yt_link": "https://www.youtube.com/embed/9bZkp7q19f0"
+    },
+    "category": [
+      40
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/posts/203"
+        }
+      ]
+    }
+  },
+  {
+    "id": 204,
+    "date": "2025-10-04T10:00:00",
+    "date_gmt": "2025-10-04T14:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?p=204"
+    },
+    "modified": "2025-10-04T10:00:00",
+    "modified_gmt": "2025-10-04T14:00:00",
+    "slug": "chargers-vs-panthers",
+    "status": "publish",
+    "type": "post",
+    "link": "https://www.mygamefilmnow.com/2025/10/chargers-vs-panthers/",
+    "title": {
+      "rendered": "Chain O&#8217; Lakes Chargers Coach Pitch vs Mulberry Panthers Minors 10/4/25"
+    },
+    "content": {
+      "rendered": "<p>Lakeland Fall Classic, round 2.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "home_team": "Chain O’ Lakes Chargers Coach Pitch",
+      "away_team": "Mulberry Panthers Minors",
+      "video_url": "https://vimeo.com/76979871",
+      "round_label": "Round 2 · Sat Oct 4"
+    },
+    "category": [
+      40
+    ],
+    "gfn_league": [
+      22
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/posts/204"
+        }
+      ]
+    }
+  },
+  {
+    "id": 216,
+    "date": "2025-10-05T14:00:00",
+    "date_gmt": "2025-10-05T18:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?p=216"
+    },
+    "modified": "2025-10-05T14:00:00",
+    "modified_gmt": "2025-10-05T18:00:00",
+    "slug": "fall-classic-eagles-chargers",
+    "status": "publish",
+    "type": "post",
+    "link": "https://www.mygamefilmnow.com/2025/10/fall-classic-eagles-chargers/",
+    "title": {
+      "rendered": "Lakeland Eagles 12U vs Chain O&#8217; Lakes Chargers &#8212; Lakeland Fall Classic"
+    },
+    "content": {
+      "rendered": "<p>Fall Classic final.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "home_team": "Lakeland Eagles (12U)",
+      "away_team": "Chain O’ Lakes Chargers Coach Pitch",
+      "round_label": "Final · Sun Oct 5",
+      "game_youtube": "https://youtube.com/watch?v=M7lc1UVf-VE&list=PLfallclassic&t=1h2m3s"
+    },
+    "category": [
+      40
+    ],
+    "gfn_league": [
+      22
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/posts/216"
+        }
+      ]
+    }
+  }
+]

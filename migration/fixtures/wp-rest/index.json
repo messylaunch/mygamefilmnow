@@ -1,0 +1,36 @@
+{
+  "//": "Route table for fixture mode. src/lib/http.js reads this when config.run.useFixtures is true, so the REAL extractors run unchanged against synthetic data.",
+  "//matching": "A route matches when the request path is equal AND every key in `query` matches. A route with no `query` is the catch-all for that path. per_page is deliberately NOT part of any match, so extractors can use any page size.",
+  "baseUrl": "https://www.mygamefilmnow.com",
+  "routes": [
+    { "path": "/wp-json/wp/v2/types", "file": "types.json", "status": 200,
+      "headers": {} },
+
+    { "path": "/wp-json/wp/v2/gfn_team", "query": { "page": "1" }, "file": "gfn_team-p1.json", "status": 200,
+      "headers": { "x-wp-total": "13", "x-wp-totalpages": "2" } },
+    { "path": "/wp-json/wp/v2/gfn_team", "query": { "page": "2" }, "file": "gfn_team-p2.json", "status": 200,
+      "headers": { "x-wp-total": "13", "x-wp-totalpages": "2" } },
+
+    { "path": "/wp-json/wp/v2/gfn_game", "query": { "page": "1" }, "file": "gfn_game-p1.json", "status": 200,
+      "headers": { "x-wp-total": "8", "x-wp-totalpages": "1" } },
+
+    { "path": "/wp-json/wp/v2/gfn_tournament", "query": { "page": "1" }, "file": "gfn_tournament-p1.json", "status": 200,
+      "headers": { "x-wp-total": "1", "x-wp-totalpages": "1" } },
+
+    { "path": "/wp-json/wp/v2/posts", "query": { "page": "1" }, "file": "posts-p1.json", "status": 200,
+      "headers": { "x-wp-total": "6", "x-wp-totalpages": "1" } },
+
+    { "path": "/wp-json/wp/v2/gfn_league", "file": "tax-gfn_league.json", "status": 200,
+      "headers": { "x-wp-total": "3", "x-wp-totalpages": "1" } },
+    { "path": "/wp-json/wp/v2/gfn_division", "file": "tax-gfn_division.json", "status": 200,
+      "headers": { "x-wp-total": "3", "x-wp-totalpages": "1" } },
+    { "path": "/wp-json/wp/v2/categories", "file": "tax-categories.json", "status": 200,
+      "headers": { "x-wp-total": "2", "x-wp-totalpages": "1" } },
+
+    { "path": "/wp-json/wp/v2/users", "query": { "page": "1" }, "file": "users-p1.json", "status": 200,
+      "headers": { "x-wp-total": "13", "x-wp-totalpages": "1" } },
+
+    { "//": "403 on a protected route: the extractor must degrade, not crash. This is what a site without an application password actually returns.",
+      "path": "/wp-json/wp/v2/gfn_game/218", "file": "error-403.json", "status": 403, "headers": {} }
+  ]
+}

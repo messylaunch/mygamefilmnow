@@ -1,0 +1,433 @@
+[
+  {
+    "id": 1,
+    "username": "mquinn",
+    "name": "Michael Quinn",
+    "first_name": "Michael",
+    "last_name": "Quinn",
+    "email": "michael.quinn0831@gmail.com",
+    "url": "https://www.mygamefilmnow.com",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/mquinn/",
+    "slug": "mquinn",
+    "registered_date": "2019-03-02T14:11:00+00:00",
+    "roles": [
+      "administrator"
+    ],
+    "locale": "en_US",
+    "nickname": "mquinn",
+    "meta": {
+      "billing_phone": "",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "1",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/1"
+        }
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "username": "staffeditor",
+    "name": "GFN Editor",
+    "first_name": "Sam",
+    "last_name": "Ortiz",
+    "email": "editor@mygamefilmnow.com",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/staffeditor/",
+    "slug": "staffeditor",
+    "registered_date": "2021-06-14T09:02:00+00:00",
+    "roles": [
+      "shop_manager"
+    ],
+    "locale": "en_US",
+    "nickname": "staffeditor",
+    "meta": {
+      "billing_phone": "",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/2"
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "username": "dana.riddle",
+    "name": "Dana Riddle",
+    "first_name": "Dana",
+    "last_name": "Riddle",
+    "email": "dana.riddle@gmail.com",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/dana-riddle/",
+    "slug": "dana-riddle",
+    "registered_date": "2023-04-19T22:31:05+00:00",
+    "roles": [
+      "customer"
+    ],
+    "locale": "en_US",
+    "nickname": "dana.riddle",
+    "meta": {
+      "billing_phone": "863-555-0142",
+      "billing_city": "Lakeland",
+      "billing_state": "FL",
+      "gfn_marketing_opt_in": "1",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/3"
+        }
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "username": "tcarter",
+    "name": "T. Carter",
+    "first_name": "Tonya",
+    "last_name": "Carter",
+    "email": "t.carter@yahoo.com",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/tcarter/",
+    "slug": "tcarter",
+    "registered_date": "2023-08-02T17:45:12+00:00",
+    "roles": [
+      "customer"
+    ],
+    "locale": "en_US",
+    "nickname": "tcarter",
+    "meta": {
+      "billing_phone": "(863) 555-0199",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "0",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/4"
+        }
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "username": "jsmith",
+    "name": "John Smith",
+    "first_name": "John",
+    "last_name": "Smith",
+    "email": "john.smith@outlook.com",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/jsmith/",
+    "slug": "jsmith",
+    "registered_date": "2024-02-11T12:00:00+00:00",
+    "roles": [
+      "customer"
+    ],
+    "locale": "en_US",
+    "nickname": "jsmith",
+    "meta": {
+      "billing_phone": "+1 863 555 0177",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/5"
+        }
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "username": "luis.m",
+    "name": "Luis Muñoz",
+    "first_name": "Luis",
+    "last_name": "Muñoz",
+    "email": "luis.munoz@example.com",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/luis-m/",
+    "slug": "luis-m",
+    "registered_date": "2024-05-30T19:20:00+00:00",
+    "roles": [
+      "customer"
+    ],
+    "locale": "en_US",
+    "nickname": "luis.m",
+    "meta": {
+      "billing_phone": "",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/6"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "username": "coachbrian",
+    "name": "Coach Brian",
+    "first_name": "Brian",
+    "last_name": "Whitfield",
+    "email": "brian@lakelandeagles.org",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/coachbrian/",
+    "slug": "coachbrian",
+    "registered_date": "2024-07-08T11:10:00+00:00",
+    "roles": [
+      "gfn_coach",
+      "customer"
+    ],
+    "locale": "en_US",
+    "nickname": "coachbrian",
+    "meta": {
+      "billing_phone": "",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/7"
+        }
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "username": "mikeq2",
+    "name": "Mike Q",
+    "first_name": "Mike",
+    "last_name": "",
+    "email": "mike+eagles@gmail.com",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/mikeq2/",
+    "slug": "mikeq2",
+    "registered_date": "2024-09-01T08:00:00+00:00",
+    "roles": [
+      "customer"
+    ],
+    "locale": "en_US",
+    "nickname": "mikeq2",
+    "meta": {
+      "billing_phone": "",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/8"
+        }
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "username": "mikeq3",
+    "name": "Mike Quinlan",
+    "first_name": "Mike",
+    "last_name": "",
+    "email": "mike@gmail.com",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/mikeq3/",
+    "slug": "mikeq3",
+    "registered_date": "2025-01-15T08:00:00+00:00",
+    "roles": [
+      "customer"
+    ],
+    "locale": "en_US",
+    "nickname": "mikeq3",
+    "meta": {
+      "billing_phone": "",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/9"
+        }
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "username": "coachjen",
+    "name": "Jen Alvarez",
+    "first_name": "Jen",
+    "last_name": "Alvarez",
+    "email": "jen@winterhavenstorm.com",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/coachjen/",
+    "slug": "coachjen",
+    "registered_date": "2024-08-21T15:33:00+00:00",
+    "roles": [
+      "gfn_coach",
+      "subscriber"
+    ],
+    "locale": "en_US",
+    "nickname": "coachjen",
+    "meta": {
+      "billing_phone": "",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/10"
+        }
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "username": "zriddle",
+    "name": "Zach Riddle (age 11)",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "url": "",
+    "description": "Player. Parent contact: dana.riddle@gmail.com",
+    "link": "https://www.mygamefilmnow.com/author/zriddle/",
+    "slug": "zriddle",
+    "registered_date": "2025-03-04T16:00:00+00:00",
+    "roles": [
+      "subscriber"
+    ],
+    "locale": "en_US",
+    "nickname": "zriddle",
+    "meta": {
+      "billing_phone": "",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "",
+      "gfn_parent_email": "dana.riddle@gmail.com",
+      "gfn_jersey": "22"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/11"
+        }
+      ]
+    }
+  },
+  {
+    "id": 12,
+    "username": "oldtimer",
+    "name": "Ray Fitzgerald",
+    "first_name": "",
+    "last_name": "",
+    "email": "oldtimer@aol.com",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/oldtimer/",
+    "slug": "oldtimer",
+    "registered_date": "2013-11-08T10:00:00+00:00",
+    "roles": [
+      "subscriber"
+    ],
+    "locale": "en_US",
+    "nickname": "oldtimer",
+    "meta": {
+      "billing_phone": "",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/12"
+        }
+      ]
+    }
+  },
+  {
+    "id": 13,
+    "username": "tonya.c",
+    "name": "Tonya Carter",
+    "first_name": "Tonya",
+    "last_name": "Carter",
+    "email": "tonya.carter@gmail.com",
+    "url": "",
+    "description": "",
+    "link": "https://www.mygamefilmnow.com/author/tonya-c/",
+    "slug": "tonya-c",
+    "registered_date": "2025-06-02T13:12:00+00:00",
+    "roles": [
+      "customer"
+    ],
+    "locale": "en_US",
+    "nickname": "tonya.c",
+    "meta": {
+      "billing_phone": "863-555-0199",
+      "billing_city": "",
+      "billing_state": "",
+      "gfn_marketing_opt_in": "",
+      "gfn_parent_email": "",
+      "gfn_jersey": ""
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/users/13"
+        }
+      ]
+    }
+  }
+]

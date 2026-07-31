@@ -1,0 +1,446 @@
+[
+  {
+    "id": 401,
+    "name": "Lakeland Eagles 12U vs Winter Haven Storm — LIVE STREAM 7/17/25",
+    "slug": "eagles-storm-live-7-17-25",
+    "permalink": "https://www.mygamefilmnow.com/product/eagles-storm-live-7-17-25/",
+    "date_created": "2025-07-10T09:00:00",
+    "date_created_gmt": "2025-07-10T13:00:00",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "description": "<p>Watch it live.</p>",
+    "short_description": "",
+    "sku": "LS-20250717-EAG",
+    "price": "9.99",
+    "regular_price": "9.99",
+    "sale_price": "",
+    "virtual": true,
+    "downloadable": true,
+    "categories": [
+      {
+        "id": 50,
+        "name": "Live Streams",
+        "slug": "live-streams"
+      }
+    ],
+    "tags": [],
+    "attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "meta_data": [
+      {
+        "id": 94010,
+        "key": "_gfn_game_id",
+        "value": "201"
+      }
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/401"
+        }
+      ]
+    }
+  },
+  {
+    "id": 402,
+    "name": "Eagles vs Storm Recording 7-17-25",
+    "slug": "eagles-storm-recording-7-17-25",
+    "permalink": "https://www.mygamefilmnow.com/product/eagles-storm-recording-7-17-25/",
+    "date_created": "2025-07-20T09:00:00",
+    "date_created_gmt": "2025-07-20T13:00:00",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "description": "<p>Own it forever.</p>",
+    "short_description": "",
+    "sku": "REC-20250717-EAG",
+    "price": "14.99",
+    "regular_price": "14.99",
+    "sale_price": "",
+    "virtual": true,
+    "downloadable": true,
+    "categories": [
+      {
+        "id": 51,
+        "name": "Recordings",
+        "slug": "recordings"
+      }
+    ],
+    "tags": [],
+    "attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "meta_data": [],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/402"
+        }
+      ]
+    }
+  },
+  {
+    "id": 403,
+    "name": "Eagles 12U Team Pass Fall 2025",
+    "slug": "eagles-12u-team-pass-fall-2025",
+    "permalink": "https://www.mygamefilmnow.com/product/eagles-12u-team-pass-fall-2025/",
+    "date_created": "2025-08-20T09:00:00",
+    "date_created_gmt": "2025-08-20T13:00:00",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "description": "<p>Every Eagles 12U game this fall.</p>",
+    "short_description": "",
+    "sku": "TP-EAG12U-F25",
+    "price": "79.00",
+    "regular_price": "79.00",
+    "sale_price": "",
+    "virtual": true,
+    "downloadable": true,
+    "categories": [
+      {
+        "id": 52,
+        "name": "Passes",
+        "slug": "passes"
+      }
+    ],
+    "tags": [],
+    "attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "meta_data": [],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/403"
+        }
+      ]
+    }
+  },
+  {
+    "id": 404,
+    "name": "Winter Haven Classic Tournament Pass — Eagles",
+    "slug": "whc-tournament-pass-eagles",
+    "permalink": "https://www.mygamefilmnow.com/product/whc-tournament-pass-eagles/",
+    "date_created": "2026-03-01T09:00:00",
+    "date_created_gmt": "2026-03-01T14:00:00",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "description": "<p>All Eagles games in the Classic.</p>",
+    "short_description": "",
+    "sku": "TRP-WHC26-EAG",
+    "price": "39.00",
+    "regular_price": "39.00",
+    "sale_price": "",
+    "virtual": true,
+    "downloadable": true,
+    "categories": [
+      {
+        "id": 52,
+        "name": "Passes",
+        "slug": "passes"
+      }
+    ],
+    "tags": [],
+    "attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "meta_data": [],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/404"
+        }
+      ]
+    }
+  },
+  {
+    "id": 405,
+    "name": "Player Pass",
+    "slug": "player-pass",
+    "permalink": "https://www.mygamefilmnow.com/product/player-pass/",
+    "date_created": "2025-01-05T09:00:00",
+    "date_created_gmt": "2025-01-05T14:00:00",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "description": "<p>Unlocks the film room.</p>",
+    "short_description": "",
+    "sku": "PLAYERPASS",
+    "price": "75.00",
+    "regular_price": "75.00",
+    "sale_price": "",
+    "virtual": true,
+    "downloadable": true,
+    "categories": [
+      {
+        "id": 52,
+        "name": "Passes",
+        "slug": "passes"
+      }
+    ],
+    "tags": [],
+    "attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "meta_data": [],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/405"
+        }
+      ]
+    }
+  },
+  {
+    "id": 406,
+    "name": "Highlight Mode 🎬 Add-On",
+    "slug": "highlight-mode-add-on",
+    "permalink": "https://www.mygamefilmnow.com/product/highlight-mode-add-on/",
+    "date_created": "2025-01-05T09:05:00",
+    "date_created_gmt": "2025-01-05T14:05:00",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "description": "<p>Download and build your reel.</p>",
+    "short_description": "",
+    "sku": "HIGHLIGHT40",
+    "price": "40.00",
+    "regular_price": "40.00",
+    "sale_price": "",
+    "virtual": true,
+    "downloadable": true,
+    "categories": [
+      {
+        "id": 52,
+        "name": "Passes",
+        "slug": "passes"
+      }
+    ],
+    "tags": [],
+    "attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "meta_data": [],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/406"
+        }
+      ]
+    }
+  },
+  {
+    "id": 407,
+    "name": "Game Ticket — Dreadnaughts vs Bloodhounds",
+    "slug": "game-ticket-dreadnaughts-bloodhounds",
+    "permalink": "https://www.mygamefilmnow.com/product/game-ticket-dreadnaughts-bloodhounds/",
+    "date_created": "2026-04-20T09:00:00",
+    "date_created_gmt": "2026-04-20T13:00:00",
+    "type": "variable",
+    "status": "publish",
+    "featured": false,
+    "description": "<p>Pick your ticket type.</p>",
+    "short_description": "",
+    "sku": "",
+    "price": "",
+    "regular_price": "",
+    "sale_price": "",
+    "virtual": false,
+    "downloadable": false,
+    "categories": [
+      {
+        "id": 50,
+        "name": "Live Streams",
+        "slug": "live-streams"
+      }
+    ],
+    "tags": [],
+    "attributes": [
+      {
+        "id": 0,
+        "name": "Ticket Type",
+        "position": 0,
+        "visible": true,
+        "variation": true,
+        "options": [
+          "Live Stream",
+          "Recording",
+          "Stream + Recording"
+        ]
+      }
+    ],
+    "variations": [
+      4071,
+      4072,
+      4073
+    ],
+    "grouped_products": [],
+    "meta_data": [],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/407"
+        }
+      ]
+    }
+  },
+  {
+    "id": 410,
+    "name": "Stream + Recording Bundle 7/17/25",
+    "slug": "stream-recording-bundle-7-17-25",
+    "permalink": "https://www.mygamefilmnow.com/product/stream-recording-bundle-7-17-25/",
+    "date_created": "2025-07-20T10:00:00",
+    "date_created_gmt": "2025-07-20T14:00:00",
+    "type": "grouped",
+    "status": "publish",
+    "featured": false,
+    "description": "<p>Both, cheaper.</p>",
+    "short_description": "",
+    "sku": "BUNDLE-20250717",
+    "price": "19.99",
+    "regular_price": "",
+    "sale_price": "",
+    "virtual": false,
+    "downloadable": false,
+    "categories": [
+      {
+        "id": 51,
+        "name": "Recordings",
+        "slug": "recordings"
+      }
+    ],
+    "tags": [],
+    "attributes": [],
+    "variations": [],
+    "grouped_products": [
+      401,
+      402
+    ],
+    "meta_data": [],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/410"
+        }
+      ]
+    }
+  },
+  {
+    "id": 411,
+    "name": "GFN Trucker Hat",
+    "slug": "gfn-trucker-hat",
+    "permalink": "https://www.mygamefilmnow.com/product/gfn-trucker-hat/",
+    "date_created": "2025-05-01T09:00:00",
+    "date_created_gmt": "2025-05-01T13:00:00",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "description": "<p></p>",
+    "short_description": "",
+    "sku": "HAT-TRUCKER",
+    "price": "24.00",
+    "regular_price": "24.00",
+    "sale_price": "",
+    "virtual": false,
+    "downloadable": false,
+    "categories": [
+      {
+        "id": 53,
+        "name": "Merch",
+        "slug": "merch"
+      }
+    ],
+    "tags": [],
+    "attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "meta_data": [],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/411"
+        }
+      ]
+    }
+  },
+  {
+    "id": 412,
+    "name": "Season Sponsor — Gold",
+    "slug": "season-sponsor-gold",
+    "permalink": "https://www.mygamefilmnow.com/product/season-sponsor-gold/",
+    "date_created": "2025-06-01T09:00:00",
+    "date_created_gmt": "2025-06-01T13:00:00",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "description": "<p>Logo on every stream all season.</p>",
+    "short_description": "",
+    "sku": "SPONSOR-GOLD",
+    "price": "1,299.00",
+    "regular_price": "1,299.00",
+    "sale_price": "",
+    "virtual": false,
+    "downloadable": false,
+    "categories": [
+      {
+        "id": 53,
+        "name": "Merch",
+        "slug": "merch"
+      }
+    ],
+    "tags": [],
+    "attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "meta_data": [],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/412"
+        }
+      ]
+    }
+  },
+  {
+    "id": 414,
+    "name": "Chain O’ Lakes Chargers — Recording 10/4/25",
+    "slug": "chargers-recording-10-4-25",
+    "permalink": "https://www.mygamefilmnow.com/product/chargers-recording-10-4-25/",
+    "date_created": "2025-10-06T09:00:00",
+    "date_created_gmt": "2025-10-06T13:00:00",
+    "type": "simple",
+    "status": "publish",
+    "featured": false,
+    "description": "<p></p>",
+    "short_description": "",
+    "sku": "REC-20251004-CHG",
+    "price": "14.99",
+    "regular_price": "14.99",
+    "sale_price": "",
+    "virtual": false,
+    "downloadable": false,
+    "categories": [
+      {
+        "id": 51,
+        "name": "Recordings",
+        "slug": "recordings"
+      }
+    ],
+    "tags": [],
+    "attributes": [],
+    "variations": [],
+    "grouped_products": [],
+    "meta_data": [],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wc/v3/products/414"
+        }
+      ]
+    }
+  }
+]

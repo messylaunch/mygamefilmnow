@@ -1,0 +1,337 @@
+[
+  {
+    "id": 210,
+    "date": "2026-04-11T18:00:00",
+    "date_gmt": "2026-04-11T21:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_game&p=210"
+    },
+    "modified": "2026-04-11T18:00:00",
+    "modified_gmt": "2026-04-11T21:00:00",
+    "slug": "eagles-vs-bloodhounds-4-11-26",
+    "status": "publish",
+    "type": "gfn_game",
+    "link": "https://www.mygamefilmnow.com/game/eagles-vs-bloodhounds-4-11-26/",
+    "title": {
+      "rendered": "Lakeland Eagles 12U vs Auburndale Bloodhounds"
+    },
+    "content": {
+      "rendered": "<p>Season opener.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "game_date": "2026-04-11 18:00:00",
+      "home_team": "101",
+      "away_team": "110",
+      "stream_start": "2026-04-11 17:30:00",
+      "stream_end": "2026-04-11 20:30:00",
+      "stream_price": "9.99",
+      "recording_price": "14.99"
+    },
+    "gfn_league": [
+      20
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_game/210"
+        }
+      ]
+    }
+  },
+  {
+    "id": 211,
+    "date": "2026-04-18T00:00:00",
+    "date_gmt": "2026-04-18T04:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_game&p=211"
+    },
+    "modified": "2026-04-18T00:00:00",
+    "modified_gmt": "2026-04-18T04:00:00",
+    "slug": "storm-10u-vs-tbd",
+    "status": "publish",
+    "type": "gfn_game",
+    "link": "https://www.mygamefilmnow.com/game/storm-10u-vs-tbd/",
+    "title": {
+      "rendered": "Winter Haven Storm 10U vs TBD"
+    },
+    "content": {
+      "rendered": "<p>Opponent to be confirmed.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 7,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "home_team": "107",
+      "away_team_text": "TBD"
+    },
+    "gfn_league": [
+      20
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_game/211"
+        }
+      ]
+    }
+  },
+  {
+    "id": 212,
+    "date": "2026-04-25T18:30:00",
+    "date_gmt": "2026-04-25T22:30:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_game&p=212"
+    },
+    "modified": "2026-04-25T18:30:00",
+    "modified_gmt": "2026-04-25T22:30:00",
+    "slug": "jackets-vs-thunder",
+    "status": "publish",
+    "type": "gfn_game",
+    "link": "https://www.mygamefilmnow.com/game/jackets-vs-thunder/",
+    "title": {
+      "rendered": "Bartow Yellow Jackets 8th Grade vs Lake Region Thunder"
+    },
+    "content": {
+      "rendered": "",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "home_team": "109",
+      "away_team_text": "Lake Region Thunder",
+      "game_youtube": "https://www.youtube.com/live/abcDEF12345"
+    },
+    "gfn_league": [
+      20
+    ],
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_game/212"
+        }
+      ]
+    }
+  },
+  {
+    "id": 213,
+    "date": "2026-05-01T19:00:00",
+    "date_gmt": "2026-05-01T23:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_game&p=213"
+    },
+    "modified": "2026-05-01T19:00:00",
+    "modified_gmt": "2026-05-01T23:00:00",
+    "slug": "raiders-at-dreadnaughts",
+    "status": "publish",
+    "type": "gfn_game",
+    "link": "https://www.mygamefilmnow.com/game/raiders-at-dreadnaughts/",
+    "title": {
+      "rendered": "Plant City Raiders JV @ Lakeland Dreadnaughts"
+    },
+    "content": {
+      "rendered": "<p>Unlisted link for the coaching staff only: https://www.youtube.com/watch?v=UNLISTEDvid1 &#8212; do not share.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 2,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "jet_game_datetime": "2026-05-01 19:00",
+      "jet_home_team_id": "105",
+      "jet_away_team_id": "112",
+      "video_url": "http://old.gamefilmnow.com/video/deadlink.mp4"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_game/213"
+        }
+      ]
+    }
+  },
+  {
+    "id": 214,
+    "date": "2026-06-27T09:00:00",
+    "date_gmt": "2026-06-27T13:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_game&p=214"
+    },
+    "modified": "2026-06-27T09:00:00",
+    "modified_gmt": "2026-06-27T13:00:00",
+    "slug": "whc-2026-r1-eagles-storm",
+    "status": "publish",
+    "type": "gfn_game",
+    "link": "https://www.mygamefilmnow.com/game/whc-2026-r1-eagles-storm/",
+    "title": {
+      "rendered": "Lakeland Eagles 12U vs Winter Haven Storm 12U &#8212; Winter Haven Classic Round 1"
+    },
+    "content": {
+      "rendered": "",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "tournament_id": "301",
+      "round_label": "Round 1 · Sat Jun 27",
+      "home_team": "101",
+      "away_team": "108",
+      "venue": "Chain O’ Lakes Park — Field 3"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_game/214"
+        }
+      ]
+    }
+  },
+  {
+    "id": 215,
+    "date": "2026-06-27T13:00:00",
+    "date_gmt": "2026-06-27T17:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_game&p=215"
+    },
+    "modified": "2026-06-27T13:00:00",
+    "modified_gmt": "2026-06-27T17:00:00",
+    "slug": "whc-2026-r2-chargers-bloodhounds",
+    "status": "publish",
+    "type": "gfn_game",
+    "link": "https://www.mygamefilmnow.com/game/whc-2026-r2-chargers-bloodhounds/",
+    "title": {
+      "rendered": "Chain O&#8217; Lakes Chargers vs Auburndale Bloodhounds &#8212; Winter Haven Classic Round 2"
+    },
+    "content": {
+      "rendered": "",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "tournament_id": "301",
+      "round_label": "Round 2 · Sat Jun 27",
+      "home_team": "111",
+      "away_team": "110"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_game/215"
+        }
+      ]
+    }
+  },
+  {
+    "id": 217,
+    "date": "2026-05-09T18:00:00",
+    "date_gmt": "2026-05-09T22:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_game&p=217"
+    },
+    "modified": "2026-05-09T18:00:00",
+    "modified_gmt": "2026-05-09T22:00:00",
+    "slug": "hornets-vs-panthers",
+    "status": "publish",
+    "type": "gfn_game",
+    "link": "https://www.mygamefilmnow.com/game/hornets-vs-panthers/",
+    "title": {
+      "rendered": "Haines City Hornets Senior League vs Mulberry Panthers"
+    },
+    "content": {
+      "rendered": "<p>Neither team has a league recorded anywhere.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "home_team": "113",
+      "away_team": "114"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_game/217"
+        }
+      ]
+    }
+  },
+  {
+    "id": 218,
+    "date": "2026-05-16T18:00:00",
+    "date_gmt": "2026-05-16T22:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_game&p=218"
+    },
+    "modified": "2026-05-16T18:00:00",
+    "modified_gmt": "2026-05-16T22:00:00",
+    "slug": "eagles-storm-cancelled",
+    "status": "draft",
+    "type": "gfn_game",
+    "link": "https://www.mygamefilmnow.com/game/eagles-storm-cancelled/",
+    "title": {
+      "rendered": "Eagles vs Storm &#8212; CANCELLED (lightning)"
+    },
+    "content": {
+      "rendered": "<p>Called in the 2nd. Refunds issued.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "home_team": "101",
+      "away_team": "108",
+      "game_status": "cancelled"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_game/218"
+        }
+      ]
+    }
+  }
+]

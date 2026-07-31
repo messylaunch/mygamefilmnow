@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schedule Intake — GameFilmNow</title>
+
+<!-- Same design system as app.mygamefilmnow.com. Not a copy — the actual files. -->
+<link rel="stylesheet" href="../../sites/app/assets/base.css">
+<link rel="stylesheet" href="../../sites/app/assets/app.css">
+<link rel="stylesheet" href="assets/intake.css">
+
+<!--
+  The matching logic is imported LIVE from migration/src/resolve/**. The only
+  thing those modules need that a browser lacks is node:crypto (a synchronous
+  SHA-1 for UUIDv5), so it is mapped to a 90-line shim. Nothing is forked.
+  This import map must be parsed before any module script runs.
+-->
+<script type="importmap">
+{ "imports": { "node:crypto": "./assets/node-crypto.js" } }
+</script>
+</head>
+<body>
+
+<div class="demo-banner">🚧 TEMPLATE — runs entirely in your browser, creates nothing yet. Phase 1 wires the “Create” button to the API and to <code>schedule@mygamefilmnow.com</code>.</div>
+
+<header class="site-header app-nav"><div class="container nav">
+  <a class="logo" href="../../sites/app/index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
+  <nav class="nav-links">
+    <a href="../../sites/app/admin.html">Admin</a>
+    <a href="../../sites/app/coach.html">Coach Tools</a>
+    <a href="index.html" class="active">Schedule Intake</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="container">
+
+  <h1 class="page-title" style="font-size:1.6rem">Schedule Intake</h1>
+  <p class="page-sub">Paste the schedule however it arrived. We read it, match every team against GFN,
+    ask about anything we are not sure of, and build the games <em>and</em> the products in one pass.</p>
+
+  <div class="steps" role="tablist">
+    <button class="step" id="tab-paste"  aria-current="true" onclick="INTAKE.go('paste')"><span class="n">1</span>Paste</button>
+    <button class="step" id="tab-map"    disabled onclick="INTAKE.go('map')"><span class="n">2</span>Columns</button>
+    <button class="step" id="tab-review" disabled onclick="INTAKE.go('review')"><span class="n">3</span>Review</button>
+    <button class="step" id="tab-rules"  disabled onclick="INTAKE.go('rules')"><span class="n">4</span>Pricing</button>
+    <button class="step" id="tab-create" disabled onclick="INTAKE.go('create')"><span class="n">5</span>Create</button>
+  </div>
+
+  <!-- ============ 1 · PASTE ============ -->
+  <section id="pane-paste">
+    <div class="dz-hint">
+      <span style="font-size:1.4rem;line-height:1">📋</span>
+      <div><b>Paste anything.</b> A CSV, cells copied out of Excel or Google Sheets, the body of the
+        email a coach sent, text copied out of a PDF, a markdown table, or plain lines like
+        <code>Sat 9/13 10:00am Eagles vs Storm @ Bryant Field 2</code>. You can also drop a file on the box.</div>
+    </div>
+    <div class="dropzone" id="drop">
+      <textarea id="paste" spellcheck="false" placeholder="Paste the schedule here…"></textarea>
+    </div>
+    <div class="sample-row">
+      <span>Try a real-world sample:</span>
+      <button class="chip" onclick="INTAKE.sample('01-clean-season.csv')">Clean CSV</button>
+      <button class="chip" onclick="INTAKE.sample('02-coach-email.txt')">Coach’s email</button>
+      <button class="chip" onclick="INTAKE.sample('03-pdf-copy-drift.txt')">PDF copy-paste</button>
+      <button class="chip" onclick="INTAKE.sample('04-tournament-pool-play.txt')">Tournament pool play</button>
+      <button class="chip" onclick="INTAKE.sample('05-same-city-collision.csv')">HS + Little League, one town</button>
+      <button class="chip" onclick="INTAKE.sample('06-excel-paste.tsv')">Excel paste, crosses New Year</button>
+    </div>
+    <div class="toolbar" style="margin-top:1.1rem">
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" onclick="INTAKE.clear()">Clear</button>
+      <button class="btn btn-primary" onclick="INTAKE.read()">Read the schedule →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2 · COLUMNS ============ -->
+  <section id="pane-map" hidden>
+    <div id="mapSummary"></div>
+    <div class="grid-wrap">
+      <table class="grid map-table" style="min-width:640px">
+        <thead><tr><th style="width:70px">Column</th><th style="width:180px">This is…</th><th>What it holds</th></tr></thead>
+        <tbody id="mapBody"></tbody>
+      </table>
+    </div>
+    <div class="toolbar" style="margin-top:1rem">
+      <div class="field" style="margin:0">
+        <label style="font-size:.72rem">Season start year (for dates with no year)</label>
+        <input type="number" id="seasonYear" style="max-width:130px" min="2000" max="2100">
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" onclick="INTAKE.go('paste')">← Back</button>
+      <button class="btn btn-primary" onclick="INTAKE.applyMapping()">Match the teams →</button>
+    </div>
+  </section>
+
+  <!-- ============ 3 · REVIEW ============ -->
+  <section id="pane-review" hidden>
+    <div class="tally" id="tally"></div>
+    <div id="eventBox"></div>
+    <div id="bulkBox"></div>
+
+    <div class="toolbar">
+      <input type="search" id="gridFilter" placeholder="Filter rows…" oninput="INTAKE.renderGrid()">
+      <select id="gridScope" onchange="INTAKE.renderGrid()">
+        <option value="all">All rows</option>
+        <option value="bad">Only rows needing a decision</option>
+        <option value="warn">Only rows to check</option>
+        <option value="flagged">Only rows with a warning</option>
+      </select>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" onclick="INTAKE.go('map')">← Columns</button>
+      <button class="btn btn-primary" onclick="INTAKE.go('rules')">Pricing rules →</button>
+    </div>
+
+    <div class="grid-wrap">
+      <table class="grid" id="reviewGrid" style="min-width:1320px">
+        <thead><tr>
+          <th style="width:44px">Line</th><th style="width:104px">Date</th><th style="width:86px">Time</th>
+          <th style="min-width:250px">Home squad</th><th style="min-width:250px">Away squad</th>
+          <th style="width:150px">Venue</th><th style="width:100px">Round</th>
+          <th style="width:200px">Flags</th><th style="width:70px"></th>
+        </tr></thead>
+        <tbody id="reviewBody"></tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">← scroll for more columns →</p>
+    <p style="font-size:.82rem;color:var(--muted);margin-top:.7rem">
+      💡 <b>Green</b> = matched with no doubt. <b>Yellow</b> = matched, but confirm it. <b>Red</b> = we refuse
+      to guess — two real teams fit, or the team is not on GFN yet. Type in any cell to search, or use the
+      bulk fixes above to answer once for every row that says the same thing.</p>
+  </section>
+
+  <!-- ============ 4 · PRICING ============ -->
+  <section id="pane-rules" hidden>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <h4>Per-game products</h4>
+        <label class="switch"><input type="checkbox" id="r-stream" checked> Live stream</label>
+        <div class="field"><label>Stream price</label><input id="r-stream-p" value="9.99" inputmode="decimal"></div>
+        <label class="switch"><input type="checkbox" id="r-rec" checked> Recording</label>
+        <div class="field"><label>Recording price</label><input id="r-rec-p" value="7.99" inputmode="decimal"></div>
+      </div>
+
+      <div class="rule-card">
+        <h4>Bundle</h4>
+        <label class="switch"><input type="checkbox" id="r-bundle" checked> Stream + Recording bundle</label>
+        <div class="field"><label>Pricing</label>
+          <select id="r-bundle-mode"><option value="discount">Discount off both</option><option value="fixed">Fixed price</option></select></div>
+        <div class="field" id="wrap-bundle-pct"><label>Discount %</label><input id="r-bundle-pct" type="number" value="25" min="0" max="90"></div>
+        <div class="field" id="wrap-bundle-p" hidden><label>Bundle price</label><input id="r-bundle-p" value="14.99" inputmode="decimal"></div>
+      </div>
+
+      <div class="rule-card">
+        <h4>Stream window</h4>
+        <div class="field"><label>Opens (min before start)</label><input id="r-lead" type="number" value="10" min="0" max="240"></div>
+        <div class="field"><label>Closes (min after start)</label><input id="r-trail" type="number" value="150" min="15" max="600"></div>
+        <div class="hint" style="font-size:.75rem;color:var(--muted)">The stream product removes itself at close; the game page then sells the recording instead.</div>
+      </div>
+
+      <div class="rule-card">
+        <h4>Passes</h4>
+        <label class="switch"><input type="checkbox" id="r-teampass" checked> Team Pass (season)</label>
+        <div class="field"><label>Team Pass price</label><input id="r-teampass-p" value="49.99" inputmode="decimal"></div>
+        <label class="switch"><input type="checkbox" id="r-tournpass" checked> Tournament Pass (per squad)</label>
+        <div class="field"><label>Tournament Pass price</label><input id="r-tournpass-p" value="19.99" inputmode="decimal"></div>
+      </div>
+
+      <div class="rule-card">
+        <h4>Crew sheet</h4>
+        <div class="field"><label>Call time (min before start)</label><input id="r-call" type="number" value="45" min="0" max="240"></div>
+        <div class="field"><label>Cameras per game</label><input id="r-cams" type="number" value="2" min="1" max="6"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:1.2rem">
+      <div class="panel-head"><h3>Per-division price overrides</h3><small style="color:var(--muted)">Blank = use the prices above</small></div>
+      <div class="panel-body">
+        <div class="ovr-row ovr-head"><div>Division</div><div>Stream</div><div>Recording</div><div>Bundle</div><div></div></div>
+        <div id="ovrBody"></div>
+      </div>
+    </div>
+
+    <div class="toolbar" style="margin-top:1.2rem">
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" onclick="INTAKE.go('review')">← Review</button>
+      <button class="btn btn-primary" onclick="INTAKE.go('create')">See exactly what gets created →</button>
+    </div>
+  </section>
+
+  <!-- ============ 5 · CREATE ============ -->
+  <section id="pane-create" hidden>
+    <div class="layout" style="margin-top:0">
+      <div>
+        <div class="preview" id="planPreview"></div>
+        <div id="planBlocked"></div>
+        <h3 style="margin:1.4rem 0 .6rem;font-size:.95rem;text-transform:uppercase;letter-spacing:.05em">Every product, in full</h3>
+        <div class="grid-wrap">
+          <table class="grid" id="prodGrid" style="min-width:760px">
+            <thead><tr><th>Product</th><th style="width:120px">Kind</th><th style="width:80px">Price</th><th style="width:90px">On sale</th><th style="width:170px">Until</th></tr></thead>
+            <tbody id="prodBody"></tbody>
+          </table>
+        </div>
+        <p class="scroll-hint">← scroll for more columns →</p>
+      </div>
+      <aside>
+        <div class="panel"><div class="panel-head"><h3>Export</h3></div><div class="panel-body">
+          <p style="font-size:.83rem;color:var(--muted);margin-bottom:.4rem">Nothing is written anywhere yet. Download the files, or hand the JSON to the API in Phase 1.</p>
+          <div class="dl-row" id="dlRow"></div>
+          <button class="btn btn-primary btn-block" style="margin-top:1rem" onclick="INTAKE.downloadAll()">⬇ Download everything</button>
+        </div></div>
+        <div class="panel" style="margin-top:1rem"><div class="panel-head"><h3>Canonical JSON</h3></div>
+          <div class="panel-body flush" style="padding:.6rem"><pre class="json" id="jsonPreview"></pre></div></div>
+      </aside>
+    </div>
+    <div class="toolbar" style="margin-top:1.2rem">
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" onclick="INTAKE.go('rules')">← Pricing</button>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<!-- ============ quick-create a team ============ -->
+<div class="modal-back" id="newTeamModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head">
+      <div><h3>New team</h3><small>It becomes matchable everywhere the moment you save it</small></div>
+      <button class="modal-x" onclick="INTAKE.closeNewTeam()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="img-choice" style="margin-bottom:1rem">
+        <div class="shield-preview" id="ntShield"></div>
+        <div style="flex:1;min-width:170px">
+          <div class="hint" style="margin:0;color:var(--muted);font-size:.8rem">✨ The shield is generated from the initials and the two colours — the same generator the store uses. Upload a real logo later.</div>
+        </div>
+      </div>
+      <div class="field"><label>Team name</label><input id="nt-name" placeholder="e.g. Kathleen Red Devils"></div>
+      <div class="field-row">
+        <div class="field"><label>City</label><input id="nt-city" placeholder="Kathleen"></div>
+        <div class="field"><label>State</label><input id="nt-state" value="FL" maxlength="2"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>League / organization</label><input id="nt-league" placeholder="Mid-Florida Youth League"></div>
+        <div class="field"><label>Program type</label>
+          <select id="nt-program">
+            <option value="">Not specified</option>
+            <option>Little League</option>
+            <option>High School</option>
+            <option>Middle School</option>
+            <option>Travel</option>
+          </select>
+          <div class="hint">This is what keeps a high-school team and a little-league team in the same town apart.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Division / age group</label><input id="nt-div" placeholder="12U"></div>
+        <div class="field"><label>Home venue</label><input id="nt-venue" placeholder="Kathleen High Field"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Primary colour</label><input id="nt-c1" type="color" value="#ffd200"></div>
+        <div class="field"><label>Secondary colour</label><input id="nt-c2" type="color" value="#0a0a0c"></div>
+      </div>
+      <div id="nt-dupe"></div>
+      <button class="btn btn-primary btn-block" onclick="INTAKE.saveNewTeam()">Create team &amp; use it</button>
+    </div>
+  </div>
+</div>
+
+<!-- GFX.shieldGroup + GFN.combo, straight from the store. Classic script: runs before the modules. -->
+<script src="../../sites/app/assets/app.js"></script>
+<script>
+  /* app.js declares GFX and GFN with `const`, which lands in the global LEXICAL
+     scope — reachable as a bare identifier but not as window.GFX. Modules read
+     it off window, so bridge it here rather than editing sites/. */
+  window.GFX = GFX; window.GFN = GFN;
+</script>
+<script type="module" src="assets/intake.js"></script>
+</body>
+</html>

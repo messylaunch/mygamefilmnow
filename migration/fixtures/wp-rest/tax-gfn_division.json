@@ -1,0 +1,5 @@
+[
+  { "id": 30, "count": 3, "description": "", "link": "https://www.mygamefilmnow.com/division/12u/", "name": "12U", "slug": "12u", "taxonomy": "gfn_division", "parent": 0, "meta": [] },
+  { "id": 31, "count": 2, "description": "", "link": "https://www.mygamefilmnow.com/division/10u/", "name": "10-U", "slug": "10u", "taxonomy": "gfn_division", "parent": 0, "meta": [] },
+  { "id": 32, "count": 1, "description": "", "link": "https://www.mygamefilmnow.com/division/varsity/", "name": "Varsity", "slug": "varsity", "taxonomy": "gfn_division", "parent": 0, "meta": [] }
+]

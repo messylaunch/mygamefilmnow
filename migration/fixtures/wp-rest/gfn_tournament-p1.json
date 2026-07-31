@@ -1,0 +1,44 @@
+[
+  {
+    "id": 301,
+    "date": "2026-02-02T10:00:00",
+    "date_gmt": "2026-02-02T15:00:00",
+    "guid": {
+      "rendered": "https://www.mygamefilmnow.com/?post_type=gfn_tournament&p=301"
+    },
+    "modified": "2026-02-02T10:00:00",
+    "modified_gmt": "2026-02-02T15:00:00",
+    "slug": "winter-haven-classic-2026",
+    "status": "publish",
+    "type": "gfn_tournament",
+    "link": "https://www.mygamefilmnow.com/tournament/winter-haven-classic-2026/",
+    "title": {
+      "rendered": "Winter Haven Classic 2026"
+    },
+    "content": {
+      "rendered": "<p>Three days at Chain O&#8217; Lakes Park, Winter Haven. Jun 27&#8211;29, 2026.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "template": "",
+    "meta": {
+      "tournament_dates": "Jun 27–29, 2026",
+      "tournament_venue": "Chain O’ Lakes Park, Winter Haven FL",
+      "bracket_photo": "https://www.mygamefilmnow.com/wp-content/uploads/2026/06/whc-bracket.jpg",
+      "rounds": "Round 1 · Sat Jun 27|Round 2 · Sat Jun 27|Semifinal · Sun Jun 28|Final · Mon Jun 29",
+      "tournament_pass_price": "39.00"
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://www.mygamefilmnow.com/wp-json/wp/v2/gfn_tournament/301"
+        }
+      ]
+    }
+  }
+]

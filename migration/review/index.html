@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>GFN Migration — Review Console</title>
+<link rel="stylesheet" href="assets/review.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ffd200'/><text x='16' y='23' font-family='Arial Black,Arial' font-size='19' text-anchor='middle' fill='%230a0a0c'>G</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">G</span>
+      <span>GameFilm<small>Now</small></span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span class="what">Review</span>
+    </div>
+    <button class="bundle-chip" id="bundleChip" data-act="load" title="Load a different review-bundle.json">no bundle</button>
+    <span class="grow"></span>
+    <div class="searchbox">
+      <span class="icon" aria-hidden="true">⌕</span>
+      <label class="sr" for="search">Search decisions</label>
+      <input id="search" type="search" placeholder="Search  /" autocomplete="off">
+    </div>
+    <button class="btn btn-ghost btn-sm" data-act="undo" id="undoBtn" disabled>Undo<span class="kbd">U</span></button>
+    <button class="btn btn-ghost btn-sm" data-act="help">Help<span class="kbd">?</span></button>
+    <button class="btn btn-primary btn-sm" data-act="export">Export decisions.json<span class="kbd">E</span></button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="Review sections"></nav>
+
+<main id="screen" tabindex="-1"></main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<div class="modal-back" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">…</h3>
+      <button class="modal-x" data-act="close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<input type="file" id="filepick" accept=".json,.jsonl,application/json" multiple hidden>
+
+<script src="assets/sample-bundle.js"></script>
+<script src="assets/review.js"></script>
+</body>
+</html>

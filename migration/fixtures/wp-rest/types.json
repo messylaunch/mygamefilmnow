@@ -1,0 +1,10 @@
+{
+  "post": { "slug": "post", "name": "Posts", "rest_base": "posts", "taxonomies": ["category", "post_tag", "gfn_league"], "hierarchical": false },
+  "page": { "slug": "page", "name": "Pages", "rest_base": "pages", "taxonomies": [], "hierarchical": true },
+  "attachment": { "slug": "attachment", "name": "Media", "rest_base": "media", "taxonomies": [], "hierarchical": false },
+  "gfn_team": { "slug": "gfn_team", "name": "Teams", "rest_base": "gfn_team", "taxonomies": ["gfn_league", "gfn_division"], "hierarchical": false },
+  "gfn_game": { "slug": "gfn_game", "name": "Games", "rest_base": "gfn_game", "taxonomies": ["gfn_league"], "hierarchical": false },
+  "gfn_tournament": { "slug": "gfn_tournament", "name": "Tournaments", "rest_base": "gfn_tournament", "taxonomies": [], "hierarchical": false },
+  "product": { "slug": "product", "name": "Products", "rest_base": "product", "taxonomies": ["product_cat", "product_tag"], "hierarchical": false },
+  "shop_order": { "slug": "shop_order", "name": "Orders", "rest_base": null, "taxonomies": [], "hierarchical": false }
+}

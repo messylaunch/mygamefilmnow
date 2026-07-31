@@ -1,0 +1,149 @@
+{
+  "_": "Acceptance criteria for the schedule parser+matcher. Numbers here are what a HUMAN says is correct for each sample file. test.mjs prints the diff. If you change the parser and a number moves, decide which one is wrong before you edit this file.",
+  "samples": {
+    "01-clean-season.csv": {
+      "format": "csv",
+      "gameRows": 10,
+      "playable": 10,
+      "withDate": 10,
+      "withTime": 10,
+      "eventKind": "season",
+      "games": 10,
+      "readyRows": 9,
+      "spot": [
+        {
+          "row": 0,
+          "date": "2026-09-12",
+          "time": "10:00 AM",
+          "venue": "Bryant Stadium Field 2",
+          "homeMatch": "Lakeland Eagles 12U",
+          "awayMatch": "Winter Haven Storm 12U",
+          "homeState": "confident"
+        },
+        {
+          "row": 8,
+          "away": "Kathleen Red Devils 12U",
+          "awayMatch": null,
+          "awayState": "new"
+        }
+      ],
+      "eventName": "Fall 2026 Season"
+    },
+    "02-coach-email.txt": {
+      "gameRows": 9,
+      "playable": 8,
+      "withDate": 9,
+      "withTime": 8,
+      "eventKind": "season",
+      "spot": [
+        {
+          "row": 0,
+          "date": "2026-09-12",
+          "time": "10:00 AM",
+          "venue": "Bryant Stadium Field 2"
+        },
+        {
+          "row": 3,
+          "status": "bye"
+        }
+      ],
+      "seasonStartYear": 2026
+    },
+    "03-pdf-copy-drift.txt": {
+      "format": "fixed",
+      "gameRows": 9,
+      "playable": 9,
+      "withDate": 9,
+      "withTime": 9,
+      "eventKind": "season",
+      "seasonStartYear": 2026,
+      "spot": [
+        {
+          "row": 3,
+          "home": "Bartow Yellow Jackets 8th Grade",
+          "away": "Mulberry Panthers Minors",
+          "venue": ""
+        },
+        {
+          "row": 6,
+          "date": "2026-10-17",
+          "time": "2:00 PM",
+          "venue": "Bryant Stadium Field 1"
+        }
+      ],
+      "eventName": "2026 Fall Schedule"
+    },
+    "04-tournament-pool-play.txt": {
+      "gameRows": 10,
+      "playable": 10,
+      "eventKind": "tournament",
+      "seasonStartYear": 2026,
+      "spot": [
+        {
+          "row": 0,
+          "date": "2026-06-27",
+          "time": "9:00 AM",
+          "round": "Round 1",
+          "venue": "Field 1"
+        },
+        {
+          "row": 9,
+          "status": "tbd",
+          "home": "TBD",
+          "away": "TBD"
+        }
+      ],
+      "eventName": "Winter Haven Classic 2026"
+    },
+    "05-same-city-collision.csv": {
+      "format": "csv",
+      "gameRows": 8,
+      "playable": 8,
+      "withDate": 8,
+      "withTime": 8,
+      "spot": [
+        {
+          "row": 0,
+          "homeMatch": "Lakeland Dreadnaughts Varsity",
+          "homeState": "confident"
+        },
+        {
+          "row": 2,
+          "home": "Dreadnaughts",
+          "homeState": "decide",
+          "homeMatch": null
+        },
+        {
+          "row": 5,
+          "home": "Hornets",
+          "homeState": "decide",
+          "homeMatch": null
+        }
+      ]
+    },
+    "06-excel-paste.tsv": {
+      "format": "tsv",
+      "gameRows": 8,
+      "playable": 8,
+      "withDate": 8,
+      "withTime": 8,
+      "seasonStartYear": 2026,
+      "spot": [
+        {
+          "row": 0,
+          "date": "2026-11-07"
+        },
+        {
+          "row": 6,
+          "date": "2027-01-09"
+        },
+        {
+          "row": 7,
+          "date": "2027-01-23",
+          "status": "scheduled"
+        }
+      ],
+      "eventName": "Winter Ball 2026-27 - Master Schedule"
+    }
+  }
+}

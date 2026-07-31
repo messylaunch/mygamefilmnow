@@ -1,0 +1,5 @@
+{
+  "code": "woocommerce_rest_too_many_requests",
+  "message": "Too many requests. Please retry after 2 seconds.",
+  "data": { "status": 429 }
+}
