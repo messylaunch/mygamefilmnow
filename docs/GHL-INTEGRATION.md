@@ -8,6 +8,7 @@ Every contact in GHL carries identifier tags:
 
 - **Player tag** — e.g. `player-1000` (Zach Riddle)
 - **Team tag** — e.g. `team-500` (Eagles 12U)
+- **Tournament tag** — e.g. `tournament-whc2026` (Winter Haven Classic) — applied by the Follow Tournament button; drives the round-by-round pushes over a weekend
 - Type tags — `fan`, `parent`, `coach`, `lead`, plus the "I am a…" value from the start. form (`coach` / `league` / `parent` / `camera-school`)
 
 When John Smith signs up because of his nephew, he gets `player-1000` + `team-500`. From then on, every automation keyed to those tags reaches him automatically.
@@ -15,7 +16,7 @@ When John Smith signs up because of his nephew, he gets `player-1000` + `team-50
 **Where tags get applied (platform → GHL):**
 | Event on the platform | Tags applied |
 |---|---|
-| Fan follows a player/team | that player/team tag |
+| Fan follows a player/team/tournament | that player/team/tournament tag |
 | Fan buys any product for a game | the home squad's team tag |
 | Parent completes Player Pass consent | `parent` + player tag + team tag |
 | A player's Top-20 contact is added | `top20` + player tag + team tag |
@@ -44,6 +45,12 @@ Trigger: purchase webhook.
 Trigger: contact has team/player tag matching a game in the next 7 days. Sends Tue + game-day −2h.
 > **Tue text:** "🏈 {{custom.team_name}} plays {{custom.opponent}} this {{custom.game_day}} at {{custom.game_time}}! Can't be there? Watch live: {{custom.game_link}} — because you follow {{custom.reason_name}}."
 > **Game-day text:** "📺 Kickoff in 2 hours! {{custom.team_name}} vs {{custom.opponent}}. Your stream: {{custom.game_link}}"
+
+### B2. Tournament Round Posted (the Follow Tournament payoff)
+Trigger: a new game row is saved against a tournament event. Audience: `tournament-{id}` followers (plus `team-{id}` followers of either squad in the game).
+> **Text:** "🏆 Round's set — {{custom.team_name}} vs {{custom.opponent}} {{custom.game_day}} at {{custom.game_time}}, {{custom.venue}}. Watch: {{custom.game_link}}"
+
+This is the one that makes a tournament weekend work: brackets get decided on the field, so followers get told instead of refreshing. Coaches/organizers with the comms add-on get the same message pushed to their whole family list automatically (**Auto-Send**), which is what turns a tournament from a one-day spike into a fundraising weekend.
 
 ### C. Recording-Ready
 Trigger: platform marks recording published.

@@ -43,7 +43,7 @@ document.getElementById('page').innerHTML = `
       <div class="team-meta">${t.city} · Record ${t.record} · ${games.length} games on film</div>
     </div>
     <div class="team-actions">
-      <button class="btn btn-primary" id="followBtn" onclick="this.textContent=this.textContent.includes('Following')?'⭐ Follow Team':'✓ Following';">⭐ Follow Team</button>
+      ${GFN.followBtn('team_'+id,'Follow Team')}
       ${teamPassOwned
         ? `<span class="owned-chip" style="align-self:center">✓ TEAM PASS ACTIVE</span>`
         : `<button class="btn" style="background:var(--gold);color:var(--navy)" onclick="GFN.openCheckout('${t.name} ${t.squad} Team Pass','Every ${t.name} game this season',${t.teamPass},'pass_${id}',()=>location.reload())">Team Pass · $${t.teamPass}</button>`}

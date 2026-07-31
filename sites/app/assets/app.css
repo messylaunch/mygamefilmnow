@@ -49,6 +49,18 @@ a.game-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-
 .team-meta{color:var(--muted);font-size:.92rem;margin-top:.2rem}
 .team-actions{margin-left:auto;display:flex;gap:.6rem;flex-wrap:wrap}
 @media(max-width:720px){.team-actions{margin-left:0}}
+.btn.is-following{border-color:var(--yellow);color:var(--yellow)}
+
+/* follow confirmation + update list (tournaments, teams, players) */
+.follow-note{display:flex;gap:.9rem;align-items:flex-start;margin-top:1rem;padding:1rem 1.2rem;border:1px solid var(--yellow);border-left-width:4px;border-radius:12px;background:rgba(255,210,0,.06)}
+.follow-note[hidden]{display:none}
+.follow-note .fn-icon{font-size:1.3rem;line-height:1}
+.follow-note b{color:var(--yellow)}
+.follow-note p{margin:.25rem 0 0;font-size:.9rem;color:var(--muted)}
+.upd{padding:.75rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.upd:last-child{border-bottom:0}
+.upd b{display:block;font-size:.9rem}
+.upd small{display:block;color:var(--muted);font-size:.83rem;margin-top:.15rem;line-height:1.45}
 
 .layout{display:grid;grid-template-columns:1fr 320px;gap:1.6rem;margin-top:1.6rem}
 .layout>*{min-width:0}

@@ -1,5 +1,7 @@
 # GameFilmNow — Master Game Plan
 
+> **This is the build plan.** For the business plan — what we sell, how it's packaged and priced, how teams get onboarded, every role's walkthrough, and the marketing engine — see **[`MASTER-PLAN.md`](MASTER-PLAN.md)** (PDF/Word/HTML in [`deliverables/`](deliverables/)).
+
 **Owner:** Michael Quinn · **Domain:** mygamefilmnow.com (SiteGround, WordPress on www)
 **Rule #1: Nothing we build here touches the current live site.** Everything lives on new subdomains and only goes live when you say so.
 
@@ -119,7 +121,9 @@ Runs in parallel from Phase 1. Full plan in `docs/MARKETING-PLAN.md`; your hando
 ## 6. What's in this repo
 
 ```
-GAMEPLAN.md                      ← you are here
+MASTER-PLAN.md                   ← the business plan (offer, onboarding, roles, marketing)
+deliverables/                    ← PDF / Word / HTML exports of the master plan
+GAMEPLAN.md                      ← you are here (the build plan)
 sites/start/                     ← start.mygamefilmnow.com template
 sites/app/                       ← app.mygamefilmnow.com template
 sites/team/                      ← team.mygamefilmnow.com template

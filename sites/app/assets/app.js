@@ -114,6 +114,33 @@ const GFN = {
   buy(key){ const o=JSON.parse(localStorage.getItem("gfn_owned")||"[]"); if(!o.includes(key)){o.push(key);localStorage.setItem("gfn_owned",JSON.stringify(o));} },
   ownedList(){ return JSON.parse(localStorage.getItem("gfn_owned")||"[]"); },
 
+  /* ---- follows: teams, players, AND tournaments ----
+     A follow is a notification subscription, not a purchase. Tournaments
+     matter most: rounds get added over the weekend as the paper bracket
+     fills in, so a follower is told the moment a new game is posted
+     instead of refreshing the page all Saturday. Keys:
+       team-{id} · player-{id} · tourney-{id}
+     Phase 3 mirrors these keys as GHL tags (docs/GHL-INTEGRATION.md). */
+  followList(){ return JSON.parse(localStorage.getItem("gfn_follows")||"[]"); },
+  isFollowing(key){ return this.followList().includes(key); },
+  toggleFollow(key){
+    const f=this.followList(), i=f.indexOf(key);
+    if(i>=0) f.splice(i,1); else f.push(key);
+    localStorage.setItem("gfn_follows",JSON.stringify(f));
+    return i<0;                      // true = now following
+  },
+  followBtn(key,label,cls){
+    const on=this.isFollowing(key);
+    return `<button class="btn ${on?'btn-ghost is-following':(cls||'btn-primary')}" data-follow="${key}"
+      onclick="GFN.onFollowClick(this,'${key}','${label}')">${on?'✓ Following':'⭐ '+label}</button>`;
+  },
+  onFollowClick(el,key,label){
+    const on=this.toggleFollow(key);
+    el.textContent = on?'✓ Following':'⭐ '+label;
+    el.className = 'btn '+(on?'btn-ghost is-following':'btn-primary');
+    document.querySelectorAll('[data-follow-note="'+key+'"]').forEach(n=>n.hidden=!on);
+  },
+
   statusTag(g){
     const map={ live:['st-live','● LIVE'], upcoming:['st-up','Upcoming'], processing:['st-proc','Editing — recording in ~72h'], recording:['st-rec','Recording available'] };
     const m=map[g.status]; return `<span class="status-tag ${m[0]}">${m[1]}</span>`;
