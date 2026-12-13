@@ -85,3 +85,15 @@ Players get tied to a jersey number and team, and fans/family "follow" that play
 - Practical path: keep the marketing site (start.) on SiteGround if the owner wants it there, put the app and
   film room on an app host, and point the subdomains at each.
 - Costs and what to charge the owner: to work out together before the pitch.
+
+### Video: Bunny.net (decided Dec 13)
+
+- **Recordings and play-by-play clips** go in Bunny Stream: upload → it encodes → embed its player on the game page.
+  The demo already has the slot for it (`app/game.html`, "Demo player — Phase 1 embeds the real video here").
+- **Paid videos must be locked.** Turn on Bunny's *token authentication* so a watch link only works when our
+  server signs it for someone who bought the game (or has a pass). Without it, anyone with the link can watch.
+  Also set allowed domains so the player only loads on our sites.
+- **Live streams:** check what Bunny currently offers for live before relying on it; the fallback is a
+  separate live service that hands the finished recording to Bunny afterwards.
+- **Cost:** pay-as-you-go, based on storage and how much video is watched; check bunny.net pricing.
+  Budget for it growing with viewers.
