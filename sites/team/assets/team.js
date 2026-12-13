@@ -75,19 +75,16 @@ const FR = {
     { n:17, label:"1st & 10 — Play action", likes:5, comments:0, coachQ:false, taggedMe:false }
   ],
 
-  /* per-game play sets so film-room.html?g=<id> opens the RIGHT film */
+  /* per-game plays come from the play library (assets/plays.js) */
   playsFor(gid){
-    if(!gid || gid==='g2') return this.plays;
-    const g=this.games.find(x=>x.id===gid);
-    if(!g || g.status!=='ready') return this.plays;
-    const labels=['Inside run','Toss sweep','Play action','Screen right','Kick return +18','QB keeper','Counter left','Jet sweep TD 🏈','Goal line stand','44 Lead'];
-    const seed=gid.charCodeAt(1)+gid.length;
-    return Array.from({length:6},(_,i)=>({
-      n:i+seed+6,
-      label:`${i%2?'2nd':'1st'} & ${(i*3+seed)%9+1} — ${labels[(i+seed)%labels.length]}`,
-      likes:(i*seed*7)%23+1, comments:(i+seed)%6, coachQ:i===2, taggedMe:(i+seed)%3===0
-    }));
+    if(!window.GFNPlays) return this.plays;
+    const list=GFNPlays.forGame(gid||'g2'); if(!list.length) return this.plays;
+    const me=this.me.slug||'zach-riddle', st=GFNPlays.st(me);
+    return list.map(p=>Object.assign({}, p, { taggedMe:GFNPlays.isTagged(p,me,st) }));
   },
+
+  parentName(){ const n=this.me.parent; return n ? n.split(' ')[0] : 'Mom'; },
+  parentLabel(){ return this.me.parent ? this.me.parent+' (parent)' : 'Maria Riddle (mom)'; },
 
   state(k,d){ try{ return JSON.parse(localStorage.getItem('fr_'+k)) ?? d; }catch(e){ return d; } },
   save(k,v){ localStorage.setItem('fr_'+k, JSON.stringify(v)); },
@@ -119,20 +116,20 @@ const FR = {
       <div class="modal-body">
         <div class="summary-line"><span>${title}</span><span>$${price.toFixed(2)}</span></div>
         <div class="summary-line total"><span>Total</span><span>$${price.toFixed(2)}</span></div>
-        <p style="font-size:.9rem;color:var(--muted);margin:1rem 0">You're signed in as a player, so this goes to your parent first — <b style="color:var(--ink)">Maria Riddle (mom)</b> gets a text + email to approve it. The moment she says yes, it unlocks right here.</p>
-        <button class="btn btn-primary btn-block btn-lg" id="frAsk">Send request to Mom 📲</button>
+        <p style="font-size:.9rem;color:var(--muted);margin:1rem 0">You're signed in as a player, so this goes to your parent first — <b style="color:var(--ink)">${FR.parentLabel()}</b> gets a text + email to approve it. The moment she says yes, it unlocks right here.</p>
+        <button class="btn btn-primary btn-block btn-lg" id="frAsk">Send request to ${FR.parentName()} 📲</button>
+        <button class="btn btn-ghost btn-block" id="frSkip" style="margin-top:.5rem;border-style:dashed">🚧 Demo: skip the text — approve &amp; unlock now</button>
         <p class="stripe-note">🛡️ Kids never enter card details on GameFilmNow. Parents approve and pay from their own account.</p>
       </div></div>`;
     back.classList.add('open');
+    const done=()=>{ FR.save(key,true); back.classList.remove('open'); if(onDone) onDone(); };
+    back.querySelector('#frSkip').onclick=done;
     back.querySelector('#frAsk').onclick=()=>{
       back.querySelector('.modal-body').innerHTML=`<div style="text-align:center;padding:1rem 0">
         <div class="success-check">📲</div><h3>Request sent!</h3>
-        <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">Mom just got the approval link. You'll get a notification the second she approves.</p>
+        <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">${FR.parentName()} just got the approval link. You'll get a notification the second they approve.</p>
         <button class="btn btn-primary btn-block" id="frApprove">Demo: simulate parent approving ✓</button></div>`;
-      back.querySelector('#frApprove').onclick=()=>{
-        FR.save(key,true);
-        back.classList.remove('open'); if(onDone) onDone();
-      };
+      back.querySelector('#frApprove').onclick=done;
     };
   }
 };

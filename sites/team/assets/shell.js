@@ -20,6 +20,7 @@ const FRShell = {
     film:'<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M7 4.5v15M17 4.5v15M2.5 9.5H7M2.5 14.5H7M17 9.5h4.5M17 14.5h4.5"/><path d="M10.5 9.8l4 2.2-4 2.2z"/></svg>',
     reel:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="7" r="1.4"/><circle cx="12" cy="17" r="1.4"/><circle cx="7" cy="12" r="1.4"/><circle cx="17" cy="12" r="1.4"/><path d="M20 20l2.5 2.5"/></svg>',
     profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.5-3.8 4.2-5.5 7.5-5.5s6 1.7 7.5 5.5"/></svg>',
+    plays:'<svg viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7"/><path d="M17 14.5l4 2.5-4 2.5z"/><path d="M19 4.5c-1.2-1.3-3.2-.6-3.2 1.1 0 1.6 3.2 3.4 3.2 3.4s3.2-1.8 3.2-3.4c0-1.7-2-2.4-3.2-1.1z" transform="translate(-1 0) scale(.95)"/></svg>',
     coach:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><path d="M7 13.5l3-3 2.5 2 4-4.5"/><circle cx="16.5" cy="8" r="0.5"/></svg>'
   },
 
@@ -64,7 +65,8 @@ const FRShell = {
     const t=this.team();
     const unread=this.notifs.filter(n=>n.unread).length;
     const me=FR.me;
-    const tabs=[['home','Home','index.html'],['film','Film','film-room.html'],['reel','Reel','highlights.html'],['profile','Profile','profile.html?p='+(me.slug||'zach-riddle')],['coach','Coach','coach.html']];
+    const tabs=[['home','Home','index.html'],['film','Film','film-room.html'],['plays','My Plays','plays.html'],['reel','Reel','highlights.html'],['profile','Profile','profile.html?p='+(me.slug||'zach-riddle')]];
+    if(A.coach || active==='coach') tabs.push(['coach','Coach','coach.html']);
     const el=document.createElement('div');
     el.innerHTML=`
     <div class="demo-banner">🚧 DEMO · Film Room → team.mygamefilmnow.com · signed in as ${GFNAcct.user()?GFN_esc(GFNAcct.user().name)+' ('+GFNAcct.roleLabel(GFNAcct.user())+')':'demo'}${me.parent?' · viewing '+GFN_esc(me.name):''} · <a href="https://app.mygamefilmnow.com/account.html">switch</a></div>

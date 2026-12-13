@@ -7,57 +7,112 @@
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/team.css">
 <link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/plays.css">
 <meta name="theme-color" content="#060a10">
+<style>
+.cat{margin-bottom:1rem}
+.cat h4{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .45rem;display:flex;gap:.5rem;align-items:center}
+.grp-chips{display:flex;gap:.4rem;flex-wrap:wrap}
+.grp{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem;cursor:pointer;color:var(--ink);font:700 .84rem var(--font)}
+.grp small{color:var(--muted);font-weight:600;margin-left:.35rem}
+.grp.on{border-color:var(--acc);background:rgba(94,225,255,.08)}
+.mem-chips{display:flex;gap:.35rem;flex-wrap:wrap}
+.mem-chips label{display:flex;align-items:center;gap:.35rem;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:.28rem .65rem .28rem .3rem;font-size:.78rem;cursor:pointer;color:var(--muted)}
+.mem-chips input{display:none}
+.mem-chips label:has(input:checked){border-color:var(--acc);color:var(--ink);background:rgba(94,225,255,.08)}
+.mem-chips .p-ava{flex:none}
+.pick-plays{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.45rem;max-height:260px;overflow:auto;padding:.1rem}
+.pick-plays label{position:relative;cursor:pointer;border-radius:8px;overflow:hidden;border:2px solid transparent;aspect-ratio:16/9;background:#000 center/cover;display:block}
+.pick-plays label span{position:absolute;left:5px;bottom:3px;right:5px;color:#fff;font-size:.66rem;font-weight:800;text-shadow:0 1px 4px #000;line-height:1.15}
+.pick-plays input{position:absolute;opacity:0}
+.pick-plays label:has(input:checked){border-color:var(--gold)}
+.pick-plays label:has(input:checked)::after{content:"✓";position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#0b1220;font-size:.7rem;font-weight:800;display:grid;place-items:center}
+.seg{display:flex;gap:.3rem;flex-wrap:wrap}
+.seg label{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--muted)}
+.seg input{display:none}
+.seg label:has(input:checked){border-color:var(--acc);color:var(--ink)}
+.hw-track{border-top:1px solid var(--line);padding:.9rem 1.2rem}
+.hw-track:first-child{border-top:0}
+.hw-track .bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin:.45rem 0 .55rem}
+.hw-track .bar i{display:block;height:100%;background:#2ee06f}
+.hw-track .who{display:flex;gap:.35rem;flex-wrap:wrap}
+.hw-track .who span{font-size:.72rem;padding:.2rem .5rem;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.hw-track .who span.ok{background:rgba(46,224,111,.12);color:#2ee06f}
+.hw-track .who span.wrong{background:rgba(251,191,36,.12);color:var(--gold)}
+.qrow{display:flex;gap:.8rem;padding:.85rem 1.2rem;border-top:1px solid var(--line)}
+.qrow:first-child{border-top:0}
+.qrow .th{width:96px;flex:none;aspect-ratio:16/9;border-radius:7px;background:#000 center/cover;cursor:pointer}
+.qrow p{margin:.2rem 0;font-size:.86rem;color:var(--ink)}
+.qrow small{color:var(--muted);font-size:.74rem}
+.qrow form{display:flex;gap:.4rem;margin-top:.4rem}
+.qrow input{flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-size:.84rem;padding:.4rem .55rem}
+.demo-view{background:rgba(94,225,255,.07);border:1px dashed rgba(94,225,255,.45);border-radius:12px;padding:.7rem 1rem;font-size:.84rem;color:var(--muted);margin-bottom:1rem}
+.demo-view b{color:var(--ink)}
+</style>
 </head>
 <body>
 <main class="fr-page">
   <div class="container">
+    <div class="demo-view" id="demoView" hidden>🚧 <b>Demo: you're looking at the coach side.</b> Players never see the Booth — this is where Coach Mike assigns the homework and answers the questions you send. <a href="index.html">Back to my film room →</a></div>
     <p class="eyeline">The booth</p>
     <h1 class="page-title" style="font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.5rem,4.5vw,2rem)">Coach Mike — Eagles 12U</h1>
-    <p class="page-sub">Run film like the pros: post questions, pin notes, track who's doing their homework. The <a href="playbook.html">Team Playbook</a> shows you exactly how — and how to make the season pay.</p>
+    <p class="page-sub">Assign film homework, answer questions, organize your groups. The <a href="playbook.html">Team Playbook</a> shows you exactly how — and how to make the season pay.</p>
 
-    <a href="playbook.html" style="display:flex;align-items:center;gap:1rem;background:var(--surface);border:1px solid rgba(94,225,255,.35);border-left:3px solid var(--acc);border-radius:14px;padding:1rem 1.2rem;margin:0 0 1.2rem;text-decoration:none">
-      <span style="font-size:1.6rem">📖</span>
-      <span style="flex:1;min-width:0"><b style="display:block;color:var(--ink);font-size:.98rem">The Team Playbook — use it, then make it pay</b>
-      <small style="color:var(--muted);font-size:.82rem">Searchable workbook: setup tutorials, the 30-minute film session, the Top-20 fundraising engine, sponsor scripts, season money map &amp; real use cases.</small></span>
-      <span style="color:var(--acc);font-weight:800;white-space:nowrap">Open →</span>
-    </a>
-
-    <div class="stat-cards">
-      <div class="stat-card"><small>Players with passes</small><b>18/22</b><span class="delta">4 to invite</span></div>
-      <div class="stat-card"><small>Film homework done</small><b>13/18</b><span class="delta" style="color:var(--gold)">5 haven't answered Play 14</span></div>
-      <div class="stat-card"><small>Plays watched this week</small><b>1,204</b><span class="delta">▲ team is locked in</span></div>
-      <div class="stat-card"><small>Open questions</small><b>2</b></div>
-    </div>
+    <div class="stat-cards" id="statCards"></div>
 
     <div class="layout">
       <div>
+        <!-- QUESTIONS FROM PLAYERS -->
         <div class="panel">
-          <div class="panel-head"><h3>❓ Post a film question</h3></div>
+          <div class="panel-head"><h3>🙋 Questions &amp; help requests</h3><span style="font-size:.76rem;color:var(--muted)">from players' 📚 Study button</span></div>
+          <div class="panel-body flush" id="inbox"></div>
+        </div>
+
+        <!-- ASSIGN HOMEWORK -->
+        <div class="panel" style="margin-top:1.4rem">
+          <div class="panel-head"><h3>📝 Assign film homework</h3></div>
           <div class="panel-body">
-            <div class="field"><label>Attach to</label><select><option>vs Rams — Play 14 (44 Lead)</option><option>vs Rams — Play 15 (44 Sweep TD)</option><option>Whole game — general note</option></select></div>
-            <div class="field"><label>Question / note</label><textarea rows="2" placeholder="e.g. What hole should we hit on this look? Everyone answers before Tuesday."></textarea></div>
-            <div class="field"><label>Who</label><select><option>Whole team</option><option>@RunningBacks</option><option>@OLine</option><option>@Defense</option><option>One player…</option></select></div>
-            <button class="btn btn-primary" onclick="alert('Demo: posts to the film room pinned, notifies the group, and tracks who answered.')">📌 Post Question</button>
+            <form id="hwForm" novalidate>
+              <div class="field"><label>1 · Game</label><select id="hwGame"></select></div>
+              <div class="field"><label>2 · Pick the plays <small style="color:var(--muted);font-weight:600" id="hwPickN"></small></label><div class="pick-plays" id="hwPlays"></div></div>
+              <div class="field"><label>3 · Question or note</label><textarea rows="2" id="hwQ" maxlength="240" placeholder="e.g. What hole should we hit on this look?"></textarea></div>
+              <div class="field"><label>How they answer</label>
+                <div class="seg"><label><input type="radio" name="hwType" value="choice" checked>Multiple choice</label><label><input type="radio" name="hwType" value="text">Written answer</label><label><input type="radio" name="hwType" value="watch">Just watch it</label></div></div>
+              <div class="field" id="hwChoiceF"><label>Choices <small style="color:var(--muted);font-weight:600">(comma separated · first one = correct answer)</small></label><input id="hwOpts" placeholder="2 hole, 4 hole, Bounce it outside"></div>
+              <div class="field-row">
+                <div class="field"><label>4 · Who gets it</label><select id="hwWho"></select></div>
+                <div class="field"><label>Due</label><input type="date" id="hwDue" value="2026-07-07"></div>
+              </div>
+              <button class="btn btn-primary">📌 Assign homework</button>
+              <p style="font-size:.76rem;color:var(--muted);margin-top:.6rem">Players see it on their Home screen and on the play itself. Parents get a reminder text if it's late — kids are never texted directly.</p>
+            </form>
           </div>
         </div>
 
+        <!-- HOMEWORK TRACKER -->
         <div class="panel" style="margin-top:1.4rem">
-          <div class="panel-head"><h3>✅ Homework tracker — Play 14: "what hole?"</h3></div>
-          <div class="panel-body flush">
-            <div class="game-row"><div class="notif-icon">✅</div><div class="gr-info"><b>Zach Riddle #17</b><small>"Two hole — backer overran it" · 3h ago</small></div><span class="tag tag-new">ANSWERED</span></div>
-            <div class="game-row"><div class="notif-icon">✅</div><div class="gr-info"><b>DeShawn Willis #23</b><small>"2 hole, crack the safety" · 5h ago</small></div><span class="tag tag-new">ANSWERED</span></div>
-            <div class="game-row"><div class="notif-icon">⏳</div><div class="gr-info"><b>Marcus Lee #55</b><small>hasn't opened the film yet</small></div><span class="tag tag-dim">REMIND</span></div>
-            <div class="game-row"><div class="notif-icon">⏳</div><div class="gr-info"><b>Tommy Vega #54</b><small>watched, no answer yet</small></div><span class="tag tag-dim">REMIND</span></div>
-          </div>
-          <div class="panel-body" style="border-top:1px solid var(--line)">
-            <button class="btn btn-ghost btn-block" style="white-space:normal" onclick="alert('Demo: nudges go to the PARENTS of players who haven\\'t done film homework. Kids never get texted directly.')">🔔 Remind stragglers (via parents)</button>
-          </div>
+          <div class="panel-head"><h3>✅ Homework tracker</h3></div>
+          <div id="tracker"></div>
         </div>
       </div>
 
       <aside>
+        <!-- GROUPS -->
         <div class="panel">
+          <div class="panel-head"><h3>👥 Groups</h3><button class="gp-btn" id="newGrp">＋ New</button></div>
+          <div class="panel-body">
+            <div id="groups"></div>
+            <form id="grpForm" hidden style="border-top:1px solid var(--line);padding-top:1rem;margin-top:.4rem" novalidate>
+              <div class="field"><label>Group name</label><input id="gName" maxlength="30" placeholder="e.g. Linebackers, Starters, Film Club"></div>
+              <div class="field"><label>Category</label><select id="gCat"></select><input id="gCatNew" maxlength="24" placeholder="New category name" hidden style="margin-top:.4rem"></div>
+              <div class="field"><label>Players</label><div class="mem-chips" id="gMem"></div></div>
+              <div style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="btn btn-primary" style="flex:1">Save group</button><button type="button" class="btn btn-ghost" id="gDel" hidden>Delete</button><button type="button" class="btn btn-ghost" id="gCancel">Cancel</button></div>
+            </form>
+            <p style="font-size:.74rem;color:var(--muted);margin-top:.8rem">Sort groups into categories however you coach — position groups, units, special teams, or your own (Starters, Captains, Film Club…). Use them for homework, questions and notes.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:1.2rem">
           <div class="panel-head"><h3>🗓️ Add to team calendar</h3></div>
           <div class="panel-body">
             <div class="field"><label>Event</label><select><option>Film session</option><option>Practice</option><option>Team Zoom call</option><option>Podcast / media day</option></select></div>
@@ -65,20 +120,20 @@
               <div class="field"><label>Date</label><input type="date" value="2026-07-07"></div>
               <div class="field"><label>Time</label><input type="time" value="18:30"></div>
             </div>
-            <button class="btn btn-navy btn-block" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--line)" onclick="alert('Demo: event lands on every player\\'s calendar; parents get the reminder text/email (GHL).')">Add Event</button>
+            <button class="btn btn-block" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--line)" onclick="GFNPlays.toast('🗓️ Added — it lands on every player\'s calendar; parents get the reminder text/email.')">Add Event</button>
           </div>
         </div>
         <div class="panel" style="margin-top:1.2rem">
           <div class="panel-head"><h3>🎓 Player Pass status</h3></div>
           <div class="panel-body flush">
-            <div class="game-row"><div class="gr-info"><b>18 active passes</b><small>$75 each · set by GFN admin</small></div><span class="tag tag-new">ACTIVE</span></div>
-            <div class="game-row"><div class="gr-info"><b>4 players missing</b><small>Marcus L, Tommy V, Eli C, Jamal P</small></div><span class="tag tag-gold">INVITE</span></div>
+            <div class="game-row"><div class="gr-info"><b>18 active passes</b><small>season $75 · tournament $25</small></div><span class="tag tag-new">ACTIVE</span></div>
+            <div class="game-row"><div class="gr-info"><b>4 players missing</b><small>Marcus L, Mason H, Eli C, Jamal P</small></div><span class="tag tag-gold">INVITE</span></div>
           </div>
           <div class="panel-body" style="border-top:1px solid var(--line)">
-            <button class="btn btn-primary btn-block" onclick="alert('Demo: sends Player Pass invite + parent consent form to the parents\\' contacts you entered. Once paid & signed, the player and parent accounts activate automatically.')">Send invites to parents</button>
+            <button class="btn btn-primary btn-block" onclick="GFNPlays.toast('📨 Invites sent to parents: Player Pass + consent form. Once paid &amp; signed, the player\'s Film Room opens automatically.',4200)">Send invites to parents</button>
           </div>
         </div>
-        <p class="consent-note">🛡️ Every player invite goes through the parent: consent form first, then accounts for both parent and player. No consent, no film room.</p>
+        <p class="consent-note">🛡️ Every player invite goes through the parent: consent form first, then the Film Room opens. No consent, no film room.</p>
       </aside>
     </div>
   </div>
@@ -87,7 +142,117 @@
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
-<script>FRShell.mount('coach');</script>
+<script src="assets/plays.js"></script>
+<script>
+if(FRShell.mount('coach')!==false){
+const P=GFNPlays, E=P.esc, A=GFNAcct.access();
+if(!A.coach) document.getElementById('demoView').hidden=false;
+const roster=GFNPlayers.team('eagles12u');
+const pl=s=>GFNPlayers.get(s)||{name:s,num:'',pos:''};
+
+/* ---------- stats ---------- */
+function statCards(){
+  const H=P.homework(); let done=0,total=0; H.forEach(h=>P.groupMembers(h.group).forEach(m=>{ total++; if(P.hwAnswer(h,m)) done++; }));
+  const q=inboxItems().filter(x=>!P.coachReply(x.slug,x.id)).length;
+  document.getElementById('statCards').innerHTML=`
+    <div class="stat-card"><small>Players with passes</small><b>18/22</b><span class="delta">4 to invite</span></div>
+    <div class="stat-card"><small>Homework turned in</small><b>${done}/${total}</b><span class="delta" style="color:var(--gold)">${total-done} still out</span></div>
+    <div class="stat-card"><small>Plays watched this week</small><b>1,204</b><span class="delta">▲ team is locked in</span></div>
+    <div class="stat-card"><small>Questions waiting</small><b>${q}</b>${q?'<span class="delta" style="color:var(--gold)">answer below</span>':''}</div>`;
+}
+
+/* ---------- inbox: players' study questions ---------- */
+function inboxItems(){
+  const items=[];
+  roster.forEach(p=>{ const s=P.st(p.slug); Object.entries(s.study).forEach(([id,v])=>{ if(/help|question/.test(v.s)&&P.get(id)) items.push({ slug:p.slug, id, s:v.s, note:v.note, at:v.at||0 }); }); });
+  const seed=[ { slug:'deshawn-willis', id:'g2-19', s:'question', note:'Was I supposed to sit down vs zone here or keep running?' },
+               { slug:'tommy-vega', id:'g2-18', s:'help', note:'I keep getting washed by the pulling guard' } ];
+  seed.forEach(x=>{ if(!items.find(i=>i.slug===x.slug&&i.id===x.id)) items.push(x); });
+  return items.sort((a,b)=>(b.at||0)-(a.at||0));
+}
+function inbox(){
+  const items=inboxItems();
+  document.getElementById('inbox').innerHTML=items.length?items.map((x,i)=>{ const p=P.get(x.id), who=pl(x.slug), rep=P.coachReply(x.slug,x.id);
+    return `<div class="qrow"><div class="th" data-w="${x.id}" style="background-image:url(${P.clip(p).poster})" title="Watch"></div>
+      <div style="flex:1;min-width:0"><small>${P.STUDY[x.s].icon} ${P.STUDY[x.s].label} · <b style="color:var(--ink)">${E(who.name)}</b> #${who.num} · Play ${p.n} ${E(p.label)}</small>
+        <p>“${E(x.note||'(no note)')}”</p>
+        ${rep?`<small style="color:#2ee06f">✓ You replied: “${E(rep)}”</small>`:`<form data-i="${i}"><input maxlength="200" placeholder="Reply to ${E(who.name.split(' ')[0])}…"><button class="gp-btn pri">Reply</button></form>`}</div></div>`; }).join('')
+    : '<p style="padding:1rem 1.2rem;color:var(--muted)">No open questions. 🙌</p>';
+  document.querySelectorAll('#inbox [data-w]').forEach(t=>t.onclick=()=>P.watch(t.dataset.w));
+  document.querySelectorAll('#inbox form').forEach(f=>f.onsubmit=e=>{ e.preventDefault(); const v=f.querySelector('input').value.trim(); if(!v) return P.toast('Type a reply first'); const x=items[+f.dataset.i]; P.setCoachReply(x.slug,x.id,v); P.toast(`💬 Sent — ${E(pl(x.slug).name.split(' ')[0])} sees it on the play; their parent gets a copy.`); inbox(); statCards(); });
+}
+
+/* ---------- groups with categories ---------- */
+let editId=null;
+function cats(){ const G=P.groups(); const base=['Position groups','Units','Special teams','Custom']; G.forEach(g=>{ if(!base.includes(g.cat)) base.push(g.cat); }); return base; }
+function groups(){
+  const G=P.groups();
+  document.getElementById('groups').innerHTML=cats().map(c=>{ const gs=G.filter(g=>g.cat===c); if(!gs.length) return '';
+    return `<div class="cat"><h4>${E(c)}</h4><div class="grp-chips">${gs.map(g=>`<button class="grp ${g.id===editId?'on':''}" data-g="${g.id}" title="${E(g.members.map(m=>pl(m).name).join(', '))}">${E(g.name)}<small>${g.members.length}</small></button>`).join('')}</div></div>`; }).join('');
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openGrp(b.dataset.g));
+  hwWho();
+}
+function openGrp(id){
+  editId=id; const G=P.groups(), g=G.find(x=>x.id===id)||{name:'',cat:'Position groups',members:[]};
+  const f=document.getElementById('grpForm'); f.hidden=false;
+  document.getElementById('gName').value=g.name;
+  document.getElementById('gCat').innerHTML=cats().map(c=>`<option ${c===g.cat?'selected':''}>${E(c)}</option>`).join('')+'<option value="__new">＋ New category…</option>';
+  document.getElementById('gCatNew').hidden=true;
+  document.getElementById('gMem').innerHTML=roster.map(p=>`<label><input type="checkbox" value="${p.slug}" ${g.members.includes(p.slug)?'checked':''}>${GFNPlayers.avatar(p,22)}#${p.num} ${E(p.name.split(' ')[0])}</label>`).join('');
+  document.getElementById('gDel').hidden=!id; groups(); document.getElementById('gName').focus();
+}
+document.getElementById('newGrp').onclick=()=>openGrp(null);
+document.getElementById('gCat').onchange=e=>{ document.getElementById('gCatNew').hidden=e.target.value!=='__new'; if(e.target.value==='__new') document.getElementById('gCatNew').focus(); };
+document.getElementById('gCancel').onclick=()=>{ document.getElementById('grpForm').hidden=true; editId=null; groups(); };
+document.getElementById('gDel').onclick=()=>{ P.saveGroups(P.groups().filter(g=>g.id!==editId)); document.getElementById('grpForm').hidden=true; editId=null; groups(); P.toast('Group deleted'); };
+document.getElementById('grpForm').onsubmit=e=>{
+  e.preventDefault(); const name=document.getElementById('gName').value.trim();
+  let cat=document.getElementById('gCat').value; if(cat==='__new') cat=document.getElementById('gCatNew').value.trim();
+  const members=[...document.querySelectorAll('#gMem input:checked')].map(i=>i.value);
+  if(!name) return P.toast('Name the group'); if(!cat) return P.toast('Name the new category'); if(!members.length) return P.toast('Pick at least one player');
+  const G=P.groups(); if(editId){ Object.assign(G.find(g=>g.id===editId),{name,cat,members}); } else G.push({ id:'g'+Date.now().toString(36), name, cat, members });
+  P.saveGroups(G); document.getElementById('grpForm').hidden=true; editId=null; groups(); P.toast(`👥 “${E(name)}” saved under ${E(cat)}`);
+};
+
+/* ---------- assign homework ---------- */
+const hwGames=['g2','g3','g7'].map(P.game);
+document.getElementById('hwGame').innerHTML=hwGames.map(g=>`<option value="${g.id}">${E(g.label)} · ${g.date}</option>`).join('');
+function hwPlays(){ const gid=document.getElementById('hwGame').value;
+  document.getElementById('hwPlays').innerHTML=P.forGame(gid).map(p=>`<label style="background-image:url(${P.clip(p).poster})"><input type="checkbox" value="${p.id}"><span>${p.n} · ${E(p.label)}</span></label>`).join('');
+  document.getElementById('hwPickN').textContent=''; }
+document.getElementById('hwGame').onchange=hwPlays;
+document.getElementById('hwPlays').onchange=()=>{ const n=document.querySelectorAll('#hwPlays input:checked').length; document.getElementById('hwPickN').textContent=n?`· ${n} picked`:''; };
+function hwWho(){ const G=P.groups(), sel=document.getElementById('hwWho'), cur=sel.value;
+  sel.innerHTML='<option value="team">Whole team</option>'+cats().map(c=>{ const gs=G.filter(g=>g.cat===c); return gs.length?`<optgroup label="${E(c)}">${gs.map(g=>`<option value="${g.id}">${E(g.name)} (${g.members.length})</option>`).join('')}</optgroup>`:''; }).join('')
+    +`<optgroup label="One player">${roster.map(p=>`<option value="p:${p.slug}">#${p.num} ${E(p.name)}</option>`).join('')}</optgroup>`;
+  if(cur) sel.value=cur; }
+document.querySelectorAll('[name=hwType]').forEach(r=>r.onchange=()=>{ document.getElementById('hwChoiceF').hidden=document.querySelector('[name=hwType]:checked').value!=='choice'; });
+document.getElementById('hwForm').onsubmit=e=>{
+  e.preventDefault();
+  const plays=[...document.querySelectorAll('#hwPlays input:checked')].map(i=>i.value), q=document.getElementById('hwQ').value.trim(), type=document.querySelector('[name=hwType]:checked').value;
+  const opts=document.getElementById('hwOpts').value.split(',').map(x=>x.trim()).filter(Boolean);
+  if(!plays.length) return P.toast('Pick at least one play 🎞️'); if(!q) return P.toast('Write the question or note ✍️'); if(type==='choice'&&opts.length<2) return P.toast('Give at least 2 choices, separated by commas');
+  const due=new Date(document.getElementById('hwDue').value+'T12:00:00'); const who=document.getElementById('hwWho').value;
+  const H=P.homework(); H.unshift({ id:'hw'+Date.now().toString(36), plays, q, type, options:type==='choice'?opts.slice().sort((a,b)=>a.localeCompare(b)):null, answer:type==='choice'?opts[0]:null,
+    group:who, due:isNaN(due)?'soon':due.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}), by:'Coach Mike', posted:'just now', answers:{} });
+  P.saveHomework(H); document.getElementById('hwQ').value=''; document.getElementById('hwOpts').value=''; hwPlays();
+  P.toast(`📌 Assigned to ${E(P.groupName(who))} — ${P.groupMembers(who).length} players notified (parents copied).`,4200); tracker(); statCards();
+};
+
+/* ---------- tracker ---------- */
+function tracker(){
+  const H=P.homework();
+  document.getElementById('tracker').innerHTML=H.map(h=>{ const mem=P.groupMembers(h.group); const ans=mem.map(m=>({m,a:P.hwAnswer(h,m)})); const n=ans.filter(x=>x.a).length;
+    return `<div class="hw-track"><div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap"><b style="color:var(--ink);font-size:.92rem">“${E(h.q)}”</b><small style="color:var(--muted)">${E(P.groupName(h.group))} · due ${E(h.due)}</small></div>
+      <div class="bar"><i style="width:${mem.length?n/mem.length*100:0}%"></i></div>
+      <div class="who">${ans.map(({m,a})=>{ const ok=a&&h.type==='choice'&&h.answer?(a.a===h.answer?'ok':'wrong'):(a?'ok':''); return `<span class="${ok}" title="${a?E(a.a):'not yet'}">${a?(ok==='wrong'?'✗':'✓'):'⏳'} ${E(pl(m).name.split(' ')[0])}${a&&h.type!=='watch'?': '+E(String(a.a).slice(0,28)):''}</span>`; }).join('')}</div>
+      ${n<mem.length?`<button class="gp-btn" style="margin-top:.6rem" data-remind="${h.id}">🔔 Remind ${mem.length-n} (via parents)</button>`:''}</div>`; }).join('') || '<p style="padding:1rem 1.2rem;color:var(--muted)">No homework assigned yet.</p>';
+  document.querySelectorAll('[data-remind]').forEach(b=>b.onclick=()=>P.toast('🔔 Reminder sent to the PARENTS of players who haven’t finished. Kids never get texted directly.',4000));
+}
+
+hwPlays(); groups(); inbox(); tracker(); statCards();
+}
+</script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>
 </body>

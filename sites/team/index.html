@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/team.css">
 <link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/plays.css">
 <meta name="theme-color" content="#060a10">
 </head>
 <body>
@@ -20,19 +21,20 @@
     <p class="eyeline">Up next</p>
     <h2 id="unTitle">Answer Coach Mike on Play 14</h2>
     <p id="unSub">"What hole should we hit here?" — due before Tuesday's film session (6:30 PM).</p>
-    <div class="row">
-      <a class="btn btn-primary" href="film-room.html?g=g2">▶ Pick up at Play 14</a>
-      <a class="btn btn-ghost" href="film-room.html">Open the film</a>
+    <div class="row" id="unRow">
+      <a class="btn btn-primary" href="film-room.html?g=g2&p=g2-14">▶ Pick up at Play 14</a>
+      <a class="btn btn-ghost" href="plays.html#homework">All homework</a>
     </div>
   </section>
 
   <!-- slim stat strip -->
-  <div class="statline" style="margin-top:.9rem">
-    <span class="chip hot"><b>🔥 3</b> day study streak</span>
-    <span class="chip"><b>19</b> plays tagged</span>
-    <span class="chip"><b>412</b> reel views</span>
-    <span class="chip"><b>1</b> homework due</span>
-  </div>
+  <div class="statline" style="margin-top:.9rem" id="statline"></div>
+
+  <!-- homework + study -->
+  <div class="sec"><span class="eyeline">Film homework</span><a href="plays.html#homework">See all →</a></div>
+  <div class="panel"><div class="panel-body flush" id="hwList"></div></div>
+  <div class="sec"><span class="eyeline">My study queue</span><a href="plays.html#study">Open →</a></div>
+  <div class="panel"><div class="panel-body flush" id="studyList"></div></div>
 
   <!-- fresh film -->
   <div class="sec"><span class="eyeline">Fresh film</span><span style="font-size:.75rem;color:var(--muted)">every cut, 24h after the whistle</span></div>
@@ -56,6 +58,9 @@
     <div class="game-row"><div class="gr-date"><b>12</b><small>Jul</small></div><div class="gr-info"><b>Team Zoom — scheme install</b><small>5:00 PM · link goes to parents' email</small></div><span class="tag tag-dim">ZOOM</span></div>
   </div></div>
 
+  <a href="coach.html" id="coachDemo" style="display:flex;align-items:center;gap:.9rem;background:rgba(94,225,255,.06);border:1px dashed rgba(94,225,255,.45);border-radius:14px;padding:.85rem 1.1rem;margin-top:1.2rem;text-decoration:none">
+    <span style="font-size:1.3rem">🚧</span><span style="flex:1;min-width:0"><b style="display:block;color:var(--ink);font-size:.9rem">Demo: see the coach side</b><small style="color:var(--muted);font-size:.78rem">How Coach assigns homework, sorts groups and answers your questions. Players don't see this.</small></span><span style="color:var(--acc);font-weight:800">→</span></a>
+
   <!-- team playbook -->
   <a href="playbook.html" style="display:flex;align-items:center;gap:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.95rem 1.1rem;margin-top:1.2rem;text-decoration:none">
     <span style="font-size:1.4rem">📖</span>
@@ -69,20 +74,45 @@
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
+<script src="assets/plays.js"></script>
 <script>
-if(FRShell.mount('home')!==false) document.getElementById('firstName').textContent=FR.me.name.split(' ')[0];
+if(FRShell.mount('home')!==false){
+document.getElementById('firstName').textContent=FR.me.name.split(' ')[0];
 const team = FRShell.team();
+const GP=GFNPlays, E=GP.esc, slug=FR.me.slug||'zach-riddle';
+if(FR.me.coach) document.getElementById('coachDemo').remove();
+
+/* homework → Up Next */
+const H=GP.hwFor(slug), open=H.filter(h=>!GP.hwAnswer(h,slug));
+const st=GP.st(slug);
+document.getElementById('statline').innerHTML=`<span class="chip hot"><b>🔥 3</b> day study streak</span><span class="chip"><b>${GP.tagged(slug).length}</b> plays tagged</span><span class="chip"><b>${st.likes.length}</b> liked</span><span class="chip"><b>${open.length}</b> homework due</span>`;
+if(open[0] && team.id!=='allstars'){ const h=open[0], p=GP.get(h.plays[0]);
+  document.getElementById('unTitle').textContent=`Answer ${h.by} on Play ${p.n}`;
+  document.getElementById('unSub').textContent=`“${h.q}” — due ${h.due}.`;
+  document.getElementById('unRow').innerHTML=`<a class="btn btn-primary" href="film-room.html?g=${p.g}&p=${p.id}">▶ Go to Play ${p.n}</a><a class="btn btn-ghost" href="plays.html#homework">All homework (${open.length})</a>`;
+} else if(team.id!=='allstars'){
+  document.getElementById('unTitle').textContent='Homework done. ✅';
+  document.getElementById('unSub').textContent='Nothing due — go build your reel or catch up on fresh film.';
+  document.getElementById('unRow').innerHTML='<a class="btn btn-primary" href="highlights.html">🎬 Build my reel</a><a class="btn btn-ghost" href="plays.html">My Plays</a>';
+}
+document.getElementById('hwList').innerHTML=H.map(h=>{ const a=GP.hwAnswer(h,slug), p=GP.get(h.plays[0]);
+  return `<a class="game-row" href="${a?'plays.html#homework':'film-room.html?g='+p.g+'&p='+p.id}"><div class="notif-icon">${a?'✅':'📝'}</div><div class="gr-info"><b>${E(h.q)}</b><small>${E(h.by)} · ${E(GP.groupName(h.group))} · ${h.plays.length} play${h.plays.length>1?'s':''} · due ${E(h.due)}</small></div><span class="tag ${a?'tag-new':'tag-gold'}">${a?'DONE':'DUE'}</span></a>`; }).join('') || '<p style="padding:1rem 1.2rem;color:var(--muted)">No homework. 😎</p>';
+const SQ=Object.entries(st.study).map(([id,v])=>({p:GP.get(id),v})).filter(x=>x.p).slice(0,4);
+document.getElementById('studyList').innerHTML=SQ.map(({p,v})=>{ const rep=GP.coachReply(slug,p.id);
+  return `<a class="game-row" href="film-room.html?g=${p.g}&p=${p.id}"><div class="notif-icon">${GP.STUDY[v.s].icon}</div><div class="gr-info"><b>Play ${p.n} — ${E(p.label)}</b><small>${GP.STUDY[v.s].label}${v.note?' · “'+E(v.note)+'”':''}</small></div>${rep&&v.s!=='studying'?'<span class="tag tag-new">COACH REPLIED</span>':''}</a>`; }).join('') || '<p style="padding:1rem 1.2rem;color:var(--muted)">Tap 📚 on any play to add it here.</p>';
 
 /* per-team film list — players on multiple teams switch in the top bar */
 const gamesEl = document.getElementById('gamesEl');
 if (team.id === 'allstars') {
-  document.getElementById('unTitle').textContent = 'All-Stars film is in the edit room';
-  document.getElementById('unSub').textContent = 'Winter Classic Round 1 was uploaded last night — cuts land here within 24 hours.';
+  const acc=GP.seasonAccess(slug,'t26');
+  document.getElementById('unTitle').textContent = acc.open ? 'Showcase film is up' : 'Showcase film is on a different pass';
+  document.getElementById('unSub').textContent = acc.open ? 'Round 1 vs Ridge Raiders — 12 cuts ready.' : 'The Polk All-Stars are a tournament squad, so their film needs a Tournament Pass ($25). Your season pass covers the Eagles.';
+  document.getElementById('unRow').innerHTML = acc.open ? '<a class="btn btn-primary" href="film-room.html?g=a1">▶ Watch Round 1</a>' : '<a class="btn btn-primary" href="film-room.html?g=a1">See what’s included</a>';
   gamesEl.innerHTML = `
-    <div class="game-row" style="opacity:.6"><div class="gr-date"><b>18</b><small>Jul</small></div>
-      <div class="gr-info"><b>vs Ridge Raiders 12U · Final W 13–6</b><small>Winter Classic — Round 1 · cutting now</small></div>
-      <span class="tag tag-dim">READY IN ~24H</span></div>
-    <p style="padding:1rem 1.2rem;font-size:.82rem;color:var(--muted)">This squad is new — film piles up here as the tournament rolls.</p>`;
+    <a class="game-row" href="film-room.html?g=a1"><div class="gr-date"><b>18</b><small>Jul</small></div>
+      <div class="gr-info"><b>vs Ridge Raiders 12U · Final W 13–6</b><small>Polk County Showcase — Round 1 · 12 cuts</small></div>
+      <span class="tag ${acc.open?'tag-new':'tag-dim'}">${acc.open?'▶ STUDY':'🔒 PASS'}</span></a>
+    <p style="padding:1rem 1.2rem;font-size:.82rem;color:var(--muted)">Film piles up here as the tournament rolls.</p>`;
 } else {
   gamesEl.innerHTML = FR.games.map(g=>{
     const ready = g.status==='ready';
@@ -99,6 +129,7 @@ document.querySelectorAll('.potw .opt').forEach(o=>o.onclick=()=>{
   document.getElementById('potwFoot').textContent = 'Vote counted. Winner rolls in Friday\'s team huddle — you can change your pick until Thursday night.';
   document.getElementById('potwCount').textContent = '32 votes in';
 });
+}
 </script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>

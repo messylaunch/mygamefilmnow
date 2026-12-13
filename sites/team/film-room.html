@@ -7,75 +7,67 @@
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/team.css">
 <link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/plays.css">
 <meta name="theme-color" content="#060a10">
+<style>
+.fr-video{position:relative;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.fr-video video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.fr-video .ovl{position:absolute;left:12px;top:10px;display:flex;gap:.4rem;pointer-events:none}
+.fr-video .ovl span{background:rgba(0,0,0,.65);color:#fff;font-size:.7rem;font-weight:800;padding:.2rem .5rem;border-radius:6px;letter-spacing:.04em}
+.game-pick{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:0 0 .9rem}
+.game-pick::-webkit-scrollbar{display:none}
+.game-pick a{flex:none;font-size:.78rem;font-weight:700;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;white-space:nowrap}
+.game-pick a.on{color:#061018;background:var(--acc);border-color:transparent}
+.hw-banner{display:flex;gap:.8rem;align-items:flex-start;background:linear-gradient(120deg,rgba(251,191,36,.14),rgba(251,191,36,.04));border:1px solid rgba(251,191,36,.45);border-radius:12px;padding:.8rem 1rem;margin-top:1rem}
+.hw-banner b{color:var(--gold)}
+.hw-banner p{margin:.2rem 0 .5rem;color:var(--ink);font-size:.92rem}
+.hw-opts{display:flex;gap:.4rem;flex-wrap:wrap}
+.hw-opts button{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font:700 .82rem var(--font);padding:.4rem .8rem;border-radius:999px;cursor:pointer}
+.hw-opts button.on{border-color:var(--gold);color:var(--gold)}
+.study-on{border-color:var(--acc)!important;color:var(--acc)!important;background:rgba(94,225,255,.08)!important}
+</style>
 </head>
 <body>
 <main class="fr-page">
   <div class="container">
-    <p style="margin-bottom:.7rem;font-size:.9rem"><a href="index.html">← Home</a> <span style="color:var(--muted)" id="crumb">· vs Auburndale Rams 12U · Final W 21–14 · 64 plays</span></p>
+    <p style="margin-bottom:.7rem;font-size:.9rem"><a href="index.html">← Home</a> <span style="color:var(--muted)" id="crumb"></span></p>
+    <div class="game-pick" id="gamePick"></div>
 
     <div class="layout">
-      <div>
-        <div class="film-stage">
-          <div class="frame"><div style="text-align:center">
-            <div class="play-circle" onclick="alert('Demo player — the real build streams each clip here (Bunny Stream).')">▶</div>
-            <p style="margin-top:.8rem;color:#c4d0e2;font-size:.9rem" id="stageTitle">Play 14 — 2nd &amp; 6 · 44 Lead</p>
-          </div></div>
-          <div class="hud"><span>▶</span><div class="bar"><i></i></div><span>0:04 / 0:11</span><span>⛶</span></div>
-        </div>
+      <div id="main">
+        <div class="fr-video"><video id="vid" playsinline controls autoplay muted loop></video><div class="ovl"><span id="ovN"></span><span id="ovD"></span></div></div>
 
         <div class="play-controls">
-          <div class="pc-title" id="playTitle">Play 14 — 44 Lead<small>2nd &amp; 6 · own 42 · Q2</small></div>
+          <div class="pc-title" id="playTitle"></div>
           <button class="btn btn-ghost" onclick="step(-1)">← Prev</button>
           <button class="btn btn-primary" onclick="step(1)">Next Play →</button>
         </div>
 
         <div class="action-row">
-          <button class="act-btn" id="likeBtn" onclick="toggle(this,'❤')">❤ <span id="likeCount">8</span></button>
-          <button class="act-btn" id="listBtn" onclick="toggle(this,'⊕')">⊕ My List</button>
-          <button class="act-btn" id="tagBtn" onclick="tagMe(this)">🏷️ Tag me on this play</button>
-          <span style="font-size:.75rem;color:var(--muted);align-self:center">Tagging ≠ commenting — tags build your personal reel &amp; highlight tape.</span>
+          <button class="act-btn" id="likeBtn">❤ <span id="likeCount">0</span></button>
+          <button class="act-btn" id="listBtn">⊕ Save to list</button>
+          <button class="act-btn" id="studyBtn">📚 Study</button>
+          <button class="act-btn" id="tagBtn">🏷️ Tag me</button>
         </div>
+        <p style="font-size:.74rem;color:var(--muted);margin-top:.5rem">❤ = you like it · ⊕ = your own lists · 📚 = studying / need help / question for coach · 🏷️ = you're in it (builds your reel)</p>
+        <div id="hwSlot"></div>
 
-        <!-- play strip -->
         <div class="panel" style="margin-top:1.2rem">
-          <div class="panel-head"><h3>🎞️ All plays</h3><span style="font-size:.8rem;color:var(--muted)">tap to jump · gold dot = coach question</span></div>
+          <div class="panel-head"><h3>🎞️ All plays</h3><span style="font-size:.8rem;color:var(--muted)">tap to jump · gold = coach question</span></div>
           <div class="play-strip" id="strip"></div>
         </div>
       </div>
 
       <aside>
         <div class="panel">
-          <div class="panel-head"><h3 id="discTitle">💬 Play 14 — Discussion</h3></div>
-          <div class="panel-body flush">
-            <div class="comment coach-q">
-              <div class="avatar" style="background:var(--gold);color:#0b1220">CM</div>
-              <div><b>Coach Mike</b><span class="who">COACH · pinned question</span>
-                <p>Film homework: what hole should we hit on this look? Everyone answers before Tuesday. 📌</p>
-                <div class="c-actions"><a href="#" onclick="return false">Reply</a><a href="#" onclick="return false">3 answers</a></div>
-              </div>
-            </div>
-            <div class="comment">
-              <div class="avatar">DW</div>
-              <div><b>DeShawn Willis</b><span class="who">#23 WR</span>
-                <p><span class="mention">@ZachRiddle</span> you need to make sure you go to the two hole instead of the four hole 😤</p>
-                <div class="c-actions"><a href="#" onclick="return false">Reply</a><a href="#" onclick="return false">❤ 2</a></div>
-              </div>
-            </div>
-            <div class="comment">
-              <div class="avatar" style="background:#7c3aed">ZR</div>
-              <div><b>Zach Riddle</b><span class="who">#17 RB · you</span>
-                <p>Coach, what should I have done on this play? The backer filled fast.</p>
-                <div class="c-actions"><a href="#" onclick="return false">Reply</a></div>
-              </div>
-            </div>
-          </div>
+          <div class="panel-head"><h3 id="discTitle">💬 Discussion</h3></div>
+          <div class="panel-body flush" id="thread"></div>
           <div class="comment-box">
-            <input id="cInput" placeholder="Comment… use @ to tag a teammate">
+            <input id="cInput" placeholder="Comment or ask… use @ to tag a teammate" maxlength="240">
             <button class="btn btn-primary" style="padding:.55rem 1rem" onclick="postComment()">Post</button>
           </div>
         </div>
-        <p class="consent-note">💡 Type <b>@</b> and a teammate's name to tag them — they get a notification (and their parent gets the email). Coach questions collect in everyone's notifications.</p>
+        <p class="consent-note">💡 Type <b>@</b> to tag a teammate — they get a notification (their parent gets the email). Questions you mark 📚 go straight to Coach's Booth.</p>
       </aside>
     </div>
   </div>
@@ -84,61 +76,109 @@
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
+<script src="assets/plays.js"></script>
 <script>
-FRShell.mount('film');
+if(FRShell.mount('film')!==false){
+const P=GFNPlays, E=P.esc, slug=FR.me.slug||'zach-riddle';
+const team=FRShell.team().id;
+const teamGames=Object.values(P.GAMES).filter(g=>!g.league && (team==='allstars'? g.team==='allstars' : g.team==='eagles12u'));
+const qs=new URLSearchParams(location.search);
+const game=P.game(qs.get('g')) || P.game(team==='allstars'?'a1':'g2');
+const plays=P.forGame(game.id);
+let current=Math.max(0, plays.findIndex(p=>p.id===qs.get('p'))); if(!qs.get('p') && game.id==='g2') current=2;
 
-// load the game the player actually clicked (film-room.html?g=<id>)
-const gid = new URLSearchParams(location.search).get('g') || 'g2';
-const game = FR.games.find(x=>x.id===gid && x.status==='ready') || FR.games[0];
-FR.plays = FR.playsFor(game.id);
-document.getElementById('crumb').textContent = `· ${game.label} · Final ${game.score} · ${game.plays} plays`;
-document.title = `Film Room — ${game.label} — GameFilmNow`;
-let current = Math.min(2, FR.plays.length-1);
+document.getElementById('crumb').textContent=`· ${game.label} · ${game.score} · ${P.SEASONS[game.season].label}`;
+document.title=`Film Room — ${game.label} — GameFilmNow`;
+document.getElementById('gamePick').innerHTML=teamGames.concat(game.league?[game]:[]).map(g=>`<a href="film-room.html?g=${g.id}" class="${g.id===game.id?'on':''}">${P.seasonAccess(slug,g.season).open||FR.me.coach?'':'🔒 '}${E(g.label.replace(/ 1[02]U$/,''))} · ${g.date.replace(/, 20\d\d/,'')}</a>`).join('');
+
+{ const on=document.querySelector('#gamePick a.on'); if(on) document.getElementById('gamePick').scrollLeft=on.offsetLeft-40; }
+const acc=P.seasonAccess(slug,game.season);
+if(!acc.open && !FR.me.coach && !game.league){
+  document.getElementById('main').innerHTML=`<div class="gp-lockbox" style="margin-top:.5rem"><span style="font-size:1.6rem">🔒</span><div style="flex:1"><b>${E(game.label)} — ${E(P.SEASONS[game.season].label)}</b><br>${E(acc.note||'Not on your pass.')}</div>
+    ${acc.why==='tournament'?'<button class="gp-btn" id="demoTP">🚧 Demo: add Tournament Pass</button>':''}</div>`;
+  const d=document.getElementById('demoTP'); if(d) d.onclick=()=>{ P.addTournamentPass(slug,game.season); location.reload(); };
+} else {
+
+const vid=document.getElementById('vid');
+function hwForPlay(p){ return P.hwFor(slug).find(h=>h.plays.includes(p.id)); }
 
 function renderStrip(){
-  document.getElementById('strip').innerHTML = FR.plays.map((p,i)=>`
+  const s=P.st(slug);
+  document.getElementById('strip').innerHTML=plays.map((p,i)=>`
     <div class="play-thumb ${i===current?'active':''}" onclick="jump(${i})">
-      <div class="pt-vid">PLAY ${p.n}${p.coachQ?'<span class="q">? COACH</span>':''}</div>
-      <div class="pt-meta"><span>❤ ${p.likes}</span><span>💬 ${p.comments}</span>${p.taggedMe?'<span style="color:var(--gold)">🏷️ you</span>':''}</div>
+      <div class="pt-vid" style="background:url(${P.clip(p).poster}) center/cover">PLAY ${p.n}${p.coachQ||hwForPlay(p)?'<span class="q">? COACH</span>':''}</div>
+      <div class="pt-meta"><span>❤ ${P.likeCount(p,slug)}</span><span>💬 ${p.comments+comments(p).length}</span>${P.isTagged(p,slug,s)?'<span style="color:var(--gold)">🏷️ you</span>':''}${s.study[p.id]?`<span>${P.STUDY[s.study[p.id].s].icon}</span>`:''}</div>
     </div>`).join('');
 }
-function jump(i){
-  current=i; const p=FR.plays[i];
-  document.getElementById('playTitle').innerHTML=`Play ${p.n} — ${p.label}<small>tap next/prev or the strip below</small>`;
-  document.getElementById('stageTitle').innerHTML=`Play ${p.n} — ${p.label}`;
-  document.getElementById('likeCount').textContent=p.likes;
+function comments(p){ try{ return JSON.parse(localStorage.getItem('fr_c_'+p.id))||[]; }catch(e){ return []; } }
+function seedThread(p){
+  const t=[]; const mates=p.tags.filter(x=>x!==slug).map(GFNPlayers.get).filter(Boolean);
+  const hw=hwForPlay(p);
+  if(hw) t.push({ coach:true, who:'Coach Mike', role:'COACH · film homework 📌', text:hw.q+' Due '+hw.due+'.' });
+  else if(p.coachQ) t.push({ coach:true, who:'Coach Mike', role:'COACH · pinned', text:'Watch your eyes on this one — what did you see pre-snap?' });
+  if(p.id==='g2-14') t.push({ who:'DeShawn Willis', role:'#23 WR', text:'@ZachRiddle you need to make sure you go to the two hole instead of the four hole 😤' });
+  else if(mates[0]) t.push({ who:mates[0].name, role:'#'+mates[0].num+' '+mates[0].pos, text: p.likes>12?'This one goes on the reel 🔥':'I could have finished that block better' });
+  const sd=P.study(p.id,slug); if(sd && sd.note && /help|question/.test(sd.s)) t.push({ me:true, who:FR.me.name, role:'you · '+P.STUDY[sd.s].label, text:sd.note });
+  const rep=sd && /help|question/.test(sd.s) && P.coachReply(slug,p.id); if(rep) t.push({ coach:true, who:'Coach Mike', role:'COACH · reply to you', text:rep });
+  return t.concat(comments(p));
+}
+function renderThread(p){
   document.getElementById('discTitle').textContent=`💬 Play ${p.n} — Discussion`;
-  document.getElementById('likeBtn').classList.remove('on');
-  document.getElementById('listBtn').classList.remove('on');
-  const tb=document.getElementById('tagBtn');
-  tb.classList.toggle('tagged', p.taggedMe);
-  tb.innerHTML = p.taggedMe ? '🏷️ Tagged — on your reel' : '🏷️ Tag me on this play';
-  renderStrip();
+  const t=seedThread(p);
+  document.getElementById('thread').innerHTML = t.length? t.map(c=>`<div class="comment ${c.coach?'coach-q':''}">
+      <div class="avatar" style="${c.coach?'background:var(--gold);color:#0b1220':c.me?'background:#7c3aed':''}">${E(c.who.split(' ').map(w=>w[0]).join('').slice(0,2))}</div>
+      <div><b>${E(c.who)}</b><span class="who">${E(c.role)}</span><p>${FR.linkMentions(E(c.text))}</p></div></div>`).join('')
+    : `<p style="padding:1rem 1.2rem;color:var(--muted);font-size:.86rem">No comments yet — be the first. Ask a question, tag a teammate.</p>`;
 }
-function step(d){ jump(Math.min(FR.plays.length-1, Math.max(0, current+d))); }
-function toggle(btn){ btn.classList.toggle('on');
-  if(btn.id==='likeBtn'){ const c=document.getElementById('likeCount'); c.textContent=+c.textContent+(btn.classList.contains('on')?1:-1); FR.plays[current].likes=+c.textContent; } }
-function tagMe(btn){
-  FR.plays[current].taggedMe=!FR.plays[current].taggedMe;
-  btn.classList.toggle('tagged', FR.plays[current].taggedMe);
-  btn.innerHTML = FR.plays[current].taggedMe ? '🏷️ Tagged — on your reel' : '🏷️ Tag me on this play';
-  renderStrip();
+function renderHw(p){
+  const hw=hwForPlay(p), slot=document.getElementById('hwSlot'); if(!hw||FR.me.coach){ slot.innerHTML=''; return; }
+  const a=P.hwAnswer(hw,slug);
+  slot.innerHTML=`<div class="hw-banner"><span style="font-size:1.4rem">📝</span><div style="flex:1"><b>FILM HOMEWORK · due ${E(hw.due)}</b><p>${E(hw.q)}</p>
+    ${a?`<span class="tag tag-new">✓ Answered: ${E(a.a)}</span>`:
+      hw.type==='choice'?`<div class="hw-opts">${hw.options.map(o=>`<button data-a="${E(o)}">${E(o)}</button>`).join('')}</div>`:
+      hw.type==='watch'?`<button class="gp-btn pri" data-a="watched">✓ I watched it</button>`:
+      `<div style="display:flex;gap:.4rem"><input id="hwText" maxlength="200" placeholder="Your answer…" style="flex:1;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:.45rem .6rem;font:inherit"><button class="gp-btn pri" id="hwSend">Send</button></div>`}
+    <div style="font-size:.72rem;color:var(--muted);margin-top:.45rem">From ${E(hw.by)} · for ${E(P.groupName(hw.group))} · <a href="plays.html#homework">all homework →</a></div></div></div>`;
+  slot.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ P.answerHw(hw.id,slug,b.dataset.a); P.toast('📝 Homework turned in — Coach sees it in the Booth.'); renderHw(p); });
+  const s=document.getElementById('hwSend'); if(s) s.onclick=()=>{ const v=document.getElementById('hwText').value.trim(); if(!v) return P.toast('Type an answer first ✍️'); P.answerHw(hw.id,slug,v); P.toast('📝 Homework turned in — Coach sees it in the Booth.'); renderHw(p); };
 }
-function postComment(){
-  const inp=document.getElementById('cInput'); if(!inp.value.trim()) return;
-  const html=FR.linkMentions(inp.value);
-  const box=document.querySelector('.panel-body.flush');
-  box.insertAdjacentHTML('beforeend',`<div class="comment"><div class="avatar" style="background:#7c3aed">${GFN_esc(FR.me.initials)}</div>
-    <div><b>${GFN_esc(FR.me.name)}</b><span class="who">${FR.me.num?'#'+FR.me.num+' ':''}${FR.me.pos} · you</span><p>${html}</p>
-    <div class="c-actions"><a href="#" onclick="return false">Reply</a></div></div></div>`);
-  if(inp.value.includes('@')) setTimeout(()=>alert('Demo: your @mention just notified that player (and emailed their parent). The tag links straight to their profile.'),150);
-  inp.value='';
+function renderActions(p){
+  const s=P.st(slug);
+  const lb=document.getElementById('likeBtn'); lb.classList.toggle('on',s.likes.includes(p.id)); document.getElementById('likeCount').textContent=P.likeCount(p,slug);
+  const inLists=s.lists.filter(l=>l.plays.includes(p.id));
+  document.getElementById('listBtn').innerHTML=inLists.length?`⊕ In ${inLists.length===1?E(inLists[0].emoji+' '+inLists[0].name):inLists.length+' lists'}`:'⊕ Save to list';
+  document.getElementById('listBtn').classList.toggle('on',!!inLists.length);
+  const sd=s.study[p.id]; const sb=document.getElementById('studyBtn'); sb.innerHTML=sd?`${P.STUDY[sd.s].icon} ${P.STUDY[sd.s].label}`:'📚 Study'; sb.classList.toggle('study-on',!!sd);
+  const tagged=P.isTagged(p,slug,s), tb=document.getElementById('tagBtn'); tb.classList.toggle('tagged',tagged); tb.innerHTML=tagged?'🏷️ Tagged — on your reel':'🏷️ Tag me';
 }
-// @ search: type @ for live player search with position filter — picks link to profiles
+window.jump=function(i){
+  current=i; const p=plays[i];
+  if(vid.dataset.src!==P.clip(p).src){ vid.src=P.clip(p).src; vid.dataset.src=P.clip(p).src; vid.poster=P.clip(p).poster; } else vid.currentTime=0;
+  vid.play().catch(()=>{});
+  document.getElementById('ovN').textContent='PLAY '+p.n; document.getElementById('ovD').textContent=p.down+' · '+p.q;
+  document.getElementById('playTitle').innerHTML=`Play ${p.n} — ${E(p.label)}<small>${E(p.down)} · ${p.q} · ${p.tags.map(GFNPlayers.get).filter(Boolean).map(x=>'#'+x.num).join(' ')||'—'}</small>`;
+  history.replaceState(null,'',`film-room.html?g=${game.id}&p=${p.id}`);
+  renderActions(p); renderThread(p); renderHw(p); renderStrip();
+};
+window.step=d=>jump(Math.min(plays.length-1, Math.max(0, current+d)));
+const cur=()=>plays[current];
+const refresh=()=>{ renderActions(cur()); renderStrip(); renderThread(cur()); };
+document.getElementById('likeBtn').onclick=()=>{ const on=P.toggleLike(cur().id,slug); P.toast(on?'❤ Liked — find it in My Plays → Likes':'Unliked'); refresh(); };
+document.getElementById('listBtn').onclick=e=>P.listMenu(e.currentTarget,cur().id,slug,refresh);
+document.getElementById('studyBtn').onclick=e=>P.studyMenu(e.currentTarget,cur().id,slug,refresh);
+document.getElementById('tagBtn').onclick=()=>{ const on=P.toggleTag(cur(),slug); P.toast(on?'🏷️ Tagged — this play can go on your reel':'Tag removed'); refresh(); };
+window.postComment=function(){
+  const inp=document.getElementById('cInput'), v=inp.value.trim(); if(!v) return;
+  const p=cur(), list=comments(p); list.push({ me:true, who:FR.me.name, role:(FR.me.num?'#'+FR.me.num+' ':'')+FR.me.pos+' · you', text:v });
+  localStorage.setItem('fr_c_'+p.id, JSON.stringify(list)); inp.value=''; renderThread(p); renderStrip();
+  if(v.includes('@')) P.toast('📣 Your @mention notified that player — and emailed their parent.');
+};
+document.getElementById('cInput').addEventListener('keydown',e=>{ if(e.key==='Enter') postComment(); });
 FR.attachMentions(document.getElementById('cInput'));
-// make the pre-seeded @ZachRiddle mention clickable too
-document.querySelectorAll('.comment p').forEach(p=>{ p.innerHTML = FR.linkMentions(p.textContent); });
+addEventListener('keydown',e=>{ if(e.target.matches('input,textarea')) return; if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1); });
 jump(current);
+}
+}
 </script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>

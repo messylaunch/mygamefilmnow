@@ -1,0 +1,370 @@
+/* ============================================================
+   GameFilmNow — PLAY LIBRARY + highlight-reel player
+   (same file in app/ and team/)
+
+   Every cut play from every game on GameFilmNow, who's tagged in it,
+   likes, comments — plus each player's own stuff: likes, custom
+   lists, study queue, homework answers and their highlight reel.
+
+   Access rules (the Player Pass):
+     · the season or tournament the pass was bought for  → open
+     · that player's PREVIOUS seasons on GameFilmNow      → open (already paid in)
+     · a different tournament squad                       → needs its own Tournament Pass
+     · FUTURE seasons                                     → not included, new pass next year
+   Fans: see a player's reel + which games they're tagged in. The tagged
+   plays inside a game only play if the fan has that game (bought it,
+   Team Pass, Tournament Pass).
+
+   Clips: 6 low-res demo clips (AI-generated stand-ins) re-used across
+   plays. Phase 1: every play is its own cut on Bunny Stream.
+   Demo storage: localStorage. Phase 1: the database.
+   ============================================================ */
+window.GFNPlays = (function () {
+  const CLIPS = [
+    { src:'assets/clips/c0.mp4', poster:'assets/clips/c0.jpg', kind:'run'   },
+    { src:'assets/clips/c1.mp4', poster:'assets/clips/c1.jpg', kind:'pass'  },
+    { src:'assets/clips/c2.mp4', poster:'assets/clips/c2.jpg', kind:'def'   },
+    { src:'assets/clips/c3.mp4', poster:'assets/clips/c3.jpg', kind:'sweep' },
+    { src:'assets/clips/c4.mp4', poster:'assets/clips/c4.jpg', kind:'deep'  },
+    { src:'assets/clips/c5.mp4', poster:'assets/clips/c5.jpg', kind:'kick'  }
+  ];
+  const CLIP_LEN = 4; // seconds
+
+  /* seasons & tournaments a player can have film from */
+  const SEASONS = {
+    s25: { id:'s25', label:'Fall 2025',               teamName:'Lakeland Eagles 10U', team:'eagles12u', kind:'season',     year:2025 },
+    s26: { id:'s26', label:'Fall Season 2026',        teamName:'Lakeland Eagles 12U', team:'eagles12u', kind:'season',     year:2026 },
+    t26: { id:'t26', label:'Polk County Showcase 2026', teamName:'Polk All-Stars 12U', team:'allstars', kind:'tournament', year:2026, price:25 },
+    s27: { id:'s27', label:'Fall Season 2027',        teamName:'Lakeland Eagles 13U', team:'eagles12u', kind:'season',     year:2027, future:true }
+  };
+  /* games with cut film. store = the store's game id (fans buy these) */
+  const GAMES = {
+    h1: { id:'h1', season:'s25', label:'vs Bartow Bulldogs 10U',     date:'Oct 3, 2025',  score:'W 18–12', team:'eagles12u', price:4.99 },
+    h2: { id:'h2', season:'s25', label:'vs Haines City Hornets 10U', date:'Oct 17, 2025', score:'L 6–14',  team:'eagles12u', price:4.99 },
+    g7: { id:'g7', season:'s26', label:'vs Kathleen Chiefs 12U',     date:'Jun 27, 2026', score:'W 20–13', team:'eagles12u', event:'WH Classic — Rd 1', store:'g7' },
+    g3: { id:'g3', season:'s26', label:'vs Plant City Raiders 12U',  date:'Jun 28, 2026', score:'W 28–7',  team:'eagles12u', event:'WH Classic — Rd 2', store:'g3' },
+    g2: { id:'g2', season:'s26', label:'vs Auburndale Rams 12U',     date:'Jul 4, 2026',  score:'W 21–14', team:'eagles12u', event:'Fall Season 2026',  store:'g2' },
+    a1: { id:'a1', season:'t26', label:'vs Ridge Raiders 12U',       date:'Jul 18, 2026', score:'W 13–6',  team:'allstars',  event:'Showcase — Rd 1', price:4.99 },
+    L1: { id:'L1', season:'s26', label:'Winter Haven Storm vs Lake Alfred Lions', date:'Jul 3, 2026', score:'Storm W 27–20', team:'storm12u', league:true, event:'Fall Season 2026 · league' }
+  };
+  /* who was on which roster (for "previous seasons are included") */
+  const ROSTERS = {
+    s25: ['zach-riddle','antoine-carter','deshawn-willis','isaiah-grant','marcus-lee','mason-hill'],
+    s26: null, // = everyone on eagles12u
+    t26: ['zach-riddle','tommy-vega','deshawn-willis','jayden-brooks']
+  };
+  const PASS_SEASON = { 'Fall Season 2026':'s26', 'Winter Haven Classic':'s26' };
+
+  const TYPES = {
+    run:   ['Inside run','44 Lead','Counter left','Trap','Draw','Cutback +11'],
+    pass:  ['Play action','Screen left','Slant','Bootleg','Quick out'],
+    def:   ['4th down stop','Goal line stand','Blitz — sack','Run fit','Tackle for loss'],
+    sweep: ['44 Sweep','Toss sweep','Jet sweep','Pitch'],
+    deep:  ['Fade TD 🏈','Wheel route TD 🏈','Post +35','Deep shot'],
+    kick:  ['Kick return','Kickoff coverage','Punt return']
+  };
+  const KIND_CLIP = { run:0, pass:1, def:2, sweep:3, deep:4, kick:5 };
+  const WHO = { // who usually gets tagged on what
+    run:['zach-riddle','isaiah-grant','eli-carter','marcus-lee'], sweep:['zach-riddle','isaiah-grant','luis-ramos'],
+    pass:['antoine-carter','deshawn-willis','luis-ramos'], deep:['antoine-carter','deshawn-willis'],
+    def:['tommy-vega','mason-hill','caleb-owens','jamal-pierce'], kick:['isaiah-grant','zach-riddle','mason-hill']
+  };
+
+  /* ---------- build the play list (deterministic) ---------- */
+  function rnd(seed){ let s=seed; return ()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+  const PLAYS = {}; const BYGAME = {};
+  function add(p){ p.clip=KIND_CLIP[p.kind]; PLAYS[p.id]=p; (BYGAME[p.g]=BYGAME[p.g]||[]).push(p); }
+
+  // the Rams game is the one everybody knows (Play 14 homework, Play 15 TD)
+  [ [12,'1st & 10','Q2','run','Inside run',['zach-riddle','marcus-lee'],4,1],
+    [13,'2nd & 7','Q2','pass','Screen left',['antoine-carter','zach-riddle'],7,2],
+    [14,'2nd & 6','Q2','run','44 Lead',['zach-riddle','eli-carter','marcus-lee'],8,3,true],
+    [15,'1st & 10','Q2','sweep','44 Sweep — TD! 🏈',['zach-riddle','luis-ramos'],22,9],
+    [16,'Kickoff','Q2','kick','Kickoff coverage',['mason-hill','isaiah-grant'],2,1],
+    [17,'1st & 10','Q2','pass','Play action',['antoine-carter','deshawn-willis'],5,0],
+    [18,'3rd & 4','Q2','def','Run fit',['tommy-vega','caleb-owens'],6,2],
+    [19,'1st & 10','Q3','deep','Wheel route TD 🏈',['deshawn-willis','antoine-carter'],17,6],
+    [20,'2nd & 8','Q3','run','Counter left',['zach-riddle','jamal-pierce'],3,1],
+    [21,'4th & 2','Q3','def','4th down stop',['tommy-vega','jamal-pierce'],14,4],
+    [22,'Kick ret','Q4','kick','Kick return +18',['isaiah-grant','zach-riddle'],9,2],
+    [23,'1st & 10','Q4','run','Cutback +11',['zach-riddle'],11,3]
+  ].forEach(r=>add({ id:'g2-'+r[0], g:'g2', n:r[0], down:r[1], q:r[2], kind:r[3], label:r[4], tags:r[5], likes:r[6], comments:r[7], coachQ:!!r[8] }));
+
+  ['h1','h2','g7','g3','a1','L1'].forEach((gid,gi)=>{
+    const R=rnd(97+gi*131), n0=8+Math.floor(R()*10);
+    const kinds=Object.keys(TYPES);
+    for(let i=0;i<12;i++){
+      const kind = (gi%2? ['run','pass','sweep','def','run','deep','kick','run','def','sweep','pass','run'] : ['run','def','sweep','pass','kick','run','deep','def','run','sweep','def','run'])[i] || kinds[i%6];
+      const pool=TYPES[kind], label=pool[Math.floor(R()*pool.length)];
+      let tags=[];
+      if(GAMES[gid].league){ tags = kind==='pass'||kind==='deep' ? ['jayden-brooks'] : kind==='run'||kind==='sweep' ? ['chris-otero'] : ['nate-coleman']; }
+      else {
+        const w=WHO[kind]; tags=[w[Math.floor(R()*w.length)]]; if(R()>.5) tags.push(w[Math.floor(R()*w.length)]);
+        const roster=ROSTERS[GAMES[gid].season]; if(roster) tags=tags.filter(s=>roster.includes(s));
+        tags=[...new Set(tags)];
+      }
+      const n=n0+i*3+Math.floor(R()*3);
+      add({ id:gid+'-'+n, g:gid, n, down:['1st & 10','2nd & 6','3rd & 3','2nd & 9','1st & 10','3rd & 7'][i%6], q:'Q'+(1+Math.floor(i/3)),
+            kind, label, tags, likes:Math.floor(R()*16)+1, comments:Math.floor(R()*5), coachQ:i===4 });
+    }
+  });
+
+  /* ---------- per-player state (likes, lists, study, reel, homework) ---------- */
+  const DEFAULT_ZACH = {
+    likes:['g2-15','g2-19','g2-21','g2-14','g3-'+(BYGAME.g3[3].n),'g7-'+BYGAME.g7[6].n,'L1-'+BYGAME.L1[1].n,'L1-'+BYGAME.L1[5].n,'h1-'+BYGAME.h1[0].n,'g2-22'],
+    lists:[
+      { id:'l1', name:'Best runs', emoji:'🏃', plays:['g2-15','g2-23','h1-'+BYGAME.h1[0].n] },
+      { id:'l2', name:'Blocking to fix', emoji:'🧱', plays:['g2-14','g2-20'] },
+      { id:'l3', name:'Show Grandpa', emoji:'👴', plays:['g2-15','g2-19'] },
+      { id:'l4', name:'Moves to steal', emoji:'🕵️', plays:['L1-'+BYGAME.L1[1].n] }
+    ],
+    study:{ 'g2-14':{s:'question', note:'Do I bounce it if the backer fills the 2 hole?'}, 'g2-20':{s:'help', note:'I keep missing the pull block read'}, 'g2-12':{s:'studying'}, ['g3-'+BYGAME.g3[0].n]:{s:'got'} },
+    tagOff:{}, tagOn:{}, hw:{},
+    reel:null
+  };
+  function key(slug){ return 'fr_pl_'+slug; }
+  function st(slug){
+    slug=slug||'zach-riddle';
+    try{ const s=JSON.parse(localStorage.getItem(key(slug))); if(s) return s; }catch(e){}
+    const base = slug==='zach-riddle' ? DEFAULT_ZACH : { likes:[], lists:[{id:'l1',name:'Study',emoji:'📚',plays:[]}], study:{}, tagOff:{}, tagOn:{}, hw:{}, reel:null };
+    return JSON.parse(JSON.stringify(base));
+  }
+  function save(slug,s){ localStorage.setItem(key(slug), JSON.stringify(s)); }
+
+  /* ---------- homework & groups (team-wide, coach-made) ---------- */
+  const DEFAULT_GROUPS = [
+    { id:'rb', name:'Running Backs', cat:'Position groups', members:['zach-riddle','isaiah-grant','eli-carter'] },
+    { id:'ol', name:'O-Line', cat:'Position groups', members:['marcus-lee','jamal-pierce'] },
+    { id:'wr', name:'Receivers', cat:'Position groups', members:['deshawn-willis','luis-ramos'] },
+    { id:'db', name:'DBs', cat:'Position groups', members:['mason-hill','caleb-owens'] },
+    { id:'off', name:'Offense', cat:'Units', members:['antoine-carter','zach-riddle','isaiah-grant','deshawn-willis','luis-ramos','marcus-lee','eli-carter'] },
+    { id:'def', name:'Defense', cat:'Units', members:['tommy-vega','mason-hill','caleb-owens','jamal-pierce'] },
+    { id:'st', name:'Kick return team', cat:'Special teams', members:['isaiah-grant','zach-riddle','mason-hill'] },
+    { id:'cap', name:'Captains', cat:'Custom', members:['antoine-carter','tommy-vega'] }
+  ];
+  const DEFAULT_HW = [
+    { id:'hw1', plays:['g2-14'], q:'What hole should we hit on this look?', type:'choice', options:['1 hole','2 hole','4 hole','Bounce it outside'], answer:'2 hole',
+      group:'rb', due:'Tue Jul 7 · 6:30 PM', by:'Coach Mike', posted:'3h ago',
+      answers:{ 'isaiah-grant':{a:'2 hole', ok:true}, 'eli-carter':{a:'4 hole'} } },
+    { id:'hw2', plays:['g2-21','g2-18'], q:'Watch both stops. Who set the edge, and what did the linebacker read?', type:'text',
+      group:'def', due:'Thu Jul 9', by:'Coach Mike', posted:'1d ago',
+      answers:{ 'tommy-vega':{a:'Caleb set the edge, I read the guard pulling'}, 'caleb-owens':{a:'me! I squeezed it'} } },
+    { id:'hw3', plays:['g2-22','g2-16'], q:'Kick return: count the blockers who held their man. Just watch both before Friday.', type:'watch',
+      group:'st', due:'Fri Jul 10', by:'Coach Mike', posted:'1d ago', answers:{ 'isaiah-grant':{a:'watched'} } }
+  ];
+  function load(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); if(v) return v; }catch(e){} return JSON.parse(JSON.stringify(d)); }
+
+  const API = {
+    CLIPS, CLIP_LEN, SEASONS, GAMES, PLAYS,
+    get:id=>PLAYS[id]||null,
+    game:id=>GAMES[id]||null,
+    forGame:gid=>(BYGAME[gid]||[]).slice(),
+    clip:p=>CLIPS[p.clip],
+    title:p=>`Play ${p.n} — ${p.label}`,
+    gameLine(p){ const g=GAMES[p.g]; return g? `${g.label} · ${SEASONS[g.season].label}` : ''; },
+
+    st, save,
+    isTagged(p,slug,s){ s=s||st(slug); if(s.tagOn[p.id]) return true; if(s.tagOff[p.id]) return false; return p.tags.includes(slug); },
+    toggleTag(p,slug){ const s=st(slug); const on=!API.isTagged(p,slug,s); delete s.tagOn[p.id]; delete s.tagOff[p.id]; if(on!==p.tags.includes(slug)) (on?s.tagOn:s.tagOff)[p.id]=1; save(slug,s); return on; },
+    liked:(id,slug,s)=>(s||st(slug)).likes.includes(id),
+    toggleLike(id,slug){ const s=st(slug); const i=s.likes.indexOf(id); if(i>=0) s.likes.splice(i,1); else s.likes.unshift(id); save(slug,s); return i<0; },
+    likeCount(p,slug){ return p.likes + (API.liked(p.id,slug)?1:0); },
+
+    /* lists */
+    lists:slug=>st(slug).lists,
+    newList(slug,name,emoji){ const s=st(slug); const l={ id:'l'+Date.now().toString(36), name:name.trim().slice(0,40), emoji:emoji||'📁', plays:[] }; s.lists.push(l); save(slug,s); return l; },
+    renameList(slug,id,name,emoji){ const s=st(slug); const l=s.lists.find(x=>x.id===id); if(l){ l.name=name.trim().slice(0,40)||l.name; if(emoji) l.emoji=emoji; save(slug,s);} },
+    deleteList(slug,id){ const s=st(slug); s.lists=s.lists.filter(x=>x.id!==id); save(slug,s); },
+    toggleInList(slug,listId,playId){ const s=st(slug); const l=s.lists.find(x=>x.id===listId); if(!l) return false; const i=l.plays.indexOf(playId); if(i>=0) l.plays.splice(i,1); else l.plays.unshift(playId); save(slug,s); return i<0; },
+
+    /* study queue: studying · help · question · got */
+    STUDY: { studying:{label:'Studying', icon:'📚', c:'#5ee1ff'}, help:{label:'Need help', icon:'🆘', c:'#fb7185'}, question:{label:'Question for coach', icon:'❓', c:'#fbbf24'}, got:{label:'Got it', icon:'✅', c:'#2ee06f'} },
+    study:(id,slug)=>st(slug).study[id]||null,
+    setStudy(id,slug,status,note){ const s=st(slug); if(!status) delete s.study[id]; else s.study[id]={ s:status, note:note||(s.study[id]&&s.study[id].note)||'' , at:Date.now() }; save(slug,s); },
+
+    /* access: what film this player can use */
+    passSeason(slug){ const P=window.GFNPlayers&&GFNPlayers.get(slug); return P&&PASS_SEASON[P.pass] || (window.GFNPlayers&&GFNPlayers.hasProfile(P)?'s26':null); },
+    onRoster(slug,sid){ const r=ROSTERS[sid]; if(r) return r.includes(slug); const P=window.GFNPlayers&&GFNPlayers.get(slug); return !!P && P.team===SEASONS[sid].team; },
+    seasonAccess(slug,sid){
+      const S=SEASONS[sid], ps=API.passSeason(slug), PS=ps&&SEASONS[ps];
+      if(S.future) return { open:false, why:'future', note:'Not included — next season needs its own Player Pass' };
+      if(!API.onRoster(slug,sid)) return { open:false, why:'not-on-roster' };
+      if(localStorage.getItem('fr_tpass_'+slug+'_'+sid)) return { open:true, why:'tournament', note:'Tournament Pass' };
+      if(sid===ps) return { open:true, why:'pass', note:'Your Player Pass' };
+      if(PS && S.kind==='season' && S.year<PS.year) return { open:true, why:'past', note:'Previous season — included with your pass' };
+      if(S.kind==='tournament') return { open:false, why:'tournament', note:'Different squad — add a Tournament Pass ($'+S.price+')' };
+      return { open:false, why:'none', note:'Needs a Player Pass' };
+    },
+    addTournamentPass(slug,sid){ localStorage.setItem('fr_tpass_'+slug+'_'+sid,'1'); },
+    /* every play a player is tagged in, grouped by season */
+    taggedBySeason(slug){
+      const s=st(slug), out={};
+      Object.values(PLAYS).forEach(p=>{ const g=GAMES[p.g]; if(g.league) return; if(!API.isTagged(p,slug,s)) return; (out[g.season]=out[g.season]||[]).push(p); });
+      return out;
+    },
+    tagged(slug,onlyOpen){ const by=API.taggedBySeason(slug); return Object.keys(by).filter(sid=>!onlyOpen||API.seasonAccess(slug,sid).open).flatMap(sid=>by[sid]); },
+    taggedGames(slug){ const by={}; API.tagged(slug).forEach(p=>{ (by[p.g]=by[p.g]||[]).push(p); }); return by; },
+
+    /* homework & groups */
+    groups:()=>load('fr_groups',DEFAULT_GROUPS),
+    saveGroups:g=>localStorage.setItem('fr_groups',JSON.stringify(g)),
+    homework:()=>load('fr_homework',DEFAULT_HW),
+    saveHomework:h=>localStorage.setItem('fr_homework',JSON.stringify(h)),
+    hwFor(slug){ const G=API.groups(); return API.homework().filter(h=>h.group==='team' || h.group==='p:'+slug || (G.find(g=>g.id===h.group)||{members:[]}).members.includes(slug)); },
+    hwAnswer(h,slug){ const s=st(slug); return s.hw[h.id] || h.answers[slug] || null; },
+    answerHw(id,slug,a){ const s=st(slug); s.hw[id]={ a, at:Date.now() }; save(slug,s); },
+    groupName(id){ if(id==='team') return 'Whole team'; if(String(id).startsWith('p:')){ const P=window.GFNPlayers&&GFNPlayers.get(id.slice(2)); return P?P.name:'One player'; } const g=API.groups().find(x=>x.id===id); return g?g.name:id; },
+    groupMembers(id){ if(id==='team') return (window.GFNPlayers?GFNPlayers.team('eagles12u').map(p=>p.slug):[]); if(String(id).startsWith('p:')) return [id.slice(2)]; const g=API.groups().find(x=>x.id===id); return g?g.members:[]; },
+
+    /* coach replies to study questions */
+    coachReply(slug,id){ const r=load('fr_coach_replies',{ 'zach-riddle|g2-14':"If the backer fills the 2, bend it back — don't bounce. We'll rep it Tuesday." }); return r[slug+'|'+id]||null; },
+    setCoachReply(slug,id,text){ const r=load('fr_coach_replies',{ 'zach-riddle|g2-14':"If the backer fills the 2, bend it back — don't bounce. We'll rep it Tuesday." }); r[slug+'|'+id]=text; localStorage.setItem('fr_coach_replies',JSON.stringify(r)); },
+
+    /* the reel: default = best tagged plays from open seasons */
+    reel(slug){
+      const s=st(slug); if(s.reel && s.reel.clips && s.reel.clips.length) return s.reel;
+      const pick=API.tagged(slug,true).sort((a,b)=>b.likes-a.likes).slice(0,6);
+      return { clips:pick.map(p=>({ id:p.id, tin:0.2, tout:CLIP_LEN, spot:null })), music:'game-time', musicVol:.6, gameVol:.35, published:false, auto:true };
+    },
+    MUSIC: [ { id:'game-time', name:'Game Time', vibe:'🔥 Action', src:'assets/music/game-time.mp3' },
+             { id:'friday-lights', name:'Friday Lights', vibe:'⚡ Hype', src:'assets/music/friday-lights.mp3' },
+             { id:'stadium-brass', name:'Stadium Brass', vibe:'🎺 Classic', src:'assets/music/stadium-brass.mp3' } ],
+
+    esc:v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+
+    /* ---------- little toast (instead of alert boxes) ---------- */
+    toast(msg, ms){
+      let t=document.getElementById('gpToast');
+      if(!t){ t=document.createElement('div'); t.id='gpToast'; t.className='gp-toast'; document.body.appendChild(t); }
+      t.innerHTML=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'), ms||3200);
+    },
+
+    /* ---------- modal: watch one play (or a list of plays) ---------- */
+    watch(ids, start, opts){
+      ids=[].concat(ids); let i=start||0; opts=opts||{};
+      let back=document.getElementById('gpWatch');
+      if(!back){ back=document.createElement('div'); back.id='gpWatch'; back.className='gp-modal-back'; document.body.appendChild(back);
+        back.addEventListener('click',e=>{ if(e.target===back) close(); }); }
+      function close(){ const v=back.querySelector('video'); if(v) v.pause(); back.classList.remove('on'); if(opts.onClose) opts.onClose(); }
+      function show(){
+        const p=PLAYS[ids[i]], c=CLIPS[p.clip];
+        back.innerHTML=`<div class="gp-modal">
+          <div class="gp-modal-head"><div><b>${API.esc(API.title(p))}</b><small>${API.esc(API.gameLine(p))} · ${p.down} · ${p.q}</small></div><button class="gp-x" aria-label="Close">✕</button></div>
+          <video src="${c.src}" poster="${c.poster}" playsinline autoplay loop controls></video>
+          <div class="gp-modal-foot">${ids.length>1?`<button class="gp-btn" data-nav="-1" ${i?'':'disabled'}>← Prev</button><span>${i+1} / ${ids.length}</span><button class="gp-btn" data-nav="1" ${i<ids.length-1?'':'disabled'}>Next →</button>`:''}
+          ${opts.actions? `<span class="gp-sp"></span>${opts.actions(p)}`:''}</div></div>`;
+        back.querySelector('.gp-x').onclick=close;
+        back.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ i=Math.max(0,Math.min(ids.length-1,i+(+b.dataset.nav))); show(); });
+        if(opts.wire) opts.wire(back, p, show);
+      }
+      show(); back.classList.add('on');
+    },
+
+    /* ---------- pop menus: add to list / study ---------- */
+    menu(anchor, html, wire){
+      document.querySelectorAll('.gp-menu').forEach(m=>m.remove());
+      const m=document.createElement('div'); m.className='gp-menu'; m.innerHTML=html; document.body.appendChild(m);
+      const r=anchor.getBoundingClientRect();
+      m.style.top=(window.scrollY+r.bottom+6)+'px';
+      m.style.left=Math.max(8,Math.min(window.scrollX+r.left, window.scrollX+document.documentElement.clientWidth-m.offsetWidth-8))+'px';
+      const off=e=>{ if(!m.contains(e.target) && e.target!==anchor){ m.remove(); document.removeEventListener('mousedown',off); } };
+      setTimeout(()=>document.addEventListener('mousedown',off),0);
+      wire(m, ()=>{ m.remove(); document.removeEventListener('mousedown',off); });
+      return m;
+    },
+    listMenu(anchor, playId, slug, after){
+      const draw=()=>{
+        const L=API.lists(slug);
+        return `<div class="gp-menu-h">Save to a list</div>${L.map(l=>`<button data-l="${l.id}" class="${l.plays.includes(playId)?'on':''}"><span>${l.emoji}</span>${API.esc(l.name)}<i>${l.plays.includes(playId)?'✓':''}</i></button>`).join('')}
+          <form class="gp-newlist"><input maxlength="40" placeholder="New list name…" aria-label="New list name"><button>＋</button></form>`;
+      };
+      API.menu(anchor, draw(), function wire(m){
+        m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ const on=API.toggleInList(slug,b.dataset.l,playId); m.innerHTML=draw(); wire(m); API.toast(on?'Saved to your list ✓':'Removed from list'); after&&after(); });
+        m.querySelector('form').onsubmit=e=>{ e.preventDefault(); const v=m.querySelector('input').value.trim(); if(!v) return; const l=API.newList(slug,v,'📁'); API.toggleInList(slug,l.id,playId); m.innerHTML=draw(); wire(m); API.toast(`New list “${API.esc(v)}” — play saved ✓`); after&&after(); };
+      });
+    },
+    studyMenu(anchor, playId, slug, after){
+      const cur=API.study(playId,slug);
+      API.menu(anchor, `<div class="gp-menu-h">Study this play</div>${Object.entries(API.STUDY).map(([k,v])=>`<button data-s="${k}" class="${cur&&cur.s===k?'on':''}"><span>${v.icon}</span>${v.label}<i>${cur&&cur.s===k?'✓':''}</i></button>`).join('')}
+        <div class="gp-study-note" ${cur&&/help|question/.test(cur.s)?'':'hidden'}><textarea rows="2" maxlength="200" placeholder="What's confusing? Coach sees this.">${cur?API.esc(cur.note||''):''}</textarea><button class="gp-btn pri">Send to coach</button></div>
+        ${cur?'<button data-s="" class="gp-menu-clear">Remove from study</button>':''}`, (m,close)=>{
+        m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+          const s=b.dataset.s;
+          if(s==='help'||s==='question'){ m.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b)); m.dataset.pick=s; m.querySelector('.gp-study-note').hidden=false; m.querySelector('textarea').focus(); return; }
+          API.setStudy(playId,slug,s||null); close(); API.toast(s?`${API.STUDY[s].icon} Marked “${API.STUDY[s].label}”`:'Removed from your study queue'); after&&after();
+        });
+        m.querySelector('.gp-study-note .gp-btn').onclick=()=>{ const s=m.dataset.pick||(cur&&cur.s)||'question'; API.setStudy(playId,slug,s,m.querySelector('textarea').value.trim()); close(); API.toast(`${API.STUDY[s].icon} Sent — Coach Mike sees it in the Booth. Your parent gets a copy.`); after&&after(); };
+      });
+    },
+
+    /* ---------- play card (used in lists, likes, study, reel picker) ---------- */
+    card(p, slug, opts){
+      opts=opts||{}; const s=opts.state||st(slug), c=CLIPS[p.clip], g=GAMES[p.g];
+      const tagged=API.isTagged(p,slug,s), liked=s.likes.includes(p.id), sd=s.study[p.id];
+      return `<div class="gp-card ${opts.sel?'sel':''} ${opts.locked?'locked':''}" data-play="${p.id}">
+        <button class="gp-thumb" data-act="${opts.pick?'pick':'watch'}" aria-label="${opts.pick?'Add to reel':'Watch'} ${API.esc(API.title(p))}" style="background-image:url(${c.poster})">
+          <span class="gp-n">PLAY ${p.n}</span>${p.coachQ?'<span class="gp-q">? COACH</span>':''}${opts.locked?'<span class="gp-lock">🔒</span>':`<span class="gp-play">${opts.pick?(opts.sel?'✓':'＋'):'▶'}</span>`}
+        </button>
+        <div class="gp-info"><b>${API.esc(p.label)}</b><small>${API.esc(g.label)}${opts.noSeason?'':' · '+SEASONS[g.season].label.replace('Fall Season ','Fall ')}</small>
+          <div class="gp-chips">${tagged?'<span class="gp-chip gold">🏷️ you</span>':(g.league?'<span class="gp-chip">🏟️ league</span>':'<span class="gp-chip">👥 team</span>')}${sd?`<span class="gp-chip" style="color:${API.STUDY[sd.s].c}">${API.STUDY[sd.s].icon} ${API.STUDY[sd.s].label}</span>`:''}</div></div>
+        ${opts.actions===false?'':`<div class="gp-acts"><button data-act="like" class="${liked?'on':''}" aria-label="Like">❤ ${p.likes+(liked?1:0)}</button><button data-act="list" aria-label="Save to list">⊕</button><button data-act="study" aria-label="Study" class="${sd?'on':''}">📚</button></div>`}
+      </div>`;
+    },
+    /* one click handler for every card in a container */
+    wireCards(root, slug, rerender, extra){
+      root.addEventListener('click',e=>{
+        const b=e.target.closest('[data-act]'); if(!b) return; const cardEl=b.closest('[data-play]'); if(!cardEl) return;
+        const id=cardEl.dataset.play, act=b.dataset.act;
+        if(extra && extra(act,id,b)===true) return;
+        if(act==='watch'){ const all=[...root.querySelectorAll('[data-play]:not(.locked)')].map(x=>x.dataset.play); if(cardEl.classList.contains('locked')) return API.toast('🔒 This season isn’t on your pass.'); API.watch(all, Math.max(0,all.indexOf(id))); }
+        if(act==='like'){ const on=API.toggleLike(id,slug); API.toast(on?'❤ Liked — it’s in your Likes':'Unliked'); rerender&&rerender(); }
+        if(act==='list') API.listMenu(b,id,slug,rerender);
+        if(act==='study') API.studyMenu(b,id,slug,rerender);
+      });
+    },
+
+    /* ============================================================
+       REEL PLAYER — plays the tape: each clip from trim-in to
+       trim-out, in order. "Spot me": at the spot time the video
+       freezes, an arrow points at the player for a beat, then it rolls.
+       Music bed + game-sound volume.
+       ============================================================ */
+    player(el, reel, opts){
+      opts=opts||{};
+      const items=(reel.clips||[]).filter(c=>PLAYS[c.id]);
+      const mus=API.MUSIC.find(m=>m.id===reel.music);
+      el.innerHTML=`<div class="gp-reel">
+        <video playsinline preload="auto" ${items[0]?`poster="${CLIPS[PLAYS[items[0].id].clip].poster}"`:''}></video>
+        <div class="gp-spot" hidden><span class="gp-arrow">▼</span><span class="gp-ring"></span></div>
+        <div class="gp-reel-cap"></div>
+        <button class="gp-reel-big" aria-label="Play reel">▶</button>
+        <div class="gp-reel-bar">${items.map(()=>'<i><b></b></i>').join('')}</div>
+        ${opts.title?`<div class="gp-reel-title">${opts.title}</div>`:''}
+      </div>`;
+      const v=el.querySelector('video'), big=el.querySelector('.gp-reel-big'), spot=el.querySelector('.gp-spot'), cap=el.querySelector('.gp-reel-cap'), bars=[...el.querySelectorAll('.gp-reel-bar b')];
+      const audio=new Audio(); if(reel.customMusic) audio.src=reel.customMusic; else if(mus) audio.src=mus.src; audio.loop=true; audio.volume=reel.musicVol??.6;
+      v.volume=reel.gameVol??.35;
+      let i=0, playing=false, spotted=false, frozen=false;
+      function load(k){ i=k; const c=items[i]; if(!c) return; spotted=false; v.src=CLIPS[PLAYS[c.id].clip].src; v.currentTime=c.tin||0; const p=PLAYS[c.id];
+        cap.innerHTML=`<b>${API.esc(p.label)}</b> · ${API.esc(GAMES[p.g].label)}`; bars.forEach((b,j)=>b.style.width=j<i?'100%':'0'); }
+      function stop(done){ playing=false; v.pause(); audio.pause(); big.hidden=false; big.textContent=done?'↺':'▶'; el.classList.remove('rolling'); if(done&&opts.onEnd) opts.onEnd(); }
+      function next(){ if(i<items.length-1){ load(i+1); v.play().catch(()=>{}); } else { bars.forEach(b=>b.style.width='100%'); stop(true); } }
+      v.addEventListener('timeupdate',()=>{
+        const c=items[i]; if(!c||frozen) return; const tout=Math.min(c.tout||CLIP_LEN, v.duration||CLIP_LEN), tin=c.tin||0;
+        bars[i] && (bars[i].style.width=Math.min(100,Math.max(0,(v.currentTime-tin)/(tout-tin)*100))+'%');
+        if(c.spot && !spotted && v.currentTime>=c.spot.t){ spotted=true; frozen=true; v.pause();
+          spot.style.left=(c.spot.x*100)+'%'; spot.style.top=(c.spot.y*100)+'%'; spot.hidden=false; spot.classList.remove('go'); void spot.offsetWidth; spot.classList.add('go');
+          setTimeout(()=>{ spot.hidden=true; frozen=false; if(playing) v.play().catch(()=>{}); }, 1400); }
+        if(v.currentTime>=tout-0.05) next();
+      });
+      v.addEventListener('ended',()=>{ if(!frozen) next(); });
+      big.onclick=()=>{ if(!items.length) return API.toast('Add some plays to your reel first.');
+        if(big.textContent==='↺'||(!playing && i===0 && v.currentTime<=(items[0].tin||0)+.05)){ load(0); audio.currentTime=0; }
+        playing=true; big.hidden=true; el.classList.add('rolling'); v.play().catch(()=>{}); audio.play().catch(()=>{}); };
+      v.addEventListener('click',()=>{ if(playing && !frozen) stop(false); });
+      if(items.length) load(0);
+      return { stop:()=>stop(false), setMusicVol:x=>audio.volume=x, setGameVol:x=>v.volume=x, setMusic:src=>{ const was=!audio.paused; audio.src=src; if(was) audio.play().catch(()=>{}); }, audio, video:v };
+    }
+  };
+  return API;
+})();

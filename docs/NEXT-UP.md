@@ -45,6 +45,32 @@ What's done, what's next, and the notes to carry into the pitch deck.
 Demo limits until Phase 1: accounts live in the browser and ride along on links between the sites (`?gfn=`);
 players a coach adds are saved on that browser only.
 
+## Done — player portal: plays, lists, study, homework, reel builder (Dec 13, pass 3)
+
+- **Real (cheap) video.** 6 low-res AI clips (Higgsfield, 4s each, ~1 MB total) in `assets/clips/` stand in for
+  every play. Phase 1: each play is its own cut on Bunny Stream. 3 original instrumentals in `assets/music/`.
+- **Play library** (`assets/plays.js`, same file in app/ and team/): every cut play, who's tagged, likes,
+  plus each player's likes, lists, study queue, homework answers and reel.
+- **Highlight Reel builder** (Film Room → Reel): pick plays from Tagged / Likes / any list, across teams and seasons;
+  drag or ↑↓ to reorder; trim both ends; **📍 Spot me** (tap yourself → the reel freezes, arrow on you, then rolls);
+  music: 3 instrumentals or upload your own; music + game-sound volume; publish to the profile.
+  **Demo bypass:** "🚧 Demo: skip the parent text" on the paywall (or `highlights.html?demo=unlock`), and a skip
+  button inside every parent-approval popup.
+- **What a Player Pass covers:** the season/tournament it was bought for + every EARLIER season the player was on
+  GameFilmNow. A different tournament squad (Polk All-Stars) needs its own Tournament Pass; next season needs next
+  season's pass (shown locked). Demo buttons add a Tournament Pass instantly.
+- **My Plays tab:** ❤ Likes (my team vs whole league, tagged-me vs not), 🏷️ Tagged by season with pass status,
+  📁 unlimited custom lists (name + emoji, rename, delete, play all), 📚 Study queue (Studying / Need help /
+  Question for coach / Got it, with coach replies), 📝 Homework.
+- **Film tab:** real video per play, likes/tags/lists/study saved, homework answered right on the play, comments saved.
+- **Coach Booth:** assign homework (game → pick plays → question → multiple choice / written / just watch → group →
+  due date), tracker shows who answered (and who got it wrong), questions inbox with replies,
+  **groups sorted into categories** (Position groups, Units, Special teams, Custom, or make your own).
+  Players never see the Booth — they get a "🚧 Demo: see the coach side" link on Home.
+- **Fan view** (store player profile): the public reel + every game the player is tagged in with play counts.
+  Plays inside a game only play if the fan has that game (bought, Team Pass or Tournament Pass); otherwise
+  "Get this game". "🚧 Demo: give me these games" unlocks them.
+
 ## Next
 
 1. **Store (app) walkthrough** — your tweaks, then make admin "add a game / team / player" actually save.

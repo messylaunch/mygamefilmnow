@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Plays — GameFilmNow Film Room</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/team.css">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/plays.css">
+<meta name="theme-color" content="#060a10">
+<style>
+.list-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem;margin-bottom:1.2rem}
+.list-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;cursor:pointer;text-align:left;color:var(--ink);font:inherit;position:relative}
+.list-card.on{border-color:var(--acc);background:rgba(94,225,255,.06)}
+.list-card .em{font-size:1.5rem}
+.list-card b{display:block;margin-top:.2rem}
+.list-card small{color:var(--muted);font-size:.74rem}
+.list-card.new{border-style:dashed;color:var(--muted);display:grid;place-items:center;text-align:center}
+.newlist-form{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem;margin-bottom:1rem}
+.newlist-form input[type=text]{flex:1;min-width:160px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;padding:.5rem .65rem}
+.emo{display:flex;gap:.2rem;flex-wrap:wrap}
+.emo button{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:1rem}
+.emo button.on{border-color:var(--acc)}
+.study-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+.study-col h3{font-size:.92rem;margin:0 0 .6rem;display:flex;gap:.4rem;align-items:center}
+.study-col h3 .n{color:var(--muted);font-weight:600}
+.study-note{font-size:.8rem;color:var(--ink);background:var(--surface-2);border-radius:8px;padding:.45rem .6rem;margin:.1rem .7rem .55rem}
+.study-note.coach{border-left:3px solid var(--gold)}
+.hw-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1rem}
+.hw-card.due{border-color:rgba(251,191,36,.5)}
+.hw-card h3{font-size:1rem;margin:.25rem 0 .2rem}
+.hw-card .meta{font-size:.76rem;color:var(--muted)}
+.hw-plays{display:flex;gap:.5rem;margin:.8rem 0;flex-wrap:wrap}
+.hw-plays button{all:unset;cursor:pointer;width:150px;aspect-ratio:16/9;border-radius:8px;background:#000 center/cover;position:relative;font-family:var(--display);color:#fff;font-size:.85rem}
+.hw-plays button span{position:absolute;left:6px;bottom:4px;text-shadow:0 1px 4px #000}
+.hw-plays button::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:1.2rem;text-shadow:0 0 10px #000}
+.hw-opts{display:flex;gap:.4rem;flex-wrap:wrap}
+.hw-opts button{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font:700 .85rem var(--font);padding:.5rem .9rem;border-radius:999px;cursor:pointer}
+.hw-ans{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.86rem}
+.mini-stats{display:flex;gap:.5rem;flex-wrap:wrap;margin:-.2rem 0 1.1rem}
+.mini-stats span{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .75rem;font-size:.78rem;color:var(--muted)}
+.mini-stats b{color:var(--ink);font-size:1rem;margin-right:.25rem}
+</style>
+</head>
+<body>
+<main class="fr-page">
+  <div class="container">
+    <p class="eyeline">Everything you've saved</p>
+    <h1 class="page-title" style="font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.5rem,4.5vw,2rem)">My Plays</h1>
+    <div class="mini-stats" id="stats"></div>
+    <div class="gp-tabs" id="tabs"></div>
+    <div id="body"></div>
+  </div>
+</main>
+<script src="assets/account.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/team.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/plays.js"></script>
+<script>
+if(FRShell.mount('plays')!==false){
+const P=GFNPlays, E=P.esc, slug=FR.me.slug||'zach-riddle';
+let tab=(location.hash||'#likes').slice(1), likeScope='all', likeTag='all', listSel=null, newEmoji='📁';
+const body=document.getElementById('body');
+const myTeam=g=>!g.league;
+
+function stats(){
+  const s=P.st(slug), hw=P.hwFor(slug), open=hw.filter(h=>!P.hwAnswer(h,slug)).length;
+  document.getElementById('stats').innerHTML=`<span><b>${s.likes.length}</b>liked</span><span><b>${P.tagged(slug).length}</b>tagged with you</span><span><b>${s.lists.length}</b>lists</span><span><b>${Object.keys(s.study).length}</b>in study</span><span style="${open?'border-color:rgba(251,191,36,.5)':''}"><b style="${open?'color:var(--gold)':''}">${open}</b>homework due</span>`;
+  const T=[['likes','❤ Likes',s.likes.length],['tagged','🏷️ Tagged me',P.tagged(slug).length],['lists','📁 My Lists',s.lists.length],['study','📚 Study',Object.keys(s.study).length],['homework','📝 Homework',open||'']];
+  document.getElementById('tabs').innerHTML=T.map(([k,l,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}${n!==''?`<span class="n">${n}</span>`:''}</button>`).join('');
+}
+document.getElementById('tabs').onclick=e=>{ const b=e.target.closest('[data-tab]'); if(b){ tab=b.dataset.tab; history.replaceState(null,'','#'+tab); render(); } };
+addEventListener('hashchange',()=>{ tab=location.hash.slice(1)||'likes'; render(); });
+
+function grid(plays,opts){ const s=P.st(slug); return plays.length?`<div class="gp-grid">${plays.map(p=>P.card(p,slug,Object.assign({state:s},opts||{}))).join('')}</div>`:''; }
+
+/* ---------- LIKES: whole team or whole league, tagged or not ---------- */
+function likes(){
+  const s=P.st(slug); let L=s.likes.map(P.get).filter(Boolean);
+  const all=L.length, teamN=L.filter(p=>myTeam(P.game(p.g))).length;
+  if(likeScope==='team') L=L.filter(p=>myTeam(P.game(p.g)));
+  if(likeScope==='league') L=L.filter(p=>!myTeam(P.game(p.g)));
+  if(likeTag==='me') L=L.filter(p=>P.isTagged(p,slug,s));
+  if(likeTag==='not') L=L.filter(p=>!P.isTagged(p,slug,s));
+  body.innerHTML=`<div class="gp-filters"><span class="lbl">Where</span>
+      <button data-ls="all" class="${likeScope==='all'?'on':''}">Everything (${all})</button>
+      <button data-ls="team" class="${likeScope==='team'?'on':''}">My team (${teamN})</button>
+      <button data-ls="league" class="${likeScope==='league'?'on':''}">Whole league (${all-teamN})</button>
+      <span class="sep"></span><span class="lbl">Tagged</span>
+      <button data-lt="all" class="${likeTag==='all'?'on':''}">All</button><button data-lt="me" class="${likeTag==='me'?'on':''}">🏷️ With me</button><button data-lt="not" class="${likeTag==='not'?'on':''}">Not me</button></div>
+    <p style="font-size:.8rem;color:var(--muted);margin:-.3rem 0 .9rem">Likes come from any game you can watch — your team's film, plus league games your family bought or you watched (like the Storm game).</p>
+    ${grid(L)||'<div class="gp-empty">No likes here yet. Tap ❤ on any play in the Film tab.</div>'}`;
+  body.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{ likeScope=b.dataset.ls; likes(); });
+  body.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{ likeTag=b.dataset.lt; likes(); });
+}
+
+/* ---------- TAGGED: by season, with what the pass covers ---------- */
+function tagged(){
+  const by=P.taggedBySeason(slug);
+  const order=['s26','t26','s25','s27'].filter(k=>by[k]||P.SEASONS[k].future);
+  body.innerHTML=`<p style="font-size:.84rem;color:var(--muted);margin:0 0 .4rem">Every play you're tagged in, on every team you've played for. Your Player Pass opens this season <b style="color:var(--ink)">and every season before it</b>. A different tournament squad needs its own Tournament Pass, and next season needs next season's pass.</p>`
+   + order.map(sid=>{ const S=P.SEASONS[sid], a=P.seasonAccess(slug,sid), list=by[sid]||[];
+      const cls=a.open?(a.why==='past'?'past':'open'):'lock';
+      return `<div class="gp-season"><h3>${S.label}</h3><small>${S.teamName} · ${list.length} tagged</small><span class="gp-access ${cls}">${a.open?'✓ '+a.note:'🔒 '+(a.note||'')}</span>
+        ${a.why==='tournament'&&!a.open?'<button class="gp-btn" data-tp="'+sid+'">🚧 Demo: add Tournament Pass</button>':''}</div>`
+        + (S.future? `<div class="gp-lockbox">🔒 <span>Film from ${S.label} isn't included with this year's pass. When the season starts, a parent adds next season's Player Pass and it all opens here.</span></div>`
+           : grid(list,{locked:!a.open, actions:a.open?undefined:false}));
+    }).join('');
+  body.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{ P.addTournamentPass(slug,b.dataset.tp); P.toast('🚧 Demo: Tournament Pass added.'); render(); });
+}
+
+/* ---------- LISTS: make as many as you want ---------- */
+const EMOJI=['📁','🔥','🏃','🧱','🎯','👴','🕵️','💪','⭐','🏆','🧠','😤'];
+function lists(){
+  const s=P.st(slug); if(!listSel || !s.lists.find(l=>l.id===listSel)) listSel=s.lists[0]&&s.lists[0].id;
+  const L=s.lists.find(l=>l.id===listSel);
+  body.innerHTML=`<div class="list-cards">${s.lists.map(l=>`<button class="list-card ${l.id===listSel?'on':''}" data-l="${l.id}"><span class="em">${l.emoji}</span><b>${E(l.name)}</b><small>${l.plays.length} play${l.plays.length===1?'':'s'}</small></button>`).join('')}
+      <button class="list-card new" id="newBtn"><span><span class="em">＋</span><b>New list</b><small>name it anything</small></span></button></div>
+    <form class="newlist-form" id="newForm" hidden><div class="emo">${EMOJI.map(x=>`<button type="button" data-e="${x}" class="${x===newEmoji?'on':''}">${x}</button>`).join('')}</div>
+      <input type="text" maxlength="40" placeholder="e.g. Pass pro to fix, Plays to show Coach, Best hits…" id="newName"><button class="gp-btn pri">Create list</button></form>
+    ${L?`<div class="gp-season"><h3>${L.emoji} ${E(L.name)}</h3><small>${L.plays.length} plays</small><span class="gp-sp"></span>
+        ${L.plays.length?'<button class="gp-btn" id="playAll">▶ Play all</button>':''}<button class="gp-btn" id="renameL">✎ Rename</button><button class="gp-btn" id="delL">🗑 Delete</button></div>
+      ${grid(L.plays.map(P.get).filter(Boolean))||'<div class="gp-empty">Empty list. In the Film tab, tap ⊕ on any play to save it here.</div>'}`:''}`;
+  body.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ listSel=b.dataset.l; lists(); });
+  document.getElementById('newBtn').onclick=()=>{ const f=document.getElementById('newForm'); f.hidden=!f.hidden; if(!f.hidden) document.getElementById('newName').focus(); };
+  body.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ newEmoji=b.dataset.e; body.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('on',x===b)); });
+  document.getElementById('newForm').onsubmit=e=>{ e.preventDefault(); const v=document.getElementById('newName').value.trim(); if(!v) return P.toast('Give your list a name ✍️'); const l=P.newList(slug,v,newEmoji); listSel=l.id; P.toast(`${newEmoji} “${E(v)}” created — save plays to it with ⊕`); render(); };
+  if(L){
+    const pa=document.getElementById('playAll'); if(pa) pa.onclick=()=>P.watch(L.plays,0);
+    document.getElementById('renameL').onclick=()=>{ const v=prompt('Rename list',L.name); if(v&&v.trim()){ P.renameList(slug,L.id,v); render(); } };
+    document.getElementById('delL').onclick=()=>{ if(confirm(`Delete “${L.name}”? The plays stay in the film — just the list goes.`)){ P.deleteList(slug,L.id); listSel=null; render(); } };
+  }
+}
+
+/* ---------- STUDY queue ---------- */
+function study(){
+  const s=P.st(slug); const ids=Object.keys(s.study);
+  body.innerHTML=`<p style="font-size:.84rem;color:var(--muted);margin:0 0 1rem">Your study queue. Mark any play from the Film tab with 📚. <b style="color:var(--ink)">Need help</b> and <b style="color:var(--ink)">Question</b> go straight to Coach's Booth — your parent gets a copy.</p>
+    <div class="study-cols">${Object.entries(P.STUDY).map(([k,v])=>{ const list=ids.filter(id=>s.study[id].s===k).map(P.get).filter(Boolean);
+      return `<div class="study-col"><h3><span>${v.icon}</span>${v.label}<span class="n">${list.length}</span></h3>
+        ${list.length?list.map(p=>{ const sd=s.study[p.id]; return P.card(p,slug,{state:s}).replace(/<\/div>\s*$/, '') + (sd.note?`<div class="study-note">“${E(sd.note)}”</div>`:'') + (P.coachReply(slug,p.id)&&k!=='studying'?`<div class="study-note coach">💬 Coach Mike: ${E(P.coachReply(slug,p.id))}</div>`:'') + '</div>'; }).join('<div style="height:.6rem"></div>')
+          :'<div class="gp-empty" style="padding:1.2rem">Nothing here.</div>'}</div>`; }).join('')}</div>`;
+}
+
+/* ---------- HOMEWORK from the coach ---------- */
+function homework(){
+  const H=P.hwFor(slug);
+  body.innerHTML=`<p style="font-size:.84rem;color:var(--muted);margin:0 0 1rem">Coach assigns film homework to the whole team, a group (like Running Backs or Kick Return) or just you. Watch the plays, answer, done. Coach sees who finished — parents get a reminder if it's late.</p>`
+   + (H.length?H.map(h=>{ const a=P.hwAnswer(h,slug);
+      return `<div class="hw-card ${a?'':'due'}" data-hw="${h.id}">
+        <div class="meta">📝 ${E(h.by)} · for <b style="color:var(--ink)">${E(P.groupName(h.group))}</b> · due ${E(h.due)} · ${E(h.posted)}</div>
+        <h3>${E(h.q)}</h3>
+        <div class="hw-plays">${h.plays.map((id,i)=>{ const p=P.get(id); return p?`<button data-w="${i}" style="background-image:url(${P.clip(p).poster})"><span>PLAY ${p.n}</span></button>`:''; }).join('')}</div>
+        ${a? `<div class="hw-ans"><span class="tag tag-new">✓ Turned in</span><span>Your answer: <b style="color:var(--ink)">${E(a.a)}</b></span>${h.type==='choice'&&h.answer?(a.a===h.answer?'<span style="color:#2ee06f;font-weight:800">✓ That\'s it!</span>':`<span style="color:var(--gold)">Coach's answer: ${E(h.answer)}</span>`):''}<button class="gp-btn" data-redo>Change</button></div>`
+          : h.type==='choice'? `<div class="hw-opts">${h.options.map(o=>`<button data-a="${E(o)}">${E(o)}</button>`).join('')}</div>`
+          : h.type==='watch'? `<button class="gp-btn pri" data-a="watched">✓ I watched them</button>`
+          : `<div style="display:flex;gap:.5rem;flex-wrap:wrap"><textarea rows="2" maxlength="240" placeholder="Your answer…" style="flex:1;min-width:220px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;padding:.5rem .6rem"></textarea><button class="gp-btn pri" data-send>Turn in</button></div>`}
+      </div>`; }).join('') : '<div class="gp-empty">No homework right now. 😎</div>');
+  body.querySelectorAll('[data-hw]').forEach(c=>{
+    const h=H.find(x=>x.id===c.dataset.hw);
+    c.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>P.watch(h.plays,+b.dataset.w));
+    c.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ P.answerHw(h.id,slug,b.dataset.a); P.toast('📝 Turned in — Coach sees it in the Booth.'); render(); });
+    const sd=c.querySelector('[data-send]'); if(sd) sd.onclick=()=>{ const v=c.querySelector('textarea').value.trim(); if(!v) return P.toast('Type an answer first ✍️'); P.answerHw(h.id,slug,v); P.toast('📝 Turned in — Coach sees it in the Booth.'); render(); };
+    const rd=c.querySelector('[data-redo]'); if(rd) rd.onclick=()=>{ const s=P.st(slug); delete s.hw[h.id]; P.save(slug,s); delete h.answers[slug]; const all=P.homework(); const x=all.find(y=>y.id===h.id); if(x){ delete x.answers[slug]; P.saveHomework(all);} render(); };
+  });
+}
+
+function render(){ stats(); ({likes,tagged,lists,study,homework}[tab]||likes)(); }
+P.wireCards(body, slug, render);
+render();
+}
+</script>
+<script src="assets/motion.js"></script>
+<script src="assets/links.js"></script>
+</body>
+</html>
