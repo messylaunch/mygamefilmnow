@@ -224,3 +224,42 @@ h3{font-size:1.15rem}
 .flag-toast.low{top:auto;bottom:24px}
 .flag-toast.low.show{animation-name:ft-in-low}
 @keyframes ft-in-low{0%{transform:translate(-50%,160%);opacity:0}9%{transform:translate(-50%,-8px);opacity:1}13%,88%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,160%);opacity:0}}
+
+/* ---------- player avatars, roster, Player Pass ---------- */
+.p-ava{display:inline-grid;place-items:center;flex:none;border-radius:50%;overflow:hidden;background:var(--surface-2);border:2px solid var(--yellow);color:#fff;font-family:var(--display);line-height:1}
+.p-ava img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.p-ava-num{border-color:rgba(255,255,255,.25)}
+.roster-row .p-ava{margin-right:.15rem}
+.roster-row.no-profile{color:var(--muted);cursor:default}
+.roster-row.no-profile:hover{background:none}
+.roster-row .rr-go{margin-left:auto;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--yellow);white-space:nowrap}
+.roster-row .rr-none{margin-left:auto;font-size:.7rem;color:var(--muted);white-space:nowrap}
+.pp-opts{display:flex;flex-direction:column;gap:.5rem}
+.pp-opt{display:flex!important;align-items:center;gap:.7rem;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;border:1.5px solid var(--line);border-radius:10px;padding:.7rem .85rem;cursor:pointer;margin:0!important}
+.pp-opt:has(input:checked){border-color:var(--yellow);background:rgba(255,210,0,.07)}
+.pp-opt input{width:auto!important;accent-color:var(--yellow)}
+.pp-opt b{display:block;font-size:.92rem}
+.pp-opt small{display:block;color:var(--muted);font-size:.78rem}
+.pp-opt em{margin-left:auto;font-style:normal;font-family:var(--display);font-size:1.3rem;color:var(--yellow)}
+.demo-logins{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:1rem;padding-top:.9rem;border-top:1px dashed var(--line);font-size:.75rem;color:var(--muted)}
+.demo-logins span{width:100%;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:.68rem}
+.demo-logins button{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-family:var(--font);font-weight:700;font-size:.78rem;padding:.4rem .7rem;border-radius:999px;cursor:pointer}
+.demo-logins button:hover{border-color:var(--yellow);color:var(--yellow)}
+.nav-fr{color:var(--yellow)!important}
+.player-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.7rem;margin-bottom:2.2rem}
+.player-result{display:flex;align-items:center;gap:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+a.player-result:hover{border-color:var(--yellow);transform:translateY(-2px)}
+.player-result b{display:block;font-size:.95rem}
+.player-result small{color:var(--muted);font-size:.78rem}
+.player-result em{margin-left:auto;font-style:normal;font-size:.7rem;font-weight:800;text-transform:uppercase;color:var(--yellow);white-space:nowrap}
+.player-result.no-profile em{color:var(--muted)}
+.access-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:0 0 1.4rem}
+@media(max-width:760px){.access-strip{grid-template-columns:repeat(2,1fr)}}
+.access-strip .ac{border:1px dashed var(--line);border-radius:10px;padding:.65rem .8rem;opacity:.55}
+.access-strip .ac.on{border:1px solid rgba(46,224,111,.45);background:rgba(46,224,111,.06);opacity:1}
+.access-strip b{display:block;font-size:.88rem}
+.access-strip small{color:var(--muted);font-size:.75rem}
+.demo-switch{margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:.3rem}
+.demo-switch small{width:100%;font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.demo-switch button{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-family:var(--font);font-weight:700;font-size:.74rem;padding:.3rem .6rem;border-radius:999px;cursor:pointer}
+.follow-row .p-ava{flex:none}

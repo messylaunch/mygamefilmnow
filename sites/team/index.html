@@ -42,8 +42,8 @@
   <div class="sec"><span class="eyeline">Play of the week</span><a href="#" onclick="return false" id="potwCount">31 votes in</a></div>
   <div class="potw" id="potw">
     <div class="frames">
-      <button class="opt" data-pct="68%"><div style="position:absolute;inset:0;background:linear-gradient(135deg,#14532d,#0d1b2e);display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:1.1rem;letter-spacing:.05em">PLAY 15 · 44 SWEEP TD</div><span class="lbl">Zach R. #22</span><span class="pct">68%</span></button>
-      <button class="opt" data-pct="32%"><div style="position:absolute;inset:0;background:linear-gradient(135deg,#1e3a8a,#0d1b2e);display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:1.1rem;letter-spacing:.05em">PLAY 07 · PICK SIX</div><span class="lbl">Tommy V. #30</span><span class="pct">32%</span></button>
+      <button class="opt" data-pct="68%"><div style="position:absolute;inset:0;background:linear-gradient(135deg,#14532d,#0d1b2e);display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:1.1rem;letter-spacing:.05em">PLAY 15 · 44 SWEEP TD</div><span class="lbl">Zach R. #17</span><span class="pct">68%</span></button>
+      <button class="opt" data-pct="32%"><div style="position:absolute;inset:0;background:linear-gradient(135deg,#1e3a8a,#0d1b2e);display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:1.1rem;letter-spacing:.05em">PLAY 07 · PICK SIX</div><span class="lbl">Tommy V. #54</span><span class="pct">32%</span></button>
     </div>
     <div class="potw-foot" id="potwFoot">Tap a play to cast your vote — winner rolls in Friday's team huddle.</div>
   </div>
@@ -65,10 +65,12 @@
   </a>
 </main>
 
+<script src="assets/account.js"></script>
+<script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
 <script>
-FRShell.mount('home');
+if(FRShell.mount('home')!==false) document.getElementById('firstName').textContent=FR.me.name.split(' ')[0];
 const team = FRShell.team();
 
 /* per-team film list — players on multiple teams switch in the top bar */

@@ -19,19 +19,31 @@
 <main>
   <div class="container">
     <h1 class="page-title" style="font-size:1.6rem" id="hello">Hey there 👋</h1>
-    <p class="page-sub">Fan account · following 2 people &amp; 1 team</p>
+    <p class="page-sub" id="acctSub"></p>
+    <div id="acctAccess"></div>
 
     <div class="layout account-layout" style="margin-top:0">
       <aside class="side-nav">
+        <a href="#players" onclick="show('players',this);return false">🏈 My Players</a>
         <a class="active" href="#mygames" onclick="show('mygames',this);return false">🎬 My Games</a>
         <a href="#feed" onclick="show('feed',this);return false">⭐ My Feed</a>
         <a href="#family" onclick="show('family',this);return false">👨‍👩‍👧 Family List</a>
         <a href="#notifications" onclick="show('notifications',this);return false">🔔 Notifications</a>
         <a href="#" onclick="alert('Demo: profile settings — name, phone, email, password, payment methods.');return false">⚙️ Settings</a>
         <a href="#" onclick="GFN.signOut();return false">↩ Sign out</a>
+        <div class="demo-switch"><small>Demo: switch account</small>
+          <button onclick="GFNAcct.signInDemo('fan');location.reload()">🎟️ Fan</button><button onclick="GFNAcct.signInDemo('player');location.reload()">🏈 Player family</button><button onclick="GFNAcct.signInDemo('coach');location.reload()">📋 Coach</button><button onclick="GFNAcct.signInDemo('admin');location.reload()">🛠️ Admin</button></div>
       </aside>
 
       <div>
+        <!-- MY PLAYERS -->
+        <section id="sec-players" style="display:none">
+          <div class="panel">
+            <div class="panel-head"><h3>🏈 My Players</h3></div>
+            <div class="panel-body flush" id="myPlayersEl"></div>
+          </div>
+        </section>
+
         <!-- MY GAMES -->
         <section id="sec-mygames">
           <div class="panel">
@@ -45,9 +57,8 @@
           <div class="panel" style="margin-bottom:1.2rem">
             <div class="panel-head"><h3>⭐ Following</h3></div>
             <div class="panel-body flush">
-              <div class="follow-row"><div class="avatar">ZR</div><div><b style="font-size:.92rem">Zach Riddle</b><br><small style="color:var(--muted)">#22 RB · Lakeland Eagles 12U</small></div><button class="btn btn-ghost">Following ✓</button></div>
-              <div class="follow-row"><div class="avatar" style="background:var(--navy)">🦅</div><div><b style="font-size:.92rem">Lakeland Eagles 12U</b><br><small style="color:var(--muted)">Team · Mid-Florida Youth League</small></div><button class="btn btn-ghost">Following ✓</button></div>
-              <div class="follow-row"><div class="avatar" style="background:#64748b">＋</div><div><b style="font-size:.92rem">Follow someone new</b><br><small style="color:var(--muted)">Search any player or team — no limit on your list</small></div><button class="btn btn-primary" onclick="alert('Demo: search & follow flow.')">Search</button></div>
+              <div id="followEl"></div>
+              <div class="follow-row"><div class="avatar" style="background:#64748b">＋</div><div><b style="font-size:.92rem">Follow someone new</b><br><small style="color:var(--muted)">Search any player or team — no limit on your list</small></div><a class="btn btn-primary" href="index.html">Search</a></div>
             </div>
           </div>
           <h3 style="margin:0 0 .8rem">Games from people you follow</h3>
@@ -88,19 +99,27 @@
   </div>
 </main>
 <script src="assets/forms.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
 <script>
 /* signed out → this page asks you to sign in first (real app: server-side) */
 (function(){
   document.getElementById('hdr').innerHTML = GFN.header('account');
   const u=GFN.user();
+  /* the Film Room sends people here to sign in: ?signin=1&return=<film room page> */
+  const q=new URLSearchParams(location.search), ret=q.get('return');
+  const back=()=>{ if(ret && /^[\w./?=&-]+$/.test(ret)) GFNLinks.go('https://team.mygamefilmnow.com/'+ret); else location.reload(); };
+  if(u && ret){ addEventListener('load', back); window.__gfnGate=true; document.querySelector('main .container').innerHTML='<p style="padding:3rem;text-align:center;color:var(--muted)">Opening the Film Room…</p>'; return; }
+  if(!u && q.get('signin')) addEventListener('load', ()=>GFN.openAuth('One account for the store and the Film Room — sign in to continue.', back, 'signin'));
   if(!u){
     document.querySelector('main .container').innerHTML=`<div class="card" style="max-width:520px;margin:3rem auto;text-align:center;padding:2.4rem 1.6rem">
       <div class="success-check">🔒</div><h2 style="font-size:1.5rem">Sign in to see My Games</h2>
       <p style="margin:.6rem 0 1.4rem">Everything you've bought, your passes, the players you follow, and your family list live here.</p>
-      <button class="btn btn-primary btn-lg" onclick="GFN.openAuth('Sign in to see your games and passes.',()=>location.reload(),'signin')">Sign In</button>
+      <button class="btn btn-primary btn-lg" id="gateSignIn">Sign In</button>
       <p style="margin-top:.9rem;font-size:.88rem">New here? <a href="#" onclick="GFN.openAuth('Create your free account.',()=>location.reload(),'signup');return false">Create a free account</a></p></div>`;
     window.__gfnGate=true;
+    document.getElementById('gateSignIn').onclick=()=>GFN.openAuth('Sign in to see your games and passes.', back, 'signin');
   } else document.getElementById('hello').textContent='Hey '+u.name.split(' ')[0]+' 👋';
 })();
 </script>
@@ -109,19 +128,49 @@ if(!window.__gfnGate){
 document.getElementById('hdr').innerHTML = GFN.header('account');
 
 function show(sec, link){
-  ['mygames','feed','family','notifications'].forEach(s=>document.getElementById('sec-'+s).style.display = s===sec?'':'none');
+  ['players','mygames','feed','family','notifications'].forEach(s=>document.getElementById('sec-'+s).style.display = s===sec?'':'none');
   document.querySelectorAll('.side-nav a').forEach(a=>a.classList.remove('active'));
   if(link) link.classList.add('active');
 }
-if(location.hash==='#notifications'){ show('notifications', document.querySelector('.side-nav a[href="#notifications"]')); }
+const me=GFN.user(), A=GFNAcct.access(me), E=GFN.esc;
+document.getElementById('acctSub').textContent = `${GFNAcct.roleLabel(me)} account · ${me.email} · following ${me.follows.length}`;
+
+/* what this ONE account opens — same login on every site */
+document.getElementById('acctAccess').innerHTML = `<div class="access-strip">
+  <div class="ac on"><b>🎟️ Store</b><small>Buy &amp; watch games</small></div>
+  <div class="ac ${A.filmRoom?'on':''}"><b>🎬 Film Room</b><small>${A.filmRoom?'<a href="https://team.mygamefilmnow.com/index.html">Open →</a>':'Unlocks with an active Player Pass'}</small></div>
+  <div class="ac ${A.coach?'on':''}"><b>📋 Coach Tools</b><small>${A.coach?'<a href="coach.html">Open →</a>':'Coaches only'}</small></div>
+  <div class="ac ${A.admin?'on':''}"><b>🛠️ Admin</b><small>${A.admin?'<a href="admin.html">Open →</a>':'GFN staff only'}</small></div></div>`;
+
+/* My Players — Player Passes on this account: pending consent → active */
+const myPlayers = me.players || [];
+document.getElementById('myPlayersEl').innerHTML = myPlayers.length ? myPlayers.map(x=>{
+  const p=GFNPlayers.get(x.slug), t=GFN.teams[x.team]; if(!p) return '';
+  const active=x.status==='active';
+  return `<div class="follow-row">${GFNPlayers.avatar(p,44,[t.c1,t.c2])}<div><b style="font-size:.95rem">${E(p.name)} #${p.num}</b><br><small style="color:var(--muted)">${p.pos} · ${t.name} ${t.squad} · ${E(x.via)}</small></div>
+    ${active ? `<div style="display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end"><a class="btn btn-ghost" href="player.html?p=${p.slug}">Profile</a><a class="btn btn-primary" href="https://team.mygamefilmnow.com/index.html">Film Room →</a></div>`
+             : `<button class="btn btn-primary" onclick="GFNAcct.signConsent('${p.slug}');location.reload()">Demo: sign consent ✍️</button>`}</div>
+    ${active?'':`<p style="padding:0 1.2rem .9rem;font-size:.8rem;color:var(--yellow)">⏳ Waiting on the parent consent form (sent by text + email). Unsigned after 7 days = automatic full refund.</p>`}`;
+}).join('') : `<p style="padding:1.6rem;text-align:center;color:var(--muted)">No players on this account.<br>Parents: open your player's team page and choose <b style="color:var(--ink)">Player Pass</b> (season or tournament) to activate their profile and the Film Room.</p>`;
+
+/* Following — from the account */
+document.getElementById('followEl').innerHTML = me.follows.map(f=>{
+  if(f.startsWith('team:')){ const t=GFN.teams[f.slice(5)]; return t?`<a class="follow-row" href="team.html?id=${t.id}" style="color:var(--ink)"><div style="width:44px">${GFX.logo(t)}</div><div><b style="font-size:.92rem">${t.name} ${t.squad}</b><br><small style="color:var(--muted)">Team · ${t.league}</small></div><span class="btn btn-ghost">Following ✓</span></a>`:''; }
+  const p=GFNPlayers.get(f); if(!p) return ''; const t=GFN.teams[p.team];
+  return `<a class="follow-row" href="player.html?p=${p.slug}" style="color:var(--ink)">${GFNPlayers.avatar(p,44,[t.c1,t.c2])}<div><b style="font-size:.92rem">${E(p.name)}</b><br><small style="color:var(--muted)">#${p.num} ${p.pos} · ${t.name} ${t.squad}</small></div><span class="btn btn-ghost">Following ✓</span></a>`;
+}).join('');
+
+const startSec = (location.hash||'').slice(1) || (myPlayers.length?'players':'mygames');
+if(['players','mygames','feed','family','notifications'].includes(startSec)) show(startSec, document.querySelector(`.side-nav a[href="#${startSec}"]`));
 
 /* My Games — from demo purchases */
 const owned = GFN.ownedList();
 const rows = owned.map(key=>{
   const [kind, id, extra] = key.split('_');
   if(kind==='pass'){ const t=GFN.teams[id]; return t?`<div class="sched-row"><div class="sched-date"><b>🎫</b></div><div class="sched-info"><b>${t.name} ${t.squad} Team Pass</b><small>Every game this season</small></div><div class="sched-cta"><span class="status-tag st-owned">ACTIVE</span></div></div>`:''; }
-  if(kind==='tpass'){ return `<div class="sched-row"><div class="sched-date"><b>🏆</b></div><div class="sched-info"><b>Tournament Pass</b><small>${GFN.tournament.name}</small></div><div class="sched-cta"><span class="status-tag st-owned">ACTIVE</span></div></div>`; }
-  if(kind==='playerpass'){ return `<div class="sched-row"><div class="sched-date"><b>🎓</b></div><div class="sched-info"><b>Player Pass</b><small>Film room access on team.mygamefilmnow.com</small></div><div class="sched-cta"><span class="status-tag st-owned">ACTIVE</span></div></div>`; }
+  if(kind==='tpass'){ const tm=GFN.teams[key.split('_').pop()]; return `<div class="sched-row"><div class="sched-date"><b>🏆</b></div><div class="sched-info"><b>Tournament Pass${tm?' — '+tm.name+' '+tm.squad:''}</b><small>${GFN.tournament.name}</small></div><div class="sched-cta"><span class="status-tag st-owned">ACTIVE</span></div></div>`; }
+  if(kind==='playerpass'){ const slug=key.split('_').pop(), p=GFNPlayers.get(slug), x=(me.players||[]).find(y=>y.slug===slug);
+    return `<div class="sched-row"><div class="sched-date"><b>🎓</b></div><div class="sched-info"><b>Player Pass${p?' — '+E(p.name):''}</b><small>${x?E(x.via):'Film Room access'}</small></div><div class="sched-cta"><span class="status-tag ${x&&x.status==='active'?'st-owned':'st-up'}">${x&&x.status==='active'?'ACTIVE':'CONSENT PENDING'}</span></div></div>`; }
   const g=GFN.games[id]; if(!g) return '';
   const t=GFN.teams[g.home]; const d=new Date(g.date+"T12:00:00");
   const label={stream:'Live Stream',rec:'Recording',bundle:'Stream + Recording'}[kind]||'Purchase';
@@ -134,8 +183,13 @@ document.getElementById('ownedListEl').innerHTML = rows || `<p style="padding:2r
 
 /* Feed — followed team's games with "because you follow" */
 document.getElementById('feedEl').innerHTML =
-  Object.values(GFN.games).filter(g=>g.home==='eagles12u').sort((a,b)=>b.date.localeCompare(a.date))
-    .map(g=>GFN.gameCard(g, g.awayName.includes('Storm')?'Zach Riddle':'Eagles 12U')).join('');
+  Object.values(GFN.games).map(g=>{
+      const t=GFN.teams[g.home];
+      const viaP=me.follows.map(f=>GFNPlayers.get(f)).find(p=>p&&p.team===g.home);
+      const viaT=me.follows.includes('team:'+g.home);
+      return (viaP||viaT)?[g, viaP?viaP.name:`${t.name} ${t.squad}`]:null; }).filter(Boolean)
+    .sort((a,b)=>b[0].date.localeCompare(a[0].date)).map(([g,why])=>GFN.gameCard(g,why)).join('')
+  || '<p style="color:var(--muted)">Follow a player or team and their games show up here.</p>';
 }
 </script>
 <script src="assets/motion.js"></script>

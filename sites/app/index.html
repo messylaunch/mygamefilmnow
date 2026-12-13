@@ -41,6 +41,8 @@
 </footer>
 
 <script src="assets/forms.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
@@ -61,6 +63,15 @@ function render(){
   }).sort((a,b)=>b.date.localeCompare(a.date));
 
   let html='';
+  if(q && filter==='all'){ // search finds players too — the ones with profiles link straight to them
+    const ps=Object.values(GFNPlayers.all).filter(p=>`${p.name} ${p.num} #${p.num}`.toLowerCase().includes(q.replace(/^#/,'')));
+    if(ps.length){
+      html+=`<h2 class="page-title" style="font-size:1.25rem">Players</h2><div class="player-results">`+ps.map(p=>{ const t=GFN.teams[p.team], has=GFNPlayers.hasProfile(p);
+        return `<${has?`a href="player.html?p=${p.slug}"`:'div'} class="player-result ${has?'':'no-profile'}">${GFNPlayers.avatar(p,46,has?[t.c1,t.c2]:['#2a2b33','#1d1e24'])}
+          <span><b>${p.name} <span style="color:var(--yellow)">#${p.num}</span></b><small>${p.pos} · ${t.name} ${t.squad}</small></span>
+          <em>${has?'View profile →':'No profile yet'}</em></${has?'a':'div'}>`; }).join('')+`</div>`;
+    }
+  }
   if(filter==='teams'||filter==='all'){
     const teams=Object.values(GFN.teams).filter(t=>!q||`${t.name} ${t.squad} ${t.city} ${t.league} ${t.roster.map(p=>p.name+' '+p.num).join(' ')}`.toLowerCase().includes(q));
     if(teams.length){

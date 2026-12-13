@@ -241,9 +241,12 @@
 </div>
 
 <script src="assets/forms.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('admin');
+if(GFN.requireRole('admin','The admin console')){
 function tab(el,id){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
   ['sched','queue','crew','tourn','teams','orders','staff'].forEach(s=>document.getElementById('tab-'+s).style.display = s===id?'':'none'); }
 
@@ -294,6 +297,7 @@ document.getElementById('matchupPreview').innerHTML = GFN.matchupFor(GFN.games.g
 function addRow(){
   document.getElementById('gridBody').insertAdjacentHTML('afterbegin', rowHtml({team:'',event:'Fall Season 2026',date:'',time:'',opp:'',stream:true,win:'',sp:9.99,rec:true,rp:7.99,score:'',crew:''}));
   wireCombos(document.getElementById('gridBody'));
+}
 }
 </script>
 <script src="assets/motion.js"></script>

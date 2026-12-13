@@ -23,7 +23,7 @@
 
     <div class="tabs">
       <button class="tab active" onclick="tab(this,'sched')">📅 My Schedule</button>
-      <button class="tab" onclick="tab(this,'page')">🎨 Team Page</button>
+      <button class="tab" onclick="tab(this,'page')">🎨 Team Page &amp; Roster</button>
       <button class="tab" onclick="tab(this,'comms')">📣 Fundraising &amp; Comms</button>
     </div>
 
@@ -67,15 +67,19 @@
           </div>
         </div>
         <aside>
-          <div class="panel"><div class="panel-head"><h3>🏈 Roster</h3></div>
-            <div class="panel-body flush">
-              <div class="roster-row"><span class="roster-num">22</span>Zach Riddle<small>Pass ✓</small></div>
-              <div class="roster-row"><span class="roster-num">7</span>Antoine Carter<small>Pass ✓</small></div>
-              <div class="roster-row"><span class="roster-num">55</span>Marcus Lee<small style="color:var(--red)">No pass</small></div>
-              <div class="roster-row"><span class="roster-num">11</span>DeShawn Willis<small>Pass ✓</small></div>
-            </div>
+          <div class="panel"><div class="panel-head"><h3>🏈 Roster</h3><small style="color:var(--muted);font-size:.72rem" id="rosterCount"></small></div>
+            <div class="panel-body flush" id="coachRoster"></div>
             <div class="panel-body" style="border-top:1px solid var(--line)">
-              <button class="btn btn-navy btn-block" onclick="alert('Demo: enter player names + PARENT email/phone. GFN sends the Player Pass invite + parent consent form. Kids never get texted directly.')">＋ Invite players</button>
+              <form id="addPlayer" novalidate>
+                <p style="font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.6rem">＋ Add a player</p>
+                <div class="field"><label for="apName">Player name</label><input id="apName" required placeholder="e.g. Jordan Miles" data-msg="Player's name"></div>
+                <div class="field-row">
+                  <div class="field"><label for="apNum">Jersey #</label><input id="apNum" required inputmode="numeric" maxlength="2" placeholder="88" data-msg="Jersey number"></div>
+                  <div class="field"><label for="apPos">Position</label><select id="apPos" required data-msg="Pick a position"><option value="">—</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option><option>OL</option><option>DL</option><option>LB</option><option>CB</option><option>S</option><option>K</option></select></div>
+                </div>
+                <div class="field"><label for="apParent">Parent email or mobile</label><input id="apParent" required placeholder="parent@email.com" data-msg="A parent's email or mobile — invites go to the parent, never the player"><div class="hint">We invite the <b>parent</b> to activate a Player Pass + sign consent. Kids are never contacted directly.</div></div>
+                <button class="btn btn-navy btn-block" type="submit">Add to roster &amp; invite parent</button>
+              </form>
             </div>
           </div>
         </aside>
@@ -124,9 +128,30 @@
   </div>
 </main>
 <script src="assets/forms.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('coach');
+if(GFN.requireRole('coach','Coach Tools')){
+/* roster: photo or number placeholder, and whether a Player Pass (profile) is active */
+function drawRoster(){
+  const t=GFN.teams.eagles12u, list=GFNPlayers.team('eagles12u');
+  document.getElementById('rosterCount').textContent=`${list.filter(p=>GFNPlayers.hasProfile(p)).length}/${list.length} passes active`;
+  document.getElementById('coachRoster').innerHTML=list.map(p=>{ const on=GFNPlayers.hasProfile(p);
+    return `<${on?`a href="player.html?p=${p.slug}"`:'div'} class="roster-row ${on?'':'no-profile'}">${GFNPlayers.avatar(p,32,on?[t.c1,t.c2]:['#2a2b33','#1d1e24'])}<span class="roster-num">${p.num}</span>${GFN.esc(p.name)}<small style="margin-left:.4rem">${p.pos}</small>
+      <span class="${on?'rr-go':'rr-none'}" style="${on?'color:var(--green)':''}">${on?'Pass ✓':(p.invited?'Invite sent':'No pass')}</span></${on?'a':'div'}>`; }).join('');
+}
+drawRoster();
+const apForm=document.getElementById('addPlayer'); GFNForm.wire(apForm);
+apForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const num=document.getElementById('apNum').value.replace(/\D/g,'');
+  if(GFNPlayers.team('eagles12u').some(p=>p.num===+num)){ const n=document.getElementById('apNum'); n.dataset.msg='#'+num+' is already taken on this roster'; n.value=''; GFNForm.check(apForm); n.dataset.msg='Jersey number'; return; }
+  GFNPlayers.add(document.getElementById('apName').value.trim(), num, document.getElementById('apPos').value, 'eagles12u', document.getElementById('apParent').value.trim());
+  apForm.reset(); apForm.querySelectorAll('.is-valid').forEach(f=>f.classList.remove('is-valid'));
+  drawRoster();
+});
 function tab(el,id){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
   ['sched','page','comms'].forEach(s=>document.getElementById('tab-'+s).style.display = s===id?'':'none'); }
 
@@ -144,6 +169,7 @@ document.querySelectorAll('.cell-opp').forEach(inp=>GFN.combo(inp, ()=>GFN.squad
 const monos=[['PP','#c2410c','#7c2d12'],['LA','#334155','#0f172a']];
 document.querySelectorAll('#tab-page .sponsor-logo').forEach((el,i)=>{const m=monos[i]||['SP','#444','#222'];el.innerHTML=GFX.mono(m[0],m[1],m[2]);});
 document.querySelectorAll('#tab-page .merch-img').forEach(el=>{el.innerHTML=GFX.mono('HD','#1e8a3c','#0b3d1a');el.style.overflow='hidden';el.style.borderRadius='10px';});
+}
 </script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>

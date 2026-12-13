@@ -308,10 +308,12 @@ mark{background:rgba(94,225,255,.3);color:var(--ink);border-radius:3px;padding:0
   </section>
 </main>
 
+<script src="assets/account.js"></script>
+<script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
 <script>
-FRShell.mount('coach');
+FRShell.mount('coach',{public:true}); // the Team Playbook is free to read
 
 /* ---------- search: live filter + highlight ---------- */
 const chapters=[...document.querySelectorAll('.chapter')];

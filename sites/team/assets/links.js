@@ -29,7 +29,11 @@
   var mode = /(^|\.)mygamefilmnow\.com$/.test(host) ? 'live'
            : /\.vercel\.app$/.test(host) ? 'demo'
            : 'local';
-  if (mode === 'live') return;
+  if (mode === 'live') { // real domains: real logins share one session, nothing to rewrite
+    window.GFNLinks = { route: function (h) { return h; }, rewrite: function () {}, mode: mode,
+      go: function (h) { location.href = h; }, withAccount: function (h) { return h; } };
+    return;
+  }
 
   var RE = /^https?:\/\/(start|app|team)\.mygamefilmnow\.com(\/[^?#]*)?([?#].*)?$/i;
 
@@ -62,12 +66,28 @@
   // static links now, dynamic links (pages built by JS) on click
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { rewrite(); });
   else rewrite();
+  // carry the signed-in account across to the other site (demo only — see account.js)
+  function withAccount(url) {
+    if (!window.GFNAcct || !url) return url;
+    try {
+      var u = new URL(url, location.href);
+      if (u.origin === location.origin) return url;
+      var sib = Object.keys(DEMO).some(function (k) { return new URL(DEMO[k]).origin === u.origin; });
+      if (!sib) return url; // never hand the account to any other website
+      u.searchParams.set('gfn', GFNAcct.token());
+      return u.toString();
+    } catch (e) { return url; }
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
-    var to = route(a.getAttribute('href'));
-    if (to) a.setAttribute('href', to);
+    var h = a.getAttribute('href'), to = route(h) || h;
+    var w = withAccount(to);
+    if (w !== h) a.setAttribute('href', w);
   }, true);
 
-  window.GFNLinks = { route: route, rewrite: rewrite, mode: mode };
+  function go(href) { location.href = withAccount(route(href) || href); }
+
+  window.GFNLinks = { route: route, rewrite: rewrite, mode: mode, go: go, withAccount: withAccount };
 })();

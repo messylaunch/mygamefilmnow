@@ -3,88 +3,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zach Riddle #22 — GameFilmNow</title>
+<title>Player Profile — GameFilmNow</title>
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/team.css">
 <link rel="stylesheet" href="assets/shell.css">
 <meta name="theme-color" content="#060a10">
 </head>
 <body>
-<main class="fr-page">
-  <div class="container">
+<main class="fr-page"><div class="container" id="prof"></div></main>
+<script src="assets/account.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/team.js"></script>
+<script src="assets/shell.js"></script>
+<script>
+if(FRShell.mount('profile')!==false){
+  const E=GFN_esc;
+  const slug=new URLSearchParams(location.search).get('p')||FR.me.slug||'zach-riddle';
+  const p=GFNPlayers.get(slug);
+  const box=document.getElementById('prof');
+  if(!p || !GFNPlayers.hasProfile(p)){
+    box.innerHTML=`<div class="panel" style="max-width:520px;margin:2rem auto;text-align:center"><div class="panel-body" style="padding:2rem">
+      ${p?GFNPlayers.avatar(p,80,['#2a2b33','#1d1e24']):''}
+      <h2 style="margin-top:1rem">${p?E(p.name)+' #'+p.num:'Player not found'}</h2>
+      <p style="color:var(--muted);margin:.6rem 0 0">${p?'No profile yet — it turns on when a parent activates a Player Pass.':''}</p></div></div>`;
+  } else {
+    const mine = p.slug===FR.me.slug && !FR.me.coach;
+    const first=p.name.split(' ')[0];
+    const team={eagles12u:['Lakeland Eagles 12U','#1e8a3c','#0b3d1a'],storm12u:['Winter Haven Storm 12U','#2563eb','#101d4d'],rams10u:['Auburndale Rams 10U','#dc2626','#5f1111']}[p.team]||['','#333','#111'];
+    document.title=`${p.name} #${p.num} — Film Room`;
+    const mates=GFNPlayers.team(p.team).filter(x=>x.slug!==p.slug && GFNPlayers.hasProfile(x));
+    box.innerHTML=`
     <div class="profile-hero">
-      <div class="profile-pic" style="background:linear-gradient(135deg,#1e8a3c,#0b3d1a);overflow:hidden">
-        <svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="66" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="44" fill="#ffd200">22</text></svg>
-        <span class="vid-badge">▶ 3s</span></div>
+      <div class="profile-pic" style="background:linear-gradient(135deg,${team[1]},${team[2]});overflow:hidden">
+        ${p.photo?`<img src="${p.photo}" alt="${E(p.name)}" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%">`
+                 :`<svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="66" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="44" fill="#ffd200">${p.num}</text></svg>`}
+      </div>
       <div style="flex:1;min-width:240px">
-        <h1>Zach Riddle <span style="color:var(--gold)">#22</span></h1>
-        <div class="profile-meta">RB · Lakeland Eagles 12U · Mid-Florida Youth League · Lakeland, FL</div>
+        <h1>${E(p.name)} <span style="color:var(--gold)">#${p.num}</span></h1>
+        <div class="profile-meta">${p.pos} · ${team[0]} · ${E(p.pass)} Player Pass</div>
         <div class="stat-chips">
-          <span class="stat-chip"><b>19</b> tagged plays</span>
-          <span class="stat-chip"><b>412</b> play views</span>
-          <span class="stat-chip"><b>3</b> seasons on GFN</span>
-          <span class="stat-chip"><b>8</b> followers</span>
+          <span class="stat-chip"><b>${p.tagged||0}</b> tagged plays</span>
+          <span class="stat-chip"><b>${p.views||0}</b> play views</span>
+          <span class="stat-chip"><b>${p.seasons||1}</b> season${(p.seasons||1)>1?'s':''} on GFN</span>
+          <span class="stat-chip"><b>${p.followers||0}</b> followers</span>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:.5rem">
-        <button class="btn btn-primary" onclick="alert('Demo: edit profile — photo or a 3-second video avatar you record yourself, bio, and optional stats.')">✎ Edit Profile</button>
-        <button class="btn btn-ghost" onclick="alert('Demo: fans & family hit Follow — your games then show in their feed with a \'because you follow Zach Riddle\' tag.')">⭐ Follow</button>
+        ${mine?`<button class="btn btn-primary" onclick="alert('Demo: edit profile — swap the photo (a game-film action shot, or one a parent uploads), bio, and optional stats.')">✎ Edit Profile</button>`:''}
+        <a class="btn btn-ghost" href="https://app.mygamefilmnow.com/player.html?p=${p.slug}">👀 Public profile</a>
       </div>
     </div>
-
     <div class="layout" style="margin-top:1.5rem">
       <div>
         <div class="panel">
-          <div class="panel-head"><h3>🎬 Public Highlight Montage</h3><span class="tag tag-gold">HIGHLIGHT MODE ✓</span></div>
+          <div class="panel-head"><h3>🎬 Public Highlight Montage</h3>${p.reel?'<span class="tag tag-gold">HIGHLIGHT MODE ✓</span>':''}</div>
           <div class="panel-body">
-            <div class="film-stage" style="aspect-ratio:16/8">
-              <div class="frame"><div style="text-align:center">
-                <div class="play-circle">▶</div>
-                <p style="margin-top:.8rem;color:#c4d0e2;font-size:.9rem">Zach Riddle — 2026 Season Reel · 18 plays · 2:14</p>
-              </div></div>
-            </div>
-            <p style="font-size:.83rem;color:var(--muted);margin-top:.8rem">This montage is public — family, friends, and scouts can watch it without an account. Built in the <a href="highlights.html">Highlight Builder</a>.</p>
+            ${p.reel?`<div class="film-stage" style="aspect-ratio:16/8"><div class="frame"><div style="text-align:center"><div class="play-circle">▶</div>
+              <p style="margin-top:.8rem;color:#c4d0e2;font-size:.9rem">${E(p.name)} — ${E(p.reel)}</p></div></div></div>
+              <p style="font-size:.83rem;color:var(--muted);margin-top:.8rem">This montage is public — family, friends, and scouts can watch it without an account.${mine?' Built in the <a href="highlights.html">Highlight Builder</a>.':''}</p>`
+            :`<p style="color:var(--muted);font-size:.92rem">${mine?'No reel yet — tag your best plays, then build one in the <a href="highlights.html">Highlight Builder</a>.':E(first)+' hasn\'t built a highlight reel yet.'}</p>`}
           </div>
         </div>
-
         <div class="panel" style="margin-top:1.4rem">
-          <div class="panel-head"><h3>🎞️ My Games</h3></div>
+          <div class="panel-head"><h3>🎞️ Games</h3></div>
           <div class="panel-body flush">
-            <a class="game-row" href="film-room.html"><div class="gr-date"><b>4</b><small>Jul</small></div><div class="gr-info"><b>vs Auburndale Rams 12U · W 21–14</b><small>Fall Season 2026 · tagged in 6 plays</small></div><span class="tag tag-new">▶</span></a>
-            <a class="game-row" href="film-room.html"><div class="gr-date"><b>28</b><small>Jun</small></div><div class="gr-info"><b>vs Plant City Raiders 12U · W 28–7</b><small>WH Classic Rd 2 · tagged in 9 plays</small></div><span class="tag tag-new">▶</span></a>
-            <a class="game-row" href="film-room.html"><div class="gr-date"><b>27</b><small>Jun</small></div><div class="gr-info"><b>vs Kathleen Chiefs 12U · W 20–13</b><small>WH Classic Rd 1 · tagged in 4 plays</small></div><span class="tag tag-new">▶</span></a>
+            ${FR.games.filter(g=>g.status==='ready').map(g=>`<a class="game-row" href="film-room.html?g=${g.id}"><div class="gr-date"><b>${g.date.split(' ')[1]}</b><small>${g.date.split(' ')[0]}</small></div><div class="gr-info"><b>${g.label} · ${g.score}</b><small>${g.event}</small></div><span class="tag tag-new">▶</span></a>`).join('')}
           </div>
         </div>
       </div>
-
       <aside>
-        <div class="panel">
-          <div class="panel-head"><h3>📝 Bio</h3></div>
-          <div class="panel-body"><p style="font-size:.9rem;color:var(--muted)">Two-hole runner. Film junkie. Trying to make varsity by 9th grade. 🦅 <i>(Bio is optional — write it or skip it.)</i></p></div>
-        </div>
-        <div class="panel" style="margin-top:1.2rem">
-          <div class="panel-head"><h3>📊 Stats</h3><a href="#" onclick="alert('Demo: stats are player-entered and optional. Show them or hide them.');return false">Edit</a></div>
-          <div class="panel-body flush">
-            <div class="game-row"><div class="gr-info"><b>Rushing yards</b></div><span class="tag tag-gold">486</span></div>
-            <div class="game-row"><div class="gr-info"><b>Touchdowns</b></div><span class="tag tag-gold">7</span></div>
-            <div class="game-row"><div class="gr-info"><b>Yards / carry</b></div><span class="tag tag-gold">6.8</span></div>
-          </div>
-        </div>
-        <div class="panel" style="margin-top:1.2rem">
-          <div class="panel-head"><h3>🏈 Teams</h3></div>
-          <div class="panel-body flush">
-            <div class="game-row"><div class="notif-icon">🦅</div><div class="gr-info"><b>Lakeland Eagles 12U</b><small>2026 · current</small></div></div>
-            <div class="game-row"><div class="notif-icon">🦅</div><div class="gr-info"><b>Lakeland Eagles 10U</b><small>2024–2025</small></div></div>
-          </div>
-          <div class="panel-body" style="border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)">Your profile and film history travel with you after the season — team to team, year to year.</div>
-        </div>
+        ${p.bio?`<div class="panel"><div class="panel-head"><h3>📝 Bio</h3></div><div class="panel-body"><p style="font-size:.9rem;color:var(--muted)">${E(p.bio)}</p></div></div>`:''}
+        ${p.stats&&p.stats.length?`<div class="panel" style="margin-top:1.2rem"><div class="panel-head"><h3>📊 Stats</h3>${mine?'<a href="#" onclick="alert(\'Demo: stats are player-entered and optional. Show them or hide them.\');return false">Edit</a>':''}</div><div class="panel-body flush">
+          ${p.stats.map(([k,v])=>`<div class="game-row"><div class="gr-info"><b>${E(k)}</b></div><span class="tag tag-gold">${E(v)}</span></div>`).join('')}</div></div>`:''}
+        ${mates.length?`<div class="panel" style="margin-top:1.2rem"><div class="panel-head"><h3>🏈 Teammates</h3></div><div class="panel-body" style="display:flex;gap:.7rem;flex-wrap:wrap">
+          ${mates.map(m=>`<a href="profile.html?p=${m.slug}" style="display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.72rem;color:var(--muted);width:60px;text-align:center">${GFNPlayers.avatar(m,48,[team[1],team[2]])}${E(m.name.split(' ')[0])}</a>`).join('')}</div></div>`:''}
       </aside>
-    </div>
-  </div>
-</main>
-<script src="assets/team.js"></script>
-<script src="assets/shell.js"></script>
-<script>FRShell.mount('profile');</script>
+    </div>`;
+  }
+}
+</script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>
 </body>

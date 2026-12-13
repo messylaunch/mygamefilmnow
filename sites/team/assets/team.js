@@ -1,26 +1,31 @@
 /* ============================================================
    GameFilmNow film room — demo data + shared behavior
-   Logged-in demo user: Zach Riddle (#22 RB, Eagles 12U)
+   Logged-in demo user: Zach Riddle (#17 RB, Eagles 12U)
    ============================================================ */
 const FR = {
-  me: { name:"Zach Riddle", num:22, pos:"RB", team:"Lakeland Eagles 12U", initials:"ZR" },
+  /* who's using the Film Room — from the ONE account (assets/account.js).
+     Player family → their activated player · Coach → the coach. */
+  me: (function(){
+    const u = window.GFNAcct && GFNAcct.user();
+    const act = u && (u.players||[]).find(p=>p.status==='active');
+    const p = act && window.GFNPlayers && GFNPlayers.get(act.slug);
+    if (p) return { name:p.name, num:p.num, pos:p.pos, team:"Lakeland Eagles 12U", initials:GFNPlayers.initials(p), slug:p.slug, photo:p.photo, parent:u.name };
+    if (u && (u.role==='coach'||u.role==='admin')) return { name:u.name, num:0, pos:'COACH', team:"Lakeland Eagles 12U", initials:u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(), coach:true, slug:'zach-riddle' };
+    return { name:"Zach Riddle", num:17, pos:"RB", team:"Lakeland Eagles 12U", initials:"ZR", slug:'zach-riddle', photo:'assets/players/zach-riddle.jpg' };
+  })(),
 
   /* roster powers @mention search — every pick links to a profile */
-  roster: [
-    { name:"Zach Riddle",    num:22, pos:"RB" },
-    { name:"Antoine Carter", num:7,  pos:"QB" },
-    { name:"DeShawn Willis", num:11, pos:"WR" },
-    { name:"Marcus Lee",     num:55, pos:"OL" },
-    { name:"Tommy Vega",     num:30, pos:"LB" },
-    { name:"Coach Mike",     num:0,  pos:"COACH" }
-  ],
+  roster: (window.GFNPlayers ? GFNPlayers.team('eagles12u').map(p=>({ name:p.name, num:p.num, pos:p.pos, slug:p.slug })) : [])
+    .concat([{ name:"Coach Mike", num:0, pos:"COACH" }]),
+  profileHref(p){ return p && p.slug && window.GFNPlayers && GFNPlayers.hasProfile(GFNPlayers.get(p.slug)) ? 'profile.html?p='+p.slug : null; },
   handle(p){ return '@'+p.name.replace(/\s+/g,''); },
 
   /* turn @Handles into clickable profile links */
   linkMentions(text){
     return text.replace(/@([A-Za-z][\w]*)/g, (m,h)=>{
       const p=this.roster.find(r=>r.name.replace(/\s+/g,'').toLowerCase()===h.toLowerCase());
-      return p? `<a class="mention" href="profile.html" title="${p.name}${p.num?' #'+p.num:''} · ${p.pos}">@${h}</a>` : `<span class="mention">@${h}</span>`;
+      const href=this.profileHref(p);
+      return p && href? `<a class="mention" href="${href}" title="${p.name}${p.num?' #'+p.num:''} · ${p.pos}">@${h}</a>` : `<span class="mention">@${h}</span>`;
     });
   },
 
@@ -29,7 +34,7 @@ const FR = {
   attachMentions(input){
     const box=input.closest('.comment-box')||input.parentNode;
     let pop=null, posFilter='ALL';
-    const positions=['ALL','QB','RB','WR','OL','LB','COACH'];
+    const positions=['ALL','QB','RB','WR','OL','LB','CB','COACH'];
     const close=()=>{ if(pop){pop.remove();pop=null;} };
     const token=()=>{ const m=input.value.slice(0,input.selectionStart??input.value.length).match(/@([\w]*)$/); return m?m[1]:null; };
     const render=()=>{
@@ -95,11 +100,11 @@ const FR = {
       <button class="nav-toggle" aria-label="Menu" style="color:var(--ink)" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
       <nav class="nav-links">
         <a href="scout.html" class="active">Scout Desk</a>
-        <a href="profile.html">Player Profiles</a>
+        <a href="https://app.mygamefilmnow.com/index.html">Player Profiles</a>
       </nav>
       <div class="nav-account">
         <a class="nav-bell" href="index.html#notifications" title="Notifications">🔔<span class="dot">${who.bell}</span></a>
-        <a class="nav-avatar" href="profile.html" title="${who.name}">${who.initials}</a>
+        <a class="nav-avatar" href="https://app.mygamefilmnow.com/account.html" title="${who.name}">${who.initials}</a>
       </div>
     </div></header>`;
   },

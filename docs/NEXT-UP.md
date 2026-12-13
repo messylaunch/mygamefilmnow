@@ -24,6 +24,27 @@ What's done, what's next, and the notes to carry into the pitch deck.
 > Demo accounts live in the visitor's browser only. Real accounts (shared across devices, usable by the
 > owner's team to add games) need the Phase 1 backend — see below.
 
+
+## Done — one account, player profiles (Dec 13, pass 2)
+
+- **One account for every site** (`assets/account.js`, same file in app/ and team/). Fan → store only.
+  Player family (a parent with an ACTIVE Player Pass) → store + Film Room. Coach → + Coach Tools. Admin → everything.
+  Purchases, passes, follows and players belong to the account. The store menu only shows what the account can open;
+  Coach Tools / Admin / the Film Room lock themselves for everyone else.
+- **Player Pass activates a player**: pick the player from the roster + Season ($75) or Tournament ($25 — placeholder
+  price, confirm with the owner) → pay → parent consent form → "sign" → the player gets a public profile and the
+  Film Room opens on the same login.
+- **Player directory** (`assets/players.js`): one roster list for the store, Coach Tools, profiles and @mentions.
+  5 Eagles + 1 Storm player have profiles; the rest show "No profile yet". Photos are back-of-jersey action shots cut
+  from our own film (kid-safe — no faces); players without a photo get an initials placeholder.
+  Zach Riddle is now **#17** (he's the kid in the homepage film). DeShawn #23, Tommy #54 to match their photos.
+- **Roster clicks go to the player's profile** (`app/player.html?p=…`), never to the live GameFilmNow site.
+- **Coaches can add players** (Coach Tools → Team Page & Roster): name, number, position, parent contact.
+- **Demo accounts**: on any sign-in box, or Account → "Demo: switch account" (Fan / Player family / Coach / Admin).
+
+Demo limits until Phase 1: accounts live in the browser and ride along on links between the sites (`?gfn=`);
+players a coach adds are saved on that browser only.
+
 ## Next
 
 1. **Store (app) walkthrough** — your tweaks, then make admin "add a game / team / player" actually save.

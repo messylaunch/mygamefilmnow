@@ -1,3 +1,4 @@
+function GFN_esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 /* ============================================================
    FILM ROOM app shell — top bar (team switcher + bell),
    bottom tab bar / left rail, notification sheet, shutter
@@ -30,14 +31,43 @@ const FRShell = {
     { i:"📌", unread:0, t:"<b>Coach note:</b> \"@RunningBacks watch your landmarks on 14 before Tuesday.\"", s:"2d ago" }
   ],
 
-  mount(active){
+  /* The Film Room opens only for accounts with access: an ACTIVE Player Pass
+     (season or tournament), a coach, or staff. Everyone else gets this screen. */
+  gate(A){
+    const here=(location.pathname.split('/').pop()||'index.html')+location.search;
+    document.title='Film Room — GameFilmNow';
+    document.body.innerHTML=`<div class="demo-banner">🚧 DEMO · Film Room → team.mygamefilmnow.com</div>
+    <main class="fr-gate"><div class="fr-gate-card">
+      <a class="fr-brand" href="https://start.mygamefilmnow.com/index.html" style="justify-content:center"><span class="rec-dot"></span>Film<small>Room</small></a>
+      ${A.signedIn ? `
+        <h1>The Film Room is for players &amp; coaches.</h1>
+        <p>Your account is a <b>fan</b> account — perfect for watching games. A parent can activate a <b>Player Pass</b> (for the season or a tournament) to open the Film Room for their player, on this same login.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/team.html?id=eagles12u">Get a Player Pass</a>
+        <a class="btn btn-ghost btn-block" style="margin-top:.6rem" href="https://app.mygamefilmnow.com/index.html">← Back to games</a>`
+      : `
+        <h1>Sign in to the Film Room.</h1>
+        <p>Same account as the GameFilmNow store — one login for everything. Players get in once a parent activates their Player Pass.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/account.html?signin=1&return=${encodeURIComponent(here)}">Sign In</a>
+        <a class="btn btn-ghost btn-block" style="margin-top:.6rem" href="https://app.mygamefilmnow.com/index.html">Just here to watch a game? →</a>`}
+      <p class="fr-gate-safe">🛡️ Kid-safe by design: parent consent before any player access, every message goes to the parent, no open chat.</p>
+    </div></main>`;
+  },
+
+  mount(active, opts){
+    const A = window.GFNAcct ? GFNAcct.access() : { filmRoom:true };
+    if(!A.filmRoom && !(opts && opts.public)){
+      this.gate(A);
+      window.onerror = () => true; // the page's own scripts no longer have their elements — keep the console quiet
+      return false;
+    }
     document.documentElement.classList.add('fr-shell');
     const t=this.team();
     const unread=this.notifs.filter(n=>n.unread).length;
-    const tabs=[['home','Home','index.html'],['film','Film','film-room.html'],['reel','Reel','highlights.html'],['profile','Profile','profile.html'],['coach','Coach','coach.html']];
+    const me=FR.me;
+    const tabs=[['home','Home','index.html'],['film','Film','film-room.html'],['reel','Reel','highlights.html'],['profile','Profile','profile.html?p='+(me.slug||'zach-riddle')],['coach','Coach','coach.html']];
     const el=document.createElement('div');
     el.innerHTML=`
-    <div class="demo-banner">🚧 DEMO · Film Room app template → team.mygamefilmnow.com</div>
+    <div class="demo-banner">🚧 DEMO · Film Room → team.mygamefilmnow.com · signed in as ${GFNAcct.user()?GFN_esc(GFNAcct.user().name)+' ('+GFNAcct.roleLabel(GFNAcct.user())+')':'demo'}${me.parent?' · viewing '+GFN_esc(me.name):''} · <a href="https://app.mygamefilmnow.com/account.html">switch</a></div>
     <header class="fr-top">
       <button class="team-pill" id="teamPill" aria-label="Switch team">
         <span class="tp-crest">${this.crest(t,30)}</span>
@@ -48,6 +78,7 @@ const FRShell = {
       <a class="fr-brand" href="index.html"><span class="rec-dot"></span>Film<small>Room</small></a>
       <span class="fr-spacer"></span>
       <button class="fr-bell" id="frBell" aria-label="Notifications">🔔${unread?`<span class="dot">${unread}</span>`:''}</button>
+      <a class="fr-me" href="https://app.mygamefilmnow.com/account.html" title="Your account — same login as the store">${me.photo?`<img src="${me.photo}" alt="">`:me.initials}</a>
     </header>
 
     <nav class="fr-tabs" aria-label="App">

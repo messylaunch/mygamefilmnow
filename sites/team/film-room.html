@@ -57,14 +57,14 @@
             </div>
             <div class="comment">
               <div class="avatar">DW</div>
-              <div><b>DeShawn Willis</b><span class="who">#11 WR</span>
+              <div><b>DeShawn Willis</b><span class="who">#23 WR</span>
                 <p><span class="mention">@ZachRiddle</span> you need to make sure you go to the two hole instead of the four hole 😤</p>
                 <div class="c-actions"><a href="#" onclick="return false">Reply</a><a href="#" onclick="return false">❤ 2</a></div>
               </div>
             </div>
             <div class="comment">
               <div class="avatar" style="background:#7c3aed">ZR</div>
-              <div><b>Zach Riddle</b><span class="who">#22 RB · you</span>
+              <div><b>Zach Riddle</b><span class="who">#17 RB · you</span>
                 <p>Coach, what should I have done on this play? The backer filled fast.</p>
                 <div class="c-actions"><a href="#" onclick="return false">Reply</a></div>
               </div>
@@ -80,6 +80,8 @@
     </div>
   </div>
 </main>
+<script src="assets/account.js"></script>
+<script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
 <script>
@@ -126,8 +128,8 @@ function postComment(){
   const inp=document.getElementById('cInput'); if(!inp.value.trim()) return;
   const html=FR.linkMentions(inp.value);
   const box=document.querySelector('.panel-body.flush');
-  box.insertAdjacentHTML('beforeend',`<div class="comment"><div class="avatar" style="background:#7c3aed">ZR</div>
-    <div><b>Zach Riddle</b><span class="who">#22 RB · you</span><p>${html}</p>
+  box.insertAdjacentHTML('beforeend',`<div class="comment"><div class="avatar" style="background:#7c3aed">${GFN_esc(FR.me.initials)}</div>
+    <div><b>${GFN_esc(FR.me.name)}</b><span class="who">${FR.me.num?'#'+FR.me.num+' ':''}${FR.me.pos} · you</span><p>${html}</p>
     <div class="c-actions"><a href="#" onclick="return false">Reply</a></div></div></div>`);
   if(inp.value.includes('@')) setTimeout(()=>alert('Demo: your @mention just notified that player (and emailed their parent). The tag links straight to their profile.'),150);
   inp.value='';

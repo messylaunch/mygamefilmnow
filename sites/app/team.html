@@ -13,6 +13,8 @@
   <div class="container" id="page"></div>
 </main>
 <script src="assets/forms.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
@@ -34,6 +36,7 @@ function schedRow(g){
 }
 
 const teamPassOwned = GFN.owned('pass_'+id);
+function followTeam(b){ if(!GFN.user()) return GFN.openAuth('Follow teams and players to get game-day reminders.',()=>location.reload()); b.textContent=GFNAcct.toggleFollow('team:'+id)?'✓ Following':'⭐ Follow Team'; }
 document.title = `${t.name} ${t.squad} — GameFilmNow`;
 document.getElementById('page').innerHTML = `
   <div class="team-hero">
@@ -44,7 +47,7 @@ document.getElementById('page').innerHTML = `
       <div class="team-meta">${t.city} · Record ${t.record} · ${games.length} games on film</div>
     </div>
     <div class="team-actions">
-      <button class="btn btn-primary" id="followBtn" onclick="this.textContent=this.textContent.includes('Following')?'⭐ Follow Team':'✓ Following';">⭐ Follow Team</button>
+      <button class="btn btn-primary" id="followBtn" onclick="followTeam(this)">${GFNAcct.follows('team:'+id)?'✓ Following':'⭐ Follow Team'}</button>
       ${teamPassOwned
         ? `<span class="owned-chip" style="align-self:center">✓ TEAM PASS ACTIVE</span>`
         : `<button class="btn" style="background:var(--gold);color:var(--navy)" onclick="GFN.openCheckout('${t.name} ${t.squad} Team Pass','Every ${t.name} game this season',${t.teamPass},'pass_${id}',()=>location.reload())">Team Pass · $${t.teamPass}</button>`}
@@ -63,9 +66,9 @@ document.getElementById('page').innerHTML = `
       <div class="panel" style="margin-top:1.4rem">
         <div class="panel-head"><h3>🎓 Player Pass — Film Study Portal</h3></div>
         <div class="panel-body" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
-          <p style="flex:1;min-width:220px;color:var(--muted);font-size:.93rem">Unlock the ${t.name} film room for your player: every game play-by-play in 24 hours, coach questions, self-tagging, and a public player profile.<br>
-          <span style="color:var(--yellow);font-size:.85rem">🛡️ Parent consent required: right after checkout we text + email the consent form. The pass activates only when it's signed — and if you decide not to sign, the $75 is refunded in full, automatically.</span></p>
-          <button class="btn btn-navy btn-lg" onclick="GFN.openCheckout('Player Pass — ${t.name} ${t.squad}','Film room access for 1 player + parent · consent required',75,'playerpass_${id}',()=>alert('Demo: in the real flow this now sends the parent consent form by text + email, then creates the player and parent accounts on team.mygamefilmnow.com. Unsigned after 7 days = automatic full refund.'))">Player Pass · $75</button>
+          <p style="flex:1;min-width:220px;color:var(--muted);font-size:.93rem">Unlock the ${t.name} film room for your player — for the whole season or just one tournament: every game play-by-play in 24 hours, coach questions, self-tagging, and a public player profile.<br>
+          <span style="color:var(--yellow);font-size:.85rem">🛡️ Parent consent required: right after checkout we text + email the consent form. The pass activates only when it's signed — and if you decide not to sign, you're refunded in full, automatically.</span></p>
+          <button class="btn btn-navy btn-lg" onclick="GFN.openPlayerPass('${id}')">Player Pass · from $${GFN.playerPassOptions(id).map(o=>o.price).sort((a,b)=>a-b)[0]}</button>
         </div>
       </div>
     </div>
@@ -78,9 +81,11 @@ document.getElementById('page').innerHTML = `
         </div>
       </div>
       <div class="panel" style="margin-top:1.2rem">
-        <div class="panel-head"><h3>🏈 Roster</h3><a href="#" onclick="alert('Demo: full roster page.');return false">Full roster</a></div>
+        <div class="panel-head"><h3>🏈 Roster</h3><small style="color:var(--muted);font-size:.75rem">${GFNPlayers.team(id).filter(p=>GFNPlayers.hasProfile(p)).length} of ${GFNPlayers.team(id).length} have profiles</small></div>
         <div class="panel-body flush">
-          ${t.roster.map(p=>`<a class="roster-row" href="https://team.mygamefilmnow.com/profile.html"><span class="roster-num">${p.num}</span>${p.name}<small>${p.pos}</small></a>`).join('')}
+          ${GFNPlayers.team(id).map(p=>GFNPlayers.hasProfile(p)
+            ? `<a class="roster-row" href="player.html?p=${p.slug}">${GFNPlayers.avatar(p,34,[t.c1,t.c2])}<span class="roster-num">${p.num}</span>${p.name}<small style="margin-left:.4rem">${p.pos}</small><span class="rr-go">Profile →</span></a>`
+            : `<div class="roster-row no-profile" title="Profiles unlock with a Player Pass">${GFNPlayers.avatar(p,34,['#2a2b33','#1d1e24'])}<span class="roster-num">${p.num}</span>${p.name}<small style="margin-left:.4rem">${p.pos}</small><span class="rr-none">No profile yet</span></div>`).join('')}
         </div>
       </div>
       ${t.merch.length?`<div class="panel" style="margin-top:1.2rem">

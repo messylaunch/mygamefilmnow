@@ -110,17 +110,18 @@ const GFN = {
   },
 
   /* ---- purchases (demo persistence) ---- */
-  owned(key){ return (JSON.parse(localStorage.getItem("gfn_owned")||"[]")).includes(key); },
-  buy(key){ const o=JSON.parse(localStorage.getItem("gfn_owned")||"[]"); if(!o.includes(key)){o.push(key);localStorage.setItem("gfn_owned",JSON.stringify(o));} },
-  ownedList(){ return JSON.parse(localStorage.getItem("gfn_owned")||"[]"); },
+  /* purchases belong to the ONE account (assets/account.js) — same on every site */
+  owned(key){ return GFNAcct.owned(key); },
+  buy(key){ GFNAcct.buy(key); },
+  ownedList(){ return GFNAcct.ownedList(); },
 
   /* ---- accounts (demo: kept in this browser · Phase 1 = real logins) ----
      Browsing is free and open. An account is only asked for at the moment
      someone buys — so purchases are saved, receipts and watch links go to the
      right person, and passes they already own are recognised. */
-  user(){ try{ return JSON.parse(localStorage.getItem('gfn_user')); }catch(e){ return null; } },
+  user(){ return GFNAcct.user(); },
   initials(u){ return (u&&u.name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); },
-  signOut(){ localStorage.removeItem('gfn_user'); location.reload(); },
+  signOut(){ GFNAcct.signOut(); location.href='index.html'; },
   esc(v){ return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
 
   /* what this person already has for a game, and why */
@@ -155,11 +156,15 @@ const GFN = {
         <div class="field"><label for="auPass">Password</label><input id="auPass" type="password" autocomplete="${mode==='signup'?'new-password':'current-password'}" required minlength="6" data-msg="Password — at least 6 characters"></div>
         ${mode==='signup'?`<div class="field check"><label><input type="checkbox" id="auAdult" required data-msg="Accounts are for adults — players join through a parent"> I'm 18 or older. Players under 18 get film-room access through a parent's Player Pass.</label></div>`:''}
         <button class="btn btn-primary btn-block btn-lg" type="submit">${mode==='signup'?'Create Account &amp; Continue':'Sign In &amp; Continue'} →</button>
-        <p class="stripe-note">🔒 Demo accounts live in this browser only. Phase 1 swaps in real logins (email + text code) and a secure database.</p>
+        <div class="demo-logins"><span>Demo: sign in as</span>
+          <button type="button" data-demo="fan">🎟️ Fan</button><button type="button" data-demo="player">🏈 Player family</button><button type="button" data-demo="coach">📋 Coach</button><button type="button" data-demo="admin">🛠️ Admin</button></div>
+        <p class="stripe-note">🔒 One account for the store and the Film Room. Demo accounts live in this browser; Phase 1 swaps in real logins (email + text code) and a secure database.</p>
       </form></div>`;
     back.classList.add('open');
     back.querySelectorAll('.auth-tabs button').forEach(b=>b.onclick=()=>this.openAuth(reason,then,b.dataset.m));
     const form=back.querySelector('#authForm');
+    const done=()=>{ this.refreshHeader(); if(then) then(); else { back.classList.remove('open'); location.reload(); } };
+    back.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{ GFNAcct.signInDemo(b.dataset.demo); done(); });
     GFNForm.live(form);
     form.onsubmit=e=>{
       e.preventDefault();
@@ -167,31 +172,30 @@ const GFN = {
       if(!GFNForm.check(form, form.querySelector('[type=submit]'))) return;
       if(pw.value.length<6){ pw.dataset.msg='Password needs at least 6 characters'; pw.value=''; GFNForm.check(form); return; }
       const email=form.querySelector('#auEmail').value.trim().toLowerCase();
-      const accts=JSON.parse(localStorage.getItem('gfn_accounts')||'{}');
       let u;
       if(mode==='signup'){
-        u={ name:form.querySelector('#auName').value.trim(), email, phone:form.querySelector('#auPhone').value.trim(), since:new Date().toISOString() };
-        accts[email]=u; localStorage.setItem('gfn_accounts',JSON.stringify(accts));
+        u={ name:form.querySelector('#auName').value.trim(), email, phone:form.querySelector('#auPhone').value.trim(), role:'fan', since:new Date().toISOString() };
       } else {
-        u=accts[email] || { name:email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()), email, phone:'' };
+        u=GFNAcct.lookup(email) || { name:email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()), email, phone:'', role:'fan' };
       }
-      localStorage.setItem('gfn_user',JSON.stringify(u));
-      this.refreshHeader();
-      if(then) then(); else back.classList.remove('open');
+      GFNAcct.signIn(u);
+      done();
     };
     setTimeout(()=>{ const f=form.querySelector('input'); if(f) f.focus(); },50);
   },
 
   refreshHeader(){
     const slot=document.querySelector('.nav-account');
-    if(slot) slot.outerHTML=this.accountChip();
+    const hdr=document.getElementById('hdr');
+    if(hdr && this._active!==undefined) hdr.innerHTML=this.header(this._active);
+    else if(slot) slot.outerHTML=this.accountChip();
   },
   accountChip(){
     const u=this.user();
     if(!u) return `<div class="nav-account"><button class="btn btn-primary nav-signin" onclick="GFN.openAuth('Browse free — an account just keeps your games, passes, and receipts in one place.',null,'signin')">Sign In</button></div>`;
     return `<div class="nav-account">
         <a class="nav-bell" href="account.html#notifications" title="Notifications">🔔<span class="dot">3</span></a>
-        <a class="nav-avatar" href="account.html" title="Signed in as ${this.esc(u.name)}">${this.esc(this.initials(u))}</a>
+        <a class="nav-avatar" href="account.html" title="Signed in as ${this.esc(u.name)} · ${GFNAcct.roleLabel(u)}">${this.esc(this.initials(u))}</a>
       </div>`;
   },
 
@@ -216,8 +220,9 @@ const GFN = {
   },
 
   /* ---- checkout modal ---- */
-  openCheckout(title, sub, price, key, onDone){
-    if(!this.user()) return this.openAuth('One quick step before checkout — your account keeps this purchase, your receipt, and your watch link.', ()=>this.openCheckout(title,sub,price,key,onDone));
+  openCheckout(title, sub, price, key, onDone, opts){
+    opts=opts||{};
+    if(!this.user()) return this.openAuth('One quick step before checkout — your account keeps this purchase, your receipt, and your watch link.', ()=>this.openCheckout(title,sub,price,key,onDone,opts));
     const back=this.modal();
     if(this.owned(key)){
       back.innerHTML=`<div class="modal"><div class="modal-body" style="text-align:center;padding:2rem 1.4rem">
@@ -241,6 +246,7 @@ const GFN = {
     back.classList.add('open');
     back.querySelector('#gfnPay').onclick=()=>{
       GFN.buy(key);
+      if(opts.noSuccess){ if(onDone) onDone(); return; }
       back.querySelector('.modal-body').innerHTML=`<div style="text-align:center;padding:1rem 0">
         <div class="success-check">✓</div><h3>You're in!</h3>
         <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">Your video is unlocked on this page, saved in <b>My Games</b>, and we texted you the link so you can't lose it.</p>
@@ -288,19 +294,97 @@ const GFN = {
   },
 
   header(active){
-    const owned=this.ownedList().length;
-    return `<div class="demo-banner">🚧 DEMO TEMPLATE — sample data, demo checkout, and every role's view in one nav (real app scopes by login). This becomes app.mygamefilmnow.com.</div>
+    this._active=active;
+    const u=this.user(), A=GFNAcct.access(u), owned=this.ownedList().length;
+    const link=(k,href,label)=>`<a href="${href}" class="${active===k?'active':''}">${label}</a>`;
+    return `<div class="demo-banner">🚧 DEMO — sample data &amp; demo checkout. One account works on every GameFilmNow site; the menu shows what <b>your</b> account can open${u?` (signed in as ${this.esc(GFNAcct.roleLabel(u))})`:''}.</div>
     <header class="site-header app-nav"><div class="container nav">
       <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
       <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
       <nav class="nav-links">
-        <a href="index.html" class="${active==='browse'?'active':''}">Browse Games</a>
-        <a href="tournament.html" class="${active==='tournaments'?'active':''}">Tournaments</a>
-        <a href="account.html" class="${active==='account'?'active':''}">My Games${owned?` (${owned})`:''}</a>
-        <a href="coach.html" class="${active==='coach'?'active':''}">Coach Tools</a>
-        <a href="admin.html" class="${active==='admin'?'active':''}">Admin</a>
+        ${link('browse','index.html','Browse Games')}
+        ${link('tournaments','tournament.html','Tournaments')}
+        ${u?link('account','account.html',`My Games${owned?` (${owned})`:''}`):''}
+        ${A.filmRoom?`<a href="https://team.mygamefilmnow.com/index.html" class="nav-fr">🎬 Film Room</a>`:''}
+        ${A.coach?link('coach','coach.html','Coach Tools'):''}
+        ${A.admin?link('admin','admin.html','Admin'):''}
       </nav>
       ${this.accountChip()}
     </div></header>`;
+  },
+
+  /* ---- Player Pass: pick the player + season or tournament → pay → parent consent → activated ----
+     Activation gives the player a public profile and opens the Film Room on the SAME account. */
+  playerPassOptions(teamId){
+    const opts=[{kind:'season', label:'Fall Season 2026', sub:'Every game this season, play-by-play in 24h', price:75}];
+    const T=this.tournament;
+    if(T.passes.some(p=>p.team===teamId)) opts.push({kind:'tournament', label:T.name, sub:T.dates+' · every '+this.teams[teamId].name+' game in the tournament', price:25});
+    return opts;
+  },
+  openPlayerPass(teamId, preSlug){
+    if(!this.user()) return this.openAuth('Player Passes are bought by a parent or guardian — sign in or create your account first.', ()=>this.openPlayerPass(teamId, preSlug));
+    const t=this.teams[teamId], back=this.modal(), E=this.esc, u=this.user();
+    const mine=(u.players||[]).map(p=>p.slug);
+    const roster=GFNPlayers.team(teamId);
+    const opts=this.playerPassOptions(teamId);
+    back.innerHTML=`<div class="modal"><div class="modal-head"><div><h3>🎓 Player Pass — ${E(t.name)} ${t.squad}</h3><small>Film room + public profile for one player · parent consent required</small></div>
+      <button class="modal-x" aria-label="Close" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
+      <form class="modal-body" id="ppForm" novalidate>
+        <div class="field"><label for="ppPlayer">Which player?</label>
+          <select id="ppPlayer" required data-msg="Pick your player from the roster">
+            <option value="">Choose from the roster</option>
+            ${roster.map(p=>`<option value="${p.slug}" ${p.slug===preSlug?'selected':''} ${mine.includes(p.slug)?'disabled':''}>#${p.num} ${E(p.name)} · ${p.pos}${mine.includes(p.slug)?' — already on your account':''}</option>`).join('')}
+          </select><div class="hint">Not listed? Ask your coach to add your player to the roster first.</div></div>
+        <div class="field" data-require-one data-msg="Pick the season or a tournament"><label>Which pass?</label>
+          <div class="pp-opts">${opts.map((o,i)=>`<label class="pp-opt"><input type="radio" name="ppKind" value="${o.kind}" ${i===0?'checked':''}><span><b>${E(o.label)}</b><small>${E(o.sub)}</small></span><em>$${o.price}</em></label>`).join('')}</div></div>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Continue to Checkout →</button>
+        <p class="stripe-note">🛡️ Right after checkout we text + email you the parent consent form. The pass turns on only when it's signed — unsigned after 7 days = automatic full refund.</p>
+      </form></div>`;
+    back.classList.add('open');
+    const form=back.querySelector('#ppForm'); GFNForm.live(form);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(!GFNForm.check(form, form.querySelector('[type=submit]'))) return;
+      const p=GFNPlayers.get(form.querySelector('#ppPlayer').value);
+      const o=opts.find(x=>x.kind===form.querySelector('input[name=ppKind]:checked').value);
+      const key=`playerpass_${o.kind==='season'?teamId:this.tournament.id+'_'+teamId}_${p.slug}`;
+      const via=`${o.label} Player Pass`;
+      this.openCheckout(`Player Pass — ${p.name} #${p.num}`, `${t.name} ${t.squad} · ${o.label}`, o.price, key, ()=>{
+        GFNAcct.addPlayerPass(p.slug, teamId, via, key);
+        this.consentStep(p, via);
+      }, {noSuccess:true});
+    };
+  },
+  consentStep(p, via){
+    const back=this.modal(), u=this.user(), E=this.esc;
+    back.innerHTML=`<div class="modal"><div class="modal-body" style="text-align:center;padding:2rem 1.4rem">
+      <div class="success-check">📲</div><h3>Paid — one step left</h3>
+      <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1rem">We just sent the parent consent form to <b style="color:var(--ink)">${E(u.phone||u.email)}</b>. As soon as it's signed, <b style="color:var(--ink)">${E(p.name)}</b> is activated: a public player profile, and the Film Room opens on this same account.</p>
+      <button class="btn btn-primary btn-block btn-lg" id="ppSign">Demo: sign the consent form ✍️</button>
+      <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="account.html#players">I'll do it later</a></div></div>`;
+    back.classList.add('open');
+    back.querySelector('#ppSign').onclick=()=>{
+      GFNAcct.signConsent(p.slug);
+      this.refreshHeader();
+      back.querySelector('.modal-body').innerHTML=`<div class="success-check">✓</div><h3>${E(p.name)} is activated! 🎉</h3>
+        <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">${E(via)} is live. Family and fans can follow ${E(p.name.split(' ')[0])}'s public profile, and the Film Room is unlocked — same login.</p>
+        <a class="btn btn-primary btn-block btn-lg" href="https://team.mygamefilmnow.com/index.html">🎬 Open the Film Room</a>
+        <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="player.html?p=${p.slug}">View ${E(p.name.split(' ')[0])}'s profile</a>`;
+    };
+  },
+
+  /* page-level lock for role pages (coach tools, admin) */
+  requireRole(kind, what){
+    const A=GFNAcct.access();
+    if(A[kind]) return true;
+    const page=document.getElementById('page')||document.querySelector('main .container')||document.querySelector('main');
+    page.innerHTML=`<div class="card" style="max-width:540px;margin:3rem auto;text-align:center;padding:2.4rem 1.6rem">
+      <div class="success-check">🔒</div><h2 style="font-size:1.5rem">${what} is for ${kind==='admin'?'GameFilmNow staff':'coaches'}</h2>
+      <p style="margin:.6rem 0 1.4rem">${A.signedIn?'Your account doesn\'t have access to this page.':'Sign in with a '+(kind==='admin'?'staff':'coach')+' account to open it.'}</p>
+      ${A.signedIn?'<a class="btn btn-primary btn-lg" href="index.html">Back to Games</a>':`<button class="btn btn-primary btn-lg" onclick="GFN.openAuth('Sign in to continue.',()=>location.reload(),'signin')">Sign In</button>`}</div>`;
+    return false;
   }
 };
+
+/* every roster comes from the one player directory (assets/players.js) */
+Object.values(GFN.teams).forEach(t=>Object.defineProperty(t,'roster',{get(){ return GFNPlayers.team(t.id); }}));
