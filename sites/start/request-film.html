@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Request Game Film — GameFilmNow</title>
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/forms.js"></script>
 </head>
 <body>
 
@@ -15,9 +16,9 @@
     <nav class="nav-links">
       <a href="index.html#how">How It Works</a>
       <a href="services.html">Services</a>
-      <a href="index.html#filmroom">Film Study</a>
       <a href="index.html#pricing">Pricing</a>
       <a href="index.html#faq">FAQ</a>
+      <a href="work-with-us.html">Work With Us</a>
       <a href="book.html">Book a Call</a>
     </nav>
     <a class="btn btn-primary" href="https://app.mygamefilmnow.com">Find Your Team</a>
@@ -35,10 +36,10 @@
     <!-- GHL: replace this <form> with your GoHighLevel form embed OR keep it and
          point the action at a GHL inbound webhook. Field names below match the
          mapping in docs/GHL-INTEGRATION.md (contact.type drives the pipeline). -->
-    <form class="form-card" id="requestForm">
+    <form class="form-card" id="requestForm" data-validate>
       <div class="field">
         <label for="type">I am a…</label>
-        <select id="type" name="contact_type" required>
+        <select id="type" name="contact_type" required data-msg="Pick who you are so we route you to the right person">
           <option value="">Choose one</option>
           <option value="coach">Coach / Team Manager — film my team's games</option>
           <option value="league">League / Tournament Director — film our event</option>
@@ -81,8 +82,10 @@ if (t) { const s = document.getElementById('type'); if ([...s.options].some(o=>o
 // Demo submit — replace with GHL embed/webhook (see docs/GHL-INTEGRATION.md)
 document.getElementById('requestForm').addEventListener('submit', function(e){
   e.preventDefault();
-  this.innerHTML = '<h3 style="text-align:center;padding:2rem 0">🎉 Got it! We\'ll be in touch within one business day.</h3>';
+  const first = document.getElementById('fname').value.trim();
+  this.innerHTML = '<div class="center" style="padding:1.6rem 0"><div class="success-check">✓</div><h2 style="margin-bottom:.4rem">Got it, ' + first.replace(/</g,'&lt;') + '!</h2><p class="lead" style="margin:0 auto">We\'ll be in touch within one business day — usually same day.</p></div>';
 });
 </script>
+<script src="assets/links.js"></script>
 </body>
 </html>

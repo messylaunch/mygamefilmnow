@@ -63,18 +63,20 @@ h3{font-size:1.15rem}
 .logo{display:flex;align-items:center;gap:.55rem;font-family:var(--display);font-weight:400;font-size:1.25rem;color:var(--ink);letter-spacing:.03em;text-transform:uppercase}
 .logo-mark{width:36px;height:36px;border-radius:8px;background:var(--yellow);color:#0a0a0c;display:grid;place-items:center;font-size:1rem;flex:none}
 .logo small{color:var(--yellow);font-size:1.25rem;font-weight:400}
-.nav-links{display:flex;gap:1.4rem;margin-left:auto;align-items:center}
-.nav-links a{color:var(--muted);font-weight:700;font-size:.92rem;text-transform:uppercase;letter-spacing:.04em}
+.nav-links{display:flex;gap:1.15rem;margin-left:auto;align-items:center}
+.nav-links a{color:var(--muted);font-weight:700;font-size:.88rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
 .nav-links a:hover{color:var(--ink)}
 .nav-links a.active{color:var(--yellow);border-bottom:2px solid var(--yellow)}
 .nav .btn{margin-left:.5rem}
 .nav-toggle{display:none;margin-left:auto;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:.45rem .6rem;font-size:1.1rem;cursor:pointer}
-@media(max-width:840px){
+@media(max-width:1100px){
   .nav-links{display:none;position:absolute;top:66px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--line);flex-direction:column;padding:1rem 20px;align-items:flex-start;box-shadow:var(--shadow)}
   .nav-links.open{display:flex}
   .nav-toggle{display:block}
-  .nav .btn{display:none}
+  .nav .btn{order:2;margin-left:.6rem;padding:.6rem 1rem;font-size:.85rem}
+  .nav-toggle{order:1}
 }
+@media(max-width:560px){.nav .btn{display:none}}
 .nav-account{margin-left:auto;display:flex;align-items:center;gap:.9rem}
 .nav-bell{position:relative;font-size:1.15rem;text-decoration:none}
 .nav-bell .dot{position:absolute;top:-4px;right:-7px;background:var(--red);color:#fff;font-size:.6rem;font-weight:800;border-radius:999px;padding:0 .32rem;line-height:1.4}
@@ -267,3 +269,50 @@ section.tight{padding:3rem 0}
 .cta-band p{color:rgba(10,10,12,.75);margin-bottom:1.6rem;font-weight:600}
 .cta-band .btn{background:#0a0a0c;color:var(--yellow)}
 @media(max-width:640px){.cta-band{padding:2rem 1.3rem}}
+
+/* ============================================================
+   "Flag on the play" — form validation feedback (assets/forms.js)
+   ============================================================ */
+.field{position:relative}
+.field.is-invalid input,.field.is-invalid select,.field.is-invalid textarea{border-color:var(--red);background:linear-gradient(90deg,rgba(255,77,77,.14),rgba(255,77,77,0) 70%) no-repeat,var(--surface-2);background-size:100% 100%;box-shadow:0 0 0 3px rgba(255,77,77,.16);animation:fe-sweep .6s ease-out}
+.field.is-invalid{animation:fe-shake .42s cubic-bezier(.36,.07,.19,.97)}
+.field.is-invalid label{color:#ff8b8b}
+.field.is-valid input,.field.is-valid select,.field.is-valid textarea{border-color:var(--green)}
+.field.is-valid::after{content:"✓";position:absolute;right:.8rem;top:2.05rem;width:22px;height:22px;border-radius:50%;background:var(--green);color:#06210f;font-weight:900;font-size:.8rem;display:grid;place-items:center;animation:fe-pop .35s cubic-bezier(.2,1.6,.4,1)}
+.field-error{display:flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700;color:#ff9b9b;max-height:0;opacity:0;overflow:hidden;transform:translateY(-4px);transition:max-height .25s,opacity .25s,transform .25s,margin .25s}
+.field.is-invalid .field-error{max-height:3em;opacity:1;transform:none;margin-top:.4rem}
+.fe-flag{flex:none;width:14px;height:12px;background:var(--yellow);clip-path:polygon(0 0,100% 0,78% 50%,100% 100%,0 100%);box-shadow:inset 2px 0 0 #0a0a0c;transform-origin:left center;animation:fe-wave 1.2s ease-in-out 2}
+@keyframes fe-shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+@keyframes fe-sweep{from{background-size:0 100%,100% 100%}to{background-size:100% 100%,100% 100%}}
+@keyframes fe-pop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+@keyframes fe-wave{0%,100%{transform:skewY(0)}50%{transform:skewY(-12deg) scaleX(.9)}}
+
+.btn-nope{animation:fe-shake .42s cubic-bezier(.36,.07,.19,.97)}
+
+/* the penalty flag toast */
+.flag-toast{position:fixed;top:84px;left:50%;z-index:200;display:flex;align-items:center;gap:.9rem;background:#0a0a0c;border:2px solid var(--yellow);border-radius:12px;padding:.8rem 1.2rem .8rem .9rem;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 6px rgba(255,210,0,.08);transform:translate(-50%,-160%);opacity:0;pointer-events:none;max-width:calc(100vw - 32px)}
+.flag-toast b{display:block;font-family:var(--display);font-weight:400;font-size:1.25rem;letter-spacing:.06em;text-transform:uppercase;color:var(--yellow);line-height:1.1}
+.flag-toast small{display:block;color:var(--muted);font-size:.85rem}
+.flag-toast.show{animation:ft-in 3.6s cubic-bezier(.2,.9,.3,1) forwards}
+.ft-flag{position:relative;flex:none;width:40px;height:40px}
+.ft-flag i{position:absolute;inset:0;transform-origin:20% 100%}
+.ft-flag i::before{content:"";position:absolute;left:6px;top:2px;width:3px;height:36px;border-radius:2px;background:#e9e9ee}
+.ft-flag i::after{content:"";position:absolute;left:9px;top:3px;width:28px;height:20px;background:var(--yellow);clip-path:polygon(0 0,100% 8%,86% 50%,100% 92%,0 100%);filter:drop-shadow(0 2px 6px rgba(255,210,0,.5));transform-origin:left center;animation:fe-wave 1s ease-in-out .7s 3}
+.flag-toast.show .ft-flag i{animation:ft-toss .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ft-in{0%{transform:translate(-50%,-160%);opacity:0}9%{transform:translate(-50%,8px);opacity:1}13%,88%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-160%);opacity:0}}
+@keyframes ft-toss{0%{transform:translate(-60px,-50px) rotate(-200deg) scale(.4);opacity:0}60%{opacity:1}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .field.is-invalid,.btn-nope,.fe-flag,.flag-toast.show .ft-flag i,.field.is-invalid input,.field.is-invalid select,.field.is-invalid textarea{animation:none}
+  .flag-toast.show{animation:none;transform:translate(-50%,0);opacity:1}
+}
+.field[data-require-one].is-valid::after{display:none}
+.field[data-require-one].is-invalid .chips label{border-color:rgba(255,77,77,.6)}
+
+/* homepage "Work With Us" teaser */
+.crew-pills{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center}
+.crew-pills span{font-weight:800;font-size:.86rem;padding:.6rem 1rem;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);transition:transform .2s,border-color .2s,color .2s}
+.crew-pills span:hover{transform:translateY(-3px) rotate(-1deg);border-color:var(--yellow);color:var(--yellow)}
+
+.flag-toast.low{top:auto;bottom:24px}
+.flag-toast.low.show{animation-name:ft-in-low}
+@keyframes ft-in-low{0%{transform:translate(-50%,160%);opacity:0}9%{transform:translate(-50%,-8px);opacity:1}13%,88%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,160%);opacity:0}}

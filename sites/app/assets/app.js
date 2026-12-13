@@ -114,6 +114,87 @@ const GFN = {
   buy(key){ const o=JSON.parse(localStorage.getItem("gfn_owned")||"[]"); if(!o.includes(key)){o.push(key);localStorage.setItem("gfn_owned",JSON.stringify(o));} },
   ownedList(){ return JSON.parse(localStorage.getItem("gfn_owned")||"[]"); },
 
+  /* ---- accounts (demo: kept in this browser · Phase 1 = real logins) ----
+     Browsing is free and open. An account is only asked for at the moment
+     someone buys — so purchases are saved, receipts and watch links go to the
+     right person, and passes they already own are recognised. */
+  user(){ try{ return JSON.parse(localStorage.getItem('gfn_user')); }catch(e){ return null; } },
+  initials(u){ return (u&&u.name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); },
+  signOut(){ localStorage.removeItem('gfn_user'); location.reload(); },
+  esc(v){ return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
+
+  /* what this person already has for a game, and why */
+  covers(g){
+    const T=this.tournament, inT=T.rounds.some(r=>r.games.includes(g.id));
+    const via = this.owned('pass_'+g.home) ? 'Team Pass'
+              : (inT && this.owned('tpass_'+T.id+'_'+g.home)) ? 'Tournament Pass' : null;
+    return { via,
+      stream: !!via || this.owned('stream_'+g.id) || this.owned('bundle_'+g.id),
+      rec:    !!via || this.owned('rec_'+g.id)    || this.owned('bundle_'+g.id) };
+  },
+
+  modal(){
+    let back=document.getElementById('gfnModal');
+    if(!back){ back=document.createElement('div'); back.id='gfnModal'; back.className='modal-back';
+      back.addEventListener('click',e=>{ if(e.target===back) back.classList.remove('open'); });
+      document.body.appendChild(back); }
+    return back;
+  },
+
+  openAuth(reason, then, mode){
+    mode = mode || 'signup';
+    const back=this.modal(), E=this.esc;
+    back.innerHTML=`<div class="modal auth-modal">
+      <div class="modal-head"><div><h3>${mode==='signup'?'Create your free account':'Welcome back'}</h3><small>${E(reason||'Sign in to keep every game you buy in one place.')}</small></div>
+        <button class="modal-x" aria-label="Close" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
+      <div class="auth-tabs"><button class="${mode==='signup'?'on':''}" data-m="signup">Create account</button><button class="${mode==='signin'?'on':''}" data-m="signin">Sign in</button></div>
+      <form class="modal-body" id="authForm" novalidate>
+        ${mode==='signup'?`<div class="field"><label for="auName">Full name</label><input id="auName" autocomplete="name" required data-msg="Your name — it goes on your receipts"></div>`:''}
+        <div class="field"><label for="auEmail">Email</label><input id="auEmail" type="email" autocomplete="email" required></div>
+        ${mode==='signup'?`<div class="field"><label for="auPhone">Mobile</label><input id="auPhone" type="tel" autocomplete="tel" required data-msg="Mobile — we text your watch links here"><div class="hint">We text your watch links and game-day reminders. Never shared.</div></div>`:''}
+        <div class="field"><label for="auPass">Password</label><input id="auPass" type="password" autocomplete="${mode==='signup'?'new-password':'current-password'}" required minlength="6" data-msg="Password — at least 6 characters"></div>
+        ${mode==='signup'?`<div class="field check"><label><input type="checkbox" id="auAdult" required data-msg="Accounts are for adults — players join through a parent"> I'm 18 or older. Players under 18 get film-room access through a parent's Player Pass.</label></div>`:''}
+        <button class="btn btn-primary btn-block btn-lg" type="submit">${mode==='signup'?'Create Account &amp; Continue':'Sign In &amp; Continue'} →</button>
+        <p class="stripe-note">🔒 Demo accounts live in this browser only. Phase 1 swaps in real logins (email + text code) and a secure database.</p>
+      </form></div>`;
+    back.classList.add('open');
+    back.querySelectorAll('.auth-tabs button').forEach(b=>b.onclick=()=>this.openAuth(reason,then,b.dataset.m));
+    const form=back.querySelector('#authForm');
+    GFNForm.live(form);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const pw=form.querySelector('#auPass');
+      if(!GFNForm.check(form, form.querySelector('[type=submit]'))) return;
+      if(pw.value.length<6){ pw.dataset.msg='Password needs at least 6 characters'; pw.value=''; GFNForm.check(form); return; }
+      const email=form.querySelector('#auEmail').value.trim().toLowerCase();
+      const accts=JSON.parse(localStorage.getItem('gfn_accounts')||'{}');
+      let u;
+      if(mode==='signup'){
+        u={ name:form.querySelector('#auName').value.trim(), email, phone:form.querySelector('#auPhone').value.trim(), since:new Date().toISOString() };
+        accts[email]=u; localStorage.setItem('gfn_accounts',JSON.stringify(accts));
+      } else {
+        u=accts[email] || { name:email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()), email, phone:'' };
+      }
+      localStorage.setItem('gfn_user',JSON.stringify(u));
+      this.refreshHeader();
+      if(then) then(); else back.classList.remove('open');
+    };
+    setTimeout(()=>{ const f=form.querySelector('input'); if(f) f.focus(); },50);
+  },
+
+  refreshHeader(){
+    const slot=document.querySelector('.nav-account');
+    if(slot) slot.outerHTML=this.accountChip();
+  },
+  accountChip(){
+    const u=this.user();
+    if(!u) return `<div class="nav-account"><button class="btn btn-primary nav-signin" onclick="GFN.openAuth('Browse free — an account just keeps your games, passes, and receipts in one place.',null,'signin')">Sign In</button></div>`;
+    return `<div class="nav-account">
+        <a class="nav-bell" href="account.html#notifications" title="Notifications">🔔<span class="dot">3</span></a>
+        <a class="nav-avatar" href="account.html" title="Signed in as ${this.esc(u.name)}">${this.esc(this.initials(u))}</a>
+      </div>`;
+  },
+
   statusTag(g){
     const map={ live:['st-live','● LIVE'], upcoming:['st-up','Upcoming'], processing:['st-proc','Editing — recording in ~72h'], recording:['st-rec','Recording available'] };
     const m=map[g.status]; return `<span class="status-tag ${m[0]}">${m[1]}</span>`;
@@ -136,13 +217,22 @@ const GFN = {
 
   /* ---- checkout modal ---- */
   openCheckout(title, sub, price, key, onDone){
-    let back=document.getElementById('gfnModal');
-    if(!back){ back=document.createElement('div'); back.id='gfnModal'; back.className='modal-back'; document.body.appendChild(back); }
+    if(!this.user()) return this.openAuth('One quick step before checkout — your account keeps this purchase, your receipt, and your watch link.', ()=>this.openCheckout(title,sub,price,key,onDone));
+    const back=this.modal();
+    if(this.owned(key)){
+      back.innerHTML=`<div class="modal"><div class="modal-body" style="text-align:center;padding:2rem 1.4rem">
+        <div class="success-check">✓</div><h3>You already have this</h3>
+        <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">${this.esc(title)} is already on your account — no need to buy it twice.</p>
+        <a class="btn btn-primary btn-block" href="account.html">Go to My Games</a></div></div>`;
+      back.classList.add('open'); return;
+    }
+    const u=this.user();
     back.innerHTML=`<div class="modal">
       <div class="modal-head"><div><h3>${title}</h3><small>${sub}</small></div><button class="modal-x" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
       <div class="modal-body">
         <div class="summary-line"><span>${title}</span><span>$${price.toFixed(2)}</span></div>
         <div class="summary-line total"><span>Total</span><span>$${price.toFixed(2)}</span></div>
+        <div class="signed-as">Signed in as <b>${this.esc(u.name)}</b> · receipt to ${this.esc(u.email)} <button type="button" onclick="GFN.signOut()">Not you?</button></div>
         <div class="field" style="margin-top:1rem"><label>Card number</label><input placeholder="4242 4242 4242 4242" inputmode="numeric"></div>
         <div class="field-row"><div class="field"><label>Expiry</label><input placeholder="MM / YY"></div><div class="field"><label>CVC</label><input placeholder="123"></div></div>
         <button class="btn btn-primary btn-block btn-lg" id="gfnPay">Pay $${price.toFixed(2)} &amp; Watch Now</button>
@@ -210,10 +300,7 @@ const GFN = {
         <a href="coach.html" class="${active==='coach'?'active':''}">Coach Tools</a>
         <a href="admin.html" class="${active==='admin'?'active':''}">Admin</a>
       </nav>
-      <div class="nav-account">
-        <a class="nav-bell" href="account.html#notifications" title="Notifications">🔔<span class="dot">3</span></a>
-        <a class="nav-avatar" href="account.html" title="My Account">JS</a>
-      </div>
+      ${this.accountChip()}
     </div></header>`;
   }
 };

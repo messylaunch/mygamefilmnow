@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Work With Us — GameFilmNow</title>
+<meta name="description" content="GameFilmNow is building a youth-sports broadcast network: camera operators, commentators, switchers, sideline reporters, stats and more. Paid and volunteer roles.">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/forms.js"></script>
+<style>
+/* ---------- hero: the control room ---------- */
+.ww-hero{position:relative;overflow:hidden;padding:4.2rem 0 4.6rem;border-bottom:1px solid var(--line);background:radial-gradient(ellipse 70% 90% at 80% 0%,rgba(255,210,0,.13),transparent 60%),linear-gradient(180deg,#101014,#0a0a0c)}
+.ww-hero .grid-2{gap:2.6rem}
+.ww-hero h1 em{font-style:normal;color:var(--yellow)}
+.ww-hero .lead{margin:1.1rem 0 1.7rem}
+.onair{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--display);letter-spacing:.2em;font-size:.82rem;color:#ff8b8b;border:1px solid rgba(255,77,77,.45);background:rgba(255,77,77,.1);padding:.3rem .75rem;border-radius:4px;margin-bottom:1rem}
+.onair i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite}
+
+.switcher{background:#050506;border:1px solid var(--line);border-radius:16px;padding:.8rem;box-shadow:var(--shadow-lg)}
+.sw-bar{display:flex;justify-content:space-between;align-items:center;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:.1rem .2rem .6rem}
+.sw-bar b{color:var(--red);display:flex;align-items:center;gap:.35rem}
+.sw-bar b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite}
+.program{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:3px solid var(--red);background:#000}
+.program img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .18s}
+.program .lower{position:absolute;left:12px;bottom:12px;right:12px;display:flex;align-items:stretch;transform:translateY(0);transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .35s}
+.program .lower.hide{transform:translateY(130%);opacity:0}
+.lower .lt-tag{background:var(--yellow);color:#0a0a0c;font-family:var(--display);letter-spacing:.08em;padding:.3rem .6rem;font-size:.85rem;display:flex;align-items:center}
+.lower .lt-body{background:rgba(10,10,12,.86);padding:.3rem .7rem;font-size:.78rem;font-weight:700;border-left:2px solid var(--yellow)}
+.lower .lt-body small{display:block;color:var(--muted);font-weight:600;font-size:.68rem}
+.program .bug{position:absolute;top:10px;right:10px;background:rgba(10,10,12,.82);border:1px solid var(--line);border-radius:6px;font-size:.66rem;font-weight:800;padding:.25rem .5rem;letter-spacing:.06em;display:flex;gap:.5rem}
+.program .bug span{color:var(--yellow)}
+.program .cut{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.program .cut.flash{animation:cutflash .22s ease-out}
+@keyframes cutflash{from{opacity:.35}to{opacity:0}}
+.multiview{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-top:.5rem}
+.mv{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;border:2px solid var(--line);cursor:pointer;background:#000;padding:0}
+.mv img{width:100%;height:100%;object-fit:cover;opacity:.75}
+.mv span{position:absolute;left:4px;bottom:3px;font-size:.55rem;font-weight:800;letter-spacing:.06em;background:rgba(10,10,12,.8);color:#fff;padding:.05rem .3rem;border-radius:3px}
+.mv.pgm{border-color:var(--red)}
+.mv.pgm span{background:var(--red)}
+.mv.pvw{border-color:var(--green)}
+.sw-keys{display:flex;gap:.4rem;margin-top:.55rem;font-size:.62rem;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;align-items:center}
+.sw-keys i{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+/* ---------- roadmap ---------- */
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;position:relative}
+@media(max-width:840px){.road{grid-template-columns:1fr}}
+.road .card{position:relative;padding-top:1.9rem}
+.road .phase{position:absolute;top:-12px;left:1.4rem;font-family:var(--display);letter-spacing:.14em;font-size:.8rem;padding:.2rem .7rem;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.road .now .phase{background:var(--yellow);border-color:var(--yellow);color:#0a0a0c}
+.road .card h3{text-transform:uppercase;font-size:1.25rem}
+.road .card ul{list-style:none;margin-top:.7rem}
+.road .card li{padding:.2rem 0 .2rem 1.4rem;position:relative;color:var(--muted);font-size:.9rem}
+.road .card li::before{content:"▸";position:absolute;left:0;color:var(--yellow)}
+
+/* ---------- roles ---------- */
+.crew-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.crew-tabs button{font-family:var(--font);font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;padding:.55rem 1rem;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .15s}
+.crew-tabs button:hover{color:#fff;border-color:var(--muted)}
+.crew-tabs button.on{background:var(--yellow);border-color:var(--yellow);color:#0a0a0c}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.role{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem;display:flex;flex-direction:column;gap:.45rem;transition:transform .18s,border-color .18s,opacity .25s}
+.role:hover{transform:translateY(-3px);border-color:rgba(255,210,0,.5)}
+.role.hidden{display:none}
+.role .ico{font-size:1.5rem}
+.role h3{text-transform:uppercase;font-size:1.02rem;letter-spacing:.02em}
+.role p{color:var(--muted);font-size:.88rem;flex:1}
+.role .tags{display:flex;gap:.35rem;flex-wrap:wrap}
+.t-paid{background:rgba(46,224,111,.14);color:var(--green)}
+.t-vol{background:rgba(120,170,255,.14);color:#9cc0ff}
+.t-train{background:var(--surface-2);color:var(--muted)}
+.role .apply{align-self:flex-start;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-top:.3rem;background:none;border:none;color:var(--yellow);cursor:pointer;padding:0;font-family:var(--font)}
+.role .apply:hover{text-decoration:underline}
+
+/* ---------- form chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chips label{display:inline-flex;align-items:center;gap:.35rem;margin:0;font-size:.8rem;font-weight:700;text-transform:none;letter-spacing:0;padding:.45rem .8rem;border-radius:999px;border:1.5px solid var(--line);background:var(--surface-2);cursor:pointer;transition:all .12s;user-select:none}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label:has(input:checked){background:var(--yellow);border-color:var(--yellow);color:#0a0a0c}
+.chips label:has(input:focus-visible){outline:2px solid var(--yellow);outline-offset:2px}
+.field.check label{display:flex;gap:.6rem;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:600;font-size:.9rem;color:var(--muted);cursor:pointer}
+.field.check input{width:auto;margin-top:.25rem;accent-color:var(--yellow)}
+.field.check.is-valid::after{display:none}
+.ww-form{max-width:720px}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
+    <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+    <nav class="nav-links">
+      <a href="index.html#how">How It Works</a>
+      <a href="services.html">Services</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="work-with-us.html" class="active">Work With Us</a>
+      <a href="book.html">Book a Call</a>
+    </nav>
+    <a class="btn btn-primary" href="https://app.mygamefilmnow.com">Find Your Team</a>
+  </div>
+</header>
+
+<!-- ════════ HERO: THE CONTROL ROOM ════════ -->
+<section class="ww-hero">
+  <div class="container grid-2">
+    <div>
+      <span class="onair"><i></i> Now Hiring · Paid &amp; Volunteer</span>
+      <h1>We're not just filming games.<br><em>We're building a network.</em></h1>
+      <p class="lead">GameFilmNow started with cameras on the sideline. Where we're headed is live youth-sports TV — play-by-play in the booth, cameras switched from a remote studio, reporters on the sideline, stats on screen. That takes a crew. A local one. Maybe you.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="#apply">Get In The Game →</a>
+        <a class="btn btn-ghost btn-lg" href="#roles">See The Roles</a>
+      </div>
+    </div>
+
+    <div class="switcher" id="switcher" aria-label="Live production switcher demo">
+      <div class="sw-bar"><span>GFN Studio · Program</span><b>On Air</b></div>
+      <div class="program">
+        <img id="pgmImg" src="assets/frames/f_0150.jpg" alt="Live program feed: end zone camera">
+        <div class="bug"><span>EAGLES 14</span> STORM 7 · Q3 4:12</div>
+        <div class="lower" id="lower">
+          <div class="lt-tag" id="ltTag">CAM 1</div>
+          <div class="lt-body" id="ltBody">End Zone<small>Camera operator · field level</small></div>
+        </div>
+        <div class="cut" id="cut"></div>
+      </div>
+      <div class="multiview" id="mv">
+        <button class="mv" data-src="assets/frames/f_0150.jpg" data-tag="CAM 1" data-name="End Zone" data-role="Camera operator · field level"><img src="assets/frames/f_0150.jpg" alt=""><span>CAM 1</span></button>
+        <button class="mv" data-src="assets/frames/f_0090.jpg" data-tag="CAM 2" data-name="High &amp; Wide" data-role="Camera operator · press box"><img src="assets/frames/f_0090.jpg" alt=""><span>CAM 2</span></button>
+        <button class="mv" data-src="assets/frames/f_0210.jpg" data-tag="CAM 3" data-name="Sideline Reporter" data-role="Live interview · on the field"><img src="assets/frames/f_0210.jpg" alt=""><span>CAM 3</span></button>
+        <button class="mv" data-src="assets/frames/f_0180.jpg" data-tag="BOOTH" data-name="Play-by-Play" data-role="Commentary · remote studio"><img src="assets/frames/f_0180.jpg" alt=""><span>BOOTH</span></button>
+      </div>
+      <div class="sw-keys"><i style="background:var(--red)"></i>Program <i style="background:var(--green);margin-left:.6rem"></i>Preview <span style="margin-left:auto">Tap a feed to cut</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ THE VISION ════════ -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">The Vision</span>
+      <h2>From the sideline to the studio.</h2>
+      <p class="lead">Every game we cover is a little more of a broadcast than the last. Here's the road — and where you fit on it.</p>
+    </div>
+    <div class="road">
+      <div class="card now">
+        <span class="phase">Now</span>
+        <h3>Every play on film</h3>
+        <p>Multi-camera crews at the field, play-by-play film to teams in 24 hours, recordings on sale in 72.</p>
+        <ul><li>Camera operators</li><li>Film editors</li><li>Photographers</li></ul>
+      </div>
+      <div class="card">
+        <span class="phase">Next</span>
+        <h3>Live, with a voice</h3>
+        <p>Live streams with real commentary, switching between cameras on the fly, sideline interviews, and the score on screen.</p>
+        <ul><li>Commentators &amp; sideline reporters</li><li>Switchers / technical directors</li><li>Sound &amp; stats operators</li></ul>
+      </div>
+      <div class="card">
+        <span class="phase">Then</span>
+        <h3>The network</h3>
+        <p>A remote studio broadcasting games across the region at once — game of the week, recap shows, player features.</p>
+        <ul><li>Studio producers</li><li>Stream monitors</li><li>Hosts &amp; content creators</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ ROLES ════════ -->
+<section id="roles" class="band">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">How You Can Get Involved</span>
+      <h2>Pick your position.</h2>
+      <p class="lead">Some spots are paid, some are volunteer, plenty are both — and most need zero experience. We train. Students, parents, retirees, and anyone who loves game day are welcome.</p>
+    </div>
+    <div class="crew-tabs" id="crewTabs" role="tablist">
+      <button class="on" data-crew="all">All Roles</button>
+      <button data-crew="field">On The Field</button>
+      <button data-crew="booth">Booth &amp; Studio</button>
+      <button data-crew="behind">Behind The Scenes</button>
+    </div>
+    <div class="roles" id="roles-grid">
+      <div class="role" data-crew="field"><div class="ico">🎥</div><h3>Camera Operator</h3><p>Run a camera at the end zone, sideline, or press box. You're why we never miss a snap.</p><div class="tags"><span class="tag t-paid">Paid</span><span class="tag t-train">We train</span></div><button class="apply" data-role="camera">Apply for this →</button></div>
+      <div class="role" data-crew="field"><div class="ico">🎧</div><h3>Sound &amp; Audio</h3><p>Mic the booth, the sideline, and the crowd. Great sound is what makes it feel like TV.</p><div class="tags"><span class="tag t-paid">Paid</span></div><button class="apply" data-role="sound">Apply for this →</button></div>
+      <div class="role" data-crew="field"><div class="ico">🎤</div><h3>Sideline Reporter</h3><p>Pre-game interviews, halftime check-ins, the post-game moment with the coach.</p><div class="tags"><span class="tag t-paid">Paid</span><span class="tag t-vol">Volunteer</span></div><button class="apply" data-role="reporter">Apply for this →</button></div>
+      <div class="role" data-crew="field"><div class="ico">📸</div><h3>Game-Day Photographer</h3><p>Hype shots, team photos, and the frames families frame. Your work goes on team pages.</p><div class="tags"><span class="tag t-paid">Paid</span><span class="tag t-vol">Volunteer</span></div><button class="apply" data-role="photo">Apply for this →</button></div>
+      <div class="role" data-crew="booth"><div class="ico">🎛️</div><h3>Switcher / Technical Director</h3><p>Call the shots live — cut from the end zone to the sideline to the booth, from our remote studio.</p><div class="tags"><span class="tag t-paid">Paid</span><span class="tag t-train">We train</span></div><button class="apply" data-role="switcher">Apply for this →</button></div>
+      <div class="role" data-crew="booth"><div class="ico">🗣️</div><h3>Play-by-Play &amp; Color</h3><p>Be the voice of the game for grandparents three states away. Know the sport, love the kids.</p><div class="tags"><span class="tag t-paid">Paid</span><span class="tag t-vol">Volunteer</span></div><button class="apply" data-role="commentary">Apply for this →</button></div>
+      <div class="role" data-crew="booth"><div class="ico">🖥️</div><h3>Stream Monitor</h3><p>Watch several live streams at once from anywhere — catch drops, fix audio, keep every game on air.</p><div class="tags"><span class="tag t-paid">Paid</span><span class="tag t-train">Remote</span></div><button class="apply" data-role="monitor">Apply for this →</button></div>
+      <div class="role" data-crew="booth"><div class="ico">📊</div><h3>Stats &amp; Graphics</h3><p>Keep the score bug, down-and-distance, and player stats live on screen.</p><div class="tags"><span class="tag t-paid">Paid</span><span class="tag t-vol">Volunteer</span></div><button class="apply" data-role="stats">Apply for this →</button></div>
+      <div class="role" data-crew="behind"><div class="ico">✂️</div><h3>Film Editor</h3><p>Cut every game play-by-play inside our 24-hour window and build player highlight reels.</p><div class="tags"><span class="tag t-paid">Paid</span><span class="tag t-train">Remote</span></div><button class="apply" data-role="editor">Apply for this →</button></div>
+      <div class="role" data-crew="behind"><div class="ico">📱</div><h3>Social &amp; Content</h3><p>Turn Friday night into Saturday morning posts — clips, recaps, and player features.</p><div class="tags"><span class="tag t-paid">Paid</span><span class="tag t-vol">Volunteer</span></div><button class="apply" data-role="social">Apply for this →</button></div>
+      <div class="role" data-crew="behind"><div class="ico">📝</div><h3>Stat Keeper</h3><p>Chart every play from the stands. A great first job for students who love the game.</p><div class="tags"><span class="tag t-vol">Volunteer</span><span class="tag t-train">Students welcome</span></div><button class="apply" data-role="statkeeper">Apply for this →</button></div>
+      <div class="role" data-crew="behind"><div class="ico">🤝</div><h3>Team Ambassador</h3><p>Be GameFilmNow's person in your league — connect coaches, help families get set up.</p><div class="tags"><span class="tag t-vol">Volunteer</span><span class="tag t-paid">Paid as you grow</span></div><button class="apply" data-role="ambassador">Apply for this →</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ HOW IT WORKS ════════ -->
+<section class="tight">
+  <div class="container">
+    <div class="grid-3">
+      <div class="step"><div class="step-num">1</div><div><h3>Tell us what you want to do</h3><p>Two minutes, below. Pick as many roles as you like.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div><h3>Shadow a game</h3><p>Ride along with a crew and learn the gear. Camera roles go through Camera School.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div><h3>Get on the schedule</h3><p>Pick the games and nights that fit your life. Paid roles are paid per game.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ APPLY ════════ -->
+<section id="apply" style="padding-top:1rem">
+  <div class="container">
+    <div class="section-head center" style="margin:0 auto 2rem">
+      <span class="kicker">Get In The Game</span>
+      <h2>Join the crew.</h2>
+      <p class="lead">Tell us a little about you. We'll reach out about the next training game in your area.</p>
+    </div>
+
+    <!-- GHL: swap for a GoHighLevel form (or point at a GHL webhook). Creates a contact
+         tagged `crew-applicant` + one tag per role picked → "Crew Applicants" pipeline. -->
+    <form class="form-card ww-form" id="crewForm" data-validate>
+      <div class="field-row">
+        <div class="field"><label for="cfName">Full name</label><input id="cfName" name="name" required data-msg="Your name — so we know who we're calling"></div>
+        <div class="field"><label for="cfCity">City / area</label><input id="cfCity" name="city" required placeholder="e.g. Lakeland, FL" data-msg="Where you are — so we can match you to nearby games"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="cfEmail">Email</label><input id="cfEmail" type="email" name="email" required></div>
+        <div class="field"><label for="cfPhone">Mobile</label><input id="cfPhone" type="tel" name="phone" required></div>
+      </div>
+      <div class="field" data-require-one data-msg="Pick at least one role — you can change it later">
+        <label>Roles you're interested in</label>
+        <div class="chips" id="roleChips">
+          <label><input type="checkbox" name="roles" value="camera">🎥 Camera</label>
+          <label><input type="checkbox" name="roles" value="sound">🎧 Sound</label>
+          <label><input type="checkbox" name="roles" value="reporter">🎤 Sideline reporter</label>
+          <label><input type="checkbox" name="roles" value="photo">📸 Photographer</label>
+          <label><input type="checkbox" name="roles" value="switcher">🎛️ Switcher</label>
+          <label><input type="checkbox" name="roles" value="commentary">🗣️ Commentary</label>
+          <label><input type="checkbox" name="roles" value="monitor">🖥️ Stream monitor</label>
+          <label><input type="checkbox" name="roles" value="stats">📊 Stats &amp; graphics</label>
+          <label><input type="checkbox" name="roles" value="editor">✂️ Film editor</label>
+          <label><input type="checkbox" name="roles" value="social">📱 Social &amp; content</label>
+          <label><input type="checkbox" name="roles" value="statkeeper">📝 Stat keeper</label>
+          <label><input type="checkbox" name="roles" value="ambassador">🤝 Ambassador</label>
+          <label><input type="checkbox" name="roles" value="other">✨ Something else</label>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field" data-require-one data-msg="Paid, volunteer, or either?">
+          <label>Looking for</label>
+          <div class="chips">
+            <label><input type="radio" name="pay" value="paid">Paid</label>
+            <label><input type="radio" name="pay" value="volunteer">Volunteer</label>
+            <label><input type="radio" name="pay" value="either">Either</label>
+          </div>
+        </div>
+        <div class="field" data-require-one data-msg="When can you work? Pick any that fit">
+          <label>Available</label>
+          <div class="chips">
+            <label><input type="checkbox" name="avail" value="fri">Fri nights</label>
+            <label><input type="checkbox" name="avail" value="sat">Saturdays</label>
+            <label><input type="checkbox" name="avail" value="sun">Sundays</label>
+            <label><input type="checkbox" name="avail" value="weekday">Weekdays</label>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label for="cfAbout">Experience or anything we should know <span style="color:var(--muted);text-transform:none;font-weight:600">(optional)</span></label><textarea id="cfAbout" name="about" rows="3" placeholder="Played ball? Ran sound at church? Film student? Run a game-day stand? Tell us."></textarea></div>
+      <div class="field check"><label><input type="checkbox" id="cfAge" required data-msg="Please confirm your age to continue"> I'm 16 or older. (Under 18? We'll ask a parent or guardian to sign off before your first game.)</label></div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit">Send My Application →</button>
+      <p class="ghl-note"><b>GHL:</b> placeholder form. Connect to GoHighLevel so each application becomes a contact tagged <code>crew-applicant</code> plus a tag per role, dropped into a "Crew Applicants" pipeline with an auto-text: "Thanks — here's the next training game near you."</p>
+    </form>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" style="color:#fff" href="index.html"><span class="logo-mark">▶</span>GameFilm<small style="color:var(--gold)">Now</small></a>
+        <p style="margin-top:.8rem;max-width:26em">Live streams, game recordings, and play-by-play film study for youth sports. Every connection counts.</p>
+      </div>
+      <div><h4>Watch</h4><a href="https://app.mygamefilmnow.com">Find a Team</a><a href="https://app.mygamefilmnow.com">This Week's Games</a><a href="https://team.mygamefilmnow.com">Player Portal</a></div>
+      <div><h4>Teams</h4><a href="services.html">Services</a><a href="book.html">Book a Call</a><a href="request-film.html">Request Film</a></div>
+      <div><h4>Company</h4><a href="work-with-us.html">Work With Us</a><a href="index.html#faq">FAQ</a><a href="request-film.html">Contact &amp; Support</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 GameFilmNow. All rights reserved.</span>
+      <span>Made for the families in the stands — and the ones who can't be.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ---- the switcher: auto-cuts between feeds; tap a feed to take it ---- */
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const feeds=[...document.querySelectorAll('#mv .mv')], img=document.getElementById('pgmImg'),
+        lower=document.getElementById('lower'), cut=document.getElementById('cut');
+  let pgm=0, timer;
+  function paint(){ feeds.forEach((f,i)=>{ f.classList.toggle('pgm',i===pgm); f.classList.toggle('pvw',i===(pgm+1)%feeds.length); }); }
+  function take(i){
+    if(i===pgm) return; pgm=i; const f=feeds[i];
+    img.src=f.dataset.src; img.alt='Live program feed: '+f.dataset.name;
+    if(!reduce){ cut.classList.remove('flash'); void cut.offsetWidth; cut.classList.add('flash'); lower.classList.add('hide'); }
+    setTimeout(()=>{ document.getElementById('ltTag').textContent=f.dataset.tag;
+      document.getElementById('ltBody').innerHTML=f.dataset.name+'<small>'+f.dataset.role+'</small>';
+      lower.classList.remove('hide'); }, reduce?0:260);
+    paint();
+  }
+  function auto(){ clearInterval(timer); if(!reduce) timer=setInterval(()=>take((pgm+1)%feeds.length),2800); }
+  feeds.forEach((f,i)=>f.addEventListener('click',()=>{ take(i); auto(); }));
+  paint(); auto();
+})();
+
+/* ---- role filter tabs ---- */
+document.querySelectorAll('#crewTabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#crewTabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('#roles-grid .role').forEach(r=>r.classList.toggle('hidden', b.dataset.crew!=='all' && r.dataset.crew!==b.dataset.crew));
+}));
+
+/* ---- "Apply for this" pre-checks the role and jumps to the form ---- */
+document.querySelectorAll('.role .apply').forEach(b=>b.addEventListener('click',()=>{
+  const box=document.querySelector('#roleChips input[value="'+b.dataset.role+'"]');
+  if(box){ box.checked=true; box.dispatchEvent(new Event('change',{bubbles:true})); }
+  document.getElementById('apply').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>document.getElementById('cfName').focus({preventScroll:true}),600);
+}));
+
+/* ---- demo submit (GHL replaces this) ---- */
+document.getElementById('crewForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const first=document.getElementById('cfName').value.trim().split(' ')[0].replace(/</g,'&lt;');
+  const roles=[...this.querySelectorAll('input[name=roles]:checked')].map(i=>i.parentNode.textContent.trim()).join(', ');
+  this.innerHTML='<div class="center" style="padding:1.6rem 0"><div class="success-check">✓</div><h2 style="margin-bottom:.4rem">You\'re on the roster, '+first+'!</h2><p class="lead" style="margin:0 auto">We got your interest in <b style="color:#fff">'+roles.replace(/</g,'&lt;')+'</b>. Expect a text about the next training game near you.</p></div>';
+  this.scrollIntoView({behavior:'smooth',block:'center'});
+});
+</script>
+<script src="assets/links.js"></script>
+</body>
+</html>

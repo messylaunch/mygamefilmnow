@@ -164,3 +164,63 @@ h3{font-size:1.15rem}
 
 .demo-banner{background:var(--yellow);color:#0a0a0c;text-align:center;font-size:.8rem;font-weight:800;padding:.45rem 1rem}
 .demo-banner a{color:#0a0a0c;text-decoration:underline}
+
+/* ============================================================
+   "Flag on the play" — form validation feedback (assets/forms.js)
+   ============================================================ */
+.field{position:relative}
+.field.is-invalid input,.field.is-invalid select,.field.is-invalid textarea{border-color:var(--red);background:linear-gradient(90deg,rgba(255,77,77,.14),rgba(255,77,77,0) 70%) no-repeat,var(--surface-2);background-size:100% 100%;box-shadow:0 0 0 3px rgba(255,77,77,.16);animation:fe-sweep .6s ease-out}
+.field.is-invalid{animation:fe-shake .42s cubic-bezier(.36,.07,.19,.97)}
+.field.is-invalid label{color:#ff8b8b}
+.field.is-valid input,.field.is-valid select,.field.is-valid textarea{border-color:var(--green)}
+.field.is-valid::after{content:"✓";position:absolute;right:.8rem;top:2.05rem;width:22px;height:22px;border-radius:50%;background:var(--green);color:#06210f;font-weight:900;font-size:.8rem;display:grid;place-items:center;animation:fe-pop .35s cubic-bezier(.2,1.6,.4,1)}
+.field-error{display:flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700;color:#ff9b9b;max-height:0;opacity:0;overflow:hidden;transform:translateY(-4px);transition:max-height .25s,opacity .25s,transform .25s,margin .25s}
+.field.is-invalid .field-error{max-height:3em;opacity:1;transform:none;margin-top:.4rem}
+.fe-flag{flex:none;width:14px;height:12px;background:var(--yellow);clip-path:polygon(0 0,100% 0,78% 50%,100% 100%,0 100%);box-shadow:inset 2px 0 0 #0a0a0c;transform-origin:left center;animation:fe-wave 1.2s ease-in-out 2}
+@keyframes fe-shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+@keyframes fe-sweep{from{background-size:0 100%,100% 100%}to{background-size:100% 100%,100% 100%}}
+@keyframes fe-pop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+@keyframes fe-wave{0%,100%{transform:skewY(0)}50%{transform:skewY(-12deg) scaleX(.9)}}
+
+.btn-nope{animation:fe-shake .42s cubic-bezier(.36,.07,.19,.97)}
+
+/* the penalty flag toast */
+.flag-toast{position:fixed;top:84px;left:50%;z-index:200;display:flex;align-items:center;gap:.9rem;background:#0a0a0c;border:2px solid var(--yellow);border-radius:12px;padding:.8rem 1.2rem .8rem .9rem;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 6px rgba(255,210,0,.08);transform:translate(-50%,-160%);opacity:0;pointer-events:none;max-width:calc(100vw - 32px)}
+.flag-toast b{display:block;font-family:var(--display);font-weight:400;font-size:1.25rem;letter-spacing:.06em;text-transform:uppercase;color:var(--yellow);line-height:1.1}
+.flag-toast small{display:block;color:var(--muted);font-size:.85rem}
+.flag-toast.show{animation:ft-in 3.6s cubic-bezier(.2,.9,.3,1) forwards}
+.ft-flag{position:relative;flex:none;width:40px;height:40px}
+.ft-flag i{position:absolute;inset:0;transform-origin:20% 100%}
+.ft-flag i::before{content:"";position:absolute;left:6px;top:2px;width:3px;height:36px;border-radius:2px;background:#e9e9ee}
+.ft-flag i::after{content:"";position:absolute;left:9px;top:3px;width:28px;height:20px;background:var(--yellow);clip-path:polygon(0 0,100% 8%,86% 50%,100% 92%,0 100%);filter:drop-shadow(0 2px 6px rgba(255,210,0,.5));transform-origin:left center;animation:fe-wave 1s ease-in-out .7s 3}
+.flag-toast.show .ft-flag i{animation:ft-toss .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ft-in{0%{transform:translate(-50%,-160%);opacity:0}9%{transform:translate(-50%,8px);opacity:1}13%,88%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-160%);opacity:0}}
+@keyframes ft-toss{0%{transform:translate(-60px,-50px) rotate(-200deg) scale(.4);opacity:0}60%{opacity:1}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .field.is-invalid,.btn-nope,.fe-flag,.flag-toast.show .ft-flag i,.field.is-invalid input,.field.is-invalid select,.field.is-invalid textarea{animation:none}
+  .flag-toast.show{animation:none;transform:translate(-50%,0);opacity:1}
+}
+.field[data-require-one].is-valid::after{display:none}
+.field[data-require-one].is-invalid .chips label{border-color:rgba(255,77,77,.6)}
+
+
+/* ---------- accounts: sign in to buy ---------- */
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.auth-tabs button{background:none;border:none;border-bottom:3px solid transparent;color:var(--muted);font-family:var(--font);font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;padding:.85rem 0;cursor:pointer}
+.auth-tabs button.on{color:var(--yellow);border-bottom-color:var(--yellow)}
+.auth-modal .modal-body{animation:auth-in .25s ease-out}
+@keyframes auth-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.field.check label{display:flex;gap:.6rem;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:600;font-size:.85rem;color:var(--muted);cursor:pointer}
+.field.check input{width:auto;margin-top:.2rem;accent-color:var(--yellow)}
+.field.check.is-valid::after{display:none}
+.signed-as{margin:.8rem 0 .2rem;font-size:.8rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:.5rem .7rem}
+.signed-as b{color:var(--ink)}
+.signed-as button{background:none;border:none;color:var(--yellow);font-weight:700;cursor:pointer;font-size:.8rem;padding:0;margin-left:.2rem}
+.nav-signin{padding:.5rem 1rem;font-size:.82rem}
+.via-pass{display:inline-flex;align-items:center;gap:.3rem;background:rgba(46,224,111,.14);color:var(--green);font-size:.7rem;font-weight:800;padding:.3rem .7rem;border-radius:4px;text-transform:uppercase;white-space:nowrap}
+.pass-note{background:rgba(46,224,111,.1);border:1px solid rgba(46,224,111,.4);color:#c9f7da;border-radius:10px;padding:.7rem 1rem;margin-bottom:1rem;font-size:.92rem}
+.pass-note b{color:var(--green)}
+
+.flag-toast.low{top:auto;bottom:24px}
+.flag-toast.low.show{animation-name:ft-in-low}
+@keyframes ft-in-low{0%{transform:translate(-50%,160%);opacity:0}9%{transform:translate(-50%,-8px);opacity:1}13%,88%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,160%);opacity:0}}

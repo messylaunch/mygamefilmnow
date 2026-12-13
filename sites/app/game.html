@@ -12,6 +12,7 @@
 <main>
   <div class="container" id="page"></div>
 </main>
+<script src="assets/forms.js"></script>
 <script src="assets/app.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
@@ -20,8 +21,9 @@ const g = GFN.games[id];
 const t = GFN.teams[g.home];
 document.title = `${t.name} ${t.squad} vs ${g.awayName} — GameFilmNow`;
 
-const ownsStream = GFN.owned('stream_'+id) || GFN.owned('bundle_'+id) || GFN.owned('pass_'+g.home);
-const ownsRec    = GFN.owned('rec_'+id)    || GFN.owned('bundle_'+id) || GFN.owned('pass_'+g.home);
+const cov = GFN.covers(g);              // Team Pass / Tournament Pass / single purchases
+const ownsStream = cov.stream, ownsRec = cov.rec;
+const viaChip = cov.via ? `<span class="via-pass">✓ In your ${cov.via}</span>` : null;
 const d = new Date(g.date+"T12:00:00");
 const dateStr = d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
 
@@ -57,22 +59,22 @@ function products(){
   let rows='';
   if (g.status==='upcoming') {
     rows += ownsStream
-      ? `<div class="product"><div class="product-icon">📡</div><div><b>Live Stream</b><small>Starts ${g.time} · auto-ends when the game does</small></div><div class="buy"><span class="owned-chip">✓ PURCHASED</span></div></div>`
+      ? `<div class="product"><div class="product-icon">📡</div><div><b>Live Stream</b><small>Starts ${g.time} · auto-ends when the game does</small></div><div class="buy">${viaChip||'<span class="owned-chip">✓ PURCHASED</span>'}</div></div>`
       : `<div class="product"><div class="product-icon">📡</div><div><b>Live Stream</b><small>Watch live from anywhere · comes off sale automatically when the game ends</small></div>
           <div class="buy"><span class="price">$${g.stream}</span><button class="btn btn-primary" onclick="buy('stream')">Buy Stream</button></div></div>`;
     rows += `<div class="product"><div class="product-icon">🎬</div><div><b>Game Recording</b><small>Full edited game, ready within 72 hours after the final whistle</small></div>
-        <div class="buy"><span class="price">$${g.recording}</span><button class="btn btn-ghost" onclick="buy('rec')">Pre-order</button></div></div>`;
+        <div class="buy">${ownsRec?(viaChip||'<span class="owned-chip">✓ PRE-ORDERED</span>'):`<span class="price">$${g.recording}</span><button class="btn btn-ghost" onclick="buy('rec')">Pre-order</button>`}</div></div>`;
     if (g.bundle && !ownsStream) rows += `<div class="product featured"><div class="product-icon" style="background:var(--yellow-dim);border-color:rgba(255,210,0,.4)">⭐</div><div><b>Stream + Recording Bundle</b><small>Watch live now, keep the recording forever — best value</small></div>
         <div class="buy"><span class="price"><span class="was">$${(g.stream+g.recording).toFixed(2)}</span>$${g.bundle}</span><button class="btn btn-primary" onclick="buy('bundle')">Buy Bundle</button></div></div>`;
   } else {
     rows += `<div class="product disabled"><div class="product-icon">📡</div><div><b>Live Stream</b><small>This game has ended — the stream is no longer for sale. The recording below has every play.</small></div><div class="buy"><span class="status-tag st-proc">ENDED</span></div></div>`;
     rows += g.status==='recording'
       ? (ownsRec
-        ? `<div class="product"><div class="product-icon">🎬</div><div><b>Game Recording</b><small>Yours forever — also saved in My Games</small></div><div class="buy"><span class="owned-chip">✓ PURCHASED</span></div></div>`
+        ? `<div class="product"><div class="product-icon">🎬</div><div><b>Game Recording</b><small>Yours forever — also saved in My Games</small></div><div class="buy">${viaChip||'<span class="owned-chip">✓ PURCHASED</span>'}</div></div>`
         : `<div class="product"><div class="product-icon">🎬</div><div><b>Game Recording</b><small>Full edited game · every play guaranteed</small></div>
             <div class="buy"><span class="price">$${g.recording}</span><button class="btn btn-primary" onclick="buy('rec')">Buy &amp; Watch Now</button></div></div>`)
       : `<div class="product"><div class="product-icon">🎬</div><div><b>Game Recording</b><small>In editing — on sale within 72 hours. ${ownsRec?"Yours will unlock automatically.":"Pre-order now and it unlocks the moment it's ready."}</small></div>
-          <div class="buy">${ownsRec?'<span class="owned-chip">✓ PRE-ORDERED</span>':`<span class="price">$${g.recording}</span><button class="btn btn-ghost" onclick="buy('rec')">Pre-order</button>`}</div></div>`;
+          <div class="buy">${ownsRec?(viaChip||'<span class="owned-chip">✓ PRE-ORDERED</span>'):`<span class="price">$${g.recording}</span><button class="btn btn-ghost" onclick="buy('rec')">Pre-order</button>`}</div></div>`;
   }
   rows += `<div class="product"><div class="product-icon">🎫</div><div><b>${t.name} ${t.squad} Team Pass</b><small>Every game this season — streams and recordings included</small></div>
       <div class="buy">${GFN.owned('pass_'+g.home)?'<span class="owned-chip">✓ ACTIVE</span>':`<span class="price">$${t.teamPass}</span><button class="btn btn-navy" onclick="buy('pass')">Get Pass</button>`}</div></div>`;
@@ -91,6 +93,7 @@ function buy(kind){
 
 document.getElementById('page').innerHTML = `
   <p style="margin-bottom:.8rem;font-size:.9rem"><a href="team.html?id=${g.home}">← ${t.name} ${t.squad}</a> <span style="color:var(--muted)">· ${g.event}</span></p>
+  ${cov.via?`<div class="pass-note">🎫 Your <b>${cov.via}</b> covers this game — nothing to buy. Just press play.</div>`:''}
   <div class="layout" style="margin-top:0">
     <div>
       <div class="video-stage ${ (g.status==='recording'&&ownsRec) ? '' : 'locked'}">
@@ -115,5 +118,6 @@ document.getElementById('page').innerHTML = `
   </div>`;
 </script>
 <script src="assets/motion.js"></script>
+<script src="assets/links.js"></script>
 </body>
 </html>

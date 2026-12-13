@@ -18,7 +18,7 @@
 <div id="hdr"></div>
 <main>
   <div class="container">
-    <h1 class="page-title" style="font-size:1.6rem">Hey John 👋</h1>
+    <h1 class="page-title" style="font-size:1.6rem" id="hello">Hey there 👋</h1>
     <p class="page-sub">Fan account · following 2 people &amp; 1 team</p>
 
     <div class="layout account-layout" style="margin-top:0">
@@ -28,6 +28,7 @@
         <a href="#family" onclick="show('family',this);return false">👨‍👩‍👧 Family List</a>
         <a href="#notifications" onclick="show('notifications',this);return false">🔔 Notifications</a>
         <a href="#" onclick="alert('Demo: profile settings — name, phone, email, password, payment methods.');return false">⚙️ Settings</a>
+        <a href="#" onclick="GFN.signOut();return false">↩ Sign out</a>
       </aside>
 
       <div>
@@ -86,8 +87,25 @@
     </div>
   </div>
 </main>
+<script src="assets/forms.js"></script>
 <script src="assets/app.js"></script>
 <script>
+/* signed out → this page asks you to sign in first (real app: server-side) */
+(function(){
+  document.getElementById('hdr').innerHTML = GFN.header('account');
+  const u=GFN.user();
+  if(!u){
+    document.querySelector('main .container').innerHTML=`<div class="card" style="max-width:520px;margin:3rem auto;text-align:center;padding:2.4rem 1.6rem">
+      <div class="success-check">🔒</div><h2 style="font-size:1.5rem">Sign in to see My Games</h2>
+      <p style="margin:.6rem 0 1.4rem">Everything you've bought, your passes, the players you follow, and your family list live here.</p>
+      <button class="btn btn-primary btn-lg" onclick="GFN.openAuth('Sign in to see your games and passes.',()=>location.reload(),'signin')">Sign In</button>
+      <p style="margin-top:.9rem;font-size:.88rem">New here? <a href="#" onclick="GFN.openAuth('Create your free account.',()=>location.reload(),'signup');return false">Create a free account</a></p></div>`;
+    window.__gfnGate=true;
+  } else document.getElementById('hello').textContent='Hey '+u.name.split(' ')[0]+' 👋';
+})();
+</script>
+<script>
+if(!window.__gfnGate){
 document.getElementById('hdr').innerHTML = GFN.header('account');
 
 function show(sec, link){
@@ -118,7 +136,9 @@ document.getElementById('ownedListEl').innerHTML = rows || `<p style="padding:2r
 document.getElementById('feedEl').innerHTML =
   Object.values(GFN.games).filter(g=>g.home==='eagles12u').sort((a,b)=>b.date.localeCompare(a.date))
     .map(g=>GFN.gameCard(g, g.awayName.includes('Storm')?'Zach Riddle':'Eagles 12U')).join('');
+}
 </script>
 <script src="assets/motion.js"></script>
+<script src="assets/links.js"></script>
 </body>
 </html>

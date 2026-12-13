@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Book a Call — GameFilmNow</title>
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/forms.js"></script>
 <style>
 .book-wrap{display:grid;grid-template-columns:340px 1fr;gap:1.6rem;max-width:980px;margin:0 auto}
 @media(max-width:860px){.book-wrap{grid-template-columns:1fr}}
@@ -41,9 +42,9 @@
     <nav class="nav-links">
       <a href="index.html#how">How It Works</a>
       <a href="services.html">Services</a>
-      <a href="index.html#filmroom">Film Study</a>
       <a href="index.html#pricing">Pricing</a>
       <a href="index.html#faq">FAQ</a>
+      <a href="work-with-us.html">Work With Us</a>
       <a href="book.html" class="active">Book a Call</a>
     </nav>
     <a class="btn btn-primary" href="https://app.mygamefilmnow.com">Find Your Team</a>
@@ -83,7 +84,7 @@
         <div id="formArea" style="display:none">
           <div class="summary" id="pickSummary"></div>
           <div class="field-row" style="margin-top:1rem">
-            <div class="field"><label>Name</label><input id="bkName" required></div>
+            <div class="field"><label>Name</label><input id="bkName" required data-msg="Your name — that’s how we’ll greet you"></div>
             <div class="field"><label>Team / league</label><input id="bkTeam" placeholder="e.g. Lakeland Eagles 12U"></div>
           </div>
           <div class="field-row">
@@ -166,16 +167,18 @@ document.getElementById('calPrev').onclick=()=>{view=new Date(view.getFullYear()
 document.getElementById('calNext').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal();};
 document.getElementById('bkConfirm').onclick=()=>{
   const n=document.getElementById('bkName').value.trim(), e=document.getElementById('bkEmail').value.trim(), p=document.getElementById('bkPhone').value.trim();
-  if(!n||!e||!p){ alert('Name, email, and mobile — that\'s all we need.'); return; }
+  if(!GFNForm.check(document.getElementById('formArea'), document.getElementById('bkConfirm'))) return;
   document.getElementById('bookWrap').innerHTML=`<div class="card center" style="grid-column:1/-1;padding:3rem 2rem">
     <div style="font-size:2.6rem">🎉</div>
-    <h2 style="margin:.4rem 0">You're booked, ${n.split(' ')[0]}!</h2>
+    <h2 style="margin:.4rem 0">You're booked, ${n.split(' ')[0].replace(/</g,'&lt;')}!</h2>
     <p class="lead" style="margin:0 auto 1.4rem">${typeLabels[callType]} — ${selDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} at ${selSlot}.<br>Confirmation text on its way to ${p}. <em>(Demo — your GoHighLevel calendar makes this real.)</em></p>
     <a class="btn btn-primary btn-lg" href="services.html">Back to Services</a>
   </div>`;
   scrollTo({top:0,behavior:'smooth'});
 };
 renderCal();
+GFNForm.live(document.getElementById('formArea'));
 </script>
+<script src="assets/links.js"></script>
 </body>
 </html>
