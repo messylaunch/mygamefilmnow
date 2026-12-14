@@ -167,6 +167,7 @@ const GFN = {
   /* what this person already has for a game, and why */
   covers(g){
     const T=this.tournament, inT=T.rounds.some(r=>r.games.includes(g.id));
+    if(window.GFNDemo && GFNDemo.unlocked()) return { via:'Demo unlock', stream:true, rec:true };
     const via = this.owned('pass_'+g.home) ? 'Team Pass'
               : (inT && this.owned('tpass_'+T.id+'_'+g.home)) ? 'Tournament Pass' : null;
     return { via,
@@ -278,8 +279,9 @@ const GFN = {
         <div class="summary-line"><span>${title}</span><span>$${price.toFixed(2)}</span></div>
         <div class="summary-line total"><span>Total</span><span>$${price.toFixed(2)}</span></div>
         <div class="signed-as">Signed in as <b>${this.esc(u.name)}</b> · receipt to ${this.esc(u.email)} <button type="button" onclick="GFN.signOut()">Not you?</button></div>
-        <div class="field" style="margin-top:1rem"><label>Card number</label><input placeholder="4242 4242 4242 4242" inputmode="numeric"></div>
-        <div class="field-row"><div class="field"><label>Expiry</label><input placeholder="MM / YY"></div><div class="field"><label>CVC</label><input placeholder="123"></div></div>
+        <div class="field" style="margin-top:1rem"><label>Card number</label><input value="4242 4242 4242 4242" inputmode="numeric"></div>
+        <div class="field-row"><div class="field"><label>Expiry</label><input value="12 / 29"></div><div class="field"><label>CVC</label><input value="123"></div></div>
+        <p class="stripe-note" style="margin:-.3rem 0 .8rem;color:#ffd200">🚧 Demo card already filled in — just tap Pay. Nothing is charged.</p>
         <button class="btn btn-primary btn-block btn-lg" id="gfnPay">Pay $${price.toFixed(2)} &amp; Watch Now</button>
         <p class="stripe-note">🔒 Demo checkout. Phase 1 swaps this for Stripe — payment and video unlock stay on this page.</p>
       </div></div>`;
@@ -422,7 +424,8 @@ const GFN = {
     page.innerHTML=`<div class="card" style="max-width:540px;margin:3rem auto;text-align:center;padding:2.4rem 1.6rem">
       <div class="success-check">🔒</div><h2 style="font-size:1.5rem">${what} is for ${kind==='admin'?'GameFilmNow staff':'coaches'}</h2>
       <p style="margin:.6rem 0 1.4rem">${A.signedIn?'Your account doesn\'t have access to this page.':'Sign in with a '+(kind==='admin'?'staff':'coach')+' account to open it.'}</p>
-      ${A.signedIn?'<a class="btn btn-primary btn-lg" href="index.html">Back to Games</a>':`<button class="btn btn-primary btn-lg" onclick="GFN.openAuth('Sign in to continue.',()=>location.reload(),'signin')">Sign In</button>`}</div>`;
+      ${A.signedIn?'<a class="btn btn-primary btn-lg" href="index.html">Back to Games</a>':`<button class="btn btn-primary btn-lg" onclick="GFN.openAuth('Sign in to continue.',()=>location.reload(),'signin')">Sign In</button>`}
+      ${window.GFNDemo?`<div class="gd-skip"><span>🚧 Demo — skip sign-in</span><button onclick="GFNDemo.here('${kind==='admin'?'admin':'coach'}')">Open as ${kind==='admin'?'🛠️ Admin':'📋 Coach Mike'}</button></div>`:''}</div>`;
     return false;
   }
 };

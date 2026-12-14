@@ -70,6 +70,7 @@ const FRShell = {
         <p>Same account as the GameFilmNow store — one login for everything. Players get in once a parent activates their Player Pass.</p>
         <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/account.html?signin=1&return=${encodeURIComponent(here)}">Sign In</a>
         <a class="btn btn-ghost btn-block" style="margin-top:.6rem" href="https://app.mygamefilmnow.com/index.html">Just here to watch a game? →</a>`}
+      ${window.GFNDemo?`<div class="gd-skip"><span>🚧 Demo — skip sign-in</span><button onclick="GFNDemo.here('player')">🏈 Player (Zach)</button><button onclick="GFNDemo.here('parent')">👪 Parent (Maria)</button><button onclick="GFNDemo.here('coach')">📋 Coach Mike</button></div>`:''}
       <p class="fr-gate-safe">🛡️ Kid-safe by design: parent consent before any player access, every message goes to the parent, no open chat.</p>
     </div></main>`;
   },
