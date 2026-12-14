@@ -128,7 +128,7 @@
 <div class="gp-modal-back" id="spotModal"><div class="gp-modal">
   <div class="gp-modal-head"><div><b>📍 Spot me</b><small>Scrub to the snap, then tap where you are. On the reel it freezes for a beat with an arrow on you, then keeps rolling.</small></div><button class="gp-x" id="spotX">✕</button></div>
   <div style="padding:0 1rem"><div class="spot-stage" id="spotStage"><video playsinline muted preload="auto"></video><span class="hint">Tap on yourself</span><span class="mk" hidden></span></div>
-    <input type="range" id="spotScrub" min="0" max="4" step="0.05" style="width:100%;margin:.7rem 0 0;accent-color:var(--acc)"></div>
+    <input type="range" id="spotScrub" min="0" max="12" step="0.05" style="width:100%;margin:.7rem 0 0;accent-color:var(--acc)"></div>
   <div class="gp-modal-foot"><span id="spotT">0.0s</span><span class="gp-sp"></span><button class="gp-btn" id="spotClear">Remove spot</button><button class="gp-btn pri" id="spotSave">Save spot</button></div>
 </div></div>
 
@@ -291,7 +291,7 @@ function renderPicker(){
   plays=plays.filter(p=>!lockedOut.includes(p));
   const inTape=new Set(reel.clips.map(c=>c.id));
   area.innerHTML = (src==='top'&&plays.length?`<div class="top-hint"><span>✨ <b>Recommended for your reel</b> — your plays people liked and saved the most (counts only, nobody's name).</span><button class="gp-btn pri" id="addTop">＋ Add my top 6</button></div>`:'') + (plays.length ? `<div class="gp-grid">${plays.map(p=>P.card(p,slug,{state:s,pick:true,sel:inTape.has(p.id)})).join('')}</div>` : `<div class="gp-empty">Nothing here yet${src.startsWith('list:')?' — save plays to this list from the Film tab':''}.</div>`);
-  const at=document.getElementById('addTop'); if(at) at.onclick=()=>{ const have=new Set(reel.clips.map(c=>c.id)); const add=plays.slice(0,6).filter(p=>!have.has(p.id)); add.forEach(p=>reel.clips.push({id:p.id,tin:0.2,tout:4,spot:null})); changed(); P.toast(add.length?`✨ Added ${add.length} top plays to your reel`:'Your top plays are already in'); };
+  const at=document.getElementById('addTop'); if(at) at.onclick=()=>{ const have=new Set(reel.clips.map(c=>c.id)); const add=plays.slice(0,6).filter(p=>!have.has(p.id)); add.forEach(p=>reel.clips.push({id:p.id,tin:0.2,tout:LEN,spot:null})); changed(); P.toast(add.length?`✨ Added ${add.length} top plays to your reel`:'Your top plays are already in'); };
   if(lockedOut.length) area.insertAdjacentHTML('beforeend',`<p style="font-size:.78rem;color:var(--muted);margin-top:.7rem">🔒 ${lockedOut.length} more play${lockedOut.length>1?'s':''} from seasons not on your pass — pick that season above to see why.</p>`);
 }
 document.getElementById('srcTabs').onclick=e=>{ const b=e.target.closest('[data-src]'); if(b){ src=b.dataset.src; renderPicker(); } };

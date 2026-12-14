@@ -28,7 +28,7 @@ window.GFNPlays = (function () {
     { src:'assets/clips/c4.mp4', poster:'assets/clips/c4.jpg', kind:'deep'  },
     { src:'assets/clips/c5.mp4', poster:'assets/clips/c5.jpg', kind:'kick'  }
   ];
-  const CLIP_LEN = 4; // seconds
+  const CLIP_LEN = 12; // seconds (real game replays, trimmed to the play)
 
   /* seasons & tournaments a player can have film from */
   const SEASONS = {
