@@ -35,49 +35,24 @@
     document.querySelectorAll('.beat[data-clip]').forEach((b, k) => {
       const v = document.createElement('video');
       const src = 'assets/mclips/' + b.dataset.clip;
-      Object.assign(v, { muted: true, loop: true, playsInline: true, preload: k ? 'none' : 'auto', poster: src + '.jpg' });
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      Object.assign(v, { muted: true, defaultMuted: true, loop: true, playsInline: true, autoplay: !k, preload: k ? 'metadata' : 'auto', poster: src + '.jpg' });
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); if (!k) v.setAttribute('autoplay', ''); v.setAttribute('aria-hidden', 'true');
       v.src = src + '.mp4'; v.className = 'beat-vid';
       b.prepend(v); vids.push(v);
     });
     const io = new IntersectionObserver(es => es.forEach(e => {
       const v = e.target.querySelector('.beat-vid'); if (!v) return;
-      if (e.isIntersecting) { if (v.preload === 'none') { v.preload = 'auto'; v.load(); } v.play().catch(() => {}); }
+      if (e.isIntersecting) { v.muted = true; const p = v.play(); if (p) p.catch(() => { v.load(); v.play().catch(() => {}); }); }
       else v.pause();
     }), { threshold: 0.45 });
     document.querySelectorAll('.beat').forEach(b => io.observe(b));
 
-    /* firm snap: when scrolling stops inside the film, glide to the nearest section
-       (leaning the way you were going). A section taller than the screen scrolls
-       freely until its bottom shows, so nothing is ever skipped. */
-    const HDR = 67, nextSec = document.getElementById('sidelines');
-    let lastY = scrollY, dir = 0, timer = 0, gliding = false, touching = false;
-    addEventListener('touchstart', () => { touching = true; gliding = false; }, { passive: true });
-    addEventListener('touchend', () => { touching = false; clearTimeout(timer); timer = setTimeout(settle, 140); }, { passive: true });
-    addEventListener('scroll', () => {
-      const y = scrollY; if (y !== lastY) dir = y > lastY ? 1 : -1; lastY = y;
-      clearTimeout(timer); if (!touching) timer = setTimeout(settle, 140);
-    }, { passive: true });
-    function points() {
-      const view = innerHeight - HDR, pts = [];
-      document.querySelectorAll('.beat').forEach(b => {
-        const top = b.getBoundingClientRect().top + scrollY - HDR;
-        pts.push({ y: top, end: top + Math.max(0, b.offsetHeight - view) });
-      });
-      if (nextSec) { const t = nextSec.getBoundingClientRect().top + scrollY - HDR; pts.push({ y: t, end: t }); }
-      return pts;
-    }
-    function settle() {
-      if (gliding || touching) { gliding = false; return; }
-      const y = scrollY, pts = points(), last = pts[pts.length - 1];
-      if (y >= last.y - 2 || y < 0) return;                // past the film: normal scrolling
-      if (pts.some(p => y >= p.y - 2 && y <= p.end + 2)) return; // resting on a section (or reading a tall one)
-      let i = pts.findIndex(p => p.y > y); const prev = pts[i - 1], next = pts[i];
-      if (!prev) return;
-      const from = prev.end, frac = (y - from) / (next.y - from);
-      const to = (dir > 0 ? frac > 0.15 : frac > 0.85) ? next.y : prev.end;
-      gliding = true; scrollTo({ top: to, behavior: 'smooth' });
-    }
+    /* snapping: the browser's own scroll-snap (smooth and native on iPhone), switched on
+       only while you're in the film. It lets go once the next section reaches the top,
+       so the rest of the page scrolls normally. */
+    const HDR = 67, nextSec = document.getElementById('sidelines'), root = document.documentElement;
+    function snapState() { const t = nextSec ? nextSec.getBoundingClientRect().top : 9999; root.classList.toggle('snap-on', t > HDR + 2); }
+    addEventListener('scroll', snapState, { passive: true }); snapState();
     window.__ready = true;
     return;
   }
