@@ -210,13 +210,12 @@
       </div>
       <div class="field"><label>Opponent</label><input class="cell-opp" value="Winter Haven Storm 12U" placeholder="Type to search or create…"><div class="hint">Search as you type — filter by division, pick a GFN team (links automatically), or create a new one on the spot.</div></div>
       <div class="field"><label>Game image</label>
-        <div class="img-choice">
-          <div class="preview" id="matchupPreview"></div>
-          <div style="flex:1;min-width:180px">
-            <div class="hint" style="margin:0 0 .5rem">✨ Auto-generated from the two team logos. Want your own photo instead?</div>
-            <button type="button" class="btn btn-ghost" style="padding:.45rem .9rem;font-size:.8rem" onclick="alert('Demo: upload a custom image (game poster, action photo) — it replaces the auto matchup art on cards and the game page.')">⬆ Upload custom image</button>
-          </div>
+        <div class="gp-pick" id="gpPick"></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
+          <button type="button" class="btn btn-primary" style="padding:.45rem .9rem;font-size:.8rem" id="gpMake">✨ Make game photo</button>
+          <button type="button" class="btn btn-ghost" style="padding:.45rem .9rem;font-size:.8rem" onclick="alert('Demo: upload a custom image (game poster, action photo) — it replaces the auto art on cards and the game page.')">⬆ Upload my own</button>
         </div>
+        <div class="hint">Made from both teams' logos with a fixed layout — <b>free, no AI credits</b>. A logo only goes through AI once, when the team first uploads it (background removed, cleaned up), then every game reuses it.</div>
       </div>
       <div class="field-row">
         <div class="field"><label>Date</label><input type="date" value="2026-07-10"></div>
@@ -293,7 +292,16 @@ function wireCombos(scope){
 }
 wireCombos();
 // auto matchup preview in the game editor modal
-document.getElementById('matchupPreview').innerHTML = GFN.matchupFor(GFN.games.g1);
+(function(){
+  const g=GFN.games.g1, A=GFN.teams[g.home], B=GFN.teams[g.awayId];
+  const opts={date:'Fri Jul 17',time:g.time,venue:g.venue}; let pick=0;
+  const V=[()=>GFX.matchup(A,B), ()=>GFX.poster(A,B,Object.assign({kind:'gameday'},opts)), ()=>GFX.poster(A,B,{kind:'final',score:'21–14',date:'Fri Jul 17',venue:g.venue})];
+  const L=['Matchup','Game day','Final score'];
+  const box=document.getElementById('gpPick');
+  function draw(n){ box.innerHTML=V.slice(0,n).map((f,i)=>`<button type="button" class="${i===pick?'on':''}" data-i="${i}">${f()}<span>${L[i]}</span></button>`).join(''); box.querySelectorAll('button').forEach(b=>b.onclick=()=>{pick=+b.dataset.i; draw(n);}); }
+  draw(1);
+  document.getElementById('gpMake').onclick=e=>{ e.target.textContent='✨ Making…'; setTimeout(()=>{ draw(3); e.target.textContent='↻ Remake'; },500); };
+})();
 function addRow(){
   document.getElementById('gridBody').insertAdjacentHTML('afterbegin', rowHtml({team:'',event:'Fall Season 2026',date:'',time:'',opp:'',stream:true,win:'',sp:9.99,rec:true,rp:7.99,score:'',crew:''}));
   wireCombos(document.getElementById('gridBody'));

@@ -7,6 +7,28 @@
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
 <link rel="stylesheet" href="assets/plays.css">
+<style>
+#fullGame .gp-reel{border-radius:14px;border:1px solid var(--line)}
+.demo-skip{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+.fg-list{max-height:min(62vh,560px);overflow:auto}
+.fg-row{display:flex;gap:.7rem;align-items:center;padding:.55rem 1rem;border-top:1px solid var(--line);cursor:pointer}
+.fg-row:first-child{border-top:0}
+.fg-row:hover{background:rgba(255,255,255,.03)}
+.fg-row.on{background:var(--yellow-dim);box-shadow:inset 3px 0 0 var(--yellow)}
+.fg-n{font-family:var(--display);font-size:1.1rem;color:var(--yellow);min-width:2ch;text-align:center}
+.fg-t{flex:1;min-width:0}.fg-t b{display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fg-t small{color:var(--muted);font-size:.72rem}
+.fg-like{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;font:700 .72rem var(--font);padding:.2rem .5rem;cursor:pointer}
+.fg-like.on{color:#ff5d7a;border-color:rgba(255,93,122,.5)}
+.cm-rules{font-size:.78rem;color:var(--muted);background:rgba(46,224,111,.06);border:1px solid rgba(46,224,111,.25);border-radius:10px;padding:.6rem .8rem;margin:0 0 .8rem}
+.cm-box{display:flex;gap:.5rem}
+.cm-box input{flex:1;min-width:0;background:var(--surface-2);border:1.5px solid var(--line);border-radius:9px;color:var(--ink);font:inherit;padding:.6rem .8rem}
+.cm-at{display:block;color:var(--muted);font-size:.72rem;margin-top:.35rem;min-height:1em}
+.cm{display:flex;gap:.7rem;padding:.8rem 1.2rem;border-top:1px solid var(--line)}
+.cm-ava{width:34px;height:34px;flex:none;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:.72rem;font-weight:800;color:var(--yellow)}
+.cm b{font-size:.86rem}.cm small{color:var(--muted);font-size:.72rem}.cm p{margin:.2rem 0 .3rem;font-size:.9rem;color:var(--ink)}
+.cm button{background:none;border:0;color:var(--muted);font:700 .72rem var(--font);cursor:pointer;padding:0;margin-right:.8rem}
+.cm .cm-jump{color:var(--yellow)}
+</style>
 </head>
 <body>
 <div id="hdr"></div>
@@ -26,7 +48,8 @@ const t = GFN.teams[g.home];
 document.title = `${t.name} ${t.squad} vs ${g.awayName} — GameFilmNow`;
 
 const cov = GFN.covers(g);              // Team Pass / Tournament Pass / single purchases
-const ownsStream = cov.stream, ownsRec = cov.rec;
+const bypass = sessionStorage.getItem('gfn_bypass_'+id)==='1';
+const ownsStream = cov.stream, ownsRec = cov.rec || bypass;
 const pbp = window.GFNPlays ? GFNPlays.forGame(id) : [];
 const viaChip = cov.via ? `<span class="via-pass">✓ In your ${cov.via}</span>` : null;
 const d = new Date(g.date+"T12:00:00");
@@ -51,12 +74,14 @@ function stage(){
   if (g.status==='processing') return `<div class="vs-inner"><div class="lock">🎬</div><h2>Final ${g.score} — recording in the edit room</h2>
     <p>Our editors are cutting this game now. Recordings go on sale within 72 hours of the final whistle${ownsRec?" — yours will unlock right here the moment it's ready.":" — follow "+t.name+" and we'll notify you the moment it drops."}</p></div>`;
   if (g.status==='recording') {
+    if (ownsRec && pbp.length) return '';
     if (ownsRec) return `<div class="playing"><div style="text-align:center"><div class="play-circle">▶</div>
       <p style="margin-top:1rem;color:#c4d0e2">Full game recording · ${t.name} ${t.squad} vs ${g.awayName} · Final ${g.score}</p>
       <p style="color:#7d92b3;font-size:.8rem">(Demo player — Phase 1 embeds the real video here, e.g. Bunny Stream)</p>
       ${pbp.length?`<button class="gp-playall" id="pbpBtn" style="margin-top:.8rem">▶ Watch play-by-play · ${pbp.length} plays</button><p style="color:#7d92b3;font-size:.75rem;margin-top:.4rem">Every play as a clip, back to back. Pause and you stay on that play.</p>`:''}</div></div>`;
     return `<div class="vs-inner"><div class="lock">🔒</div><h2>Full recording ready — Final ${g.score}</h2>
-      <p>Every play, multi-camera, professionally edited. Buy it below and it unlocks on this page instantly.</p></div>`;
+      <p>Every play, multi-camera, professionally edited. Buy it below and it unlocks on this page instantly.</p>
+      ${pbp.length?`<button class="btn btn-ghost" id="skipPay" style="margin-top:1rem">🚧 Demo: skip the paywall</button>`:''}</div>`;
   }
 }
 
@@ -102,16 +127,31 @@ document.getElementById('page').innerHTML = `
   ${cov.via?`<div class="pass-note">🎫 Your <b>${cov.via}</b> covers this game — nothing to buy. Just press play.</div>`:''}
   <div class="layout" style="margin-top:0">
     <div>
-      <div class="video-stage ${ (g.status==='recording'&&ownsRec) ? '' : 'locked'}">
-        <div class="stage-bg">${GFN.matchupFor(g)}</div>${stage()}</div>
+      ${ownsRec && pbp.length && g.status==='recording' ? `<div id="fullGame"></div>${bypass?'<p class="demo-skip">🚧 Demo: paywall skipped for this visit. <a href="#" id="unskip">Put it back</a></p>':''}` : `<div class="video-stage ${ (g.status==='recording'&&ownsRec) ? '' : 'locked'}">
+        <div class="stage-bg">${GFN.matchupFor(g)}</div>${stage()}</div>`}
       <div style="margin-top:1rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;align-items:center">
         <div><h2 style="font-size:1.3rem">${t.name} ${t.squad} vs ${g.awayName}</h2>
         <p style="color:var(--muted);font-size:.9rem">${dateStr} · ${g.time} · ${g.venue} ${g.score?`· <b>Final ${g.score}</b>`:''}</p></div>
         ${GFN.statusTag(g)}
       </div>
+      ${ownsRec && pbp.length && g.status==='recording' ? `
+      <div class="panel" style="margin-top:1.2rem">
+        <div class="panel-head"><h3>💬 Game comments</h3><span style="font-size:.76rem;color:var(--muted)" id="cmN"></span></div>
+        <div class="panel-body" style="padding-bottom:.4rem">
+          <p class="cm-rules">Cheer the effort 🙌 — keep it about the game. No negative comments about any player, from either team. Coaching stays with the coaches. Comments are checked, and anything unkind gets removed.</p>
+          <form class="cm-box" id="cmForm"><input id="cmIn" maxlength="240" placeholder="Say something about the game…"><button class="btn btn-primary">Post</button></form>
+          <small class="cm-at" id="cmAt"></small>
+        </div>
+        <div id="cmList"></div>
+      </div>` : ''}
     </div>
     <aside>
-      <div class="panel">
+      ${ownsRec && pbp.length && g.status==='recording' ? `
+      <div class="panel fg-list-panel">
+        <div class="panel-head"><h3>🎞️ Every play · ${pbp.length}</h3><span style="font-size:.74rem;color:var(--muted)">tap to jump</span></div>
+        <div class="fg-list" id="fgList"></div>
+      </div>` : ''}
+      <div class="panel" style="${ownsRec && pbp.length && g.status==='recording'?'margin-top:1.2rem':''}">
         <div class="panel-head"><h3>🎟️ Watch this game</h3></div>
         <div class="panel-body flush">${products()}</div>
       </div>
@@ -122,6 +162,36 @@ document.getElementById('page').innerHTML = `
       </div>
     </aside>
   </div>`;
+/* ---------- full game: every play back to back, seek by play, plays list, comments ---------- */
+const sk=document.getElementById('skipPay'); if(sk) sk.onclick=()=>{ sessionStorage.setItem('gfn_bypass_'+id,'1'); location.reload(); };
+const us=document.getElementById('unskip'); if(us) us.onclick=e=>{ e.preventDefault(); sessionStorage.removeItem('gfn_bypass_'+id); location.reload(); };
+const FG=document.getElementById('fullGame');
+if (FG) {
+  const GP=GFNPlays, E=GFN.esc;
+  const list=document.getElementById('fgList');
+  const LK='gfn_fan_likes', liked=new Set(JSON.parse(localStorage.getItem(LK)||'[]'));
+  function drawList(){ list.innerHTML=pbp.map((p,i)=>`<div class="fg-row" data-i="${i}"><span class="fg-n">${p.n}</span><span class="fg-t"><b>${E(p.label)}</b><small>${E(p.down||'')}${p.q?' · '+E(p.q):''}</small></span><button class="fg-like ${liked.has(p.id)?'on':''}" data-like="${p.id}" aria-label="Like play ${p.n}">❤ ${p.likes+(liked.has(p.id)?1:0)}</button></div>`).join(''); }
+  drawList();
+  let cur=0;
+  const pl=GP.player(FG,{ clips:pbp.map(p=>({id:p.id,tin:0,tout:GP.CLIP_LEN})), gameVol:1 },{ title:`${E(t.name)} vs ${E(g.awayName)} · Final ${E(g.score)}`,
+    onPlay:(i,p)=>{ cur=i; list.querySelectorAll('.fg-row').forEach((r,j)=>r.classList.toggle('on',j===i)); const r=list.children[i]; if(r&&list.scrollHeight>list.clientHeight) list.scrollTop=r.offsetTop-list.clientHeight/2;
+      const at=document.getElementById('cmAt'); if(at) at.textContent=`Your comment will be pinned to Play ${p.n} · ${p.label}`; } });
+  list.onclick=e=>{ const lb=e.target.closest('[data-like]'); if(lb){ const k=lb.dataset.like; liked.has(k)?liked.delete(k):liked.add(k); localStorage.setItem(LK,JSON.stringify([...liked])); drawList(); list.children[cur]&&list.children[cur].classList.add('on'); return; }
+    const r=e.target.closest('.fg-row'); if(r) pl.jump(+r.dataset.i); };
+  /* comments */
+  const CK='gfn_gc_'+id, seed=[{n:'Lisa M.',w:'Eagles mom',t:'Defense came to play tonight 🔥',p:6,at:'2d'},{n:'Coach Mike',w:'Eagles · coach',t:'Proud of the way we finished. Film Tuesday, boys.',p:43,at:'2d',coach:1},{n:'Dan R.',w:'Rams family',t:'Great game both sides. That 4th down stop was huge.',p:21,at:'2d'}];
+  const BAD=/\b(stupid|trash|sucks?|idiot|loser|terrible|worst|garbage)\b/i;
+  function drawCm(){ const C=JSON.parse(localStorage.getItem(CK)||'[]').concat(seed); document.getElementById('cmN').textContent=C.length+' comments';
+    document.getElementById('cmList').innerHTML=C.map(c=>`<div class="cm"><span class="cm-ava">${E(c.n.split(' ').map(w=>w[0]).join('').slice(0,2))}</span><div><b>${E(c.n)}</b> <small>${E(c.w)} · ${c.at==='now'?'just now':E(c.at)+' ago'}</small><p>${E(c.t)}</p><button class="cm-jump" data-p="${c.p}">▶ at Play ${pbp[c.p]?pbp[c.p].n:''}</button><button class="cm-rep" data-rep>Report</button></div></div>`).join('');
+    document.querySelectorAll('.cm-jump').forEach(b=>b.onclick=()=>{ pl.jump(+b.dataset.p); FG.scrollIntoView({behavior:'smooth',block:'center'}); });
+    document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>GP.toast('Thanks — a moderator will look at it. Comments that break the rules come down.')); }
+  drawCm();
+  document.getElementById('cmForm').onsubmit=e=>{ e.preventDefault(); const v=document.getElementById('cmIn').value.trim(); if(!v) return;
+    if(BAD.test(v)) return GP.toast('🙏 Let\'s keep it positive — that one won\'t post. Cheer the effort!',4200);
+    const u=GFN.user(); if(!u) return GFN.openAuth('Create a free account to comment on games.',()=>location.reload());
+    const C=JSON.parse(localStorage.getItem(CK)||'[]'); C.unshift({n:u.name.split(' ')[0]+' '+(u.name.split(' ')[1]||'')[0]+'.',w:'fan',t:v,p:cur,at:'now'}); localStorage.setItem(CK,JSON.stringify(C));
+    document.getElementById('cmIn').value=''; drawCm(); GP.toast('💬 Posted at Play '+pbp[cur].n); };
+}
 const pb = document.getElementById('pbpBtn');
 if (pb) pb.onclick = () => GFNPlays.watch(pbp.map(x=>x.id), 0, { title:`${t.name} ${t.squad} vs ${g.awayName} — play-by-play` });
 </script>

@@ -15,6 +15,8 @@
   .hg-side>.sec:first-child{margin-top:0}
   .potw .frames{grid-template-columns:1fr}
 }
+.ev-notes{font-size:.82rem;color:var(--ink);margin-top:.35rem;line-height:1.5;background:var(--surface-2);border-radius:8px;padding:.45rem .65rem}
+.ev-notes ul{margin:.2rem 0 .2rem 1.2rem;padding:0}
 </style>
 </head>
 <body>
@@ -51,7 +53,7 @@
   </div><aside class="hg-side">
   <!-- schedule -->
   <div class="sec"><span class="eyeline">This week</span><a href="#" onclick="alert('Demo: full team calendar — games, practices, film sessions, Zoom calls. Reminders go to parents.');return false">Full calendar →</a></div>
-  <div class="panel"><div class="panel-body flush">
+  <div class="panel"><div class="panel-body flush" id="weekList">
     <div class="game-row"><div class="gr-date"><b>7</b><small>Jul</small></div><div class="gr-info"><b>Film session — Tuesday</b><small>6:30 PM · Coach runs vs Mulberry · bring your homework play</small></div><span class="tag tag-gold">FILM</span></div>
     <div class="game-row"><div class="gr-date"><b>10</b><small>Jul</small></div><div class="gr-info"><b>Game — vs Winter Haven Storm</b><small>7:00 PM · Bryant Stadium Field 2 · streaming live</small></div><span class="tag tag-new">GAME</span></div>
     <div class="game-row"><div class="gr-date"><b>12</b><small>Jul</small></div><div class="gr-info"><b>Team Zoom — scheme install</b><small>5:00 PM · link goes to parents' email</small></div><span class="tag tag-dim">ZOOM</span></div>
@@ -81,6 +83,7 @@
 </main>
 
 <script src="assets/account.js"></script>
+<script src="assets/notify.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
@@ -133,6 +136,9 @@ if (team.id === 'allstars') {
   }).join('');
 }
 
+/* events the coach added (with their notes) */
+JSON.parse(localStorage.getItem('gfn_events')||'[]').slice(0,3).reverse().forEach(ev=>{
+  document.getElementById('weekList').insertAdjacentHTML('afterbegin',`<div class="game-row" style="align-items:flex-start"><div class="gr-date"><b>${ev.d}</b><small>${ev.m}</small></div><div class="gr-info" style="min-width:0"><b>${E(ev.type)} <span class="tag tag-new" style="margin-left:.3rem">NEW</span></b><small>${E(ev.time)}</small>${ev.notes?`<div class="ev-notes">${ev.notes}</div>`:''}</div></div>`); });
 /* play of the week: real stills */
 [['g2-15','PLAY 15 · 44 SWEEP TD'],['g2-21','PLAY 21 · 4TH DOWN STOP']].forEach(([id,t],i)=>{ const p=GP.get(id), o=document.querySelectorAll('.potw .opt')[i]; if(!p||!o) return;
   const d=o.firstElementChild; d.style.background=`linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55)),url(${GP.clip(p).poster}) center/cover`; d.textContent=t; });

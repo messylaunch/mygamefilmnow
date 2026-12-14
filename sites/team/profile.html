@@ -13,6 +13,7 @@
 <body>
 <main class="fr-page"><div class="container" id="prof"></div></main>
 <script src="assets/account.js"></script>
+<script src="assets/notify.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
@@ -84,6 +85,13 @@ if(FRShell.mount('profile')!==false){
     </div>`;
     if(hasReel) GP.player(document.getElementById('reelBox'), GP.reel(p.slug), { title:E(p.name)+' — '+E(p.reel||'Highlight Reel') });
     const ta=document.getElementById('tgAll'); if(ta) ta.onclick=()=>GP.watch(ta.dataset.ids.split(','),0,{title:E(first)+'’s tagged plays'});
+    if(mine){
+      box.insertAdjacentHTML('beforeend',`<div class="panel" id="notify" style="margin-top:1.4rem;scroll-margin-top:110px"><div class="panel-head"><h3>🔔 My notifications</h3><button class="gp-btn pri" id="ntAllow">📲 Turn on for this phone</button></div>
+        <div class="panel-body">${GFNNotify.panel('kid')}<p style="font-size:.76rem;color:var(--muted);margin:.8rem 0 0">These are pushes in the app only. We never text or email you — your parent gets the emails and can see these settings too.</p></div></div>`);
+      GFNNotify.wire(box,i=>GP.toast(i.checked?'🔔 On':'🔕 Off — it still shows in the app'));
+      document.getElementById('ntAllow').onclick=()=>GFNNotify.allow(r=>GP.toast(r==='granted'?'📲 Notifications are on for this device':r==='unsupported'?'This browser can\'t do notifications — the app can.':'Notifications are blocked — turn them on in your phone\'s settings.',4200));
+      if(location.hash==='#notify') setTimeout(()=>document.getElementById('notify').scrollIntoView(),60);
+    }
   }
 }
 </script>

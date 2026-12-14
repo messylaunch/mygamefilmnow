@@ -90,6 +90,17 @@ window.GFNPlays = (function () {
     [23,'1st & 10','Q4','run','Cutback +11',['zach-riddle'],11,3]
   ].forEach(r=>add({ id:'g2-'+r[0], g:'g2', n:r[0], down:r[1], q:r[2], kind:r[3], label:r[4], tags:r[5], likes:r[6], comments:r[7], coachQ:!!r[8] }));
 
+  /* the rest of the Rams game, so it plays as a full game (the demo "test game") */
+  (function(){ const R=rnd(4242), seq=['kick','run','pass','run','def','def','run','sweep','pass','def','run'];
+    const others={run:['isaiah-grant','eli-carter','marcus-lee'],sweep:['isaiah-grant','luis-ramos'],pass:['antoine-carter','deshawn-willis','luis-ramos'],deep:['antoine-carter','deshawn-willis'],def:['tommy-vega','mason-hill','caleb-owens','jamal-pierce'],kick:['isaiah-grant','mason-hill']};
+    const fill=(n,kind)=>{ const pool=TYPES[kind], w=others[kind]; add({ id:'g2-'+n, g:'g2', n, down:kind==='kick'?(n===1?'Opening kick':'Kickoff'):['1st & 10','2nd & 6','3rd & 3','2nd & 9','3rd & 7','1st & 10'][n%6],
+      q:'Q'+(n<12?1:n<24?2:n<36?3:4), kind, label:pool[Math.floor(R()*pool.length)], tags:[w[Math.floor(R()*w.length)]], likes:Math.floor(R()*9)+1, comments:Math.floor(R()*3) }); };
+    for(let n=1;n<=11;n++) fill(n, seq[n-1]);
+    const late=['def','run','pass','def','run','sweep','kick','def','run','pass','def','deep','run','def','run','sweep','def','pass','run','def','kick'];
+    for(let n=24;n<24+late.length;n++) fill(n, late[n-24]);
+    BYGAME.g2.sort((a,b)=>a.n-b.n);
+  })();
+
   ['h1','h2','g7','g3','a1','L1'].forEach((gid,gi)=>{
     const R=rnd(97+gi*131), n0=8+Math.floor(R()*10);
     const kinds=Object.keys(TYPES);
@@ -169,6 +180,10 @@ window.GFNPlays = (function () {
     liked:(id,slug,s)=>(s||st(slug)).likes.includes(id),
     toggleLike(id,slug){ const s=st(slug); const i=s.likes.indexOf(id); if(i>=0) s.likes.splice(i,1); else s.likes.unshift(id); save(slug,s); return i<0; },
     likeCount(p,slug){ return p.likes + (API.liked(p.id,slug)?1:0); },
+    /* how many people saved a play to one of their lists — a count only, never who */
+    saveCount(p,slug){ const base=p.saves!=null?p.saves:Math.round(p.likes*.45+(p.n%3)); const mine=slug?st(slug).lists.some(l=>l.plays.includes(p.id)):false; return base+(mine?1:0); },
+    /* a player's best plays: likes + saves, from seasons they can open — the reel builder recommends these */
+    topPlays(slug,n){ return API.tagged(slug,true).slice().sort((a,b)=>(b.likes+API.saveCount(b))-(a.likes+API.saveCount(a))).slice(0,n||6); },
 
     /* lists */
     lists:slug=>st(slug).lists,
@@ -223,7 +238,7 @@ window.GFNPlays = (function () {
     /* the reel: default = best tagged plays from open seasons */
     reel(slug){
       const s=st(slug); if(s.reel && s.reel.clips && s.reel.clips.length) return s.reel;
-      const pick=API.tagged(slug,true).sort((a,b)=>b.likes-a.likes).slice(0,6);
+      const pick=API.topPlays(slug,6);
       return { clips:pick.map(p=>({ id:p.id, tin:0.2, tout:CLIP_LEN, spot:null })), music:'game-time', musicVol:.6, gameVol:.35, published:false, auto:true };
     },
     MUSIC: [ { id:'game-time', name:'Game Time', vibe:'🔥 Action', src:'assets/music/game-time.mp3' },
@@ -373,7 +388,7 @@ window.GFNPlays = (function () {
         </button>
         <div class="gp-info"><b>${API.esc(p.label)}</b><small>${API.esc(g.label)}${opts.noSeason?'':' · '+SEASONS[g.season].label.replace('Fall Season ','Fall ')}</small>
           <div class="gp-chips">${tagged?'<span class="gp-chip gold">🏷️ you</span>':(g.league?'<span class="gp-chip">🏟️ league</span>':'<span class="gp-chip">👥 team</span>')}${sd?`<span class="gp-chip" style="color:${API.STUDY[sd.s].c}">${API.STUDY[sd.s].icon} ${API.STUDY[sd.s].label}</span>`:''}</div></div>
-        ${opts.actions===false?'':`<div class="gp-acts"><button data-act="like" class="${liked?'on':''}" aria-label="Like">❤ ${p.likes+(liked?1:0)}</button><button data-act="list" aria-label="Save to list">⊕</button><button data-act="study" aria-label="Study" class="${sd?'on':''}">📚</button></div>`}
+        ${opts.actions===false?'':`<div class="gp-acts"><button data-act="like" class="${liked?'on':''}" aria-label="Like">❤ ${p.likes+(liked?1:0)}</button><button data-act="list" aria-label="Save to list" title="Saved to ${API.saveCount(p,slug)} playlists">⊕ ${API.saveCount(p,slug)}</button><button data-act="study" aria-label="Study" class="${sd?'on':''}">📚</button></div>`}
       </div>`;
     },
     /* one click handler for every card in a container */
@@ -399,37 +414,57 @@ window.GFNPlays = (function () {
       opts=opts||{};
       const items=(reel.clips||[]).filter(c=>PLAYS[c.id]);
       const mus=API.MUSIC.find(m=>m.id===reel.music);
-      el.innerHTML=`<div class="gp-reel">
+      const dur=c=>Math.max(.5,(c.tout||CLIP_LEN)-(c.tin||0)), total=items.reduce((t,c)=>t+dur(c),0);
+      const fmt=x=>{ x=Math.max(0,Math.round(x)); return Math.floor(x/60)+':'+String(x%60).padStart(2,'0'); };
+      el.innerHTML=`<div class="gp-reel ${items.length>20?'dense':''}" tabindex="0">
         <video playsinline preload="auto" ${items[0]?`poster="${CLIPS[PLAYS[items[0].id].clip].poster}"`:''}></video>
         <div class="gp-spot" hidden><span class="gp-arrow">▼</span><span class="gp-ring"></span></div>
-        <div class="gp-reel-cap"></div>
         <button class="gp-reel-big" aria-label="Play reel">▶</button>
-        <div class="gp-reel-bar">${items.map(()=>'<i><b></b></i>').join('')}</div>
         ${opts.title?`<div class="gp-reel-title">${opts.title}</div>`:''}
+        <div class="gp-reel-ctl">
+          <div class="gp-reel-cap"></div>
+          <div class="gp-reel-bar" role="slider" aria-label="Jump to a play">${items.map((c,j)=>`<i data-k="${j}" style="flex:${dur(c)}" title="Play ${PLAYS[c.id].n} · ${API.esc(PLAYS[c.id].label)}"><b></b></i>`).join('')}</div>
+          <div class="gp-reel-row">
+            <button data-a="prev" aria-label="Previous play">⏮</button><button data-a="pp" aria-label="Play or pause">▶</button><button data-a="next" aria-label="Next play">⏭</button>
+            <span class="gp-reel-n"></span><span class="gp-reel-t"></span>
+            <button data-a="mute" aria-label="Sound on or off">🔊</button>
+          </div>
+        </div>
       </div>`;
-      const v=el.querySelector('video'), big=el.querySelector('.gp-reel-big'), spot=el.querySelector('.gp-spot'), cap=el.querySelector('.gp-reel-cap'), bars=[...el.querySelectorAll('.gp-reel-bar b')];
-      const audio=new Audio(); if(reel.customMusic) audio.src=reel.customMusic; else if(mus) audio.src=mus.src; audio.loop=true; audio.volume=reel.musicVol??.6;
+      const root=el.querySelector('.gp-reel'), v=el.querySelector('video'), big=el.querySelector('.gp-reel-big'), spot=el.querySelector('.gp-spot'), cap=el.querySelector('.gp-reel-cap'), bars=[...el.querySelectorAll('.gp-reel-bar b')];
+      const nEl=el.querySelector('.gp-reel-n'), tEl=el.querySelector('.gp-reel-t'), pp=el.querySelector('[data-a=pp]'), mute=el.querySelector('[data-a=mute]');
+      const audio=new Audio(); const hasMusic=!!(reel.customMusic||mus); if(reel.customMusic) audio.src=reel.customMusic; else if(mus) audio.src=mus.src; audio.loop=true; audio.volume=reel.musicVol??.6;
       v.volume=reel.gameVol??.35;
-      let i=0, playing=false, spotted=false, frozen=false;
-      function load(k){ i=k; const c=items[i]; if(!c) return; spotted=false; v.src=CLIPS[PLAYS[c.id].clip].src; v.currentTime=c.tin||0; const p=PLAYS[c.id];
-        cap.innerHTML=`<b>${API.esc(p.label)}</b> · ${API.esc(GAMES[p.g].label)}`; bars.forEach((b,j)=>b.style.width=j<i?'100%':'0'); }
-      function stop(done){ playing=false; v.pause(); audio.pause(); big.hidden=false; big.textContent=done?'↺':'▶'; el.classList.remove('rolling'); if(done&&opts.onEnd) opts.onEnd(); }
-      function next(){ if(i<items.length-1){ load(i+1); v.play().catch(()=>{}); } else { bars.forEach(b=>b.style.width='100%'); stop(true); } }
+      let i=0, playing=false, spotted=false, frozen=false, muted=false;
+      function clock(){ const c=items[i]; if(!c) return; const before=items.slice(0,i).reduce((t,x)=>t+dur(x),0);
+        nEl.textContent=`Play ${i+1} / ${items.length}`; tEl.textContent=`${fmt(before+Math.max(0,v.currentTime-(c.tin||0)))} / ${fmt(total)}`; }
+      function load(k,at){ i=k; const c=items[i]; if(!c) return; spotted=false; v.src=CLIPS[PLAYS[c.id].clip].src; v.currentTime=(c.tin||0)+(at||0)*dur(c); const p=PLAYS[c.id];
+        cap.innerHTML=`<b>Play ${p.n} · ${API.esc(p.label)}</b> · ${API.esc(GAMES[p.g].label)}`; bars.forEach((b,j)=>b.style.width=j<i?'100%':'0'); clock(); if(opts.onPlay) opts.onPlay(i,p); }
+      function stop(done){ playing=false; v.pause(); audio.pause(); big.hidden=false; big.textContent=done?'↺':'▶'; pp.textContent='▶'; root.classList.remove('rolling'); if(done&&opts.onEnd) opts.onEnd(); }
+      function go(){ playing=true; big.hidden=true; pp.textContent='❚❚'; root.classList.add('rolling'); v.play().catch(()=>{}); if(!muted&&hasMusic) audio.play().catch(()=>{}); }
+      function next(){ if(i<items.length-1){ load(i+1); if(playing) v.play().catch(()=>{}); } else { bars.forEach(b=>b.style.width='100%'); stop(true); } }
+      function jump(k,at){ if(k<0||k>=items.length) return; frozen=false; spot.hidden=true; load(k,at); if(playing) v.play().catch(()=>{}); }
       v.addEventListener('timeupdate',()=>{
         const c=items[i]; if(!c||frozen) return; const tout=Math.min(c.tout||CLIP_LEN, v.duration||CLIP_LEN), tin=c.tin||0;
-        bars[i] && (bars[i].style.width=Math.min(100,Math.max(0,(v.currentTime-tin)/(tout-tin)*100))+'%');
+        bars[i] && (bars[i].style.width=Math.min(100,Math.max(0,(v.currentTime-tin)/(tout-tin)*100))+'%'); clock();
         if(c.spot && !spotted && v.currentTime>=c.spot.t){ spotted=true; frozen=true; v.pause();
           spot.style.left=(c.spot.x*100)+'%'; spot.style.top=(c.spot.y*100)+'%'; spot.hidden=false; spot.classList.remove('go'); void spot.offsetWidth; spot.classList.add('go');
           setTimeout(()=>{ spot.hidden=true; frozen=false; if(playing) v.play().catch(()=>{}); }, 1400); }
-        if(v.currentTime>=tout-0.05) next();
+        if(playing && v.currentTime>=tout-0.05) next();
       });
-      v.addEventListener('ended',()=>{ if(!frozen) next(); });
-      big.onclick=()=>{ if(!items.length) return API.toast('Add some plays to your reel first.');
-        if(big.textContent==='↺'||(!playing && i===0 && v.currentTime<=(items[0].tin||0)+.05)){ load(0); audio.currentTime=0; }
-        playing=true; big.hidden=true; el.classList.add('rolling'); v.play().catch(()=>{}); audio.play().catch(()=>{}); };
+      v.addEventListener('ended',()=>{ if(!frozen&&playing) next(); });
+      function toggle(){ if(!items.length) return API.toast('Add some plays to your reel first.');
+        if(playing) return stop(false);
+        if(big.textContent==='↺'){ load(0); audio.currentTime=0; }
+        go(); }
+      big.onclick=toggle; pp.onclick=toggle;
+      el.querySelector('[data-a=prev]').onclick=()=>jump(i-1); el.querySelector('[data-a=next]').onclick=()=>jump(i+1);
+      mute.onclick=()=>{ muted=!muted; v.muted=muted; if(muted) audio.pause(); else if(playing&&hasMusic) audio.play().catch(()=>{}); mute.textContent=muted?'🔇':'🔊'; };
+      el.querySelectorAll('.gp-reel-bar i').forEach(seg=>seg.onclick=e=>{ const r=seg.getBoundingClientRect(); jump(+seg.dataset.k, Math.min(.95,Math.max(0,(e.clientX-r.left)/r.width))); });
+      root.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){ e.preventDefault(); jump(i+1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); jump(i-1); } else if(e.key===' '){ e.preventDefault(); toggle(); } });
       v.addEventListener('click',()=>{ if(playing && !frozen) stop(false); });
       if(items.length) load(0);
-      return { stop:()=>stop(false), setMusicVol:x=>audio.volume=x, setGameVol:x=>v.volume=x, setMusic:src=>{ const was=!audio.paused; audio.src=src; if(was) audio.play().catch(()=>{}); }, audio, video:v };
+      return { jump:(k)=>{ jump(k); if(!playing) go(); }, index:()=>i, stop:()=>stop(false), setMusicVol:x=>audio.volume=x, setGameVol:x=>v.volume=x, setMusic:src=>{ const was=!audio.paused; audio.src=src; if(was) audio.play().catch(()=>{}); }, audio, video:v };
     }
   };
   return API;

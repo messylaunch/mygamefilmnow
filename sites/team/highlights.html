@@ -49,6 +49,8 @@
 .demo-skip{display:inline-block;margin-top:.9rem;font-size:.82rem;font-weight:800;color:var(--acc);background:rgba(94,225,255,.08);border:1px dashed rgba(94,225,255,.5);border-radius:999px;padding:.45rem .9rem;text-decoration:none}
 .pass-list{display:grid;gap:.45rem;font-size:.82rem}
 .pass-list div{display:flex;gap:.6rem;align-items:center;justify-content:space-between}
+.top-hint{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,rgba(167,139,250,.12),rgba(94,225,255,.08));border:1px solid rgba(167,139,250,.4);border-radius:12px;padding:.7rem .9rem;margin-bottom:.8rem;font-size:.84rem;color:var(--muted)}
+.top-hint b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -131,6 +133,7 @@
 </div></div>
 
 <script src="assets/account.js"></script>
+<script src="assets/notify.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
@@ -143,7 +146,7 @@ const MAX=20, LEN=P.CLIP_LEN;
 /* demo bypass: ?demo=unlock skips the parent text */
 if(new URLSearchParams(location.search).get('demo')==='unlock'){ FR.save('highlight_unlock',true); history.replaceState(null,'','highlights.html'); setTimeout(()=>P.toast('🚧 Demo bypass — Highlight Mode unlocked (in real life Mom approves by text).',4200),400); }
 
-let reel, player, src='tagged', season='open', customURL=null;
+let reel, player, src='top', season='open', customURL=null;
 function persist(){ const s=P.st(slug); s.reel=reel; P.save(slug,s); }
 
 function render(){
@@ -256,7 +259,7 @@ function renderPass(){
 }
 function renderPicker(){
   const s=P.st(slug), lists=s.lists;
-  const srcs=[['tagged','🏷️ Tagged me',P.tagged(slug).length],['likes','❤ My likes',s.likes.length]].concat(lists.map(l=>['list:'+l.id,l.emoji+' '+l.name,l.plays.length]));
+  const srcs=[['top','🔥 Top plays',P.topPlays(slug,8).length],['tagged','🏷️ Tagged me',P.tagged(slug).length],['likes','❤ My likes',s.likes.length]].concat(lists.map(l=>['list:'+l.id,l.emoji+' '+l.name,l.plays.length]));
   document.getElementById('srcTabs').innerHTML=srcs.map(([k,l,n])=>`<button class="${src===k?'on':''}" data-src="${k}">${E(l)}<span class="n">${n}</span></button>`).join('');
   const by=P.taggedBySeason(slug);
   const seasons=Object.values(P.SEASONS).filter(S=>by[S.id]||S.future);
@@ -264,7 +267,8 @@ function renderPicker(){
     seasons.map(S=>{ const a=P.seasonAccess(slug,S.id); return `<button data-season="${S.id}" class="${season===S.id?'on':''}">${a.open?'':'🔒 '}${S.label.replace('Fall Season ','Fall ')} · ${S.teamName.replace('Lakeland ','')}</button>`; }).join('');
 
   let ids;
-  if(src==='tagged') ids=P.tagged(slug).map(p=>p.id);
+  if(src==='top') ids=P.topPlays(slug,8).map(p=>p.id);
+  else if(src==='tagged') ids=P.tagged(slug).map(p=>p.id);
   else if(src==='likes') ids=s.likes.slice();
   else { const l=lists.find(x=>'list:'+x.id===src); ids=l?l.plays.slice():[]; }
   let plays=ids.map(P.get).filter(Boolean);
@@ -284,7 +288,8 @@ function renderPicker(){
   const lockedOut=plays.filter(p=>{ const g=P.game(p.g); return !g.league && !P.seasonAccess(slug,g.season).open; });
   plays=plays.filter(p=>!lockedOut.includes(p));
   const inTape=new Set(reel.clips.map(c=>c.id));
-  area.innerHTML = plays.length ? `<div class="gp-grid">${plays.map(p=>P.card(p,slug,{state:s,pick:true,sel:inTape.has(p.id)})).join('')}</div>` : `<div class="gp-empty">Nothing here yet${src.startsWith('list:')?' — save plays to this list from the Film tab':''}.</div>`;
+  area.innerHTML = (src==='top'&&plays.length?`<div class="top-hint"><span>✨ <b>Recommended for your reel</b> — your plays people liked and saved the most (counts only, nobody's name).</span><button class="gp-btn pri" id="addTop">＋ Add my top 6</button></div>`:'') + (plays.length ? `<div class="gp-grid">${plays.map(p=>P.card(p,slug,{state:s,pick:true,sel:inTape.has(p.id)})).join('')}</div>` : `<div class="gp-empty">Nothing here yet${src.startsWith('list:')?' — save plays to this list from the Film tab':''}.</div>`);
+  const at=document.getElementById('addTop'); if(at) at.onclick=()=>{ const have=new Set(reel.clips.map(c=>c.id)); const add=plays.slice(0,6).filter(p=>!have.has(p.id)); add.forEach(p=>reel.clips.push({id:p.id,tin:0.2,tout:4,spot:null})); changed(); P.toast(add.length?`✨ Added ${add.length} top plays to your reel`:'Your top plays are already in'); };
   if(lockedOut.length) area.insertAdjacentHTML('beforeend',`<p style="font-size:.78rem;color:var(--muted);margin-top:.7rem">🔒 ${lockedOut.length} more play${lockedOut.length>1?'s':''} from seasons not on your pass — pick that season above to see why.</p>`);
 }
 document.getElementById('srcTabs').onclick=e=>{ const b=e.target.closest('[data-src]'); if(b){ src=b.dataset.src; renderPicker(); } };

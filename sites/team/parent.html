@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Parent — GameFilmNow Film Room</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/team.css">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/plays.css">
+<meta name="theme-color" content="#060a10">
+<style>
+.msg{display:flex;gap:.85rem;padding:1rem 1.2rem;border-top:1px solid var(--line)}
+.msg:first-child{border-top:0}
+.msg .ic{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-size:1.1rem}
+.msg .bd{flex:1;min-width:0}
+.msg .bd b{color:var(--ink)}
+.msg .bd small{display:block;color:var(--muted);font-size:.74rem;margin-top:.1rem}
+.msg .bd p{margin:.4rem 0 0;color:var(--ink);font-size:.9rem;line-height:1.5}
+.msg.unread{background:rgba(94,225,255,.04)}
+.msg .acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.msg form{display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem}
+.msg textarea{background:var(--surface-2);border:1.5px solid var(--line);border-radius:9px;color:var(--ink);font:inherit;font-size:.9rem;padding:.55rem .7rem;line-height:1.5;resize:vertical}
+.verified{display:inline-flex;gap:.25rem;align-items:center;font-size:.68rem;font-weight:800;color:#2ee06f;background:rgba(46,224,111,.12);border-radius:999px;padding:.1rem .45rem;margin-left:.3rem}
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1.1rem}
+.wk div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem}
+.wk b{display:block;font-family:var(--display);font-weight:400;font-size:1.6rem;color:var(--acc);line-height:1}
+.wk small{color:var(--muted);font-size:.74rem}
+.pv-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.85rem 0;border-top:1px solid var(--line)}
+.pv-row:first-child{border-top:0;padding-top:0}
+.pv-row b{display:block;color:var(--ink);font-size:.9rem}
+.pv-row small{color:var(--muted);font-size:.76rem}
+</style>
+</head>
+<body>
+<main class="fr-page wide">
+  <div class="container">
+    <header class="bt-head">
+      <div>
+        <p class="eyeline">Parent view</p>
+        <h1 class="bt-title" id="hi">Hi Maria</h1>
+        <p style="color:var(--muted);margin:.3rem 0 0;font-size:.9rem" id="kidLine"></p>
+      </div>
+      <a class="btn btn-ghost bt-cta" href="index.html">See what Zach sees →</a>
+    </header>
+
+    <div class="bt-todo" id="todo"></div>
+
+    <nav class="bt-tabs" role="tablist" id="ptTabs">
+      <button role="tab" data-tab="inbox" aria-selected="true">Messages <i id="nMsg"></i></button>
+      <button role="tab" data-tab="week">This week</button>
+      <button role="tab" data-tab="notify">Notifications</button>
+      <button role="tab" data-tab="privacy">Privacy &amp; pass</button>
+    </nav>
+
+    <!-- MESSAGES: everything addressed to the player comes here -->
+    <section class="bt-pane" data-pane="inbox">
+      <p class="bt-hint">Anything meant for your player — coach notes, scout requests, homework reminders — lands here and in your email. Players never get direct messages, and nobody outside the team ever sees your contact info.</p>
+      <div class="panel"><div id="msgs"></div></div>
+    </section>
+
+    <!-- THIS WEEK -->
+    <section class="bt-pane" data-pane="week" hidden>
+      <div class="wk" id="wk"></div>
+      <div class="bt-split">
+        <div class="panel"><div class="panel-head"><h3>📝 Homework</h3></div><div class="panel-body flush" id="hw"></div></div>
+        <div class="panel"><div class="panel-head"><h3>🗓️ Coming up</h3></div><div class="panel-body flush" id="cal"></div></div>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section class="bt-pane" data-pane="notify" hidden>
+      <div class="bt-row"><p class="bt-hint">Choose what your player gets as a push in the app, and what you get by email. Scout requests and anything about consent or payments always come to you.</p><button class="gp-btn pri" id="ntAllow">📲 Turn on for this phone</button></div>
+      <div class="panel"><div class="panel-body" id="nt"></div></div>
+    </section>
+
+    <!-- PRIVACY & PASS -->
+    <section class="bt-pane" data-pane="privacy" hidden>
+      <div class="bt-split">
+        <div class="panel"><div class="panel-head"><h3>🛡️ Privacy</h3></div><div class="panel-body" id="pv"></div></div>
+        <div class="panel"><div class="panel-head"><h3>🎓 Player Pass</h3></div><div class="panel-body">
+          <div class="pv-row"><div><b>Season Pass · Lakeland Eagles 12U</b><small>Fall 2026 · $75 · active</small></div><span class="tag tag-new">ACTIVE</span></div>
+          <div class="pv-row"><div><b>Parent consent</b><small>Signed Jun 2, 2026 by you</small></div><span class="tag tag-new">SIGNED</span></div>
+          <div class="pv-row"><div><b>Polk All-Stars (tournament squad)</b><small>Needs its own Tournament Pass</small></div><a class="gp-btn" href="https://app.mygamefilmnow.com/team.html?id=eagles12u">Get pass</a></div>
+          <p style="font-size:.76rem;color:var(--muted);margin:.9rem 0 0">Want your player's film and profile taken down? <a href="#" onclick="GFNPlays.toast('Demo: one tap removes the public profile and reel; the team keeps game film for the coach. Phase 1 confirms by email.',4200);return false">Remove profile</a></p>
+        </div></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="assets/account.js"></script>
+<script src="assets/notify.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/team.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/plays.js"></script>
+<script>
+if(FRShell.mount('parent')!==false){
+const P=GFNPlays, E=P.esc, me=FR.me, slug=me.slug||'zach-riddle', kid=GFNPlayers.get(slug)||{name:'Zach Riddle',num:17,pos:'RB'};
+const first=kid.name.split(' ')[0], parent=(me.parent||'Maria Riddle').split(' ')[0];
+document.getElementById('hi').textContent='Hi '+parent;
+document.getElementById('kidLine').textContent=`${kid.name} #${kid.num} · ${kid.pos} · Lakeland Eagles 12U`;
+document.querySelector('.bt-cta').textContent=`See what ${first} sees →`;
+
+/* ---------- messages ---------- */
+const MK='gfn_parent_msgs';
+const seed=[
+  { id:'s1', kind:'scout', unread:1, from:'T. Alvarez', sub:'Assistant coach · Kathleen HS', at:'2h ago',
+    body:`Hi — I watched ${first}'s highlight reel and the Auburndale game. We'd love to invite ${first} to our summer youth camp (free). Happy to answer any questions.` },
+  { id:'c1', kind:'coach', unread:1, from:'Coach Mike', sub:'Eagles 12U · team note', at:'5h ago',
+    body:'Film session Tuesday 6:30 PM. Players: bring your homework play. Parents: pizza is on Papa\'s Pizza Co. 🍕' },
+  { id:'r1', kind:'copy', unread:0, from:'Coach Mike → '+first, sub:'Copy of a reply on Play 14', at:'1d ago',
+    body:'“If the backer fills the 2, bend it back — don\'t bounce. We\'ll rep it Tuesday.”' },
+  { id:'h1', kind:'copy', unread:0, from:'Homework reminder', sub:'Sent to '+first+' in the app', at:'1d ago',
+    body:'“Kick return: count the blockers who held their man” is due Friday.' }
+];
+function msgs(){ const extra=JSON.parse(localStorage.getItem(MK)||'[]'); const done=JSON.parse(localStorage.getItem(MK+'_done')||'{}'); return extra.concat(seed).map(m=>Object.assign({},m,done[m.id]?{state:done[m.id],unread:0}:{})); }
+function mark(id,state){ const d=JSON.parse(localStorage.getItem(MK+'_done')||'{}'); d[id]=state; localStorage.setItem(MK+'_done',JSON.stringify(d)); draw(); }
+const ICON={scout:'🔭',coach:'📌',copy:'📋'};
+function draw(){
+  const M=msgs(), un=M.filter(m=>m.unread).length, scout=M.filter(m=>m.kind==='scout'&&!m.state).length;
+  document.getElementById('nMsg').textContent=un||'';
+  document.getElementById('msgs').innerHTML=M.map(m=>`<div class="msg ${m.unread?'unread':''}"><div class="ic">${ICON[m.kind]||'✉️'}</div><div class="bd">
+    <b>${E(m.from)}</b>${m.kind==='scout'?'<span class="verified">✓ Verified scout</span>':''}<small>${E(m.sub)} · ${E(m.at)}</small>
+    <p>${E(m.body)}</p>
+    ${m.kind==='scout'?(m.state?`<small style="color:${m.state==='replied'?'#2ee06f':'var(--muted)'};margin-top:.5rem">${m.state==='replied'?'✓ You replied — from your email, the scout never sees '+E(first)+'\'s info':m.state==='declined'?'Declined — they were told “not right now”, nothing else':'Blocked — they can\'t contact you again'}</small>`
+      :`<div class="acts"><button class="gp-btn pri" data-reply="${m.id}">Reply</button><button class="gp-btn" data-st="${m.id}:declined">Decline politely</button><button class="gp-btn" data-st="${m.id}:blocked">Block</button></div>`):''}
+  </div></div>`).join('');
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const [id,st]=b.dataset.st.split(':'); mark(id,st); P.toast(st==='declined'?'Sent a polite “not right now”.':'Blocked. They can\'t send requests anymore.'); });
+  document.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{ const bd=b.closest('.bd'); b.parentNode.outerHTML=`<form><textarea rows="3" placeholder="Your reply goes out from GameFilmNow — your email stays private until you choose to share it."></textarea><div class="acts" style="margin:0"><button class="gp-btn pri">Send reply</button></div></form>`;
+    const f=bd.querySelector('form'); f.querySelector('textarea').focus(); f.onsubmit=e=>{ e.preventDefault(); if(!f.querySelector('textarea').value.trim()) return P.toast('Write a reply first'); mark(b.dataset.reply,'replied'); P.toast('✉️ Sent. Replies come back to this inbox and your email.'); }; });
+  todo(scout);
+}
+
+/* ---------- this week ---------- */
+const H=P.hwFor(slug), open=H.filter(h=>!P.hwAnswer(h,slug)), st=P.st(slug);
+function todo(scout){
+  const card=(n,t,sub,tab,ok)=>`<button class="todo ${ok?'done':''}" data-go="${tab}"><b>${ok?'✓':n}</b><div><span>${t}</span><small>${sub}</small></div><em>›</em></button>`;
+  document.getElementById('todo').innerHTML=
+    card(scout, scout?`Scout request${scout>1?'s':''}`:'No requests', scout?'You decide — '+first+' never sees it':'Requests come to you first','inbox',!scout)+
+    card(open.length, open.length?'Homework due':'Homework done', `${H.length-open.length}/${H.length} done this week`,'week',!open.length)+
+    card(0,'Consent signed','Season Pass active','privacy',true);
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
+}
+document.getElementById('wk').innerHTML=`<div><b>${H.length-open.length}/${H.length}</b><small>homework done</small></div><div><b>2h 10m</b><small>film watched this week</small></div><div><b>${P.tagged(slug).length}</b><small>plays ${E(first)} is tagged in</small></div><div><b>${Object.keys(st.study).length}</b><small>plays in study</small></div><div><b>47</b><small>times ${E(first)}'s plays were liked or saved</small></div>`;
+document.getElementById('hw').innerHTML=H.map(h=>{ const a=P.hwAnswer(h,slug); return `<div class="game-row"><div class="notif-icon">${a?'✅':'📝'}</div><div class="gr-info"><b>${E(h.q)}</b><small>${E(h.by)} · due ${E(h.due)}${a&&h.type!=='watch'?' · answered “'+E(String(a.a).slice(0,40))+'”':''}</small></div><span class="tag ${a?'tag-new':'tag-gold'}">${a?'DONE':'DUE'}</span></div>`; }).join('')||'<p style="padding:1rem 1.2rem;color:var(--muted)">No homework this week.</p>';
+const EV=JSON.parse(localStorage.getItem('gfn_events')||'[]').slice(0,3);
+document.getElementById('cal').innerHTML=EV.map(ev=>`<div class="game-row" style="align-items:flex-start"><div class="gr-date"><b>${ev.d}</b><small>${ev.m}</small></div><div class="gr-info" style="min-width:0"><b>${E(ev.type)}</b><small>${E(ev.time)}</small>${ev.notes?`<div style="font-size:.82rem;margin-top:.3rem">${ev.notes}</div>`:''}</div></div>`).join('')+`
+  <div class="game-row"><div class="gr-date"><b>7</b><small>Jul</small></div><div class="gr-info"><b>Film session — Tuesday</b><small>6:30 PM · bring the homework play</small></div><span class="tag tag-gold">FILM</span></div>
+  <div class="game-row"><div class="gr-date"><b>10</b><small>Jul</small></div><div class="gr-info"><b>Game — vs Winter Haven Storm</b><small>7:00 PM · Bryant Stadium Field 2 · streaming live</small></div><span class="tag tag-new">GAME</span></div>`;
+
+/* ---------- notifications ---------- */
+document.getElementById('nt').innerHTML=GFNNotify.panel('parent');
+GFNNotify.wire(document.getElementById('nt'),i=>P.toast(i.checked?'🔔 On':'🔕 Off'));
+document.getElementById('ntAllow').onclick=()=>GFNNotify.allow(r=>P.toast(r==='granted'?'📲 Notifications are on for this device':r==='unsupported'?'This browser can\'t do notifications — the app can.':'Blocked — turn notifications on in your phone settings.',4200));
+
+/* ---------- privacy ---------- */
+const PK='gfn_privacy', PV=Object.assign({pub:true,stats:false,scouts:true,dl:true},JSON.parse(localStorage.getItem(PK)||'{}'));
+const PR=[['pub','Public profile & highlight reel','Family, friends and scouts can watch the reel without an account.'],['stats','Show stats on the profile','Yards, TDs, tackles — off by default.'],['scouts','Allow scout requests','Verified scouts can send YOU a request. Turn off to stop all of them.'],['dl','Allow downloads of tagged plays','For your own highlight videos.']];
+document.getElementById('pv').innerHTML=PR.map(([k,t,s])=>`<div class="pv-row"><div><b>${t}</b><small>${s}</small></div><label class="sw"><input type="checkbox" data-pv="${k}" ${PV[k]?'checked':''}><i></i></label></div>`).join('');
+document.querySelectorAll('[data-pv]').forEach(i=>i.onchange=()=>{ PV[i.dataset.pv]=i.checked; localStorage.setItem(PK,JSON.stringify(PV)); P.toast('Saved'); });
+
+/* ---------- tabs ---------- */
+function tab(name){ document.querySelectorAll('#ptTabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name)); document.querySelectorAll('.bt-pane').forEach(p=>p.hidden=p.dataset.pane!==name); history.replaceState(null,'','#'+name); }
+document.querySelectorAll('#ptTabs [data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+draw();
+const h0=location.hash.slice(1); if(['inbox','week','notify','privacy'].includes(h0)) tab(h0);
+}
+</script>
+<script src="assets/motion.js"></script>
+<script src="assets/links.js"></script>
+</body>
+</html>

@@ -17,9 +17,21 @@ const GFX = {
       <path d="M50 10 L85 22 V52 C85 74 69 86 50 91 C31 86 15 74 15 52 V22 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
       <text x="50" y="60" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="34" fill="#ffffff" letter-spacing="1">${abbr}</text>`;
   },
+  /* real team logos (vector, background stripped once on upload — assets/logos/).
+     Matched by team name; teams without one fall back to the auto shield. */
+  LOGOS:[['Lakeland Eagles','eagles','#1e8a3c','#0b3d1a'],['Winter Haven Storm','storm','#2563eb','#101d4d'],['Auburndale Rams','rams','#dc2626','#5f1111'],
+    ['Plant City Raiders','pcraiders','#b91c1c','#111827'],['Bartow Bulldogs','bulldogs','#7f1d1d','#1f2937'],['Ridge Raiders','ridge','#ea580c','#1c1917'],
+    ['Polk All-Stars','allstars','#7c3aed','#1e1b4b'],['Mulberry Panthers','panthers','#0d9488','#0f172a'],['Kathleen Chiefs','chiefs','#b45309','#1c1917'],
+    ['Lake Wales Hornets','lwhornets','#ca8a04','#111111'],['Lake Alfred Lions','lions','#d97706','#3b0764'],['Haines City Hornets','hchornets','#16a34a','#111111']],
+  logoFor(name){ const n=String(name||''); const m=this.LOGOS.find(l=>n.indexOf(l[0])===0||n.indexOf(l[0].split(' ').pop())>=0&&n.indexOf(l[0].split(' ')[0])>=0); return m?{file:'assets/logos/'+m[1]+'.svg',c1:m[2],c2:m[3]}:null; },
+  badgeGroup(t,id){
+    const L=t.logoFile||(this.logoFor(t.name)||{}).file;
+    if(!L) return this.shieldGroup(t.abbr,t.c1,t.c2,id);
+    return `<circle cx="50" cy="50" r="47" fill="#f7f8fb" stroke="${t.c1}" stroke-width="4"/><image href="${L}" x="10" y="10" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>`;
+  },
   logo(t,cls){
     const id = 'l'+t.abbr+Math.random().toString(36).slice(2,6);
-    return `<svg ${cls?`class="${cls}"`:''} viewBox="0 0 100 100" role="img" aria-label="${t.name||t.abbr} logo">${this.shieldGroup(t.abbr,t.c1,t.c2,id)}</svg>`;
+    return `<svg ${cls?`class="${cls}"`:''} viewBox="0 0 100 100" role="img" aria-label="${t.name||t.abbr} logo">${this.badgeGroup(t,id)}</svg>`;
   },
   /* auto-composed matchup graphic: two logos, split field, big VS */
   matchup(a,b,label){
@@ -38,10 +50,37 @@ const GFX = {
       </g>
       <polygon points="384,0 396,0 292,320 280,320" fill="#0a0a0c"/>
       <polygon points="376,0 384,0 280,320 272,320" fill="#ffd200"/>
-      <g transform="translate(105,88) scale(1.45)">${this.shieldGroup(a.abbr,a.c1,a.c2,'sa'+id)}</g>
-      <g transform="translate(390,88) scale(1.45)">${this.shieldGroup(b.abbr,b.c1,b.c2,'sb'+id)}</g>
+      <g transform="translate(100,84) scale(1.5)">${this.badgeGroup(a,'sa'+id)}</g>
+      <g transform="translate(390,84) scale(1.5)">${this.badgeGroup(b,'sb'+id)}</g>
       <text x="320" y="70" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="46" fill="#ffd200" stroke="#0a0a0c" stroke-width="1.5" letter-spacing="2">VS</text>
       ${label?`<rect x="205" y="272" width="230" height="32" rx="6" fill="rgba(10,10,12,.82)"/><text x="320" y="294" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="15" fill="#fff" letter-spacing="1">${label}</text>`:''}
+    </svg>`;
+  },
+  /* game photo templates — composed from the two logos by a fixed layout,
+     so making a game photo costs no AI credits. kind: 'gameday' | 'final' */
+  poster(a,b,o){
+    o=o||{}; const id=Math.random().toString(36).slice(2,7), E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const final=o.kind==='final';
+    return `<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${E(a.name)} vs ${E(b.name)}">
+      <defs>
+        <radialGradient id="pa${id}" cx=".2" cy=".45" r=".7"><stop offset="0" stop-color="${a.c1}" stop-opacity=".95"/><stop offset="1" stop-color="${a.c1}" stop-opacity="0"/></radialGradient>
+        <radialGradient id="pb${id}" cx=".8" cy=".45" r=".7"><stop offset="0" stop-color="${b.c1}" stop-opacity=".95"/><stop offset="1" stop-color="${b.c1}" stop-opacity="0"/></radialGradient>
+        <linearGradient id="pf${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></linearGradient>
+        <pattern id="pl${id}" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="skewX(-14)"><rect width="40" height="40" fill="none"/><line x1="0" y1="0" x2="0" y2="40" stroke="rgba(255,255,255,.05)" stroke-width="2"/></pattern>
+      </defs>
+      <rect width="640" height="360" fill="#07090d"/>
+      <rect width="640" height="360" fill="url(#pa${id})"/><rect width="640" height="360" fill="url(#pb${id})"/>
+      <rect width="640" height="360" fill="url(#pl${id})"/>
+      <g fill="rgba(255,255,255,.75)"><circle cx="70" cy="22" r="3"/><circle cx="96" cy="18" r="3"/><circle cx="544" cy="18" r="3"/><circle cx="570" cy="22" r="3"/></g>
+      <rect width="640" height="360" fill="url(#pf${id})"/>
+      <g transform="translate(48,70) scale(1.9)">${this.badgeGroup(a,'qa'+id)}</g>
+      <g transform="translate(402,70) scale(1.9)">${this.badgeGroup(b,'qb'+id)}</g>
+      <text x="320" y="${final?150:175}" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="${final?30:54}" fill="#ffd200" letter-spacing="3">${final?'FINAL':'VS'}</text>
+      ${final?`<text x="320" y="214" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="58" fill="#fff" letter-spacing="2">${E(o.score||'0–0')}</text>`:''}
+      <text x="320" y="44" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="22" fill="#fff" letter-spacing="6">${final?'GAME FILM IS UP':'GAME DAY'}</text>
+      <text x="320" y="300" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="17" fill="#fff" letter-spacing="1.5">${E((o.date||'')+(o.time?' · '+o.time:''))}</text>
+      <text x="320" y="324" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="600" font-size="13" fill="rgba(255,255,255,.75)" letter-spacing="1">${E(o.venue||'')}</text>
+      <text x="620" y="348" text-anchor="end" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="11" fill="rgba(255,255,255,.6)">▶ GameFilmNow</text>
     </svg>`;
   },
   /* monogram tile for sponsors/merch */
@@ -70,7 +109,8 @@ const GFN = {
   /* opponents without a GFN account get an auto gray badge */
   oppTeam(name){
     const abbr = name.split(' ').filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).slice(0,2).join('') || name.slice(0,2).toUpperCase();
-    return { name, abbr, c1:"#4b5563", c2:"#1f2937" };
+    const L=GFX.logoFor(name);
+    return L ? { name, abbr, c1:L.c1, c2:L.c2, logoFile:L.file } : { name, abbr, c1:"#4b5563", c2:"#1f2937" };
   },
   matchupFor(g){
     const home=this.teams[g.home];

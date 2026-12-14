@@ -77,6 +77,7 @@
   </div>
 </main>
 <script src="assets/account.js"></script>
+<script src="assets/notify.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
@@ -188,7 +189,7 @@ window.postComment=function(){
   const inp=document.getElementById('cInput'), v=inp.value.trim(); if(!v) return;
   const p=cur(), list=comments(p); list.push({ me:true, who:FR.me.name, role:(FR.me.num?'#'+FR.me.num+' ':'')+FR.me.pos+' · you', text:v });
   localStorage.setItem('fr_c_'+p.id, JSON.stringify(list)); inp.value=''; renderThread(p); renderStrip();
-  if(v.includes('@')) P.toast('📣 Your @mention notified that player — and emailed their parent.');
+  if(v.includes('@')) P.toast('📣 @mention sent — '+GFNNotify.line('tag',1)+'.',4200);
 };
 document.getElementById('cInput').addEventListener('keydown',e=>{ if(e.key==='Enter') postComment(); });
 FR.attachMentions(document.getElementById('cInput'));

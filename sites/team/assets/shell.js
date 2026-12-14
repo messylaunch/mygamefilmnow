@@ -7,13 +7,14 @@ function GFN_esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
    ============================================================ */
 const FRShell = {
   teams: [
-    { id:"eagles12u", name:"Lakeland Eagles", squad:"12U", c1:"#1e8a3c", c2:"#0b3d1a", abbr:"LE", note:"3 games on film" },
-    { id:"allstars",  name:"Polk All-Stars",  squad:"12U", c1:"#7c3aed", c2:"#2e1065", abbr:"PA", note:"tournament squad · 1 game in editing" }
+    { id:"eagles12u", name:"Lakeland Eagles", squad:"12U", c1:"#1e8a3c", c2:"#0b3d1a", abbr:"LE", logo:"assets/logos/eagles.svg", note:"3 games on film" },
+    { id:"allstars",  name:"Polk All-Stars",  squad:"12U", c1:"#7c3aed", c2:"#2e1065", abbr:"PA", logo:"assets/logos/allstars.svg", note:"tournament squad · 1 game in editing" }
   ],
   team(){ const id=localStorage.getItem('fr_team')||'eagles12u'; return this.teams.find(t=>t.id===id)||this.teams[0]; },
   setTeam(id){ localStorage.setItem('fr_team',id); location.reload(); },
 
-  crest(t,size){ return `<svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px"><defs><linearGradient id="sw${t.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.c1}"/><stop offset="1" stop-color="${t.c2}"/></linearGradient></defs><path d="M50 3 L92 17 V52 C92 79 73 93 50 98 C27 93 8 79 8 52 V17 Z" fill="url(#sw${t.id})" stroke="#fff" stroke-width="4"/><text x="50" y="62" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="32" fill="#fff">${t.abbr}</text></svg>`; },
+  crest(t,size){ if(t.logo) return `<svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px"><circle cx="50" cy="50" r="46" fill="#f7f8fb" stroke="${t.c1}" stroke-width="5"/><image href="${t.logo}" x="10" y="10" width="80" height="80"/></svg>`;
+    return `<svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px"><defs><linearGradient id="sw${t.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.c1}"/><stop offset="1" stop-color="${t.c2}"/></linearGradient></defs><path d="M50 3 L92 17 V52 C92 79 73 93 50 98 C27 93 8 79 8 52 V17 Z" fill="url(#sw${t.id})" stroke="#fff" stroke-width="4"/><text x="50" y="62" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="32" fill="#fff">${t.abbr}</text></svg>`; },
 
   icons: {
     home:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
@@ -21,10 +22,13 @@ const FRShell = {
     reel:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="7" r="1.4"/><circle cx="12" cy="17" r="1.4"/><circle cx="7" cy="12" r="1.4"/><circle cx="17" cy="12" r="1.4"/><path d="M20 20l2.5 2.5"/></svg>',
     profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.5-3.8 4.2-5.5 7.5-5.5s6 1.7 7.5 5.5"/></svg>',
     plays:'<svg viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7"/><path d="M17 14.5l4 2.5-4 2.5z"/><path d="M19 4.5c-1.2-1.3-3.2-.6-3.2 1.1 0 1.6 3.2 3.4 3.2 3.4s3.2-1.8 3.2-3.4c0-1.7-2-2.4-3.2-1.1z" transform="translate(-1 0) scale(.95)"/></svg>',
+    parent:'<svg viewBox="0 0 24 24"><circle cx="8.5" cy="7.5" r="3"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3 20c.8-3.6 3-5.5 5.5-5.5S13.2 16.4 14 20"/><path d="M14.5 15.2c.6-.5 1.3-.7 2-.7 2 0 3.5 1.6 4 4.5"/></svg>',
     coach:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><path d="M7 13.5l3-3 2.5 2 4-4.5"/><circle cx="16.5" cy="8" r="0.5"/></svg>'
   },
 
   notifs: [
+    { i:"📝", unread:1, t:"<b>New homework from Coach Mike:</b> Kick return — count the blockers who held their man.", s:"due Fri · 1h ago · <a href='plays.html#homework'>open →</a>" },
+    { i:"🏷️", unread:0, t:"<b>You were tagged</b> in Play 22 — Kick return +18.", s:"vs Rams · 1d ago · it can go on your reel" },
     { i:"❓", unread:1, t:"<b>Coach Mike asked on Play 14:</b> \"What hole should we hit here?\"", s:"vs Rams · 3h ago · <a href='film-room.html'>answer in the film room →</a>" },
     { i:"💬", unread:1, t:"<b>@DeShawn tagged you</b> on Play 15: \"that cut was nasty 🔥\"", s:"vs Rams · 5h ago" },
     { i:"🎞️", unread:1, t:"<b>Fresh film:</b> vs Auburndale Rams — 64 cuts ready.", s:"1d ago · parents notified too" },
@@ -66,6 +70,7 @@ const FRShell = {
     const unread=this.notifs.filter(n=>n.unread).length;
     const me=FR.me;
     const tabs=[['home','Home','index.html'],['film','Film','film-room.html'],['plays','My Plays','plays.html'],['reel','Reel','highlights.html'],['profile','Profile','profile.html?p='+(me.slug||'zach-riddle')]];
+    if(me.parent || active==='parent') tabs.push(['parent','Parent','parent.html']);
     if(A.coach || active==='coach') tabs.push(['coach','Coach','coach.html']);
     const el=document.createElement('div');
     el.innerHTML=`
@@ -93,7 +98,7 @@ const FRShell = {
       <div class="fr-sheet-head"><h3>Notifications</h3><button data-close aria-label="Close">✕</button></div>
       <div class="fr-sheet-body">
         ${this.notifs.map(n=>`<div class="notif ${n.unread?'unread':''}"><div class="notif-icon">${n.i}</div><div>${n.t}<small>${n.s}</small></div></div>`).join('')}
-        <p style="padding:.9rem 1.2rem;font-size:.75rem;color:var(--muted)">🛡️ Texts &amp; emails go to your parent — you get everything right here.</p>
+        <p style="padding:.9rem 1.2rem;font-size:.75rem;color:var(--muted)">🛡️ You get a push in the app; emails go to your parent — never texts to you. <a href="${me.parent?'parent.html#notify':'profile.html?p='+(me.slug||'zach-riddle')+'#notify'}">⚙ Notification settings</a></p>
       </div>
     </div>
     <div class="fr-sheet" id="teamSheet" role="dialog" aria-label="Switch team">

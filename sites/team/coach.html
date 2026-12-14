@@ -48,30 +48,6 @@
 .qrow input{flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-size:.84rem;padding:.4rem .55rem}
 .demo-view{background:rgba(94,225,255,.07);border:1px dashed rgba(94,225,255,.45);border-radius:12px;padding:.7rem 1rem;font-size:.84rem;color:var(--muted);margin-bottom:1rem}
 .demo-view b{color:var(--ink)}
-.booth .bt-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}
-.bt-title{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.6rem,4.5vw,2.3rem);margin:0}
-.bt-cta{white-space:nowrap}
-.bt-todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-bottom:1.4rem}
-.todo{display:flex;align-items:center;gap:.85rem;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
-.todo:hover{border-color:var(--acc);transform:translateY(-1px)}
-.todo b{font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1;color:var(--gold);min-width:1.4ch;text-align:center}
-.todo.done b{color:#2ee06f}
-.todo span{display:block;font-weight:800;font-size:.9rem}
-.todo small{display:block;color:var(--muted);font-size:.74rem;margin-top:.1rem}
-.todo em{margin-left:auto;font-style:normal;color:var(--muted);font-size:1.1rem}
-.bt-tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem;overflow-x:auto;scrollbar-width:none}
-.bt-tabs::-webkit-scrollbar{display:none}
-.bt-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:800 .9rem var(--font);padding:.7rem .9rem;cursor:pointer;white-space:nowrap;display:flex;gap:.4rem;align-items:center;margin-bottom:-1px}
-.bt-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
-.bt-tabs i{font-style:normal;font-size:.68rem;background:var(--gold);color:#0b1220;border-radius:999px;padding:.05rem .42rem;font-weight:900}
-.bt-tabs i:empty{display:none}
-#grpPanel,.bt-tabs{scroll-margin-top:120px}
-.bt-hint{color:var(--muted);font-size:.84rem;margin:0 0 .9rem;max-width:62ch}
-.bt-row{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
-.bt-row .gp-btn{flex:none}
-.bt-split{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start}
-.bt-split>*{min-width:0}
-@media(max-width:760px){.bt-split{grid-template-columns:1fr}.bt-row{flex-direction:column;gap:.2rem}.bt-row .gp-btn{margin-bottom:.8rem}.booth .bt-head{align-items:center}.bt-cta{padding:.6rem .85rem;font-size:.85rem}}
 /* homework sheet */
 .hw-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem}
 .hw-modal[hidden]{display:none}
@@ -94,17 +70,36 @@
 .hw-sum b{color:var(--ink)}
 @media(max-width:640px){.hw-modal{padding:0;align-items:flex-end}.hw-card{width:100%;max-height:92vh;border-radius:18px 18px 0 0}.hw-foot{padding-bottom:calc(.9rem + env(safe-area-inset-bottom))}}
 .qrow p{font-size:.92rem}
+.field textarea{line-height:1.5;resize:vertical;min-height:84px}
+.lbl-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.4rem}
+.lbl-row label{margin:0}
+.ai-btn{background:linear-gradient(120deg,rgba(167,139,250,.18),rgba(94,225,255,.14));border:1px solid rgba(167,139,250,.55);color:#e9e3ff;font:800 .76rem var(--font);padding:.32rem .7rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+.ai-btn:hover{border-color:#a78bfa}
+.ai-btn.busy{opacity:.6;pointer-events:none}
+.ai-note{display:block;color:#b9a8ff;font-size:.72rem;margin-top:.35rem;min-height:1em}
+.ch-list{display:flex;flex-direction:column;gap:.4rem}
+.ch-row{display:flex;gap:.4rem;align-items:center}
+.ch-row input[type=text]{flex:1;min-width:0;background:var(--surface-2);border:1.5px solid var(--line);border-radius:9px;color:var(--ink);font:inherit;font-size:.92rem;padding:.5rem .7rem}
+.ch-row .ok{width:36px;height:36px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer;font-weight:900}
+.ch-row.right .ok{background:#2ee06f;border-color:#2ee06f;color:#062012}
+.ch-row.right input[type=text]{border-color:rgba(46,224,111,.6)}
+.ch-row .rm{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1rem;padding:0 .3rem}
+.rte{border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2);position:relative}
+.rte:focus-within{border-color:var(--acc)}
+.rte-bar{display:flex;gap:.25rem;padding:.35rem;border-bottom:1px solid var(--line)}
+.rte-bar button{background:none;border:1px solid transparent;color:var(--ink);font:700 .82rem var(--font);min-width:34px;height:30px;border-radius:7px;cursor:pointer;padding:0 .5rem}
+.rte-bar button:hover,.rte-bar button.on{background:rgba(255,255,255,.07);border-color:var(--line)}
+.rte-body{min-height:96px;max-height:240px;overflow:auto;padding:.65rem .8rem;line-height:1.55;font-size:.95rem;color:var(--ink);outline:none}
+.rte-body:empty::before{content:attr(data-ph);color:var(--muted)}
+.rte-body ul,.ev-notes ul{margin:.2rem 0 .2rem 1.2rem;padding:0}
+.rte-emo{position:absolute;z-index:5;top:40px;left:.35rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.4rem;display:grid;grid-template-columns:repeat(8,1fr);gap:.1rem;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.rte-emo[hidden]{display:none!important}
+.rte-emo button{background:none;border:0;font-size:1.25rem;cursor:pointer;width:34px;height:34px;border-radius:7px}
+.rte-emo button:hover{background:rgba(255,255,255,.08)}
+.ev-notes{font-size:.82rem;color:var(--ink);margin-top:.35rem;line-height:1.5;background:var(--surface-2);border-radius:8px;padding:.45rem .65rem}
 .booth [hidden],.hw-modal [hidden]{display:none!important}
 .mem-chips label,.seg label{text-transform:none;letter-spacing:0;font-weight:700}
 @media(max-width:640px){
-  .booth .bt-head{flex-direction:column;align-items:stretch;gap:.8rem}
-  .bt-cta{width:100%;padding:.8rem}
-  .bt-todo{grid-template-columns:repeat(3,1fr);gap:.5rem}
-  .todo{flex-direction:column;align-items:flex-start;gap:.35rem;padding:.7rem .75rem}
-  .todo b{font-size:1.6rem;text-align:left}
-  .todo span{font-size:.76rem;line-height:1.2}
-  .todo small,.todo em{display:none}
-  .bt-tabs button{padding:.65rem .6rem;font-size:.84rem}
   .qrow{flex-direction:column}.qrow .th{width:100%;max-width:none}
 }
 </style>
@@ -178,13 +173,32 @@
         <div class="panel">
           <div class="panel-head"><h3>🗓️ Add to team calendar</h3></div>
           <div class="panel-body">
-            <div class="field"><label>Event</label><select><option>Film session</option><option>Practice</option><option>Team Zoom call</option><option>Podcast / media day</option></select></div>
+            <form id="evForm" novalidate>
             <div class="field-row">
-              <div class="field"><label>Date</label><input type="date" value="2026-07-07"></div>
-              <div class="field"><label>Time</label><input type="time" value="18:30"></div>
+              <div class="field"><label>Event</label><select id="evType"><option>Film session</option><option>Practice</option><option>Team Zoom call</option><option>Game</option><option>Team party / meeting</option><option>Podcast / media day</option></select></div>
+              <div class="field"><label>Who</label><select id="evWho"></select></div>
             </div>
-            <button class="btn btn-block" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--line)" onclick="GFNPlays.toast('🗓️ Added — it lands on every player\'s calendar; parents get the reminder text/email.')">Add event</button>
+            <div class="field-row">
+              <div class="field"><label>Date</label><input type="date" id="evDate" value="2026-07-07"></div>
+              <div class="field"><label>Time</label><input type="time" id="evTime" value="18:30"></div>
+            </div>
+            <div class="field"><div class="lbl-row"><label>Notes <small style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0">· optional</small></label><button type="button" class="ai-btn" id="evAI">✨ Clean it up</button></div>
+              <div class="rte">
+                <div class="rte-bar" role="toolbar" aria-label="Formatting">
+                  <button type="button" data-cmd="bold" title="Bold"><b>B</b></button>
+                  <button type="button" data-cmd="italic" title="Italic"><i>I</i></button>
+                  <button type="button" data-cmd="insertUnorderedList" title="Bullet list">• List</button>
+                  <button type="button" id="emoBtn" title="Emoji">😀</button>
+                </div>
+                <div class="rte-emo" id="emoPick" hidden></div>
+                <div class="rte-body" id="evNotes" contenteditable="true" role="textbox" aria-multiline="true" data-ph="What to bring, the Zoom link, where to park…"></div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block">Add event</button>
+            <p style="font-size:.74rem;color:var(--muted);margin:.6rem 0 0">📲 Players get a push in the app · 📧 parents get the email, notes included.</p>
+            </form>
           </div>
+          <div class="panel-body flush" id="evList" style="border-top:1px solid var(--line)"></div>
         </div>
       </div>
       <p class="bt-hint" style="margin-top:1rem">New here? The <a href="playbook.html">Team Playbook</a> walks you through running film like a pro — and how to make the season pay.</p>
@@ -207,10 +221,14 @@
         <div class="field"><label>Plays <small style="color:var(--muted);font-weight:600" id="hwPickN">· tap to pick</small></label><div class="pick-plays" id="hwPlays"></div></div>
       </div>
       <div class="hw-step" data-step="1" hidden>
-        <div class="field"><label>Question or note</label><textarea rows="3" id="hwQ" maxlength="240" placeholder="e.g. What hole should we hit on this look?"></textarea></div>
-        <div class="field"><label>How they answer</label>
+        <div class="field"><div class="lbl-row"><label for="hwQ">Question or note</label><button type="button" class="ai-btn" id="hwAI">✨ Clean it up</button></div>
+          <textarea rows="3" id="hwQ" maxlength="240" placeholder="Type it however it comes out — e.g. what hole should we hit on this look"></textarea>
+          <small class="ai-note" id="hwAINote"></small></div>
+        <div class="field"><label>How they answer <small style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0" id="hwTypeAuto"></small></label>
           <div class="seg"><label><input type="radio" name="hwType" value="choice" checked>Multiple choice</label><label><input type="radio" name="hwType" value="text">Written answer</label><label><input type="radio" name="hwType" value="watch">Just watch it</label></div></div>
-        <div class="field" id="hwChoiceF"><label>Choices <small style="color:var(--muted);font-weight:600">(comma separated · first one = correct answer)</small></label><input id="hwOpts" placeholder="2 hole, 4 hole, Bounce it outside"></div>
+        <div class="field" id="hwChoiceF"><div class="lbl-row"><label>Answer choices <small style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0">· tap ✓ on the right one</small></label><button type="button" class="ai-btn" id="hwSuggest">✨ Suggest answers</button></div>
+          <div class="ch-list" id="hwChoices"></div>
+          <button type="button" class="gp-btn" id="hwAddCh" style="margin-top:.45rem">＋ Add a choice</button></div>
       </div>
       <div class="hw-step" data-step="2" hidden>
         <div class="field-row">
@@ -229,10 +247,12 @@
   </form>
 </div>
 <script src="assets/account.js"></script>
+<script src="assets/notify.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
 <script src="assets/plays.js"></script>
+<script src="assets/ai.js"></script>
 <script>
 if(FRShell.mount('coach')!==false){
 const P=GFNPlays, E=P.esc, A=GFNAcct.access();
@@ -275,10 +295,12 @@ function inbox(){
     return `<div class="qrow"><div class="th" data-w="${x.id}" style="background-image:url(${P.clip(p).poster})" title="Watch"></div>
       <div style="flex:1;min-width:0"><small>${P.STUDY[x.s].icon} ${P.STUDY[x.s].label} · <b style="color:var(--ink)">${E(who.name)}</b> #${who.num} · Play ${p.n} ${E(p.label)}</small>
         <p>“${E(x.note||'(no note)')}”</p>
-        ${rep?`<small style="color:#2ee06f">✓ You replied: “${E(rep)}”</small>`:`<form data-i="${i}"><input maxlength="200" placeholder="Reply to ${E(who.name.split(' ')[0])}…"><button class="gp-btn pri">Reply</button></form>`}</div></div>`; }).join('')
+        ${rep?`<small style="color:#2ee06f">✓ You replied: “${E(rep)}”</small>`:`<form data-i="${i}"><input maxlength="200" placeholder="Reply to ${E(who.name.split(' ')[0])}…"><button type="button" class="ai-btn" data-ai title="Clean up my reply">✨</button><button class="gp-btn pri">Reply</button></form>`}</div></div>`; }).join('')
     : '<p style="padding:1rem 1.2rem;color:var(--muted)">No open questions. 🙌</p>';
   document.querySelectorAll('#inbox [data-w]').forEach(t=>t.onclick=()=>P.watch(t.dataset.w));
-  document.querySelectorAll('#inbox form').forEach(f=>f.onsubmit=e=>{ e.preventDefault(); const v=f.querySelector('input').value.trim(); if(!v) return P.toast('Type a reply first'); const x=items[+f.dataset.i]; P.setCoachReply(x.slug,x.id,v); P.toast(`💬 Sent — ${E(pl(x.slug).name.split(' ')[0])} sees it on the play; their parent gets a copy.`); inbox(); statCards(); });
+  document.querySelectorAll('#inbox [data-ai]').forEach(b=>b.onclick=()=>{ const inp=b.parentNode.querySelector('input'); if(!inp.value.trim()) return P.toast('Type your reply first — ✨ cleans it up');
+    aiBusy(b,()=>{ inp.value=GFNAI.reply(inp.value); GFNAI.spend('reply'); P.toast('✨ Cleaned up · '+GFNAI.chip()); }); });
+  document.querySelectorAll('#inbox form').forEach(f=>f.onsubmit=e=>{ e.preventDefault(); const v=f.querySelector('input').value.trim(); if(!v) return P.toast('Type a reply first'); const x=items[+f.dataset.i]; P.setCoachReply(x.slug,x.id,v); P.toast(`💬 Sent — ${E(pl(x.slug).name.split(' ')[0])} sees it on the play · ${GFNNotify.line('reply',1)}.`,4200); inbox(); statCards(); });
 }
 
 /* ---------- groups with categories ---------- */
@@ -289,7 +311,7 @@ function groups(){
   document.getElementById('groups').innerHTML=cats().map(c=>{ const gs=G.filter(g=>g.cat===c); if(!gs.length) return '';
     return `<div class="cat"><h4>${E(c)}</h4><div class="grp-chips">${gs.map(g=>`<button class="grp ${g.id===editId?'on':''}" data-g="${g.id}" title="${E(g.members.map(m=>pl(m).name).join(', '))}">${E(g.name)}<small>${g.members.length}</small></button>`).join('')}</div></div>`; }).join('');
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openGrp(b.dataset.g));
-  hwWho();
+  hwWho(); if(typeof evWho==="function") evWho();
 }
 function openGrp(id){
   editId=id; const G=P.groups(), g=G.find(x=>x.id===id)||{name:'',cat:'Position groups',members:[]};
@@ -325,7 +347,33 @@ function hwWho(){ const G=P.groups(), sel=document.getElementById('hwWho'), cur=
   sel.innerHTML='<option value="team">Whole team</option>'+cats().map(c=>{ const gs=G.filter(g=>g.cat===c); return gs.length?`<optgroup label="${E(c)}">${gs.map(g=>`<option value="${g.id}">${E(g.name)} (${g.members.length})</option>`).join('')}</optgroup>`:''; }).join('')
     +`<optgroup label="One player">${roster.map(p=>`<option value="p:${p.slug}">#${p.num} ${E(p.name)}</option>`).join('')}</optgroup>`;
   if(cur) sel.value=cur; }
-document.querySelectorAll('[name=hwType]').forEach(r=>r.onchange=()=>{ document.getElementById('hwChoiceF').hidden=document.querySelector('[name=hwType]:checked').value!=='choice'; });
+/* answer choices: one row each, tap ✓ on the right one */
+const chBox=document.getElementById('hwChoices');
+function chRow(v,right){ return `<div class="ch-row ${right?'right':''}"><button type="button" class="ok" title="This is the right answer">✓</button><input type="text" maxlength="40" value="${E(v||'')}" placeholder="Answer choice"><button type="button" class="rm" title="Remove">✕</button></div>`; }
+function setChoices(list){ chBox.innerHTML=list.map((v,i)=>chRow(v,i===0)).join(''); }
+function getChoices(){ const rows=[...chBox.querySelectorAll('.ch-row')]; const opts=rows.map(r=>r.querySelector('input').value.trim()).filter(Boolean);
+  const ans=(rows.find(r=>r.classList.contains('right'))||{querySelector:()=>({value:''})}).querySelector('input').value.trim(); return {opts, answer:ans||opts[0]}; }
+chBox.onclick=e=>{ const r=e.target.closest('.ch-row'); if(!r) return;
+  if(e.target.classList.contains('ok')){ chBox.querySelectorAll('.ch-row').forEach(x=>x.classList.toggle('right',x===r)); }
+  if(e.target.classList.contains('rm')){ const wasRight=r.classList.contains('right'); r.remove(); if(wasRight&&chBox.firstElementChild) chBox.firstElementChild.classList.add('right'); } };
+document.getElementById('hwAddCh').onclick=()=>{ if(chBox.children.length>=5) return P.toast('5 choices max'); chBox.insertAdjacentHTML('beforeend',chRow('',!chBox.children.length)); chBox.lastElementChild.querySelector('input').focus(); };
+setChoices(['','','']);
+
+/* how they answer: the coach's pick wins; until they pick, ✨ picks for them */
+let typeTouched=false;
+function setType(k,auto){ const r=document.querySelector(`[name=hwType][value=${k}]`); if(r) r.checked=true; document.getElementById('hwChoiceF').hidden=k!=='choice';
+  document.getElementById('hwTypeAuto').textContent=auto?'· ✨ picked for you':''; }
+document.querySelectorAll('[name=hwType]').forEach(r=>r.onchange=()=>{ typeTouched=true; setType(r.value,false); });
+
+/* ✨ Clean it up: tidy the wording, pick the answer type, suggest choices */
+function aiBusy(b,fn){ b.classList.add('busy'); const t=b.textContent; b.textContent='✨ Working…'; setTimeout(()=>{ fn(); b.textContent=t; b.classList.remove('busy'); },550); }
+document.getElementById('hwAI').onclick=e=>{ const ta=document.getElementById('hwQ'); if(!ta.value.trim()) return P.toast('Type what you want to ask first — any way it comes out ✍️');
+  aiBusy(e.currentTarget,()=>{ const r=GFNAI.homework(ta.value); ta.value=r.text; GFNAI.spend('homework');
+    if(!typeTouched) setType(r.type,true);
+    const cur=getChoices(); if(document.querySelector('[name=hwType]:checked').value==='choice'&&!cur.opts.length) setChoices(r.choices);
+    document.getElementById('hwAINote').textContent=`Cleaned up${!typeTouched?' · answer type picked':''}${r.type==='choice'&&!cur.opts.length?' · choices suggested — mark the right one':''} · ${GFNAI.chip()}`; }); };
+document.getElementById('hwSuggest').onclick=e=>{ const q=document.getElementById('hwQ').value; if(!q.trim()) return P.toast('Write the question first, then ✨ suggests answers');
+  aiBusy(e.currentTarget,()=>{ setChoices(GFNAI.choices(q)); GFNAI.spend('homework'); document.getElementById('hwAINote').textContent='Choices suggested — tap ✓ on the right one, edit any of them · '+GFNAI.chip(); }); };
 const STEPS=['Pick the plays','Ask the question','Who & when'];
 let step=0; const hwModal=document.getElementById('hwModal');
 function showStep(i){ step=i;
@@ -339,9 +387,9 @@ function showStep(i){ step=i;
 }
 function stepOk(i){
   if(i===0&&!document.querySelectorAll('#hwPlays input:checked').length){ P.toast('Pick at least one play 🎞️'); return false; }
-  if(i===1){ const type=document.querySelector('[name=hwType]:checked').value, opts=document.getElementById('hwOpts').value.split(',').map(x=>x.trim()).filter(Boolean);
+  if(i===1){ const type=document.querySelector('[name=hwType]:checked').value, opts=getChoices().opts;
     if(!document.getElementById('hwQ').value.trim()){ P.toast('Write the question or note ✍️'); return false; }
-    if(type==='choice'&&opts.length<2){ P.toast('Give at least 2 choices, separated by commas'); return false; } }
+    if(type==='choice'&&opts.length<2){ P.toast('Give at least 2 answer choices (or tap ✨ Suggest answers)'); return false; } }
   return true;
 }
 function openHw(){ hwModal.hidden=false; document.documentElement.style.overflow='hidden'; showStep(0); }
@@ -356,13 +404,13 @@ document.getElementById('hwWho').onchange=()=>showStep(2);
 document.getElementById('hwForm').onsubmit=e=>{
   e.preventDefault(); if(step!==2) return;
   const plays=[...document.querySelectorAll('#hwPlays input:checked')].map(i=>i.value), q=document.getElementById('hwQ').value.trim(), type=document.querySelector('[name=hwType]:checked').value;
-  const opts=document.getElementById('hwOpts').value.split(',').map(x=>x.trim()).filter(Boolean);
-  if(!plays.length) return P.toast('Pick at least one play 🎞️'); if(!q) return P.toast('Write the question or note ✍️'); if(type==='choice'&&opts.length<2) return P.toast('Give at least 2 choices, separated by commas');
+  const {opts,answer}=getChoices();
+  if(!plays.length) return P.toast('Pick at least one play 🎞️'); if(!q) return P.toast('Write the question or note ✍️'); if(type==='choice'&&opts.length<2) return P.toast('Give at least 2 answer choices');
   const due=new Date(document.getElementById('hwDue').value+'T12:00:00'); const who=document.getElementById('hwWho').value;
-  const H=P.homework(); H.unshift({ id:'hw'+Date.now().toString(36), plays, q, type, options:type==='choice'?opts.slice().sort((a,b)=>a.localeCompare(b)):null, answer:type==='choice'?opts[0]:null,
+  const H=P.homework(); H.unshift({ id:'hw'+Date.now().toString(36), plays, q, type, options:type==='choice'?opts.slice().sort((a,b)=>a.localeCompare(b)):null, answer:type==='choice'?answer:null,
     group:who, due:isNaN(due)?'soon':due.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}), by:'Coach Mike', posted:'just now', answers:{} });
-  P.saveHomework(H); document.getElementById('hwQ').value=''; document.getElementById('hwOpts').value=''; hwPlays();
-  P.toast(`📌 Assigned to ${E(P.groupName(who))} — ${P.groupMembers(who).length} players notified (parents copied).`,4200); closeHw(); tracker(); statCards(); tab('hw');
+  P.saveHomework(H); document.getElementById('hwQ').value=''; setChoices(['','','']); typeTouched=false; setType('choice',false); document.getElementById('hwAINote').textContent=''; hwPlays();
+  P.toast(`📌 Assigned to ${E(P.groupName(who))} — ${GFNNotify.line('homework',P.groupMembers(who).length)}.`,4600); closeHw(); tracker(); statCards(); tab('hw');
 };
 
 /* ---------- tracker ---------- */
@@ -372,10 +420,39 @@ function tracker(){
     return `<div class="hw-track"><div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap"><b style="color:var(--ink);font-size:.92rem">“${E(h.q)}”</b><small style="color:var(--muted)">${E(P.groupName(h.group))} · due ${E(h.due)}</small></div>
       <div class="bar"><i style="width:${mem.length?n/mem.length*100:0}%"></i></div>
       <div class="who">${ans.map(({m,a})=>{ const ok=a&&h.type==='choice'&&h.answer?(a.a===h.answer?'ok':'wrong'):(a?'ok':''); return `<span class="${ok}" title="${a?E(a.a):'not yet'}">${a?(ok==='wrong'?'✗':'✓'):'⏳'} ${E(pl(m).name.split(' ')[0])}${a&&h.type!=='watch'?': '+E(String(a.a).slice(0,28)):''}</span>`; }).join('')}</div>
-      ${n<mem.length?`<button class="gp-btn" style="margin-top:.6rem" data-remind="${h.id}">🔔 Remind ${mem.length-n} (via parents)</button>`:''}</div>`; }).join('') || '<p style="padding:1rem 1.2rem;color:var(--muted)">No homework assigned yet.</p>';
-  document.querySelectorAll('[data-remind]').forEach(b=>b.onclick=()=>P.toast('🔔 Reminder sent to the PARENTS of players who haven’t finished. Kids never get texted directly.',4000));
+      ${n<mem.length?`<button class="gp-btn" style="margin-top:.6rem" data-remind="${h.id}" data-n="${mem.length-n}">🔔 Remind ${mem.length-n} (via parents)</button>`:''}</div>`; }).join('') || '<p style="padding:1rem 1.2rem;color:var(--muted)">No homework assigned yet.</p>';
+  document.querySelectorAll('[data-remind]').forEach(b=>b.onclick=()=>P.toast(`🔔 Reminder sent — ${GFNNotify.line('reminder',+b.dataset.n)}. Kids never get texts or emails.`,4600));
 }
 
+
+/* ---------- calendar: event + notes (bold / italic / bullets / emoji — that's it) ---------- */
+const EVK='gfn_events', evBody=document.getElementById('evNotes');
+const EMO=['🏈','🔥','💪','👏','🙌','✅','⚠️','📍','🕕','📹','🎥','🍕','🥤','🧊','🚗','🎉','🏆','⭐','👀','📣','💯','🙏','😀','😎'];
+document.getElementById('emoPick').innerHTML=EMO.map(x=>`<button type="button">${x}</button>`).join('');
+let evSel=null;
+evBody.addEventListener('keyup',()=>{ const s=getSelection(); if(s.rangeCount) evSel=s.getRangeAt(0); });
+evBody.addEventListener('mouseup',()=>{ const s=getSelection(); if(s.rangeCount) evSel=s.getRangeAt(0); });
+document.querySelectorAll('.rte-bar [data-cmd]').forEach(b=>b.onmousedown=e=>{ e.preventDefault(); evBody.focus(); document.execCommand(b.dataset.cmd); });
+document.getElementById('emoBtn').onmousedown=e=>{ e.preventDefault(); const p=document.getElementById('emoPick'); p.hidden=!p.hidden; };
+document.getElementById('emoPick').onmousedown=e=>{ const b=e.target.closest('button'); if(!b) return; e.preventDefault(); evBody.focus();
+  if(evSel){ const s=getSelection(); s.removeAllRanges(); s.addRange(evSel); } document.execCommand('insertText',false,b.textContent); document.getElementById('emoPick').hidden=true; };
+document.addEventListener('mousedown',e=>{ if(!e.target.closest('.rte')) document.getElementById('emoPick').hidden=true; });
+/* keep only the simple stuff — strips colors, fonts, pasted styles */
+function cleanNotes(html){ const d=document.createElement('div'); d.innerHTML=html; const OK=['B','STRONG','I','EM','UL','OL','LI','BR','DIV','P','A'];
+  (function walk(n){ [...n.children].forEach(c=>{ walk(c); if(!OK.includes(c.tagName)) c.replaceWith(...c.childNodes); else [...c.attributes].forEach(a=>{ if(!(c.tagName==='A'&&a.name==='href'&&/^https?:/.test(a.value))) c.removeAttribute(a.name); }); }); })(d);
+  return d.innerHTML.replace(/(<br>\s*)+$/,'').trim(); }
+evBody.addEventListener('paste',e=>{ e.preventDefault(); document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text')); });
+document.getElementById('evAI').onclick=e=>{ if(!evBody.textContent.trim()) return P.toast('Type your notes first — ✨ tidies them up');
+  aiBusy(e.currentTarget,()=>{ [...evBody.childNodes].forEach(function fix(n){ if(n.nodeType===3) n.textContent=GFNAI.tidy(n.textContent)+(/\S$/.test(n.textContent)?' ':''); else [...n.childNodes].forEach(fix); }); GFNAI.spend('notes'); P.toast('✨ Notes cleaned up · '+GFNAI.chip()); }); };
+function evWho(){ const G=P.groups(); document.getElementById('evWho').innerHTML='<option value="team">Whole team</option>'+G.map(g=>`<option value="${g.id}">${E(g.name)}</option>`).join(''); }
+function evList(){ const L=JSON.parse(localStorage.getItem(EVK)||'[]');
+  document.getElementById('evList').innerHTML=L.length?L.map(ev=>`<div class="game-row" style="align-items:flex-start"><div class="gr-date"><b>${ev.d}</b><small>${ev.m}</small></div><div class="gr-info" style="min-width:0"><b>${E(ev.type)}</b><small>${E(ev.time)} · ${E(P.groupName(ev.who))}</small>${ev.notes?`<div class="ev-notes">${ev.notes}</div>`:''}</div><span class="tag tag-new">SENT</span></div>`).join(''):'<p style="padding:.9rem 1.2rem;color:var(--muted);font-size:.84rem;margin:0">Events you add show up here and on every player\'s Home.</p>'; }
+document.getElementById('evForm').onsubmit=e=>{ e.preventDefault(); const dt=new Date(document.getElementById('evDate').value+'T'+(document.getElementById('evTime').value||'12:00'));
+  if(isNaN(dt)) return P.toast('Pick a date');
+  const ev={ type:document.getElementById('evType').value, who:document.getElementById('evWho').value, d:dt.getDate(), m:dt.toLocaleDateString('en-US',{month:'short'}), time:dt.toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}), notes:cleanNotes(evBody.innerHTML) };
+  const L=JSON.parse(localStorage.getItem(EVK)||'[]'); L.unshift(ev); localStorage.setItem(EVK,JSON.stringify(L.slice(0,12)));
+  evBody.innerHTML=''; evList(); P.toast(`🗓️ ${E(ev.type)} added — ${GFNNotify.line('calendar',P.groupMembers(ev.who).length)}.`,4600); };
+evWho(); evList();
 hwPlays(); groups(); inbox(); tracker(); statCards();
 const h0=location.hash.slice(1); if(['inbox','hw','groups','team'].includes(h0)) tab(h0);
 }
