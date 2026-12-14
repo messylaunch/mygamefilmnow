@@ -168,6 +168,7 @@ const GFN = {
   covers(g){
     const T=this.tournament, inT=T.rounds.some(r=>r.games.includes(g.id));
     if(window.GFNDemo && GFNDemo.unlocked()) return { via:'Demo unlock', stream:true, rec:true };
+    if(GFNAcct.access().scoutPaid) return { via:'Scout Access', stream:false, rec:true }; // scouts paid once: every game's film
     const via = this.owned('pass_'+g.home) ? 'Team Pass'
               : (inT && this.owned('tpass_'+T.id+'_'+g.home)) ? 'Tournament Pass' : null;
     return { via,

@@ -126,7 +126,7 @@ players a coach adds are saved on that browser only.
   homework, reminders, replies, tags, new film and calendar. Scout and account messages go to parents only.
 - **Parent view** (team./parent.html): messages (scout requests with Reply / Decline / Block), this week,
   notification settings, privacy toggles.
-- **Scout Desk** (app./scout.html): plans ($29/mo, $199/season, $499 program), staff verification, player
+- **Scout Desk** (app./scout.html): **one-time $199 Scout Access** (no subscription) that unlocks every public player's full film, staff verification, player
   search with filters, top plays, saved board, contact requests. Requests go to the parent's inbox — never
   the player — and the scout sees only the status.
 - **Tournaments** (app/assets/bracket.js): live bracket on the tournament page, winners move on by themselves.

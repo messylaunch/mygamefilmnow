@@ -14,6 +14,7 @@
 .sc-badge{display:inline-flex;gap:.4rem;align-items:center;font-size:.78rem;font-weight:800;padding:.3rem .7rem;border-radius:99px;background:rgba(46,224,111,.12);color:#2ee06f;border:1px solid rgba(46,224,111,.35)}
 .sc-badge.warn{background:rgba(255,210,0,.1);color:var(--yellow);border-color:rgba(255,210,0,.35)}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.4rem}
+.plans.one{grid-template-columns:minmax(0,440px);justify-content:center}
 .plan{border:1px solid var(--line);border-radius:16px;padding:1.3rem;background:var(--surface);display:flex;flex-direction:column;gap:.6rem}
 .plan.best{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,210,0,.12)}
 .plan h3{font-size:1.15rem}
@@ -107,20 +108,18 @@
 <script src="assets/plays.js"></script>
 <script src="assets/scoutmsg.js"></script>
 <script>
-/* Scout Desk. Scouts (college/high-school staff, camps, recruiters) pay a subscription to
+/* Scout Desk. Scouts (college/high-school staff, camps, recruiters) pay ONCE to
    watch every public player's film. They can never message a player: a "contact request"
    goes to the parent/guardian, who decides. Demo: everything is saved in this browser. */
 document.getElementById('hdr').innerHTML = GFN.header('scout');
 const E = GFN.esc, page = document.getElementById('page');
-const PLANS = [
-  { id:'month',  name:'Monthly',     price:29,  per:'/month', feats:['All public film on GameFilmNow','Every tagged play, every game','Save players to a board','5 contact requests a month'] },
-  { id:'season', name:'Full season', price:199, per:'/season', best:true, feats:['Everything in Monthly','Unlimited contact requests','Follow players — get their new plays','Best value: about $17/month'] },
-  { id:'org',    name:'Program',     price:499, per:'/season', feats:['Up to 5 staff seats','Shared player board','Everything in Full season','Invoice billing'] }
+const PLANS = [ /* one payment, no subscription: full access to every public player's film */
+  { id:'once', name:'Scout Access', price:199, per:'one time', best:true, feats:['Every public player\'s film — every tagged play, every game','New film shows up automatically as games are posted','Search by name, team, position and number of plays','Message parents about any player — unlimited','Save players to your board','No monthly bill, no renewals'] }
 ];
 const RULES = `<div class="rules"><h3>🛡️ How scouting works on GameFilmNow</h3><ol>
   <li><b>Contact goes to the parent or guardian — never the player.</b> Players can't be messaged, and you never see their phone, email or school.</li>
   <li><b>Every scout is verified</b> — staff email or an ID check against your program before you can send a request.</li>
-  <li><b>Parents decide.</b> They can reply (from their own email), decline, or block. Families can turn scout requests off any time.</li>
+  <li><b>Parents decide.</b> They reply right here in your Messages (emails stay private), or decline, or block. Families can turn scout requests off any time.</li>
   <li><b>Only public film.</b> You see what a family has made public: the highlight reel and tagged plays. No private team chat, homework or coach notes.</li>
 </ol></div>`;
 
@@ -141,9 +140,9 @@ function render(){
 function landing(u){
   page.innerHTML=`<div class="sc-hero"><div><span class="sc-badge warn">🔭 For coaches, programs &amp; camps</span>
       <h1 style="margin-top:.6rem">Scout <span style="color:var(--yellow)">youth film</span>, the safe way</h1>
-      <p>Watch every public player's plays across every game on GameFilmNow. See something you like? Send a request — it goes to the parent, and they decide.</p></div>
+      <p>Pay once and watch every public player's film across every game on GameFilmNow. See something you like? Message the parent — they decide.</p></div>
     <div class="skip-box"><b>🚧 Demo</b><button class="btn btn-primary" id="tryScout">Skip sign-up → open the Scout Desk</button><button class="btn btn-ghost" id="tryMsgs">See a scout ↔ parent message thread</button><small>Signs you in as a demo scout (T. Alvarez, Kathleen HS) — plan and verification already done.</small></div></div>
-    <div class="steps"><div><b>1</b><span>Pick a plan and verify you're with a real program.</span></div><div><b>2</b><span>Search players by position, team and age group. Watch every tagged play.</span></div><div><b>3</b><span>Send a contact request. It goes to the parent — never the player.</span></div></div>
+    <div class="steps"><div><b>1</b><span>Pay once ($199) and verify you're with a real program.</span></div><div><b>2</b><span>Search every player by name, team and position. Watch all their film.</span></div><div><b>3</b><span>Message the parent. It never goes to the player.</span></div></div>
     ${plansHTML(false)}${RULES}`;
   document.getElementById('tryScout').onclick=()=>{ GFNAcct.signInDemo('scout'); location.hash=''; location.reload(); };
   document.getElementById('tryMsgs').onclick=()=>{ GFNAcct.signInDemo('scout'); location.hash='messages'; location.reload(); };
@@ -152,12 +151,12 @@ function landing(u){
     const x=GFNAcct.user(); x.role='scout'; GFNAcct.save(x); location.reload(); });
 }
 function plansHTML(pick){
-  return `<div class="plans">${PLANS.map(p=>`<div class="plan${p.best?' best':''}">${p.best?'<span class="sc-badge warn" style="align-self:flex-start">Most popular</span>':''}<h3>${p.name}</h3>
+  return `<div class="plans one">${PLANS.map(p=>`<div class="plan${p.best?' best':''}"><span class="sc-badge warn" style="align-self:flex-start">Pay once · yours to keep</span><h3>${p.name}</h3>
     <div class="price">$${p.price}<small> ${p.per}</small></div><ul>${p.feats.map(f=>`<li>${f}</li>`).join('')}</ul>
-    <button class="btn ${p.best?'btn-primary':'btn-ghost'} btn-block" data-plan="${p.id}">${pick?'Choose '+p.name:'Get '+p.name}</button></div>`).join('')}</div>`;
+    <button class="btn ${p.best?'btn-primary':'btn-ghost'} btn-block" data-plan="${p.id}">${'Get '+p.name+' — $'+p.price}</button></div>`).join('')}</div>`;
 }
 function choosePlan(u){
-  page.innerHTML=`<div class="sc-hero"><div><h1>Pick your scout plan</h1><p>Cancel any time. Demo checkout — no card is charged.</p></div></div>${plansHTML(true)}${RULES}`;
+  page.innerHTML=`<div class="sc-hero"><div><h1>Get Scout Access</h1><p>One payment and you're in for good — no subscription. Demo checkout: no card is charged.</p></div></div>${plansHTML(true)}${RULES}`;
   page.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{ u.scoutPlan=b.dataset.plan; GFNAcct.save(u); render(); });
 }
 function verify(u){
@@ -181,14 +180,14 @@ function players(){
   }).filter(x=>x.pv.pub&&x.plays.length);
 }
 function desk(u){
-  const plan=PLANS.find(x=>x.id===u.scoutPlan)||PLANS[1], TH=GFNScoutMsg.all(), board=load(SK,[]), unread=TH.filter(t=>t.unread.scout).length;
+  const plan=PLANS.find(x=>x.id===u.scoutPlan)||PLANS[0], TH=GFNScoutMsg.all(), board=load(SK,[]), unread=TH.filter(t=>t.unread.scout).length;
   page.innerHTML=`<div class="sc-hero"><div><span class="sc-badge">✓ Verified scout · ${E(u.org||'')}</span>
-      <h1 style="margin-top:.6rem">Scout Desk</h1><p>${E(u.name)} · ${E(u.title||'')} · <b>${plan.name}</b> plan ($${plan.price}${plan.per})</p></div>
-    <button class="btn btn-ghost" id="cancelPlan" style="font-size:.82rem">Manage plan</button></div>
+      <h1 style="margin-top:.6rem">Scout Desk</h1><p>${E(u.name)} · ${E(u.title||'')} · <b>${plan.name}</b> · paid once ($${plan.price}) · full access to all player film</p></div>
+    <button class="btn btn-ghost" id="cancelPlan" style="font-size:.82rem" title="Demo only">🚧 Demo: remove access</button></div>
     <div class="sc-tabs" id="tabs">${[['players','Players',''],['board','My board',board.length],['msgs','Messages',unread||TH.length],['how','How messages work',''],['rules','Rules','']].map(([k,l,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}${n!==''?`<em>${n}</em>`:''}</button>`).join('')}</div>
     <div id="pane"></div>`;
   document.getElementById('tabs').onclick=e=>{ const b=e.target.closest('[data-t]'); if(b){ tab=b.dataset.t; desk(u); } };
-  document.getElementById('cancelPlan').onclick=()=>{ if(confirm('Demo: cancel the scout plan? (You can pick one again.)')){ delete u.scoutPlan; GFNAcct.save(u); render(); } };
+  document.getElementById('cancelPlan').onclick=()=>{ if(confirm('Demo: remove Scout Access so you can show the purchase again?')){ delete u.scoutPlan; GFNAcct.save(u); render(); } };
   const pane=document.getElementById('pane');
   if(tab==='rules'){ pane.innerHTML=RULES; return; }
   if(tab==='msgs'){ messages(pane,u); return; }

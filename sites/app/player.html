@@ -154,6 +154,7 @@ if (!p) {
     function canWatch(g){
       const A = GFNAcct.access();
       if (isMine || A.coach || A.admin) return { ok:true, why:isMine?'Your player':'Staff' };
+      if (A.scoutPaid) return { ok:true, why:'Scout Access' };
       if (g.store && GFN.games[g.store]) { const c = GFN.covers(GFN.games[g.store]); if (c.rec) return { ok:true, why:c.via||'You own this game' }; }
       if (GFN.owned('rec_'+g.id)) return { ok:true, why:'You own this game' };
       return { ok:false };

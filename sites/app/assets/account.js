@@ -34,7 +34,7 @@ window.GFNAcct = (function () {
     coach:  { name:'Mike Daniels', email:'coach@demo.gfn', phone:'(863) 555-0190', role:'coach', title:'Head Coach · Eagles 12U',
               coachOf:['eagles12u'], players:[], follows:['team:eagles12u'], owned:[] },
     scout:  { name:'T. Alvarez',   email:'scout@demo.gfn', phone:'', role:'scout', title:'Assistant coach · Kathleen HS',
-              org:'Kathleen HS', verified:true, scoutPlan:'season', players:[], follows:[], owned:[] },
+              org:'Kathleen HS', verified:true, scoutPlan:'once', players:[], follows:[], owned:[] },
     admin:  { name:'GFN Admin',    email:'admin@demo.gfn', phone:'', role:'admin', players:[], follows:[], owned:[] }
   };
 
