@@ -75,39 +75,64 @@
   }
 
   const ctx = canvas.getContext('2d');
-  const DPR = Math.min(devicePixelRatio || 1, 1.5);
+  const DPR = 1; // frames are 1280×720: a bigger canvas adds GPU work, not detail
 
-  /* ---------- frame store: ImageBitmap sliding window ---------- */
-  const bitmaps = new Array(FRAME_COUNT + 1);
-  const loading = new Set();
-  let inFlight = 0;
-  const AHEAD = 18, EVICT = 28, MAX_CONC = 6;
-
+  /* ---------- frame store ----------
+     1) every frame's JPEG bytes are fetched once, in the background (≈13 MB, nearest first),
+        so scrolling never waits on the network;
+     2) only a window of frames around the playhead is decoded to ImageBitmaps (memory);
+     3) each frame's top-strip brightness is measured once at decode, for the header. */
+  const bitmaps = new Array(FRAME_COUNT + 1), blobs = new Array(FRAME_COUNT + 1), lum = new Array(FRAME_COUNT + 1);
+  const decoding = new Set(), fetching = new Set();
+  let fetchFlight = 0, decFlight = 0;
+  const AHEAD = 42, BEHIND = 10, EVICT = 52, MAX_FETCH = 6, MAX_DEC = 6;
+  const probe = document.createElement('canvas'); probe.width = 32; probe.height = 2;
+  const pctx = probe.getContext('2d', { willReadFrequently: true });
+  function measure(i, bm) {
+    try { pctx.drawImage(bm, 0, 0, bm.width, Math.max(2, bm.height * 0.04), 0, 0, 32, 2);
+      const d = pctx.getImageData(0, 0, 32, 2).data; let sum = 0;
+      for (let k = 0; k < d.length; k += 4) sum += 0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2];
+      lum[i] = sum / (d.length / 4); } catch (e) { lum[i] = 0; }
+  }
+  let fetchCenter = 1;
+  function fetchMore() {
+    while (fetchFlight < MAX_FETCH) {
+      let pick = -1; // nearest frame to the playhead that we don't have yet
+      for (let d = 0; d < FRAME_COUNT && pick < 0; d++) for (const i of [fetchCenter + d, fetchCenter - d]) {
+        if (i >= 1 && i <= FRAME_COUNT && !blobs[i] && !fetching.has(i)) { pick = i; break; } }
+      if (pick < 0) return;
+      const i = pick; fetching.add(i); fetchFlight++;
+      fetch(FRAME_PATH(i)).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { blobs[i] = b; })
+        .catch(() => {}).finally(() => { fetching.delete(i); fetchFlight--; fetchMore(); });
+    }
+  }
+  let dir = 1; // which way you're scrolling: decode ahead of you first
+  function want(center) { // frames in the order they should be decoded
+    const out = [center];
+    for (let d = 1; d <= AHEAD; d++) out.push(center + dir * d);
+    for (let d = 1; d <= BEHIND; d++) out.push(center - dir * d);
+    return out;
+  }
   function pump(center) {
-    for (let d = 0; d <= AHEAD && inFlight < MAX_CONC; d++) {
-      for (const i of [center + d, center - d]) {
-        if (i < 1 || i > FRAME_COUNT || bitmaps[i] || loading.has(i)) continue;
-        loading.add(i); inFlight++;
-        fetch(FRAME_PATH(i))
-          .then(r => { if (!r.ok) throw 0; return r.blob(); })
-          .then(createImageBitmap)
-          .then(bm => { bitmaps[i] = bm; })
-          .catch(() => {})
-          .finally(() => { loading.delete(i); inFlight--; });
-        if (inFlight >= MAX_CONC) break;
-      }
+    fetchCenter = center; fetchMore();
+    for (const i of want(center)) {
+      if (decFlight >= MAX_DEC) break;
+      if (i < 1 || i > FRAME_COUNT || bitmaps[i] || !blobs[i] || decoding.has(i)) continue;
+      decoding.add(i); decFlight++;
+      createImageBitmap(blobs[i]).then(bm => { if (Math.abs(i - fetchCenter) > EVICT) { bm.close(); return; } bitmaps[i] = bm; if (lum[i] == null) measure(i, bm); })
+        .catch(() => {}).finally(() => { decoding.delete(i); decFlight--; });
     }
     for (let i = 1; i <= FRAME_COUNT; i++) {
       if (bitmaps[i] && Math.abs(i - center) > EVICT) { bitmaps[i].close(); bitmaps[i] = null; }
     }
   }
-  function nearest(i) {
-    if (bitmaps[i]) return bitmaps[i];
+  function nearest(i) { // closest decoded frame → its index (0 = none)
+    if (bitmaps[i]) return i;
     for (let d = 1; d < FRAME_COUNT; d++) {
-      if (bitmaps[i - d]) return bitmaps[i - d];
-      if (bitmaps[i + d]) return bitmaps[i + d];
+      if (bitmaps[i - d]) return i - d;
+      if (bitmaps[i + d]) return i + d;
     }
-    return null;
+    return 0;
   }
 
   /* ---------- layout ---------- */
@@ -149,7 +174,9 @@
   const tc = document.getElementById('tc'), tcChap = document.getElementById('tcChap');
   const hdr = document.querySelector('.site-header');
 
-  function overlays(p) {
+  const lastO = new Map(); let lastTc = '', lastChap = '';
+  const post = document.getElementById('afterFilm');
+  function overlays(p, postTop) {
     for (const b of beats) {
       const inR = p >= b.from && p <= b.to;
       let o = 0;
@@ -159,37 +186,28 @@
         o = Math.min(1, b.from === 0 ? 1 : (p - b.from) / e, (b.to - p) / e);
       }
       if (b.from === 0 && montage) montage.style.opacity = (o > 0.01 ? Math.max(o, 0) : 0).toFixed(3);
-      b.el.style.opacity = o.toFixed(3);
-      b.el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+      const os = o.toFixed(3);
+      if (lastO.get(b.el) !== os) { lastO.set(b.el, os); b.el.style.opacity = os; b.el.style.visibility = o > 0.01 ? 'visible' : 'hidden'; }
     }
     if (tc) {
       const totalF = Math.round(p * 24 * 30);
       const s = Math.floor(totalF / 24), f = totalF % 24;
-      tc.textContent = `00:00:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
+      const tcs = `00:00:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
+      if (tcs !== lastTc) { tc.textContent = tcs; lastTc = tcs; }
       let name = chapters[0][1];
       for (const [at, n] of chapters) if (p >= at) name = n;
-      const post = document.getElementById('afterFilm');
-      if (post && post.getBoundingClientRect().top < innerHeight * 0.5) name = 'The funnel';
-      tcChap.textContent = name;
+      if (postTop < innerHeight * 0.5) name = 'The funnel';
+      if (name !== lastChap) { tcChap.textContent = name; lastChap = name; }
     }
   }
 
-  /* adaptive header: sample the drawn frame's top strip */
-  let lastLum = 0;
-  setInterval(() => {
-    if (lastDrawn < 0) return;
-    try {
-      const d = ctx.getImageData(0, 0, Math.min(canvas.width, 600), 24).data;
-      let sum = 0, n = 0;
-      for (let i = 0; i < d.length; i += 40) { sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; n++; }
-      lastLum = sum / n;
-      hdr && hdr.classList.toggle('on-light', lastLum > 140);
-    } catch (e) { }
-  }, 180);
+  /* adaptive header: brightness of the frame on screen (measured once per frame at decode) */
+  let lastLight = null;
+  function headerTone(i) { const l = lum[i]; if (l == null || !hdr) return; const light = l > 140; if (light !== lastLight) { lastLight = light; hdr.classList.toggle('on-light', light); } }
 
   /* ---------- ambient dust over first 7% ---------- */
   const dustC = document.getElementById('filmDust');
-  let dustAlpha = 1;
+  let dustAlpha = 1, dustSleeping = false, wakeDust = () => {};
   if (dustC) {
     const dctx = dustC.getContext('2d');
     const spr = document.createElement('canvas'); spr.width = spr.height = 32;
@@ -209,36 +227,39 @@
           dctx.globalAlpha = dustAlpha * tw * p.z * .8;
           dctx.drawImage(spr, (p.x * dustC.width + t * 14 * p.z) % dustC.width, (p.y * dustC.height + Math.sin(t * .5 + p.ph) * 24 * p.z + dustC.height) % dustC.height, s, s);
         }
-      } else dctx.clearRect(0, 0, dustC.width, dustC.height);
-      requestAnimationFrame(df);
+        requestAnimationFrame(df);
+      } else { dctx.clearRect(0, 0, dustC.width, dustC.height); dustSleeping = true; }
     })();
+    wakeDust = () => { if (dustSleeping && dustAlpha > 0) { dustSleeping = false; requestAnimationFrame(df); } };
   }
 
   /* ---------- main loop ---------- */
   let jankLast = performance.now(), jankDeltas = [];
+  let drawnFrame = 0; // the frame actually on screen (may be a stand-in while the exact one decodes)
   function tick(now) {
-    const p = progress();
-    current += (target - current) * 0.14;
+    const p = progress();                                  // reads first…
+    const postTop = post ? post.getBoundingClientRect().top : 1e9;
+    if (Math.abs(target - current) > 0.5) dir = target > current ? 1 : -1;
+    current += (target - current) * 0.18;
+    if (Math.abs(target - current) < 0.05) current = target;
     const idx = Math.round(current);
-    const bm = nearest(idx);
-    if (bm && idx !== lastDrawn) { draw(bm); lastDrawn = idx; }
+    const have = nearest(idx);
+    // draw when the wanted frame changes OR a closer frame has arrived since the last draw
+    if (have && (idx !== lastDrawn || have !== drawnFrame)) { draw(bitmaps[have]); lastDrawn = idx; drawnFrame = have; headerTone(have); }
     pump(idx);
-    overlays(p);
-    dustAlpha = Math.max(0, 1 - p / 0.06);
+    overlays(p, postTop);                                  // …then writes
+    const da = Math.max(0, 1 - p / 0.06); if (da > 0 && dustAlpha <= 0) { dustAlpha = da; wakeDust(); } else dustAlpha = da;
     jankDeltas.push(now - jankLast); jankLast = now;
     requestAnimationFrame(tick);
   }
   setInterval(() => { if (jankDeltas.length) { window.__jankMax = Math.max(...jankDeltas); jankDeltas = []; } }, 2000);
 
-  /* ---------- smooth scroll ---------- */
-  if (JUMP === null && window.Lenis) {
-    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
-    (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(0);
-  }
+  /* scrolling is the browser's own (mouse wheel, trackpad, scrollbar, keys all behave normally);
+     the film's playhead eases toward the scroll position in tick(), which keeps it smooth. */
 
   /* ---------- boot: decode first frame, then contract ---------- */
-  fetch(FRAME_PATH(1)).then(r => r.blob()).then(createImageBitmap).then(bm => {
-    bitmaps[1] = bm; draw(bm); lastDrawn = 1;
+  fetch(FRAME_PATH(1)).then(r => r.blob()).then(b => { blobs[1] = b; return createImageBitmap(b); }).then(bm => {
+    bitmaps[1] = bm; measure(1, bm); draw(bm); lastDrawn = 1; drawnFrame = 1; headerTone(1);
     requestAnimationFrame(tick);
     const settle = () => {
       if (JUMP !== null) {
@@ -246,13 +267,13 @@
         const p = progress();
         current = target; // force-settle the lerp
         const idx = Math.round(current);
-        const b2 = nearest(idx); if (b2) { draw(b2); lastDrawn = idx; }
-        overlays(p);
+        const b2 = nearest(idx); if (b2) { draw(bitmaps[b2]); lastDrawn = idx; drawnFrame = b2; }
+        overlays(p, post ? post.getBoundingClientRect().top : 1e9);
         // wait for the exact frame before declaring ready
         const t0 = Date.now();
         (function waitFrame() {
           if (bitmaps[idx] || Date.now() - t0 > 6000) {
-            const b3 = nearest(idx); if (b3) { draw(b3); lastDrawn = idx; }
+            const b3 = nearest(idx); if (b3) { draw(bitmaps[b3]); lastDrawn = idx; drawnFrame = b3; }
             window.__ready = true;
           } else { pump(idx); setTimeout(waitFrame, 120); }
         })();
