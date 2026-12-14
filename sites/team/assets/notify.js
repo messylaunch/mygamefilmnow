@@ -31,7 +31,7 @@
     var s = get()[k] || { kid: true, parent: true }, bits = [];
     var who = n == null ? 'the player' : (n === 1 ? '1 player' : n + ' players');
     if (s.kid) bits.push('📲 ' + who + ' get' + (n === 1 || n == null ? 's' : '') + ' a push in the app');
-    if (s.parent) bits.push('📧 ' + (n === 1 || n == null ? 'their parent gets' : 'parents get') + ' the email');
+    if (s.parent) bits.push('👪 ' + (n === 1 || n == null ? 'their parent gets' : 'parents get') + ' it too (app + email)');
     return bits.join(' · ') || 'Notifications are off for this — it still shows in the app';
   }
   /* settings panel — `mode` = 'parent' (both columns) or 'kid' (player's own push) */

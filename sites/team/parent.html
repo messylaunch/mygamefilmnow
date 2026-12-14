@@ -21,6 +21,10 @@
 .msg .acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
 .msg form{display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem}
 .msg textarea{background:var(--surface-2);border:1.5px solid var(--line);border-radius:9px;color:var(--ink);font:inherit;font-size:.9rem;padding:.55rem .7rem;line-height:1.5;resize:vertical}
+.thr{display:flex;flex-direction:column;gap:.4rem;margin-top:.5rem}
+.tb{font-size:.88rem;line-height:1.5;border-radius:12px;padding:.5rem .7rem;background:var(--surface-2);border:1px solid var(--line);max-width:90%}
+.tb.parent{align-self:flex-end;background:rgba(94,225,255,.08);border-color:rgba(94,225,255,.3)}
+.tb small{display:block!important;font-size:.68rem!important;margin:0 0 .15rem!important}
 .verified{display:inline-flex;gap:.25rem;align-items:center;font-size:.68rem;font-weight:800;color:#2ee06f;background:rgba(46,224,111,.12);border-radius:999px;padding:.1rem .45rem;margin-left:.3rem}
 .wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1.1rem}
 .wk div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem}
@@ -48,14 +52,14 @@
 
     <nav class="bt-tabs" role="tablist" id="ptTabs">
       <button role="tab" data-tab="inbox" aria-selected="true">Messages <i id="nMsg"></i></button>
-      <button role="tab" data-tab="week">This week</button>
+      <button role="tab" data-tab="week">Calendar &amp; homework</button>
       <button role="tab" data-tab="notify">Notifications</button>
       <button role="tab" data-tab="privacy">Privacy &amp; pass</button>
     </nav>
 
     <!-- MESSAGES: everything addressed to the player comes here -->
     <section class="bt-pane" data-pane="inbox">
-      <p class="bt-hint">Anything meant for your player — coach notes, scout requests, homework reminders — lands here and in your email. Players never get direct messages, and nobody outside the team ever sees your contact info.</p>
+      <p class="bt-hint">Anything meant for your player — coach notes, scout messages, homework reminders — lands here and in your email. Scouts can never message your player, and nobody outside the team sees your contact info.</p>
       <div class="panel"><div id="msgs"></div></div>
     </section>
 
@@ -94,19 +98,18 @@
 <script src="assets/team.js"></script>
 <script src="assets/shell.js"></script>
 <script src="assets/plays.js"></script>
+<script src="assets/scoutmsg.js"></script>
 <script>
 if(FRShell.mount('parent')!==false){
 const P=GFNPlays, E=P.esc, me=FR.me, slug=me.slug||'zach-riddle', kid=GFNPlayers.get(slug)||{name:'Zach Riddle',num:17,pos:'RB'};
 const first=kid.name.split(' ')[0], parent=(me.parent||'Maria Riddle').split(' ')[0];
 document.getElementById('hi').textContent='Hi '+parent;
 document.getElementById('kidLine').textContent=`${kid.name} #${kid.num} · ${kid.pos} · Lakeland Eagles 12U`;
-document.querySelector('.bt-cta').textContent=`See what ${first} sees →`;
+const cta=document.querySelector('.bt-cta'); cta.textContent=`Switch to ${first}'s view →`; cta.onclick=e=>{ e.preventDefault(); FRShell.setMode('kid'); };
 
 /* ---------- messages ---------- */
 const MK='gfn_parent_msgs';
 const seed=[
-  { id:'s1', kind:'scout', unread:1, from:'T. Alvarez', sub:'Assistant coach · Kathleen HS', at:'2h ago',
-    body:`Hi — I watched ${first}'s highlight reel and the Auburndale game. We'd love to invite ${first} to our summer youth camp (free). Happy to answer any questions.` },
   { id:'c1', kind:'coach', unread:1, from:'Coach Mike', sub:'Eagles 12U · team note', at:'5h ago',
     body:'Film session Tuesday 6:30 PM. Players: bring your homework play. Parents: pizza is on Papa\'s Pizza Co. 🍕' },
   { id:'r1', kind:'copy', unread:0, from:'Coach Mike → '+first, sub:'Copy of a reply on Play 14', at:'1d ago',
@@ -116,19 +119,26 @@ const seed=[
 ];
 function msgs(){ const extra=JSON.parse(localStorage.getItem(MK)||'[]'); const done=JSON.parse(localStorage.getItem(MK+'_done')||'{}'); return extra.concat(seed).map(m=>Object.assign({},m,done[m.id]?{state:done[m.id],unread:0}:{})); }
 function mark(id,state){ const d=JSON.parse(localStorage.getItem(MK+'_done')||'{}'); d[id]=state; localStorage.setItem(MK+'_done',JSON.stringify(d)); draw(); }
-const ICON={scout:'🔭',coach:'📌',copy:'📋'};
+const ICON={scout:'🔭',coach:'📌',copy:'📋',kid:'📲'};
+function scoutCard(t){
+  const last=t.msgs[t.msgs.length-1], closed=t.state!=='open';
+  return `<div class="msg ${t.unread.parent?'unread':''}" data-thr="${t.id}"><div class="ic">🔭</div><div class="bd">
+    <b>${E(t.scout.name)}</b><span class="verified">✓ Verified scout</span><small>${E(t.scout.title)} · about ${E(first)} · ${E(t.why)}</small>
+    <div class="thr">${t.msgs.map(m=>`<div class="tb ${m.by}"><small>${m.by==='parent'?'You':E(t.scout.name)} · ${E(m.at)}</small>${E(m.t)}</div>`).join('')}</div>
+    ${closed?`<small style="margin-top:.5rem">${t.state==='declined'?'Declined — they were told “not right now”, nothing else':'Blocked — they can\'t contact you again'}</small>`
+    :`<form class="sr-f"><textarea rows="2" placeholder="Reply to ${E(t.scout.name)} — your email and ${E(first)}'s info stay private"></textarea>
+      <div class="acts" style="margin:0"><button class="gp-btn pri">Send reply</button>${t.shared?`<span class="gp-btn" style="opacity:.7">✓ Shared with ${E(first)}</span>`:`<button type="button" class="gp-btn" data-share="${t.id}">📲 Share with ${E(first)}</button>`}<button type="button" class="gp-btn" data-st="${t.id}:declined">Not right now</button><button type="button" class="gp-btn" data-st="${t.id}:blocked">Block</button></div></form>`}
+  </div></div>`;
+}
 function draw(){
-  const M=msgs(), un=M.filter(m=>m.unread).length, scout=M.filter(m=>m.kind==='scout'&&!m.state).length;
+  const TH=GFNScoutMsg.forPlayer(slug), M=msgs();
+  const un=M.filter(m=>m.unread).length+TH.filter(t=>t.unread.parent).length, scout=TH.filter(t=>t.state==='open'&&t.unread.parent).length;
   document.getElementById('nMsg').textContent=un||'';
-  document.getElementById('msgs').innerHTML=M.map(m=>`<div class="msg ${m.unread?'unread':''}"><div class="ic">${ICON[m.kind]||'✉️'}</div><div class="bd">
-    <b>${E(m.from)}</b>${m.kind==='scout'?'<span class="verified">✓ Verified scout</span>':''}<small>${E(m.sub)} · ${E(m.at)}</small>
-    <p>${E(m.body)}</p>
-    ${m.kind==='scout'?(m.state?`<small style="color:${m.state==='replied'?'#2ee06f':'var(--muted)'};margin-top:.5rem">${m.state==='replied'?'✓ You replied — from your email, the scout never sees '+E(first)+'\'s info':m.state==='declined'?'Declined — they were told “not right now”, nothing else':'Blocked — they can\'t contact you again'}</small>`
-      :`<div class="acts"><button class="gp-btn pri" data-reply="${m.id}">Reply</button><button class="gp-btn" data-st="${m.id}:declined">Decline politely</button><button class="gp-btn" data-st="${m.id}:blocked">Block</button></div>`):''}
-  </div></div>`).join('');
-  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const [id,st]=b.dataset.st.split(':'); mark(id,st); P.toast(st==='declined'?'Sent a polite “not right now”.':'Blocked. They can\'t send requests anymore.'); });
-  document.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{ const bd=b.closest('.bd'); b.parentNode.outerHTML=`<form><textarea rows="3" placeholder="Your reply goes out from GameFilmNow — your email stays private until you choose to share it."></textarea><div class="acts" style="margin:0"><button class="gp-btn pri">Send reply</button></div></form>`;
-    const f=bd.querySelector('form'); f.querySelector('textarea').focus(); f.onsubmit=e=>{ e.preventDefault(); if(!f.querySelector('textarea').value.trim()) return P.toast('Write a reply first'); mark(b.dataset.reply,'replied'); P.toast('✉️ Sent. Replies come back to this inbox and your email.'); }; });
+  document.getElementById('msgs').innerHTML=TH.map(scoutCard).join('')+M.map(m=>`<div class="msg ${m.unread?'unread':''}"><div class="ic">${ICON[m.kind]||'✉️'}</div><div class="bd">
+    <b>${E(m.from)}</b><small>${E(m.sub)} · ${E(m.at)}</small><p>${E(m.body)}</p></div></div>`).join('');
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const [id,st]=b.dataset.st.split(':'); GFNScoutMsg.set(id,st); draw(); P.toast(st==='declined'?'Sent a polite “not right now”.':'Blocked. They can\'t send requests anymore.'); });
+  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{ const t=GFNScoutMsg.get(b.dataset.share); GFNScoutMsg.share(t.id); draw(); P.toast('📲 '+first+' got: '+GFNScoutMsg.kidNote(t),5200); });
+  document.querySelectorAll('.sr-f').forEach(f=>f.onsubmit=e=>{ e.preventDefault(); const id=f.closest('[data-thr]').dataset.thr, v=f.querySelector('textarea').value.trim(); if(!v) return P.toast('Write a reply first'); GFNScoutMsg.reply(id,'parent',v); GFNScoutMsg.seen(id,'parent'); draw(); P.toast('✉️ Sent. Their replies come back here and to your email.'); });
   todo(scout);
 }
 
@@ -137,17 +147,19 @@ const H=P.hwFor(slug), open=H.filter(h=>!P.hwAnswer(h,slug)), st=P.st(slug);
 function todo(scout){
   const card=(n,t,sub,tab,ok)=>`<button class="todo ${ok?'done':''}" data-go="${tab}"><b>${ok?'✓':n}</b><div><span>${t}</span><small>${sub}</small></div><em>›</em></button>`;
   document.getElementById('todo').innerHTML=
-    card(scout, scout?`Scout request${scout>1?'s':''}`:'No requests', scout?'You decide — '+first+' never sees it':'Requests come to you first','inbox',!scout)+
+    card(scout, scout?`Scout message${scout>1?'s':''}`:'No new scout messages', scout?'You decide — '+first+' never sees it':'Scouts write to you, never to '+first,'inbox',!scout)+
     card(open.length, open.length?'Homework due':'Homework done', `${H.length-open.length}/${H.length} done this week`,'week',!open.length)+
     card(0,'Consent signed','Season Pass active','privacy',true);
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
 }
 document.getElementById('wk').innerHTML=`<div><b>${H.length-open.length}/${H.length}</b><small>homework done</small></div><div><b>2h 10m</b><small>film watched this week</small></div><div><b>${P.tagged(slug).length}</b><small>plays ${E(first)} is tagged in</small></div><div><b>${Object.keys(st.study).length}</b><small>plays in study</small></div><div><b>47</b><small>times ${E(first)}'s plays were liked or saved</small></div>`;
-document.getElementById('hw').innerHTML=H.map(h=>{ const a=P.hwAnswer(h,slug); return `<div class="game-row"><div class="notif-icon">${a?'✅':'📝'}</div><div class="gr-info"><b>${E(h.q)}</b><small>${E(h.by)} · due ${E(h.due)}${a&&h.type!=='watch'?' · answered “'+E(String(a.a).slice(0,40))+'”':''}</small></div><span class="tag ${a?'tag-new':'tag-gold'}">${a?'DONE':'DUE'}</span></div>`; }).join('')||'<p style="padding:1rem 1.2rem;color:var(--muted)">No homework this week.</p>';
+document.getElementById('hw').innerHTML=H.map(h=>{ const a=P.hwAnswer(h,slug); return `<div class="game-row"><div class="notif-icon">${a?'✅':'📝'}</div><div class="gr-info"><b>${E(h.q)}</b><small>${E(h.by)} · due ${E(h.due)}${a&&h.type!=='watch'?' · answered “'+E(String(a.a).slice(0,40))+'”':''}</small></div>${a?'<span class="tag tag-new">DONE</span>':`<button class="gp-btn pri" data-nudge="${h.id}">📲 Remind ${E(first)}</button>`}</div>`; }).join('')||'<p style="padding:1rem 1.2rem;color:var(--muted)">No homework this week.</p>';
 const EV=JSON.parse(localStorage.getItem('gfn_events')||'[]').slice(0,3);
 document.getElementById('cal').innerHTML=EV.map(ev=>`<div class="game-row" style="align-items:flex-start"><div class="gr-date"><b>${ev.d}</b><small>${ev.m}</small></div><div class="gr-info" style="min-width:0"><b>${E(ev.type)}</b><small>${E(ev.time)}</small>${ev.notes?`<div style="font-size:.82rem;margin-top:.3rem">${ev.notes}</div>`:''}</div></div>`).join('')+`
   <div class="game-row"><div class="gr-date"><b>7</b><small>Jul</small></div><div class="gr-info"><b>Film session — Tuesday</b><small>6:30 PM · bring the homework play</small></div><span class="tag tag-gold">FILM</span></div>
   <div class="game-row"><div class="gr-date"><b>10</b><small>Jul</small></div><div class="gr-info"><b>Game — vs Winter Haven Storm</b><small>7:00 PM · Bryant Stadium Field 2 · streaming live</small></div><span class="tag tag-new">GAME</span></div>`;
+
+document.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{ b.disabled=true; b.textContent='✓ Reminded'; P.toast('📲 '+first+' got a push: “Reminder from Mom: your film homework is due — 5 minutes, you got this 💪”',5200); });
 
 /* ---------- notifications ---------- */
 document.getElementById('nt').innerHTML=GFNNotify.panel('parent');

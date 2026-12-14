@@ -93,6 +93,28 @@ players a coach adds are saved on that browser only.
   scroll, print). Tutorial steps, checklists and use cases sit two-up. Phones keep the same text and fonts, with
   simpler numbered chapter chips. Nothing was removed.
 
+## Done — scout messaging, parent/player modes, Team Board (Dec 14, pass 6)
+
+- **Scout demo bypass**: Scout Desk landing → "Skip sign-up → open the Scout Desk" or "See a scout ↔ parent
+  message thread" (signs in as the verified demo scout).
+- **Scout ↔ parent threads** (assets/scoutmsg.js, same file in app/ and team/): the scout's Messages tab and the
+  parent's inbox show the same conversation. Parents can reply, say "not right now", block, or **share with
+  their player** — the player then gets a short, kid-safe note in their app (no names, no contact info, no reply).
+  Phone numbers and social handles are blocked in scout messages. "How messages work" shows the parent's email.
+  Demo note: the store and the team app are separate Vercel sites, so their browser storage isn't shared —
+  use the "play the parent's side" box on the Scout Desk to see both sides there. Phase 1 = one server.
+- **Who's using the app** (family accounts): a Player / Parent switch in the team app.
+  - Player mode: Home, Film, Board, My Plays, Reel, Profile. Every alert says "👪 Maria gets it too".
+  - Parent mode: Home (parent page) and Profile only. Film review, plays, reel builder and the Team Board show
+    a friendly "this is Zach's space" screen. Parents get their own version of every alert ("Zach hasn't done
+    1 homework — please remind them"), plus calendar, scout messages, and a "📲 Remind Zach" button.
+  - Phase 1: the player signs in on their own phone; the parent's login opens parent mode.
+- **Team Board** (team./board.html): topics (Coach's Corner, Film Talk, Workouts, Game Day, Locker Room),
+  threads with upvotes and replies, hot/new/top sorting. Attach a play from team film or a video link.
+  Coaches can pin, lock and remove; anyone can report. Players and coaches only — no parents, fans or scouts,
+  no private messages, no phone numbers or socials, bad-word filter. Coaches can tick "also tell parents" on
+  announcements (parents get the text only, never the board).
+
 ## Done — coach AI, parents, scouts, tournaments, credits (Dec 14, pass 5)
 
 - **Coach Booth simplified** (team./coach.html): to-do strip, four tabs, a 3-step "Assign homework" sheet.

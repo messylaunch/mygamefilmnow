@@ -247,3 +247,18 @@ html.entering .fr-page{animation:pagein .5s cubic-bezier(.2,.8,.3,1) both}
   .bt-tabs button{padding:.65rem .6rem;font-size:.84rem}
 }
 .bt-pane[hidden]{display:none!important}
+
+/* who's using the app (family accounts) */
+.fr-mode{position:fixed;top:86px;left:0;right:0;z-index:79;height:40px;backdrop-filter:blur(12px);background:rgba(6,10,16,.9)!important;display:flex;align-items:center;gap:.35rem;justify-content:center;padding:.45rem .8rem;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02);font-size:.74rem;color:var(--muted);flex-wrap:wrap}
+.fr-mode button{all:unset;cursor:pointer;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--line);font-weight:800;color:var(--ink);font-size:.78rem}
+.fr-mode button small{font-weight:600;color:var(--muted);font-size:.68rem}
+.fr-mode button.on{background:var(--acc,#5ee1ff);color:#06121a;border-color:transparent}
+.fr-mode button.on small{color:#06121a;opacity:.7}
+.fr-block{max-width:560px;margin:3rem auto;text-align:center;border:1px solid var(--line);border-radius:18px;padding:2rem 1.5rem;background:var(--surface)}
+.fr-block .fb-ic{font-size:2.6rem}
+.fr-block h1{font-size:1.6rem;margin:.5rem 0}
+.fr-block p{color:var(--muted);line-height:1.55}
+.fb-acts{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem}
+html.has-mode .fr-page{padding-top:144px}
+@media(min-width:940px){html.has-mode .fr-page{padding-top:152px}html.has-mode .fr-tabs{top:126px}}
+@media(max-width:420px){.fr-mode>span{display:none}}

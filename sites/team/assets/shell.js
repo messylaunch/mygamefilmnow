@@ -23,6 +23,7 @@ const FRShell = {
     profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.5-3.8 4.2-5.5 7.5-5.5s6 1.7 7.5 5.5"/></svg>',
     plays:'<svg viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7"/><path d="M17 14.5l4 2.5-4 2.5z"/><path d="M19 4.5c-1.2-1.3-3.2-.6-3.2 1.1 0 1.6 3.2 3.4 3.2 3.4s3.2-1.8 3.2-3.4c0-1.7-2-2.4-3.2-1.1z" transform="translate(-1 0) scale(.95)"/></svg>',
     parent:'<svg viewBox="0 0 24 24"><circle cx="8.5" cy="7.5" r="3"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3 20c.8-3.6 3-5.5 5.5-5.5S13.2 16.4 14 20"/><path d="M14.5 15.2c.6-.5 1.3-.7 2-.7 2 0 3.5 1.6 4 4.5"/></svg>',
+    board:'<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
     coach:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><path d="M7 13.5l3-3 2.5 2 4-4.5"/><circle cx="16.5" cy="8" r="0.5"/></svg>'
   },
 
@@ -35,6 +36,21 @@ const FRShell = {
     { i:"⭐", unread:1, t:"<b>John Smith</b> (your uncle) started following you.", s:"2d ago" },
     { i:"📌", unread:0, t:"<b>Coach note:</b> \"@RunningBacks watch your landmarks on 14 before Tuesday.\"", s:"2d ago" }
   ],
+
+  /* the parent's copy of the same alerts — in their own words (they get these in the app + email) */
+  parentNotifs: [
+    { i:"📝", unread:1, t:"<b>Zach has new homework</b> from Coach Mike — due Friday.", s:"1h ago · <a href='parent.html#week'>see it →</a>" },
+    { i:"⏰", unread:1, t:"<b>Zach hasn't done 1 homework yet</b> — “Kick return: count the blockers…” is due Fri. Please remind them.", s:"today · <a href='parent.html#week'>📲 remind Zach →</a>" },
+    { i:"🔭", unread:1, t:"<b>A verified scout replied</b> about Zach — Kathleen HS summer camp.", s:"8:05 AM · <a href='parent.html#inbox'>open →</a> · Zach hasn't been told" },
+    { i:"🗓️", unread:1, t:"<b>Film session Tuesday 6:30 PM</b> — added to the team calendar.", s:"3h ago · <a href='parent.html#week'>calendar →</a>" },
+    { i:"🏷️", unread:0, t:"<b>Zach was tagged</b> in Play 22 — Kick return +18.", s:"1d ago · on Zach's public profile" },
+    { i:"🎞️", unread:0, t:"<b>New game film is up</b> — vs Auburndale Rams.", s:"1d ago · Zach can review it in the Film Room" }
+  ],
+
+  /* who is holding the phone: a family account is used by the player AND the parent.
+     Demo: a switch. Phase 1: the player signs in on their own phone; the parent's login opens parent mode. */
+  mode(){ const me=FR.me; if(me.coach) return 'coach'; if(!me.parent) return 'kid'; return localStorage.getItem('gfn_fr_mode')||'kid'; },
+  setMode(m){ localStorage.setItem('gfn_fr_mode',m); location.href = m==='parent' ? 'parent.html' : 'index.html'; },
 
   /* The Film Room opens only for accounts with access: an ACTIVE Player Pass
      (season or tournament), a coach, or staff. Everyone else gets this screen. */
@@ -66,12 +82,24 @@ const FRShell = {
       return false;
     }
     document.documentElement.classList.add('fr-shell');
+    if(FR.me.parent) document.documentElement.classList.add('has-mode');
     const t=this.team();
-    const unread=this.notifs.filter(n=>n.unread).length;
     const me=FR.me;
-    const tabs=[['home','Home','index.html'],['film','Film','film-room.html'],['plays','My Plays','plays.html'],['reel','Reel','highlights.html'],['profile','Profile','profile.html?p='+(me.slug||'zach-riddle')]];
-    if(me.parent || active==='parent') tabs.push(['parent','Parent','parent.html']);
-    if(A.coach || active==='coach') tabs.push(['coach','Coach','coach.html']);
+    const mode=this.mode(), kidFirst=(me.name||'Zach').split(' ')[0], parFirst=(me.parent||'Parent').split(' ')[0];
+    const prof=['profile','Profile','profile.html?p='+(me.slug||'zach-riddle')];
+    const tabs = mode==='parent' ? [['parent','Home','parent.html'],prof]
+      : mode==='coach' ? [['home','Home','index.html'],['film','Film','film-room.html'],['board','Board','board.html'],['plays','Plays','plays.html'],['coach','Coach','coach.html']]
+      : [['home','Home','index.html'],['film','Film','film-room.html'],['board','Board','board.html'],['plays','My Plays','plays.html'],['reel','Reel','highlights.html'],prof];
+    if(mode!=='coach' && A.coach) tabs.push(['coach','Coach','coach.html']);
+    /* parents don't get film review or the team board; players don't get the parent page */
+    const parentBlocked = mode==='parent' && ['home','film','plays','reel','board'].includes(active);
+    if(mode==='parent' && active==='home'){ location.replace('parent.html'); return false; }
+    const kidBlocked = mode==='kid' && active==='parent';
+    try{ const sh=JSON.parse(localStorage.getItem('gfn_scout_threads')||'[]').filter(x=>x.shared&&x.slug===me.slug);
+      if(mode==='kid') sh.forEach(x=>{ if(!this.notifs.some(n=>n.sid===x.id)) this.notifs.unshift({ sid:x.id, i:'🎉', unread:1, t:'<b>'+GFN_esc(parFirst)+' shared some good news:</b> '+GFN_esc(window.GFNScoutMsg?GFNScoutMsg.kidNote(x).replace(/^🎉 /,''):'a coach watched your plays and reached out! Ask your parent for the details.'), s:'from your parent · just now' }); }); }catch(e){}
+    const notifs = mode==='parent' ? this.parentNotifs : this.notifs.map(n=>Object.assign({},n,{ s:n.s+(me.parent&&!n.sid?' · 👪 '+GFN_esc(parFirst)+' gets it too':'') }));
+    this.notifs = notifs;
+    const unread=notifs.filter(n=>n.unread).length;
     const el=document.createElement('div');
     el.innerHTML=`
     <div class="demo-banner">🚧 DEMO · Film Room → team.mygamefilmnow.com · signed in as ${GFNAcct.user()?GFN_esc(GFNAcct.user().name)+' ('+GFNAcct.roleLabel(GFNAcct.user())+')':'demo'}${me.parent?' · viewing '+GFN_esc(me.name):''} · <a href="https://app.mygamefilmnow.com/account.html">switch</a></div>
@@ -88,6 +116,7 @@ const FRShell = {
       <a class="fr-me" href="https://app.mygamefilmnow.com/account.html" title="Your account — same login as the store">${me.photo?`<img src="${me.photo}" alt="">`:me.initials}</a>
     </header>
 
+    ${me.parent?`<div class="fr-mode" role="group" aria-label="Who is using the app"><span>Using the app as</span><button data-mode="kid" class="${mode==='kid'?'on':''}">👤 ${GFN_esc(kidFirst)} <small>player</small></button><button data-mode="parent" class="${mode==='parent'?'on':''}">👪 ${GFN_esc(parFirst)} <small>parent</small></button></div>`:''}
     <nav class="fr-tabs" aria-label="App">
       ${tabs.map(([k,label,href])=>`<a class="fr-tab ${k===active?'on':''}" href="${href}" ${k===active?'aria-current="page"':''}>${this.icons[k]}${label}</a>`).join('')}
     </nav>
@@ -97,8 +126,8 @@ const FRShell = {
       <div class="grab"></div>
       <div class="fr-sheet-head"><h3>Notifications</h3><button data-close aria-label="Close">✕</button></div>
       <div class="fr-sheet-body">
-        ${this.notifs.map(n=>`<div class="notif ${n.unread?'unread':''}"><div class="notif-icon">${n.i}</div><div>${n.t}<small>${n.s}</small></div></div>`).join('')}
-        <p style="padding:.9rem 1.2rem;font-size:.75rem;color:var(--muted)">🛡️ You get a push in the app; emails go to your parent — never texts to you. <a href="${me.parent?'parent.html#notify':'profile.html?p='+(me.slug||'zach-riddle')+'#notify'}">⚙ Notification settings</a></p>
+        ${notifs.map(n=>`<div class="notif ${n.unread?'unread':''}"><div class="notif-icon">${n.i}</div><div>${n.t}<small>${n.s}</small></div></div>`).join('')}
+        <p style="padding:.9rem 1.2rem;font-size:.75rem;color:var(--muted)">${mode==='parent'?`🛡️ You get everything ${GFN_esc(kidFirst)} gets — in the app and by email — plus scout and account messages. Film review and the team board stay with the players.`:`🛡️ You get a push in the app${me.parent?'; '+GFN_esc(parFirst)+' gets the same alert in their app and email':'; emails go to your parent'} — never texts.`} <a href="${me.parent?'parent.html#notify':'profile.html?p='+(me.slug||'zach-riddle')+'#notify'}">⚙ Notification settings</a></p>
       </div>
     </div>
     <div class="fr-sheet" id="teamSheet" role="dialog" aria-label="Switch team">
@@ -111,6 +140,18 @@ const FRShell = {
     </div>
     <div class="fr-shutter"><span class="fl"></span></div>`;
     document.body.prepend(el);
+    el.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ if(b.dataset.mode!==mode) FRShell.setMode(b.dataset.mode); });
+    if(parentBlocked || kidBlocked){
+      const main=document.querySelector('main'); if(main) main.innerHTML=`<div class="fr-page"><div class="container"><div class="fr-block">
+        ${parentBlocked?`<div class="fb-ic">🎬</div><h1>Film review is ${GFN_esc(kidFirst)}'s space</h1>
+          <p>Parents don't see the team's play-by-play film, homework answers or the team board — that's for players and coaches. You still get every heads-up: homework that isn't done, coach notes, the calendar and scout messages.</p>
+          <div class="fb-acts"><a class="btn btn-primary" href="parent.html">Go to your parent home</a><button class="btn btn-ghost" data-mode2="kid">Switch to ${GFN_esc(kidFirst)}'s view</button></div>`
+        :`<div class="fb-ic">👪</div><h1>This page is for ${GFN_esc(parFirst)}</h1><p>The parent page has scout messages, privacy and pass settings. Ask your parent to open it on their phone.</p>
+          <div class="fb-acts"><a class="btn btn-primary" href="index.html">Back to Home</a><button class="btn btn-ghost" data-mode2="parent">Demo: switch to ${GFN_esc(parFirst)}</button></div>`}
+      </div></div></div>`;
+      document.querySelectorAll('[data-mode2]').forEach(b=>b.onclick=()=>FRShell.setMode(b.dataset.mode2));
+      window.onerror=()=>true;
+    }
 
     /* sheets */
     const back=document.getElementById('sheetBack');
@@ -143,5 +184,6 @@ const FRShell = {
         setTimeout(()=>{ location.href=h; },300);
       });
     }
+    if(parentBlocked || kidBlocked) return false;
   }
 };

@@ -56,6 +56,42 @@
 .req .st{margin-left:auto;font-size:.76rem;font-weight:800;white-space:nowrap}
 .req p{font-size:.88rem;color:var(--muted);margin-top:.25rem}
 .empty{text-align:center;color:var(--muted);padding:2.4rem 1rem;border:1px dashed var(--line);border-radius:14px}
+.skip-box{display:flex;flex-direction:column;gap:.5rem;border:1px dashed rgba(255,210,0,.5);border-radius:14px;padding:.9rem;max-width:340px;background:rgba(255,210,0,.04)}
+.skip-box small{color:var(--muted);font-size:.76rem}
+.mx{display:grid;grid-template-columns:280px 1fr;gap:1rem;align-items:start}
+.mx-list{display:flex;flex-direction:column;gap:.4rem}
+.mx-it{all:unset;cursor:pointer;position:relative;display:block;border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;background:var(--surface)}
+.mx-it.on{border-color:var(--yellow)}
+.mx-it b{display:block;font-size:.92rem}.mx-it small{display:block;color:var(--muted);font-size:.74rem}.mx-it span{display:block;font-size:.8rem;color:var(--muted);margin-top:.3rem}
+.mx-it i{position:absolute;top:.8rem;right:.8rem;width:9px;height:9px;border-radius:50%;background:var(--yellow)}
+.mx-main{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:1rem}
+.mx-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.7rem}.mx-head small{color:var(--muted)}
+.mx-thread{display:flex;flex-direction:column;gap:.6rem;max-height:420px;overflow-y:auto;padding:.2rem}
+.bub{max-width:82%;border-radius:14px;padding:.6rem .8rem;background:var(--surface-2);border:1px solid var(--line)}
+.bub.scout{align-self:flex-end;background:rgba(255,210,0,.1);border-color:rgba(255,210,0,.35)}
+.bub small{display:block;font-size:.7rem;color:var(--muted);margin-bottom:.2rem}.bub p{font-size:.92rem;line-height:1.5}
+.mx-send{display:flex;gap:.5rem;margin-top:.8rem;align-items:flex-end}
+.mx-send textarea,.demo-par textarea{flex:1;width:100%;font:inherit;font-size:.92rem;padding:.6rem .75rem;border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);line-height:1.5;resize:vertical}
+.mx-closed{color:var(--muted);font-size:.88rem;margin-top:.8rem}
+.demo-par{margin-top:1rem;border:1px dashed rgba(255,210,0,.45);border-radius:12px;padding:.7rem .9rem}
+.demo-par summary{cursor:pointer;font-weight:800;font-size:.88rem}
+.demo-par p{font-size:.84rem;color:var(--muted);margin:.5rem 0}
+.dp-acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}.dp-acts .btn{padding:.45rem .7rem;font-size:.78rem}
+.kid-view{margin-top:.8rem}.kid-view small{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;margin-bottom:.3rem}
+.kid-note{border-radius:14px;padding:.7rem .9rem;background:linear-gradient(135deg,rgba(46,224,111,.15),rgba(94,225,255,.08));border:1px solid rgba(46,224,111,.35);font-size:.9rem}
+.kid-none{font-size:.85rem;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem}
+.how{display:grid;gap:.9rem}
+.how-step{display:flex;gap:1rem;border:1px solid var(--line);border-radius:14px;padding:1rem;background:var(--surface)}
+.how-step>b{font-family:var(--display);font-size:1.8rem;color:var(--yellow);line-height:1;min-width:1.4rem}
+.how-step h4{font-size:1rem;margin-bottom:.3rem}.how-step p{font-size:.9rem;color:var(--muted)}
+.mock-email{margin-top:.7rem;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;color:#1a1a1a;max-width:560px}
+.me-h{padding:.7rem .9rem;background:#f2f3f5;font-size:.8rem;line-height:1.6}.me-h small{display:inline-block;width:58px;color:#777}
+.me-b{padding:.9rem;font-size:.9rem;line-height:1.55}.me-b p{color:#1a1a1a;margin-bottom:.6rem}
+.me-b blockquote{border-left:3px solid #ffd200;padding:.3rem .7rem;margin:0 0 .7rem;color:#333;background:#fffbe6}
+.me-b .vf{font-size:.72rem;font-weight:800;color:#15803d}
+.me-btn{display:inline-block;background:#0a0a0c;color:#ffd200;font-weight:800;font-size:.8rem;padding:.4rem .8rem;border-radius:8px}.me-btn.g{background:#e5e7eb;color:#333}
+.me-f{font-size:.76rem!important;color:#666!important}
+@media(max-width:760px){.mx{grid-template-columns:1fr}.mx-list{flex-direction:row;overflow-x:auto}.mx-it{min-width:220px}}
 .to-parent{font-size:.82rem;background:rgba(255,210,0,.07);border:1px solid rgba(255,210,0,.3);border-radius:10px;padding:.7rem .9rem;margin-bottom:1rem}
 </style>
 </head>
@@ -68,6 +104,7 @@
 <script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/plays.js"></script>
+<script src="assets/scoutmsg.js"></script>
 <script>
 /* Scout Desk. Scouts (college/high-school staff, camps, recruiters) pay a subscription to
    watch every public player's film. They can never message a player: a "contact request"
@@ -86,10 +123,10 @@ const RULES = `<div class="rules"><h3>🛡️ How scouting works on GameFilmNow<
   <li><b>Only public film.</b> You see what a family has made public: the highlight reel and tagged plays. No private team chat, homework or coach notes.</li>
 </ol></div>`;
 
-const RK='gfn_scout_reqs', SK='gfn_scout_board';
+const SK='gfn_scout_board';
 const load=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
 const privacy=()=>Object.assign({pub:true,scouts:true},load('gfn_privacy',{}));
-let tab='players';
+let tab=location.hash==='#messages'?'msgs':location.hash==='#how'?'how':'players', openThread=null;
 
 function render(){
   const u=GFNAcct.user(), A=GFNAcct.access(u);
@@ -104,10 +141,11 @@ function landing(u){
   page.innerHTML=`<div class="sc-hero"><div><span class="sc-badge warn">🔭 For coaches, programs &amp; camps</span>
       <h1 style="margin-top:.6rem">Scout <span style="color:var(--yellow)">youth film</span>, the safe way</h1>
       <p>Watch every public player's plays across every game on GameFilmNow. See something you like? Send a request — it goes to the parent, and they decide.</p></div>
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn btn-primary" id="tryScout">🔭 Try the demo scout account</button></div></div>
+    <div class="skip-box"><b>🚧 Demo</b><button class="btn btn-primary" id="tryScout">Skip sign-up → open the Scout Desk</button><button class="btn btn-ghost" id="tryMsgs">See a scout ↔ parent message thread</button><small>Signs you in as a demo scout (T. Alvarez, Kathleen HS) — plan and verification already done.</small></div></div>
     <div class="steps"><div><b>1</b><span>Pick a plan and verify you're with a real program.</span></div><div><b>2</b><span>Search players by position, team and age group. Watch every tagged play.</span></div><div><b>3</b><span>Send a contact request. It goes to the parent — never the player.</span></div></div>
     ${plansHTML(false)}${RULES}`;
-  document.getElementById('tryScout').onclick=()=>{ GFNAcct.signInDemo('scout'); location.reload(); };
+  document.getElementById('tryScout').onclick=()=>{ GFNAcct.signInDemo('scout'); location.hash=''; location.reload(); };
+  document.getElementById('tryMsgs').onclick=()=>{ GFNAcct.signInDemo('scout'); location.hash='messages'; location.reload(); };
   page.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
     if(!u) return GFN.openAuth('Create your account first — then pick a scout plan and verify your program.',()=>location.reload());
     const x=GFNAcct.user(); x.role='scout'; GFNAcct.save(x); location.reload(); });
@@ -142,17 +180,18 @@ function players(){
   }).filter(x=>x.pv.pub&&x.plays.length);
 }
 function desk(u){
-  const plan=PLANS.find(x=>x.id===u.scoutPlan)||PLANS[1], reqs=load(RK,[]), board=load(SK,[]);
+  const plan=PLANS.find(x=>x.id===u.scoutPlan)||PLANS[1], TH=GFNScoutMsg.all(), board=load(SK,[]), unread=TH.filter(t=>t.unread.scout).length;
   page.innerHTML=`<div class="sc-hero"><div><span class="sc-badge">✓ Verified scout · ${E(u.org||'')}</span>
       <h1 style="margin-top:.6rem">Scout Desk</h1><p>${E(u.name)} · ${E(u.title||'')} · <b>${plan.name}</b> plan ($${plan.price}${plan.per})</p></div>
     <button class="btn btn-ghost" id="cancelPlan" style="font-size:.82rem">Manage plan</button></div>
-    <div class="sc-tabs" id="tabs">${[['players','Players',''],['board','My board',board.length],['reqs','My requests',reqs.length],['rules','Rules','']].map(([k,l,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}${n!==''?`<em>${n}</em>`:''}</button>`).join('')}</div>
+    <div class="sc-tabs" id="tabs">${[['players','Players',''],['board','My board',board.length],['msgs','Messages',unread||TH.length],['how','How messages work',''],['rules','Rules','']].map(([k,l,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}${n!==''?`<em>${n}</em>`:''}</button>`).join('')}</div>
     <div id="pane"></div>`;
   document.getElementById('tabs').onclick=e=>{ const b=e.target.closest('[data-t]'); if(b){ tab=b.dataset.t; desk(u); } };
   document.getElementById('cancelPlan').onclick=()=>{ if(confirm('Demo: cancel the scout plan? (You can pick one again.)')){ delete u.scoutPlan; GFNAcct.save(u); render(); } };
   const pane=document.getElementById('pane');
   if(tab==='rules'){ pane.innerHTML=RULES; return; }
-  if(tab==='reqs'){ pane.innerHTML=reqsHTML(reqs); return; }
+  if(tab==='msgs'){ messages(pane,u); return; }
+  if(tab==='how'){ pane.innerHTML=howHTML(u); return; }
   const all=players();
   if(tab==='board'){ const list=all.filter(x=>board.includes(x.p.slug)); pane.innerHTML=list.length?`<div class="pgrid">${list.map(card).join('')}</div>`:`<div class="empty">⭐ Save players from the Players tab to build your board.</div>`; wire(pane,u); return; }
   const pos=[...new Set(all.map(x=>x.p.pos))].sort(), teams=[...new Set(all.map(x=>x.team.name))].sort();
@@ -167,7 +206,7 @@ function desk(u){
   [fq,fpos,fteam,freel].forEach(el=>el.oninput=draw); draw();
 }
 function card(x){
-  const {p,plays,top,likes,saves,team,pv}=x, board=load(SK,[]), sent=load(RK,[]).find(r=>r.slug===p.slug);
+  const {p,plays,top,likes,saves,team,pv}=x, board=load(SK,[]), sent=GFNScoutMsg.forPlayer(p.slug)[0];
   const thumb=id=>{ const c=GFNPlays.CLIPS&&GFNPlays.CLIPS[GFNPlays.PLAYS[id].clip]; return c&&c.poster?`style="background-image:url('${c.poster}')"`:''; };
   return `<div class="pc"><div class="pc-top">${GFNPlayers.avatar(p,52,team.colors)}<div><h3>${E(p.name)} <span style="color:var(--yellow)">#${p.num}</span></h3><small>${p.pos} · ${E(team.name)}</small></div></div>
     ${top.length?`<div class="pc-strip">${top.map((pl,i)=>`<button data-watch="${p.slug}" data-i="${i}" title="Play ${pl.n}" ${thumb(pl.id)}></button>`).join('')}</div>`:''}
@@ -175,19 +214,20 @@ function card(x){
     <div class="pc-act"><button class="btn btn-primary" data-watch="${p.slug}" data-i="0">▶ Top plays</button>
       <a class="btn btn-ghost" href="player.html?p=${p.slug}">All film</a>
       <button class="btn btn-ghost${board.includes(p.slug)?' on':''}" data-save="${p.slug}">${board.includes(p.slug)?'★ Saved':'☆ Save'}</button>
-      ${pv.scouts?(sent?`<button class="btn btn-ghost" disabled>✓ Request sent</button>`:`<button class="btn btn-ghost" data-req="${p.slug}">✉ Request contact</button>`):''}</div>
+      ${pv.scouts?(sent?`<button class="btn btn-ghost" data-thread="${sent.id}">💬 Open thread</button>`:`<button class="btn btn-ghost" data-req="${p.slug}">✉ Request contact</button>`):''}</div>
     ${pv.scouts?'':`<div class="pc-off">This family isn't taking scout requests right now.</div>`}</div>`;
 }
 function wire(root,u){
   root.querySelectorAll('[data-watch]').forEach(b=>b.onclick=()=>{ const ids=GFNPlays.topPlays(b.dataset.watch,10).map(x=>x.id); GFNPlays.watch(ids,+b.dataset.i||0); });
   root.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{ const s=load(SK,[]), k=b.dataset.save, i=s.indexOf(k); if(i>=0) s.splice(i,1); else s.push(k); localStorage.setItem(SK,JSON.stringify(s)); desk(u); });
+  root.querySelectorAll('[data-thread]').forEach(b=>b.onclick=()=>{ openThread=b.dataset.thread; tab='msgs'; desk(u); });
   root.querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>request(GFNPlayers.get(b.dataset.req),u));
 }
 function request(p,u){
   const back=GFN.modal(), first=p.name.split(' ')[0];
   back.innerHTML=`<div class="modal"><div class="modal-head"><div><h3>Request contact about ${E(p.name)}</h3><small>Goes to ${E(first)}'s parent or guardian</small></div>
     <button class="modal-x" aria-label="Close" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
-    <form class="modal-body" id="rqf"><div class="to-parent">🛡️ <b>${E(first)} won't see this.</b> It goes to the parent's inbox and email. If they're interested, they reply from their own email — you won't get the player's contact info from GameFilmNow.</div>
+    <form class="modal-body" id="rqf"><div class="to-parent">🛡️ <b>${E(first)} won't see this.</b> It goes to the parent's inbox and email. If they're interested, they reply here in your Messages — you never get the player's contact info, and they never get yours unless you share it.</div>
     <div class="field"><label for="rqWhy">What's it about?</label><select id="rqWhy"><option>Invite to a camp or clinic</option><option>Tryout or roster spot</option><option>Want to learn more about ${E(first)}</option><option>Other</option></select></div>
     <div class="field"><label for="rqMsg">Message to the parent</label><textarea id="rqMsg" rows="5" required minlength="20" placeholder="Introduce yourself and your program, and what you saw on film.">Hi — I'm ${E(u.name)}, ${E(u.title||'')}. I watched ${E(first)}'s plays on GameFilmNow and would love to tell you about our program. Happy to answer any questions.</textarea></div>
     <div class="field check"><label><input type="checkbox" id="rqOk" required> I'll only talk with the parent or guardian, and I won't contact ${E(first)} directly.</label></div>
@@ -196,18 +236,57 @@ function request(p,u){
   document.getElementById('rqf').onsubmit=e=>{ e.preventDefault();
     if(!rqOk.checked) return GFNPlays.toast('Please check the box first.');
     if(rqMsg.value.trim().length<20) return GFNPlays.toast('Add a little more to your message.');
-    const id='sr'+Date.now().toString(36);
-    const reqs=load(RK,[]); reqs.unshift({id,slug:p.slug,name:p.name,why:rqWhy.value,msg:rqMsg.value.trim(),at:Date.now()}); localStorage.setItem(RK,JSON.stringify(reqs));
-    if(p.slug==='zach-riddle'){ /* demo: lands in Maria's parent inbox (team app → Parent) */
-      const m=load('gfn_parent_msgs',[]); m.unshift({id,kind:'scout',unread:1,from:u.name,sub:(u.title||'Scout')+' · '+rqWhy.value,at:'just now',body:rqMsg.value.trim()}); localStorage.setItem('gfn_parent_msgs',JSON.stringify(m)); }
-    back.classList.remove('open'); GFNPlays.toast('✉ Sent to '+first+'\'s parent. You\'ll get an email if they reply.'); tab='reqs'; desk(u); };
+    const id=GFNScoutMsg.start({slug:p.slug,player:p.name,parent:p.slug==='zach-riddle'?'Maria R.':first+"'s parent",scout:{name:u.name,title:u.title||'Scout'},why:rqWhy.value,text:rqMsg.value.trim()});
+    openThread=id;
+    back.classList.remove('open'); GFNPlays.toast('✉ Sent to '+first+'\'s parent — their app and email. '+first+' doesn\'t see it.'); tab='msgs'; desk(u); };
 }
-function reqsHTML(reqs){
-  if(!reqs.length) return `<div class="empty">No requests yet. Find a player and tap “✉ Request contact”.</div>`;
-  const done=load('gfn_parent_msgs_done',{});
-  const ST={replied:['✓ Parent replied — check your email','#2ee06f'],declined:['Parent said “not right now”','var(--muted)'],blocked:['Closed by the family','var(--muted)']};
-  return reqs.map(r=>{ const s=ST[done[r.id]]||['⏳ Waiting on the parent','var(--yellow)'];
-    return `<div class="req"><div><b>${E(r.name)}</b> <small style="color:var(--muted)">· ${E(r.why)} · ${new Date(r.at).toLocaleDateString()}</small><p>${E(r.msg)}</p></div><span class="st" style="color:${s[1]}">${s[0]}</span></div>`; }).join('');
+/* ---------- messages: scout ↔ parent threads ---------- */
+const STATE={open:['Open','var(--yellow)'],declined:['Parent said “not right now”','var(--muted)'],blocked:['Closed by the family','var(--muted)']};
+function bubbles(t){
+  return t.msgs.map(m=>`<div class="bub ${m.by}"><small>${m.by==='scout'?'You':E(t.parent)+' · '+E(t.player.split(' ')[0])+'\'s parent'} · ${E(m.at)}</small><p>${E(m.t)}</p></div>`).join('');
+}
+function messages(pane,u){
+  const TH=GFNScoutMsg.all();
+  if(!TH.length){ pane.innerHTML=`<div class="empty">No messages yet. Find a player and tap “✉ Request contact”.</div>`; return; }
+  if(!openThread||!GFNScoutMsg.get(openThread)) openThread=TH[0].id;
+  GFNScoutMsg.seen(openThread,'scout');
+  const t=GFNScoutMsg.get(openThread), st=STATE[t.state]||STATE.open, first=t.player.split(' ')[0];
+  pane.innerHTML=`<div class="mx">
+    <div class="mx-list">${TH.map(x=>`<button class="mx-it ${x.id===t.id?'on':''}" data-th="${x.id}"><b>${E(x.player)}</b><small>${E(x.parent)} (parent) · ${E(x.why)}</small><span>${E(x.msgs[x.msgs.length-1].t.slice(0,60))}…</span>${x.unread.scout?'<i></i>':''}</button>`).join('')}</div>
+    <div class="mx-main">
+      <div class="mx-head"><div><b>${E(t.parent)}</b> <small>parent of ${E(t.player)}</small></div><span style="color:${st[1]};font-size:.78rem;font-weight:800">${st[0]}</span></div>
+      <div class="to-parent" style="margin:0 0 .8rem">🛡️ You're talking with ${E(first)}'s parent, not ${E(first)}. Emails and phone numbers stay hidden on both sides.</div>
+      <div class="mx-thread">${bubbles(t)}</div>
+      ${t.state==='open'?`<form class="mx-send" id="mxf"><textarea id="mxIn" rows="2" placeholder="Write to ${E(t.parent)}…"></textarea><button class="btn btn-primary">Send</button></form>`:`<p class="mx-closed">This family closed the conversation. You can't send more messages.</p>`}
+      <details class="demo-par"><summary>🚧 Demo: play the parent's side</summary>
+        <p>This is what ${E(t.parent)} can do from the Parent page in the team app (and from the email).</p>
+        <textarea id="pIn" rows="2" placeholder="Reply as the parent…"></textarea>
+        <div class="dp-acts"><button class="btn btn-ghost" id="pSend">Reply as parent</button><button class="btn btn-ghost" id="pShare" ${t.shared?'disabled':''}>${t.shared?'✓ Shared with '+E(first):'Share with '+E(first)}</button><button class="btn btn-ghost" id="pDecline">Decline politely</button><button class="btn btn-ghost" id="pBlock">Block</button></div>
+        <div class="kid-view"><small>What ${E(first)} sees in the app</small>${t.shared?`<div class="kid-note">${E(GFNScoutMsg.kidNote(t))}</div>`:`<div class="kid-none">Nothing. Scout messages never reach ${E(first)} — unless the parent taps “Share with ${E(first)}”.</div>`}</div>
+      </details>
+    </div></div>`;
+  pane.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{ openThread=b.dataset.th; desk(u); });
+  const th=pane.querySelector('.mx-thread'); th.scrollTop=th.scrollHeight;
+  const f=pane.querySelector('#mxf'); if(f) f.onsubmit=e=>{ e.preventDefault(); const v=mxIn.value.trim(); if(!v) return; if(/\b(\d{3}[-. ]?\d{3}[-. ]?\d{4}|snap|insta|dm me|text me)\b/i.test(v)) return GFNPlays.toast('Keep it here — no phone numbers or social handles until the parent shares theirs.',4200); GFNScoutMsg.reply(t.id,'scout',v); GFNPlays.toast('✉ Sent to '+t.parent+' — app + email'); desk(u); };
+  const done=(msg)=>{ GFNPlays.toast(msg,3600); desk(u); };
+  pSend.onclick=()=>{ const v=pIn.value.trim()||'Thanks — we\'re interested. Can you send the flyer?'; GFNScoutMsg.reply(t.id,'parent',v); done('Parent replied — it shows in your Messages.'); };
+  pShare.onclick=()=>{ GFNScoutMsg.share(t.id); done('📲 '+first+' got a short note in their app — no names or contact info.'); };
+  pDecline.onclick=()=>{ GFNScoutMsg.set(t.id,'declined'); done('You were told “not right now” — nothing else.'); };
+  pBlock.onclick=()=>{ GFNScoutMsg.set(t.id,'blocked'); done('Family blocked this scout. No more requests.'); };
+}
+function howHTML(u){
+  const t=GFNScoutMsg.all()[0]||{player:'Zach Riddle',parent:'Maria R.',why:'Invite to a camp or clinic',scout:{name:u.name,title:u.title},msgs:[{t:'…'}]}, first=t.player.split(' ')[0];
+  return `<div class="how">
+    <div class="how-step"><b>1</b><div><h4>You write to the parent</h4><p>From a player's card: “✉ Request contact”. Pick what it's about, write a short note, and promise to only talk with the parent.</p></div></div>
+    <div class="how-step"><b>2</b><div><h4>GameFilmNow checks it</h4><p>You're verified · the family allows scout requests · no phone numbers, social handles or links to private chats · max 1 open request per player.</p></div></div>
+    <div class="how-step"><b>3</b><div><h4>The parent gets it — in the app and by email</h4>
+      <div class="mock-email"><div class="me-h"><small>From</small> GameFilmNow &lt;scouts@mygamefilmnow.com&gt;<br><small>To</small> ${E(t.parent)} (${E(first)}'s parent)<br><small>Subject</small> 🔭 A verified scout asked about ${E(first)}</div>
+        <div class="me-b"><p>Hi ${E(t.parent.split(' ')[0])},</p><p><b>${E(t.scout.name)}</b> <span class="vf">✓ Verified</span> · ${E(t.scout.title)} sent a request about ${E(first)}: <i>${E(t.why)}</i>.</p><blockquote>${E(t.msgs[0].t)}</blockquote>
+        <p><span class="me-btn">Reply</span> <span class="me-btn g">Not right now</span> <span class="me-btn g">Block</span></p><p class="me-f">${E(first)} hasn't been told. Your email stays private — replies go through GameFilmNow. Turn off scout requests any time in Privacy.</p></div></div></div></div>
+    <div class="how-step"><b>4</b><div><h4>The parent decides</h4><p><b>Reply</b> — the conversation shows in your Messages. <b>Not right now</b> — you get a polite no, nothing else. <b>Block</b> — you can't contact this family again.</p></div></div>
+    <div class="how-step"><b>5</b><div><h4>${E(first)} only hears about it if the parent shares it</h4><p>“Share with ${E(first)}” sends a short, happy note to ${E(first)}'s app — no names, no contact info, no way to reply:</p>
+      <div class="kid-note" style="max-width:420px">${E(GFNScoutMsg.kidNote(t))}</div></div></div>
+  </div>`;
 }
 render();
 </script>
