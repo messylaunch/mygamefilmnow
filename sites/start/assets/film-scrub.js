@@ -18,16 +18,8 @@
   const canvas = document.getElementById('filmCanvas');
   if (!stage || !canvas) { window.__ready = true; return; }
 
-  /* ---------- static fallback ---------- */
-  if (reduced) {
-    document.documentElement.classList.add('static-film');
-    canvas.style.display = 'none';
-    document.querySelectorAll('.beat').forEach(b => { b.style.opacity = 1; b.style.position = 'relative';
-      if (b.dataset.still) b.style.setProperty('--still', `url(${new URL('assets/frames/' + b.dataset.still + '.jpg', location.href).href})`); });
-    window.__ready = true;
-    return;
-  }
-
+  /* phones always get the video panels — even with Reduce Motion on (plain looping clips,
+     no scroll-scrubbing or zooming), since Safari still plays muted video in that mode */
   /* ---------- phones: snap panels, each with its own clip that plays as it snaps in ---------- */
   if (matchMedia('(max-width:700px)').matches) {
     document.documentElement.classList.add('m-film');
@@ -82,6 +74,16 @@
     const HDR = 67, nextSec = document.getElementById('sidelines'), root = document.documentElement;
     function snapState() { const t = nextSec ? nextSec.getBoundingClientRect().top : 9999; root.classList.toggle('snap-on', t > HDR + 2); }
     addEventListener('scroll', snapState, { passive: true }); snapState();
+    window.__ready = true;
+    return;
+  }
+
+  /* ---------- static fallback ---------- */
+  if (reduced) {
+    document.documentElement.classList.add('static-film');
+    canvas.style.display = 'none';
+    document.querySelectorAll('.beat').forEach(b => { b.style.opacity = 1; b.style.position = 'relative';
+      if (b.dataset.still) b.style.setProperty('--still', `url(${new URL('assets/frames/' + b.dataset.still + '.jpg', location.href).href})`); });
     window.__ready = true;
     return;
   }
