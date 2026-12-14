@@ -169,7 +169,7 @@ html.static-film .film-sticky{padding:0}
 
 /* ════ phones (pass 5): snap panels — hero plays behind the words, every other beat is video on top, words beneath ════ */
 @media (max-width:700px){
-  html.m-film{scroll-snap-type:y proximity}
+  /* snapping is done in film-scrub.js (firmer than CSS proximity, never traps the page) */
   html.m-film .film-stage-wrap{height:auto;background:#000}
   html.m-film .film-sticky{position:static;height:auto;overflow:visible}
   html.m-film #filmCanvas,html.m-film #filmDust,html.m-film .film-grain,html.m-film .film-vignette,html.m-film .m-montage{display:none}
