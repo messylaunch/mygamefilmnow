@@ -197,7 +197,7 @@ const GFN = {
         ${mode==='signup'?`<div class="field check"><label><input type="checkbox" id="auAdult" required data-msg="Accounts are for adults — players join through a parent"> I'm 18 or older. Players under 18 get film-room access through a parent's Player Pass.</label></div>`:''}
         <button class="btn btn-primary btn-block btn-lg" type="submit">${mode==='signup'?'Create Account &amp; Continue':'Sign In &amp; Continue'} →</button>
         <div class="demo-logins"><span>Demo: sign in as</span>
-          <button type="button" data-demo="fan">🎟️ Fan</button><button type="button" data-demo="player">🏈 Player family</button><button type="button" data-demo="coach">📋 Coach</button><button type="button" data-demo="admin">🛠️ Admin</button></div>
+          <button type="button" data-demo="fan">🎟️ Fan</button><button type="button" data-demo="player">🏈 Player family</button><button type="button" data-demo="coach">📋 Coach</button><button type="button" data-demo="scout">🔭 Scout</button><button type="button" data-demo="admin">🛠️ Admin</button></div>
         <p class="stripe-note">🔒 One account for the store and the Film Room. Demo accounts live in this browser; Phase 1 swaps in real logins (email + text code) and a secure database.</p>
       </form></div>`;
     back.classList.add('open');
@@ -347,6 +347,7 @@ const GFN = {
         ${u?link('account','account.html',`My Games${owned?` (${owned})`:''}`):''}
         ${A.filmRoom?`<a href="https://team.mygamefilmnow.com/index.html" class="nav-fr">🎬 Film Room</a>`:''}
         ${A.coach?link('coach','coach.html','Coach Tools'):''}
+        ${A.scout?link('scout','scout.html','🔭 Scout Desk'):''}
         ${A.admin?link('admin','admin.html','Admin'):''}
       </nav>
       ${this.accountChip()}

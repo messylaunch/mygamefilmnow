@@ -33,6 +33,8 @@ window.GFNAcct = (function () {
               follows:['team:eagles12u'], owned:['playerpass_eagles12u_zach-riddle','pass_eagles12u'] },
     coach:  { name:'Mike Daniels', email:'coach@demo.gfn', phone:'(863) 555-0190', role:'coach', title:'Head Coach · Eagles 12U',
               coachOf:['eagles12u'], players:[], follows:['team:eagles12u'], owned:[] },
+    scout:  { name:'T. Alvarez',   email:'scout@demo.gfn', phone:'', role:'scout', title:'Assistant coach · Kathleen HS',
+              org:'Kathleen HS', verified:true, scoutPlan:'season', players:[], follows:[], owned:[] },
     admin:  { name:'GFN Admin',    email:'admin@demo.gfn', phone:'', role:'admin', players:[], follows:[], owned:[] }
   };
 
@@ -98,12 +100,15 @@ window.GFNAcct = (function () {
         signedIn: !!u,
         filmRoom: !!u && (r === 'coach' || r === 'admin' || (u.players || []).some(function (p) { return p.status === 'active'; })),
         coach: r === 'coach' || r === 'admin',
-        admin: r === 'admin'
+        admin: r === 'admin',
+        /* scouts: a paid Scout subscription opens all public film; contact always goes to the parent */
+        scout: r === 'scout' || r === 'admin',
+        scoutPaid: r === 'admin' || (r === 'scout' && !!u.scoutPlan)
       };
     },
     roleLabel: function (u) {
       if (!u) return 'Guest';
-      return { fan:'Fan', player:'Player family', coach:'Coach', admin:'Admin' }[u.role] || 'Fan';
+      return { fan:'Fan', player:'Player family', coach:'Coach', scout:'Scout', admin:'Admin' }[u.role] || 'Fan';
     },
     owned: function (key) { var u = api.user(); return !!u && u.owned.indexOf(key) >= 0; },
     ownedList: function () { var u = api.user(); return u ? u.owned : []; },
