@@ -22,7 +22,8 @@
   if (reduced) {
     document.documentElement.classList.add('static-film');
     canvas.style.display = 'none';
-    document.querySelectorAll('.beat').forEach(b => { b.style.opacity = 1; b.style.position = 'relative'; });
+    document.querySelectorAll('.beat').forEach(b => { b.style.opacity = 1; b.style.position = 'relative';
+      if (b.dataset.still) b.style.setProperty('--still', `url(${new URL('assets/frames/' + b.dataset.still + '.jpg', location.href).href})`); });
     window.__ready = true;
     return;
   }
@@ -98,6 +99,7 @@
     [0.00, 'Blackout'], [0.06, 'Lights on'], [0.22, 'The drive'],
     [0.42, 'The play'], [0.62, 'The lens'], [0.80, 'Every screen']
   ];
+  const montage = document.getElementById('mMontage');
   const tc = document.getElementById('tc'), tcChap = document.getElementById('tcChap');
   const hdr = document.querySelector('.site-header');
 
@@ -107,8 +109,10 @@
       let o = 0;
       if (inR) {
         const span = b.to - b.from, e = 0.18 * span;
-        o = Math.min(1, (p - b.from) / e, (b.to - p) / e);
+        // the opening beat is already up when the page loads — it only fades OUT
+        o = Math.min(1, b.from === 0 ? 1 : (p - b.from) / e, (b.to - p) / e);
       }
+      if (b.from === 0 && montage) montage.style.opacity = (o > 0.01 ? Math.max(o, 0) : 0).toFixed(3);
       b.el.style.opacity = o.toFixed(3);
       b.el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
     }
@@ -214,6 +218,7 @@
     // frames missing → static poster fallback
     document.documentElement.classList.add('static-film');
     canvas.style.display = 'none';
+    document.querySelectorAll('.beat').forEach(b => { if (b.dataset.still) b.style.setProperty('--still', `url(${new URL('assets/frames/' + b.dataset.still + '.jpg', location.href).href})`); });
     window.__ready = true;
   });
 })();

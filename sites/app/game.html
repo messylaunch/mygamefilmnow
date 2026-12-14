@@ -6,6 +6,7 @@
 <title>Game — GameFilmNow</title>
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/plays.css">
 </head>
 <body>
 <div id="hdr"></div>
@@ -16,6 +17,7 @@
 <script src="assets/account.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/plays.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
 const id = new URLSearchParams(location.search).get('id') || 'g1';
@@ -25,6 +27,7 @@ document.title = `${t.name} ${t.squad} vs ${g.awayName} — GameFilmNow`;
 
 const cov = GFN.covers(g);              // Team Pass / Tournament Pass / single purchases
 const ownsStream = cov.stream, ownsRec = cov.rec;
+const pbp = window.GFNPlays ? GFNPlays.forGame(id) : [];
 const viaChip = cov.via ? `<span class="via-pass">✓ In your ${cov.via}</span>` : null;
 const d = new Date(g.date+"T12:00:00");
 const dateStr = d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
@@ -50,7 +53,8 @@ function stage(){
   if (g.status==='recording') {
     if (ownsRec) return `<div class="playing"><div style="text-align:center"><div class="play-circle">▶</div>
       <p style="margin-top:1rem;color:#c4d0e2">Full game recording · ${t.name} ${t.squad} vs ${g.awayName} · Final ${g.score}</p>
-      <p style="color:#7d92b3;font-size:.8rem">(Demo player — Phase 1 embeds the real video here, e.g. Bunny Stream)</p></div></div>`;
+      <p style="color:#7d92b3;font-size:.8rem">(Demo player — Phase 1 embeds the real video here, e.g. Bunny Stream)</p>
+      ${pbp.length?`<button class="gp-playall" id="pbpBtn" style="margin-top:.8rem">▶ Watch play-by-play · ${pbp.length} plays</button><p style="color:#7d92b3;font-size:.75rem;margin-top:.4rem">Every play as a clip, back to back. Pause and you stay on that play.</p>`:''}</div></div>`;
     return `<div class="vs-inner"><div class="lock">🔒</div><h2>Full recording ready — Final ${g.score}</h2>
       <p>Every play, multi-camera, professionally edited. Buy it below and it unlocks on this page instantly.</p></div>`;
   }
@@ -118,6 +122,8 @@ document.getElementById('page').innerHTML = `
       </div>
     </aside>
   </div>`;
+const pb = document.getElementById('pbpBtn');
+if (pb) pb.onclick = () => GFNPlays.watch(pbp.map(x=>x.id), 0, { title:`${t.name} ${t.squad} vs ${g.awayName} — play-by-play` });
 </script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>

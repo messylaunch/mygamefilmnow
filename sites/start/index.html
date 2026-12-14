@@ -34,11 +34,13 @@
   <div class="film-sticky">
     <canvas id="filmCanvas"></canvas>
     <canvas id="filmDust"></canvas>
+    <!-- phones: the opening "lights" frames are mostly black in portrait, so the hero runs a photo montage from the film -->
+    <div class="m-montage" id="mMontage" aria-hidden="true"><i style="background-image:url(assets/frames/f_0150.jpg)"></i><i style="background-image:url(assets/frames/f_0210.jpg)"></i><i style="background-image:url(assets/frames/f_0180.jpg)"></i><i style="background-image:url(assets/frames/f_0270.jpg)"></i></div>
     <div class="film-grain"></div>
     <div class="film-vignette"></div>
 
     <!-- BEAT 1 · BLACKOUT → LIGHTS -->
-    <div class="beat beat-center" data-from="0" data-to="0.115">
+    <div class="beat beat-center" data-from="0" data-to="0.115" data-still="f_0150">
       <span class="live-chip"><span class="live-dot"></span> LIVE THIS WEEK: 12 games streaming</span>
       <h1>Never miss another game.<br><span class="l2">Never miss another moment.</span></h1>
       <p class="lead">GameFilmNow live-streams and records Little League games with real multi-camera setups — so grandma in another state watches live, players study their film like the pros, and your team raises real money doing it.</p>
@@ -50,28 +52,28 @@
     </div>
 
     <!-- BEAT 2 · THE DRIVE -->
-    <div class="beat beat-left" data-from="0.24" data-to="0.40">
+    <div class="beat beat-left" data-from="0.24" data-to="0.40" data-still="f_0090">
       <span class="kicker">The Drive</span>
       <h2>Friday night lives here.</h2>
       <p class="lead">Multi-camera crews at your field. Every yard line, every snap, captured in HD under the lights.</p>
     </div>
 
     <!-- BEAT 3 · THE PLAY -->
-    <div class="beat beat-right" data-from="0.45" data-to="0.60">
+    <div class="beat beat-right" data-from="0.45" data-to="0.60" data-still="f_0180">
       <span class="kicker">The Play</span>
       <h2>Every play, guaranteed on camera.</h2>
       <p class="lead">We never miss a snap — your team gets its film in 24 hours, recordings go on sale in 72.</p>
     </div>
 
     <!-- BEAT 4 · THE LENS -->
-    <div class="beat beat-left" data-from="0.64" data-to="0.78">
+    <div class="beat beat-left" data-from="0.64" data-to="0.78" data-still="f_0210">
       <span class="kicker">The Lens</span>
       <h2>Shot like the pros.</h2>
       <p class="lead">Real broadcast cameras, not a phone on a fence — the film study your kids deserve.</p>
     </div>
 
     <!-- BEAT 5 · EVERY SCREEN -->
-    <div class="beat beat-center" data-from="0.83" data-to="0.985">
+    <div class="beat beat-center" data-from="0.83" data-to="0.985" data-still="f_0270">
       <span class="kicker">Every Screen</span>
       <h2>Grandma's watching from Ohio.</h2>
       <p class="lead">Live streams to any screen, anywhere. Every connection counts.</p>

@@ -126,7 +126,7 @@ if (!p) {
             </div>
           </div>
           <div class="panel" style="margin-top:1.4rem">
-            <div class="panel-head"><h3>🏷️ ${E(first)}'s tagged plays</h3><span style="font-size:.8rem;color:var(--muted)" id="tgSum"></span></div>
+            <div class="panel-head"><h3>🏷️ ${E(first)}'s tagged plays</h3><span style="display:flex;gap:.5rem;align-items:center"><span style="font-size:.8rem;color:var(--muted)" id="tgSum"></span><button class="gp-playall" id="tgAll" hidden>▶ Play all</button></span></div>
             <div class="fan-note" id="fanNote"></div>
             <div class="panel-body flush" id="tgGames"></div>
           </div>
@@ -169,7 +169,10 @@ if (!p) {
         : open===total ? `✓ You can watch all ${total} of ${E(first)}'s tagged plays.`
         : `You can watch <b style="color:var(--ink)">${open} of ${total}</b> tagged plays. The rest are in games you don't have yet — get the game (or a Team Pass) to watch ${E(first)}'s plays in it. ${GFN.user()?'<button class="btn btn-ghost" id="demoOwn" style="padding:.25rem .7rem;font-size:.78rem;margin-left:.3rem">🚧 Demo: give me these games</button>':''}`;
       const tgEl = document.getElementById('tgGames');
-      tgEl.querySelectorAll('[data-all]').forEach(b => b.onclick = () => GP.watch(tg[b.dataset.all].map(x=>x.id), 0));
+      tgEl.querySelectorAll('[data-all]').forEach(b => b.onclick = () => GP.watch(tg[b.dataset.all].map(x=>x.id), 0, {title:E(first)+' — '+E(GP.game(b.dataset.all).label)}));
+      const allIds = ids.filter(id => canWatch(GP.game(id)).ok).flatMap(id => tg[id].map(x=>x.id)), ta = document.getElementById('tgAll');
+      ta.hidden = !allIds.length; ta.textContent = '▶ Play all ' + allIds.length;
+      ta.onclick = () => GP.watch(allIds, 0, {title:E(first)+'’s plays you can watch'});
       tgEl.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { if (b.classList.contains('lk')) return GP.toast('🔒 Get this game to watch '+E(first)+'’s plays in it.'); GP.watch(tg[b.dataset.g].map(x=>x.id), +b.dataset.i); });
       tgEl.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const g = GP.game(b.dataset.buy);
         GFN.openCheckout(`Game film — ${g.label}`, `${GP.SEASONS[g.season].label} · full game + every cut play`, g.price, 'rec_'+g.id, renderTagged); });

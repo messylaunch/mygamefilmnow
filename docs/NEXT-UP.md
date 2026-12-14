@@ -71,6 +71,63 @@ players a coach adds are saved on that browser only.
   Plays inside a game only play if the fan has that game (bought, Team Pass or Tournament Pass); otherwise
   "Get this game". "🚧 Demo: give me these games" unlocks them.
 
+## Done — seamless playlists, mobile homepage, playbook (Dec 14, pass 4)
+
+- **Play all, without page jumps.** One playlist player is used everywhere: plays run back to back in the same
+  window, the next clip loads ahead of time and fades in, so there is no stop-start and no new page. It has a
+  segment bar, an "Up next" queue (tap to jump), ⏮ ⏯ ⏭, sound, and keyboard keys (space, ← →, Esc).
+  - **Auto-play on/off** (remembered): on means plays roll one into the next; off means each play stops so you
+    can study it. Pause any time and it says "Paused on this play".
+  - Nothing is stitched together: the "montage" is the clips played in order, so there is no video to render each time.
+  - Where: My Plays (Play all on Likes, Tagged, each season, each list, Study), a player's profile ("Play all N"
+    tagged plays in seasons you have), the store fan view ("Play all N you can watch": only games the fan owns),
+    and each game.
+- **List view** next to grid on My Plays (remembered).
+- **Film Room:** "▶ Watch the whole game" plays every cut of the game in order; auto-play on/off button.
+- **Store game page:** if you own the recording, "▶ Watch play-by-play" plays the game as clips. Pause stays on
+  that play, like a slideshow of the game.
+- **Mobile homepage:** a fading montage of game stills sits behind the hero text (no more dead space). The text
+  is anchored at the bottom over a dark fade, and the timecode is hidden on phones. Reduced motion shows still
+  pictures.
+- **Team Playbook:** on desktop it uses the full width, with a chapter sidebar (search, chapters that follow your
+  scroll, print). Tutorial steps, checklists and use cases sit two-up. Phones keep the same text and fonts, with
+  simpler numbered chapter chips. Nothing was removed.
+
+## Later — live chat & timestamped comments (plan only, not built)
+
+**Goal:** fans chat during a live game, and on the recording the comments replay at the moment they were made
+(like a Facebook Live replay).
+
+1. **Live, streamed through YouTube.** YouTube's own live chat can be embedded next to our player:
+   `https://www.youtube.com/live_chat?v=VIDEO_ID&embed_domain=OUR_DOMAIN` (in an iframe, on our real domain).
+   - It only works while the stream is live; YouTube doesn't let you embed the chat replay afterwards.
+   - Fans need a YouTube login to post, and moderation happens in YouTube Studio. That's fine for a quick start,
+     but the chat isn't ours to keep.
+2. **Live, from a direct link (Bunny / Mux / our own player).** Use our own chat: one room per game, and only
+   people who bought the stream (or have a pass) can post. Every message is saved with a **stream time**, not
+   just the clock time.
+3. **Fixing timestamps that are "off".** Clock time ≠ video time, because of stream delay (10–30 s) and late
+   starts. Save the provider's real start time and work out `video_time = message_time − stream_start − delay`.
+   - YouTube Data API: `liveStreamingDetails.actualStartTime`.
+   - Bunny / Mux: the live-start webhook.
+   - Coaches/editors can nudge a game's offset ± seconds if it still looks off.
+4. **Recordings.** When the game is cut, saved messages replay alongside the video at their video time, and fans
+   can keep commenting on the recording (pinned to the moment they paused on). The edited recording can be shorter
+   than the stream, so we map stream time → recording time with the editor's cut list (or simply hide comments
+   that fall in a removed section).
+5. **Kid safety and moderation.**
+   - Players never get DMs, and every message is public to the room.
+   - A word filter, plus "hide / remove" for coach, admin and parent moderators.
+   - Slow mode, and a report button. Names show as "Maria (Zach's mom)".
+6. **Etiquette playbook + 30-second how-to video** (add as a Team Playbook chapter when we build this):
+   - Cheer effort, not just results. This is youth development, and it should be fun.
+   - No harsh or negative comments about any player, from either team. Nothing that could stunt a kid's growth or
+     confidence.
+   - Coaching stays with the coaches, and refs are off limits.
+   - Keep it about the game: no personal info, no arguments.
+   - The video: show how to join, how to post, what's welcome, and how to report something. It plays the first
+     time someone opens chat, and stays linked in the chat header.
+
 ## Next
 
 1. **Store (app) walkthrough** — your tweaks, then make admin "add a game / team / player" actually save.

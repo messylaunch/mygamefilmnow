@@ -90,12 +90,13 @@ html:not(.js) .sc-play{min-height:0}
   .drive-word{display:none}
   .beam,.field-glow{opacity:.5 !important}
   .timecode{display:none}
+  .film-sticky{top:67px;height:calc(100vh - 67px);height:calc(100svh - 67px)}
 }
 
 /* ============================================================
    Lane B — footage scrub stage
    ============================================================ */
-.film-stage-wrap{position:relative;height:520vh;background:#000}
+.film-stage-wrap{position:relative;height:520vh;background:#000;padding:0}
 .film-sticky{position:sticky;top:0;height:100vh;overflow:hidden}
 #filmCanvas{position:absolute;inset:0;width:100%;height:100%}
 #filmDust{position:absolute;inset:0;pointer-events:none;z-index:3}
@@ -127,3 +128,41 @@ html.static-film .film-stage-wrap{height:auto;background:#000 url('frames/f_0001
 html.static-film .film-sticky{position:relative;height:auto;min-height:60vh;display:block;padding:14vh 0}
 html.static-film .beat{position:relative;opacity:1 !important;visibility:visible !important;padding-top:6vh;padding-bottom:6vh;pointer-events:auto}
 html.static-film .film-grain,html.static-film .film-vignette,html.static-film #filmDust{display:none}
+
+/* ============================================================
+   Phones: show the film, don't bury it
+   ============================================================ */
+.m-montage{display:none}
+@media (max-width:700px){
+  /* opening beat: a slow photo montage from the film instead of the near-black "lights" frames */
+  .m-montage{display:block;position:absolute;inset:0;z-index:1;opacity:1;pointer-events:none}
+  .m-montage i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;animation:mfade 16s infinite;will-change:opacity,transform}
+  .m-montage i:nth-child(1){background-position:58% 50%;animation-delay:-1s}
+  .m-montage i:nth-child(2){background-position:28% 50%;animation-delay:4s}
+  .m-montage i:nth-child(3){background-position:40% 50%;animation-delay:8s}
+  .m-montage i:nth-child(4){background-position:62% 50%;animation-delay:12s}
+  @keyframes mfade{0%{opacity:0;transform:scale(1.12)}6%{opacity:1}25%{opacity:1}31%{opacity:0;transform:scale(1)}100%{opacity:0}}
+  /* words sit low, over a soft shadow — the footage stays visible above them */
+  .timecode{display:none}
+  .film-sticky{top:67px;height:calc(100vh - 67px);height:calc(100svh - 67px)}
+  .beat{justify-content:flex-end;padding:0 20px 5vh;background:linear-gradient(180deg,transparent 38%,rgba(0,0,0,.5) 60%,rgba(0,0,0,.86) 100%)}
+  .beat-center{justify-content:flex-end}
+  .beat-right{align-items:flex-start;text-align:left}
+  .beat-right .lead{margin-left:0}
+  .beat h1{font-size:clamp(2.2rem,10.5vw,3.2rem)}
+  .beat h2{font-size:clamp(1.8rem,8.5vw,2.6rem)}
+  .beat .lead{font-size:.93rem;margin:.7rem 0 1rem}
+  .beat .hero-cta{gap:.55rem}
+  .beat .hero-cta .btn{padding-top:.8rem;padding-bottom:.8rem}
+  .beat .hero-cta{width:100%}
+  .beat .hero-cta .btn{flex:1 1 100%;justify-content:center}
+  .beat .cue{display:none}
+  .beat .live-chip{margin-bottom:.8rem}
+}
+@media (max-width:700px) and (prefers-reduced-motion: reduce){
+  .m-montage{display:none}
+}
+/* static fallback (reduce-motion / no frames): every beat gets its own picture from the film */
+html.static-film .film-stage-wrap{background:#000}
+html.static-film .beat{background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.92) 100%),var(--still,none) center/cover no-repeat;min-height:72vh;justify-content:flex-end;padding-bottom:8vh;border-bottom:1px solid rgba(255,255,255,.06)}
+html.static-film .film-sticky{padding:0}

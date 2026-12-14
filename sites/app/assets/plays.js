@@ -239,26 +239,92 @@ window.GFNPlays = (function () {
       t.innerHTML=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'), ms||3200);
     },
 
-    /* ---------- modal: watch one play (or a list of plays) ---------- */
+    /* ---------- PLAYLIST PLAYER: watch one play or a whole list ----------
+       Seamless: two stacked <video>s — the next play is already loaded
+       and cross-fades in the moment the current one ends. No page
+       changes, no stop-start. Pause = you're parked on that play.
+       Auto-play (on by default) can be turned off to step play by play. */
     watch(ids, start, opts){
-      ids=[].concat(ids); let i=start||0; opts=opts||{};
+      ids=[].concat(ids).filter(id=>PLAYS[id]); if(!ids.length) return API.toast('Nothing to play yet.');
+      opts=opts||{}; let i=Math.max(0,Math.min(ids.length-1,start||0));
+      let auto = localStorage.getItem('gp_autoplay')!=='0';
       let back=document.getElementById('gpWatch');
-      if(!back){ back=document.createElement('div'); back.id='gpWatch'; back.className='gp-modal-back'; document.body.appendChild(back);
-        back.addEventListener('click',e=>{ if(e.target===back) close(); }); }
-      function close(){ const v=back.querySelector('video'); if(v) v.pause(); back.classList.remove('on'); if(opts.onClose) opts.onClose(); }
-      function show(){
-        const p=PLAYS[ids[i]], c=CLIPS[p.clip];
-        back.innerHTML=`<div class="gp-modal">
-          <div class="gp-modal-head"><div><b>${API.esc(API.title(p))}</b><small>${API.esc(API.gameLine(p))} · ${p.down} · ${p.q}</small></div><button class="gp-x" aria-label="Close">✕</button></div>
-          <video src="${c.src}" poster="${c.poster}" playsinline autoplay loop controls></video>
-          <div class="gp-modal-foot">${ids.length>1?`<button class="gp-btn" data-nav="-1" ${i?'':'disabled'}>← Prev</button><span>${i+1} / ${ids.length}</span><button class="gp-btn" data-nav="1" ${i<ids.length-1?'':'disabled'}>Next →</button>`:''}
-          ${opts.actions? `<span class="gp-sp"></span>${opts.actions(p)}`:''}</div></div>`;
-        back.querySelector('.gp-x').onclick=close;
-        back.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ i=Math.max(0,Math.min(ids.length-1,i+(+b.dataset.nav))); show(); });
-        if(opts.wire) opts.wire(back, p, show);
+      if(!back){ back=document.createElement('div'); back.id='gpWatch'; back.className='gp-modal-back'; document.body.appendChild(back); }
+      back.innerHTML=`<div class="gp-modal gp-pl ${ids.length>1?'has-q':''}" role="dialog" aria-label="Play-by-play player">
+        <div class="gp-modal-head"><div><b id="plTitle"></b><small id="plSub"></small></div><button class="gp-x" aria-label="Close">✕</button></div>
+        <div class="gp-pl-body">
+          <div class="gp-pl-main">
+            <div class="gp-pl-stage">
+              <video playsinline muted preload="auto"></video><video playsinline muted preload="auto"></video>
+              <div class="gp-pl-cap"><span id="plN"></span><span id="plCount"></span></div>
+              <button class="gp-pl-paused" hidden aria-label="Resume">▶<small>Paused on this play</small></button>
+            </div>
+            <div class="gp-pl-bar">${ids.map((_,k)=>`<i data-k="${k}" title="Play ${PLAYS[ids[k]].n}"><b></b></i>`).join('')}</div>
+            <div class="gp-pl-ctrl">
+              <button class="gp-btn" data-c="prev" aria-label="Previous play">⏮</button>
+              <button class="gp-btn pri" data-c="pp" aria-label="Play or pause">❚❚</button>
+              <button class="gp-btn" data-c="next" aria-label="Next play">⏭</button>
+              <button class="gp-btn" data-c="snd" aria-label="Sound">🔇</button>
+              ${ids.length>1?`<button class="gp-btn ${auto?'on':''}" data-c="auto" title="Auto-play the next play">⟳ Auto-play ${auto?'on':'off'}</button>`:''}
+              <span class="gp-sp"></span>
+              <span class="gp-pl-acts"></span>
+            </div>
+          </div>
+          ${ids.length>1?`<div class="gp-pl-q"><div class="gp-pl-qh">Up next · ${ids.length} plays</div>${ids.map((id,k)=>{ const p=PLAYS[id]; return `<button data-k="${k}"><span class="th" style="background-image:url(${CLIPS[p.clip].poster})"></span><span><b>${API.esc(p.label)}</b><small>Play ${p.n} · ${API.esc(GAMES[p.g].label)}</small></span></button>`; }).join('')}</div>`:''}
+        </div></div>`;
+      const vids=[...back.querySelectorAll('video')]; let a=0; // a = index of the visible video
+      const bars=[...back.querySelectorAll('.gp-pl-bar b')], qs=[...back.querySelectorAll('.gp-pl-q [data-k]')];
+      const ppBtn=back.querySelector('[data-c=pp]'), paused=back.querySelector('.gp-pl-paused');
+      let muted=true, closed=false;
+      function setSrc(v,k){ const c=CLIPS[PLAYS[ids[k]].clip]; if(v.dataset.k!==String(k)){ v.src=c.src; v.poster=c.poster; v.dataset.k=k; } v.muted=muted; }
+      function label(){
+        const p=PLAYS[ids[i]];
+        back.querySelector('#plTitle').textContent=opts.title||API.title(p);
+        back.querySelector('#plSub').textContent=(opts.title?API.title(p)+' · ':'')+API.gameLine(p)+' · '+p.down+' · '+p.q;
+        back.querySelector('#plN').textContent='PLAY '+p.n+' · '+p.label;
+        back.querySelector('#plCount').textContent=ids.length>1?(i+1)+' / '+ids.length:'';
+        bars.forEach((b,k)=>{ if(k<i) b.style.width='100%'; else if(k>i) b.style.width='0'; });
+        qs.forEach((q,k)=>q.classList.toggle('on',k===i));
+        const on=qs[i]; if(on) on.scrollIntoView({block:'nearest'});
+        const acts=back.querySelector('.gp-pl-acts'); acts.innerHTML=opts.actions?opts.actions(p):''; if(opts.wire) opts.wire(back,p,label);
       }
-      show(); back.classList.add('on');
+      function go(k, play){
+        if(k<0||k>=ids.length) return;
+        const cur=vids[a], nxt=vids[1-a];
+        if(k===i && cur.dataset.k===String(k)){ cur.currentTime=0; if(play!==false) cur.play().catch(()=>{}); return; }
+        i=k; setSrc(nxt,i); nxt.currentTime=0;
+        nxt.classList.add('on'); cur.classList.remove('on'); cur.pause(); a=1-a;
+        if(play!==false){ nxt.play().catch(()=>{}); setPaused(false); }
+        label(); preload();
+      }
+      function preload(){ if(i+1<ids.length){ setSrc(vids[1-a],i+1); vids[1-a].load&&0; } }
+      function setPaused(p){ paused.hidden=!p; ppBtn.textContent=p?'▶':'❚❚'; }
+      vids.forEach(v=>{
+        v.addEventListener('timeupdate',()=>{ if(v!==vids[a]||!v.duration) return; const b=bars[i]; if(b) b.style.width=Math.min(100,v.currentTime/v.duration*100)+'%'; });
+        v.addEventListener('ended',()=>{ if(v!==vids[a]||closed) return;
+          if(auto && i<ids.length-1) go(i+1);
+          else if(ids.length===1 && !auto){ v.currentTime=0; v.play().catch(()=>{}); }
+          else { setPaused(true); if(i===ids.length-1) paused.querySelector('small').textContent=ids.length>1?'That’s all '+ids.length+' — tap to watch again':'Tap to watch again'; } });
+        v.addEventListener('click',()=>toggle());
+      });
+      function toggle(){ const v=vids[a]; if(v.paused||v.ended){ if(v.ended&&i===ids.length-1&&ids.length>1){ go(0); return; } v.play().catch(()=>{}); setPaused(false); paused.querySelector('small').textContent='Paused on this play'; } else { v.pause(); setPaused(true); } }
+      function close(){ closed=true; vids.forEach(v=>{ v.pause(); v.removeAttribute('src'); v.load(); }); back.classList.remove('on'); removeEventListener('keydown',key); if(opts.onClose) opts.onClose(); }
+      function key(e){ if(e.target.matches('input,textarea')) return; if(e.key==='Escape') close(); else if(e.key==='ArrowRight') go(i+1); else if(e.key==='ArrowLeft') go(i-1); else if(e.key===' '){ e.preventDefault(); toggle(); } }
+      addEventListener('keydown',key);
+      back.onclick=e=>{ if(e.target===back) close(); };
+      back.querySelector('.gp-x').onclick=close;
+      paused.onclick=toggle;
+      back.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ const c=b.dataset.c;
+        if(c==='prev') go(i-1); if(c==='next') go(i+1); if(c==='pp') toggle();
+        if(c==='snd'){ muted=!muted; vids.forEach(v=>v.muted=muted); b.textContent=muted?'🔇':'🔊'; }
+        if(c==='auto'){ auto=!auto; localStorage.setItem('gp_autoplay',auto?'1':'0'); b.classList.toggle('on',auto); b.textContent='⟳ Auto-play '+(auto?'on':'off'); API.toast(auto?'⟳ Auto-play on — plays roll one into the next':'Auto-play off — each play stops so you can study it'); }
+      });
+      back.querySelectorAll('.gp-pl-bar [data-k], .gp-pl-q [data-k]').forEach(b=>b.onclick=()=>go(+b.dataset.k));
+      setSrc(vids[0],i); vids[0].classList.add('on'); a=0; label(); preload();
+      back.classList.add('on'); vids[0].play().catch(()=>{});
+      return { go, close };
     },
+
 
     /* ---------- pop menus: add to list / study ---------- */
     menu(anchor, html, wire){

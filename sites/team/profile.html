@@ -68,7 +68,7 @@ if(FRShell.mount('profile')!==false){
           </div>
         </div>
         <div class="panel" style="margin-top:1.4rem">
-          <div class="panel-head"><h3>🎞️ Tagged in ${Object.keys(tg).length} games</h3></div>
+          <div class="panel-head"><h3>🎞️ Tagged in ${Object.keys(tg).length} games</h3>${(()=>{const ids=Object.keys(tg).filter(id=>{const g=GP.game(id);return GP.seasonAccess(FR.me.slug||p.slug,g.season).open||FR.me.coach;}).flatMap(id=>tg[id].map(x=>x.id));return ids.length?`<button class="gp-playall" id="tgAll" data-ids="${ids.join(',')}">▶ Play all ${ids.length}</button>`:'';})()}</div>
           <div class="panel-body flush">
             ${Object.keys(tg).map(GP.game).map(g=>{ const a=GP.seasonAccess(FR.me.slug||p.slug,g.season); const open=a.open||FR.me.coach; return `<a class="game-row" href="${open?'film-room.html?g='+g.id:'#'}" ${open?'':'onclick="return false" style="opacity:.6"'}><div class="gr-date"><b>${tg[g.id].length}</b><small>plays</small></div><div class="gr-info"><b>${E(g.label)} · ${g.score}</b><small>${E(GP.SEASONS[g.season].label)} · ${E(GP.SEASONS[g.season].teamName)}</small></div><span class="tag ${open?'tag-new':'tag-dim'}">${open?'▶':'🔒'}</span></a>`; }).join('')}
           </div>
@@ -83,6 +83,7 @@ if(FRShell.mount('profile')!==false){
       </aside>
     </div>`;
     if(hasReel) GP.player(document.getElementById('reelBox'), GP.reel(p.slug), { title:E(p.name)+' — '+E(p.reel||'Highlight Reel') });
+    const ta=document.getElementById('tgAll'); if(ta) ta.onclick=()=>GP.watch(ta.dataset.ids.split(','),0,{title:E(first)+'’s tagged plays'});
   }
 }
 </script>

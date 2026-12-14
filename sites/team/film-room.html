@@ -12,6 +12,9 @@
 <style>
 .fr-video{position:relative;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .fr-video video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.fr-video video{transition:opacity .22s ease}
+.fr-video.swap video{opacity:.15}
+.auto-tog.on{border-color:var(--acc)!important;color:var(--acc)!important;background:rgba(94,225,255,.08)!important}
 .fr-video .ovl{position:absolute;left:12px;top:10px;display:flex;gap:.4rem;pointer-events:none}
 .fr-video .ovl span{background:rgba(0,0,0,.65);color:#fff;font-size:.7rem;font-weight:800;padding:.2rem .5rem;border-radius:6px;letter-spacing:.04em}
 .game-pick{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:0 0 .9rem}
@@ -35,10 +38,11 @@
 
     <div class="layout">
       <div id="main">
-        <div class="fr-video"><video id="vid" playsinline controls autoplay muted loop></video><div class="ovl"><span id="ovN"></span><span id="ovD"></span></div></div>
+        <div class="fr-video"><video id="vid" playsinline controls autoplay muted></video><div class="ovl"><span id="ovN"></span><span id="ovD"></span></div></div>
 
         <div class="play-controls">
           <div class="pc-title" id="playTitle"></div>
+          <button class="act-btn auto-tog" id="autoBtn" title="Roll straight into the next play">⟳ Auto-play</button>
           <button class="btn btn-ghost" onclick="step(-1)">← Prev</button>
           <button class="btn btn-primary" onclick="step(1)">Next Play →</button>
         </div>
@@ -53,7 +57,7 @@
         <div id="hwSlot"></div>
 
         <div class="panel" style="margin-top:1.2rem">
-          <div class="panel-head"><h3>🎞️ All plays</h3><span style="font-size:.8rem;color:var(--muted)">tap to jump · gold = coach question</span></div>
+          <div class="panel-head"><h3>🎞️ All plays</h3><span style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><span style="font-size:.78rem;color:var(--muted)">tap to jump · gold = coach question</span><button class="gp-playall" id="wholeGame">▶ Watch the whole game</button></span></div>
           <div class="play-strip" id="strip"></div>
         </div>
       </div>
@@ -151,6 +155,19 @@ function renderActions(p){
   const sd=s.study[p.id]; const sb=document.getElementById('studyBtn'); sb.innerHTML=sd?`${P.STUDY[sd.s].icon} ${P.STUDY[sd.s].label}`:'📚 Study'; sb.classList.toggle('study-on',!!sd);
   const tagged=P.isTagged(p,slug,s), tb=document.getElementById('tagBtn'); tb.classList.toggle('tagged',tagged); tb.innerHTML=tagged?'🏷️ Tagged — on your reel':'🏷️ Tag me';
 }
+/* auto-play: when a play ends, roll straight into the next one (same page, no reload).
+   Off = study mode: the play repeats until you move on. */
+let auto=localStorage.getItem('gp_autoplay')!=='0';
+const autoBtn=document.getElementById('autoBtn');
+function drawAuto(){ autoBtn.classList.toggle('on',auto); autoBtn.textContent=auto?'⟳ Auto-play on':'⟳ Auto-play off'; }
+autoBtn.onclick=()=>{ auto=!auto; localStorage.setItem('gp_autoplay',auto?'1':'0'); drawAuto(); P.toast(auto?'⟳ Auto-play on — plays roll one into the next':'Study mode — each play repeats until you hit Next'); };
+drawAuto();
+vid.addEventListener('ended',()=>{
+  if(auto && current<plays.length-1){ const box=vid.parentNode; box.classList.add('swap'); setTimeout(()=>{ jump(current+1); setTimeout(()=>box.classList.remove('swap'),60); },180); }
+  else if(!auto){ vid.currentTime=0; vid.play().catch(()=>{}); }
+  else P.toast('🏁 End of the game film. Pick another game up top.');
+});
+document.getElementById('wholeGame').onclick=()=>{ auto=true; localStorage.setItem('gp_autoplay','1'); drawAuto(); jump(0); window.scrollTo({top:0,behavior:'smooth'}); P.toast('▶ Playing the whole game, play by play — pause any time and you stay on that play.'); };
 window.jump=function(i){
   current=i; const p=plays[i];
   if(vid.dataset.src!==P.clip(p).src){ vid.src=P.clip(p).src; vid.dataset.src=P.clip(p).src; vid.poster=P.clip(p).poster; } else vid.currentTime=0;
