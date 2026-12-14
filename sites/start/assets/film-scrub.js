@@ -43,8 +43,22 @@
     const tryPlay = (v, btn) => {
       v.muted = true; v.defaultMuted = true;
       const p = v.play();
-      if (p && p.then) p.then(() => { btn.hidden = true; }).catch(() => { btn.hidden = false; });
+      if (p && p.then) p.then(() => { btn.hidden = true; v.dataset.last = 'ok'; }).catch(err => { btn.hidden = false; v.dataset.last = err.name; });
     };
+    /* ?debug=1 — on-phone readout of what each video is doing (for troubleshooting real devices) */
+    if (/[?&]debug=1/.test(location.search)) {
+      const box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;left:6px;right:6px;bottom:6px;z-index:9999;background:rgba(0,0,0,.88);color:#7CFC9A;font:11px/1.35 ui-monospace,Menlo,monospace;padding:8px;border:1px solid #444;border-radius:8px;white-space:pre-wrap;pointer-events:none;max-height:45vh;overflow:hidden';
+      document.body.appendChild(box);
+      const NS = ['empty', 'idle', 'loading', 'nosrc'];
+      setInterval(() => {
+        const rows = [...document.querySelectorAll('.beat-vid')].map(v => {
+          const name = v.closest('.beat').dataset.clip.padEnd(6);
+          return `${name} ${v.paused ? 'PAUSED ' : 'PLAYING'} t=${v.currentTime.toFixed(1)} ready=${v.readyState} net=${NS[v.networkState]} err=${v.error ? v.error.code : '-'} play()=${v.dataset.last || '-'} vis=${v.closest('.beat').dataset.vis || '-'}`;
+        });
+        box.textContent = `snap:${document.documentElement.classList.contains('snap-on') ? 'on' : 'off'} y=${Math.round(scrollY)} vh=${innerHeight} w=${innerWidth}\n` + rows.join('\n') + `\n${navigator.userAgent.replace(/^Mozilla\/5.0 /, '').slice(0, 110)}`;
+      }, 500);
+    }
     document.querySelectorAll('.beat-media').forEach(m => {
       const v = m.querySelector('video'), btn = m.querySelector('.beat-play');
       v.addEventListener('playing', () => { btn.hidden = true; });
