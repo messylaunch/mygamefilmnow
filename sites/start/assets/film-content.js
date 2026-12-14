@@ -4,28 +4,23 @@
    prefers-reduced-motion; safe with no JS (classes added here).
    ============================================================ */
 (function () {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || !window.gsap) {
-    document.querySelectorAll('.counter').forEach(c => c.textContent = c.dataset.to);
-    return;
+  /* stat counters count up when they scroll into view (plain JS, so they run on every phone) */
+  const counters = document.querySelectorAll('.stats .counter');
+  if ('IntersectionObserver' in window) {
+    counters.forEach(c => c.textContent = '0');
+    const cio = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; cio.unobserve(e.target);
+      const el = e.target, to = +el.dataset.to, t0 = performance.now(), dur = 1300;
+      (function tick(t) { const k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
+        el.textContent = Math.round(to * ease); if (k < 1) requestAnimationFrame(tick); })(t0);
+    }), { threshold: 0.6 });
+    counters.forEach(c => cio.observe(c));
   }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !window.gsap) return;
   gsap.registerPlugin(ScrollTrigger);
 
-  /* stat counters — once, when visible */
-  document.querySelectorAll('.stats .counter').forEach(c => {
-    gsap.to(c, {
-      textContent: +c.dataset.to, snap: { textContent: 1 }, duration: 1.4, ease: 'power2.out',
-      scrollTrigger: { trigger: c, start: 'top 88%', once: true }
-    });
-  });
-
-  /* marquee drift + velocity skew */
-  const mq = document.getElementById('marquee');
-  if (mq) {
-    gsap.to(mq, { xPercent: -50, ease: 'none', duration: 22, repeat: -1 });
-    const skew = gsap.quickTo(mq, 'skewX', { duration: 0.4, ease: 'power2.out' });
-    ScrollTrigger.create({ onUpdate: s => skew(gsap.utils.clamp(-8, 8, s.getVelocity() / -260)) });
-  }
+  /* (counters and the marquee run on their own — see above and film.css) */
 
   /* reveal batches for content sections */
   const rv = document.querySelectorAll('section .card, section .step, .faq details, .stats .stat, .mock, .section-head, .cta-band');
