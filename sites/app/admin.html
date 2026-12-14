@@ -6,6 +6,7 @@
 <title>Admin — GameFilmNow</title>
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/plays.css">
 </head>
 <body>
 <div id="hdr"></div>
@@ -115,7 +116,7 @@
           <div class="panel-body">
             <div class="field-row">
               <div class="field"><label>Rounds / days</label><input value="Round 1 · Sat — Round 2 · Sun — Championship · Mon"><div class="hint">Rounds are labels, not brackets. Add games to a round from the Schedule Grid (pick the event "WH Classic — Round …").</div></div>
-              <div class="field"><label>Bracket photo</label><button class="btn btn-ghost btn-block" onclick="alert('Demo: snap the handwritten bracket, upload — it shows on the fan tournament page.')">📷 Upload bracket photo</button></div>
+              <div class="field"><label>Scores &amp; bracket</label><button class="btn btn-primary btn-block" onclick="GFNBracket.update()">📷 Update scores &amp; next games</button><div class="hint">Snap the bracket or score sheet (AI reads it, 5 credits) or type scores. Step 1: confirm scores. Step 2: next games — winners move on by themselves.</div></div>
             </div>
             <label style="display:block;font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;margin:.4rem 0 .5rem">Tournament pass price — per squad</label>
             <div class="grid-wrap"><table class="grid" style="min-width:0">
@@ -243,6 +244,8 @@
 <script src="assets/account.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/plays.js"></script>
+<script src="assets/bracket.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('admin');
 if(GFN.requireRole('admin','The admin console')){
