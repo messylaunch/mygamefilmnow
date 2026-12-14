@@ -48,71 +48,134 @@
 .qrow input{flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-size:.84rem;padding:.4rem .55rem}
 .demo-view{background:rgba(94,225,255,.07);border:1px dashed rgba(94,225,255,.45);border-radius:12px;padding:.7rem 1rem;font-size:.84rem;color:var(--muted);margin-bottom:1rem}
 .demo-view b{color:var(--ink)}
+.booth .bt-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}
+.bt-title{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.6rem,4.5vw,2.3rem);margin:0}
+.bt-cta{white-space:nowrap}
+.bt-todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-bottom:1.4rem}
+.todo{display:flex;align-items:center;gap:.85rem;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.todo:hover{border-color:var(--acc);transform:translateY(-1px)}
+.todo b{font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1;color:var(--gold);min-width:1.4ch;text-align:center}
+.todo.done b{color:#2ee06f}
+.todo span{display:block;font-weight:800;font-size:.9rem}
+.todo small{display:block;color:var(--muted);font-size:.74rem;margin-top:.1rem}
+.todo em{margin-left:auto;font-style:normal;color:var(--muted);font-size:1.1rem}
+.bt-tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--line);margin-bottom:1.1rem;overflow-x:auto;scrollbar-width:none}
+.bt-tabs::-webkit-scrollbar{display:none}
+.bt-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:800 .9rem var(--font);padding:.7rem .9rem;cursor:pointer;white-space:nowrap;display:flex;gap:.4rem;align-items:center;margin-bottom:-1px}
+.bt-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.bt-tabs i{font-style:normal;font-size:.68rem;background:var(--gold);color:#0b1220;border-radius:999px;padding:.05rem .42rem;font-weight:900}
+.bt-tabs i:empty{display:none}
+#grpPanel,.bt-tabs{scroll-margin-top:120px}
+.bt-hint{color:var(--muted);font-size:.84rem;margin:0 0 .9rem;max-width:62ch}
+.bt-row{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.bt-row .gp-btn{flex:none}
+.bt-split{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start}
+.bt-split>*{min-width:0}
+@media(max-width:760px){.bt-split{grid-template-columns:1fr}.bt-row{flex-direction:column;gap:.2rem}.bt-row .gp-btn{margin-bottom:.8rem}.booth .bt-head{align-items:center}.bt-cta{padding:.6rem .85rem;font-size:.85rem}}
+/* homework sheet */
+.hw-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem}
+.hw-modal[hidden]{display:none}
+.hw-scrim{position:absolute;inset:0;background:rgba(2,5,10,.72);backdrop-filter:blur(3px)}
+.hw-card{position:relative;width:min(640px,100%);max-height:min(88vh,760px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:hwin .25s cubic-bezier(.2,.8,.3,1)}
+@keyframes hwin{from{opacity:0;transform:translateY(16px)}}
+@media (prefers-reduced-motion: reduce){.hw-card{animation:none}}
+.hw-top{display:flex;justify-content:space-between;align-items:flex-start;padding:1.1rem 1.3rem .4rem}
+.hw-top small{color:var(--acc);font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.hw-top h3{margin:.15rem 0 0;font-size:1.2rem}
+.hw-x{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);width:34px;height:34px;border-radius:50%;cursor:pointer;flex:none}
+.hw-dots{display:flex;gap:.35rem;padding:0 1.3rem .8rem}
+.hw-dots i{height:4px;flex:1;border-radius:2px;background:var(--surface-2)}
+.hw-dots i.on{background:var(--acc)}
+.hw-body{padding:.4rem 1.3rem 1rem;overflow:auto;flex:1}
+.hw-body .pick-plays{max-height:none}
+.hw-foot{display:flex;justify-content:flex-end;gap:.5rem;padding:.9rem 1.3rem;border-top:1px solid var(--line)}
+.hw-foot .btn-ghost{margin-right:auto}
+.hw-sum{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;font-size:.84rem;color:var(--muted)}
+.hw-sum b{color:var(--ink)}
+@media(max-width:640px){.hw-modal{padding:0;align-items:flex-end}.hw-card{width:100%;max-height:92vh;border-radius:18px 18px 0 0}.hw-foot{padding-bottom:calc(.9rem + env(safe-area-inset-bottom))}}
+.qrow p{font-size:.92rem}
+.booth [hidden],.hw-modal [hidden]{display:none!important}
+.mem-chips label,.seg label{text-transform:none;letter-spacing:0;font-weight:700}
+@media(max-width:640px){
+  .booth .bt-head{flex-direction:column;align-items:stretch;gap:.8rem}
+  .bt-cta{width:100%;padding:.8rem}
+  .bt-todo{grid-template-columns:repeat(3,1fr);gap:.5rem}
+  .todo{flex-direction:column;align-items:flex-start;gap:.35rem;padding:.7rem .75rem}
+  .todo b{font-size:1.6rem;text-align:left}
+  .todo span{font-size:.76rem;line-height:1.2}
+  .todo small,.todo em{display:none}
+  .bt-tabs button{padding:.65rem .6rem;font-size:.84rem}
+  .qrow{flex-direction:column}.qrow .th{width:100%;max-width:none}
+}
 </style>
 </head>
 <body>
-<main class="fr-page">
+<main class="fr-page wide booth">
   <div class="container">
     <div class="demo-view" id="demoView" hidden>🚧 <b>Demo: you're looking at the coach side.</b> Players never see the Booth — this is where Coach Mike assigns the homework and answers the questions you send. <a href="index.html">Back to my film room →</a></div>
-    <p class="eyeline">The booth</p>
-    <h1 class="page-title" style="font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.5rem,4.5vw,2rem)">Coach Mike — Eagles 12U</h1>
-    <p class="page-sub">Assign film homework, answer questions, organize your groups. The <a href="playbook.html">Team Playbook</a> shows you exactly how — and how to make the season pay.</p>
 
-    <div class="stat-cards" id="statCards"></div>
-
-    <div class="layout">
+    <header class="bt-head">
       <div>
-        <!-- QUESTIONS FROM PLAYERS -->
-        <div class="panel">
-          <div class="panel-head"><h3>🙋 Questions &amp; help requests</h3><span style="font-size:.76rem;color:var(--muted)">from players' 📚 Study button</span></div>
-          <div class="panel-body flush" id="inbox"></div>
-        </div>
-
-        <!-- ASSIGN HOMEWORK -->
-        <div class="panel" style="margin-top:1.4rem">
-          <div class="panel-head"><h3>📝 Assign film homework</h3></div>
-          <div class="panel-body">
-            <form id="hwForm" novalidate>
-              <div class="field"><label>1 · Game</label><select id="hwGame"></select></div>
-              <div class="field"><label>2 · Pick the plays <small style="color:var(--muted);font-weight:600" id="hwPickN"></small></label><div class="pick-plays" id="hwPlays"></div></div>
-              <div class="field"><label>3 · Question or note</label><textarea rows="2" id="hwQ" maxlength="240" placeholder="e.g. What hole should we hit on this look?"></textarea></div>
-              <div class="field"><label>How they answer</label>
-                <div class="seg"><label><input type="radio" name="hwType" value="choice" checked>Multiple choice</label><label><input type="radio" name="hwType" value="text">Written answer</label><label><input type="radio" name="hwType" value="watch">Just watch it</label></div></div>
-              <div class="field" id="hwChoiceF"><label>Choices <small style="color:var(--muted);font-weight:600">(comma separated · first one = correct answer)</small></label><input id="hwOpts" placeholder="2 hole, 4 hole, Bounce it outside"></div>
-              <div class="field-row">
-                <div class="field"><label>4 · Who gets it</label><select id="hwWho"></select></div>
-                <div class="field"><label>Due</label><input type="date" id="hwDue" value="2026-07-07"></div>
-              </div>
-              <button class="btn btn-primary">📌 Assign homework</button>
-              <p style="font-size:.76rem;color:var(--muted);margin-top:.6rem">Players see it on their Home screen and on the play itself. Parents get a reminder text if it's late — kids are never texted directly.</p>
-            </form>
-          </div>
-        </div>
-
-        <!-- HOMEWORK TRACKER -->
-        <div class="panel" style="margin-top:1.4rem">
-          <div class="panel-head"><h3>✅ Homework tracker</h3></div>
-          <div id="tracker"></div>
-        </div>
+        <p class="eyeline">The booth · Eagles 12U</p>
+        <h1 class="bt-title">Coach Mike</h1>
       </div>
+      <button class="btn btn-primary bt-cta" id="hwOpen">＋ Assign homework</button>
+    </header>
 
-      <aside>
-        <!-- GROUPS -->
+    <!-- TO-DO: what needs the coach right now -->
+    <div class="bt-todo" id="todo"></div>
+
+    <!-- TABS -->
+    <nav class="bt-tabs" role="tablist" id="btTabs">
+      <button role="tab" data-tab="inbox" aria-selected="true">Questions <i id="nInbox"></i></button>
+      <button role="tab" data-tab="hw">Homework <i id="nHw"></i></button>
+      <button role="tab" data-tab="groups">Groups</button>
+      <button role="tab" data-tab="team">Team <i id="nTeam"></i></button>
+    </nav>
+
+    <!-- QUESTIONS -->
+    <section class="bt-pane" data-pane="inbox">
+      <p class="bt-hint">Questions players sent from the 📚 Study button on a play. Tap the clip to watch it, then reply — their parent gets a copy.</p>
+      <div class="panel"><div class="panel-body flush" id="inbox"></div></div>
+    </section>
+
+    <!-- HOMEWORK TRACKER -->
+    <section class="bt-pane" data-pane="hw" hidden>
+      <div class="bt-row"><p class="bt-hint">Who's done, who's not. Reminders go to parents — kids are never texted directly.</p><button class="gp-btn pri" data-open-hw>＋ New homework</button></div>
+      <div class="panel"><div id="tracker"></div></div>
+    </section>
+
+    <!-- GROUPS -->
+    <section class="bt-pane" data-pane="groups" hidden>
+      <div class="bt-row"><p class="bt-hint">Position groups, units, or your own (Starters, Captains, Film Club…). Use them when you assign homework.</p><button class="gp-btn pri" id="newGrp">＋ New group</button></div>
+      <div class="bt-split">
+        <div class="panel"><div class="panel-body" id="groups"></div></div>
+        <div class="panel" id="grpPanel" hidden><div class="panel-head"><h3 id="grpTitle">New group</h3></div><div class="panel-body">
+          <form id="grpForm" novalidate>
+            <div class="field"><label>Group name</label><input id="gName" maxlength="30" placeholder="e.g. Linebackers, Starters, Film Club"></div>
+            <div class="field"><label>Category</label><select id="gCat"></select><input id="gCatNew" maxlength="24" placeholder="New category name" hidden style="margin-top:.4rem"></div>
+            <div class="field"><label>Players</label><div class="mem-chips" id="gMem"></div></div>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="btn btn-primary" style="flex:1">Save group</button><button type="button" class="btn btn-ghost" id="gDel" hidden>Delete</button><button type="button" class="btn btn-ghost" id="gCancel">Cancel</button></div>
+          </form>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- TEAM: passes + calendar -->
+    <section class="bt-pane" data-pane="team" hidden>
+      <div class="bt-split">
         <div class="panel">
-          <div class="panel-head"><h3>👥 Groups</h3><button class="gp-btn" id="newGrp">＋ New</button></div>
-          <div class="panel-body">
-            <div id="groups"></div>
-            <form id="grpForm" hidden style="border-top:1px solid var(--line);padding-top:1rem;margin-top:.4rem" novalidate>
-              <div class="field"><label>Group name</label><input id="gName" maxlength="30" placeholder="e.g. Linebackers, Starters, Film Club"></div>
-              <div class="field"><label>Category</label><select id="gCat"></select><input id="gCatNew" maxlength="24" placeholder="New category name" hidden style="margin-top:.4rem"></div>
-              <div class="field"><label>Players</label><div class="mem-chips" id="gMem"></div></div>
-              <div style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="btn btn-primary" style="flex:1">Save group</button><button type="button" class="btn btn-ghost" id="gDel" hidden>Delete</button><button type="button" class="btn btn-ghost" id="gCancel">Cancel</button></div>
-            </form>
-            <p style="font-size:.74rem;color:var(--muted);margin-top:.8rem">Sort groups into categories however you coach — position groups, units, special teams, or your own (Starters, Captains, Film Club…). Use them for homework, questions and notes.</p>
+          <div class="panel-head"><h3>🎓 Player Passes</h3></div>
+          <div class="panel-body flush">
+            <div class="game-row"><div class="gr-info"><b>18 active passes</b><small>season $75 · tournament $25</small></div><span class="tag tag-new">ACTIVE</span></div>
+            <div class="game-row"><div class="gr-info"><b>4 players missing</b><small>Marcus L, Mason H, Eli C, Jamal P</small></div><span class="tag tag-gold">INVITE</span></div>
+          </div>
+          <div class="panel-body" style="border-top:1px solid var(--line)">
+            <button class="btn btn-primary btn-block" id="sendInv">Send invites to parents</button>
+            <p class="consent-note" style="margin:.8rem 0 0">🛡️ Every invite goes through the parent: consent form first, then the Film Room opens. No consent, no film room.</p>
           </div>
         </div>
-
-        <div class="panel" style="margin-top:1.2rem">
+        <div class="panel">
           <div class="panel-head"><h3>🗓️ Add to team calendar</h3></div>
           <div class="panel-body">
             <div class="field"><label>Event</label><select><option>Film session</option><option>Practice</option><option>Team Zoom call</option><option>Podcast / media day</option></select></div>
@@ -120,24 +183,51 @@
               <div class="field"><label>Date</label><input type="date" value="2026-07-07"></div>
               <div class="field"><label>Time</label><input type="time" value="18:30"></div>
             </div>
-            <button class="btn btn-block" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--line)" onclick="GFNPlays.toast('🗓️ Added — it lands on every player\'s calendar; parents get the reminder text/email.')">Add Event</button>
+            <button class="btn btn-block" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--line)" onclick="GFNPlays.toast('🗓️ Added — it lands on every player\'s calendar; parents get the reminder text/email.')">Add event</button>
           </div>
         </div>
-        <div class="panel" style="margin-top:1.2rem">
-          <div class="panel-head"><h3>🎓 Player Pass status</h3></div>
-          <div class="panel-body flush">
-            <div class="game-row"><div class="gr-info"><b>18 active passes</b><small>season $75 · tournament $25</small></div><span class="tag tag-new">ACTIVE</span></div>
-            <div class="game-row"><div class="gr-info"><b>4 players missing</b><small>Marcus L, Mason H, Eli C, Jamal P</small></div><span class="tag tag-gold">INVITE</span></div>
-          </div>
-          <div class="panel-body" style="border-top:1px solid var(--line)">
-            <button class="btn btn-primary btn-block" onclick="GFNPlays.toast('📨 Invites sent to parents: Player Pass + consent form. Once paid &amp; signed, the player\'s Film Room opens automatically.',4200)">Send invites to parents</button>
-          </div>
-        </div>
-        <p class="consent-note">🛡️ Every player invite goes through the parent: consent form first, then the Film Room opens. No consent, no film room.</p>
-      </aside>
-    </div>
+      </div>
+      <p class="bt-hint" style="margin-top:1rem">New here? The <a href="playbook.html">Team Playbook</a> walks you through running film like a pro — and how to make the season pay.</p>
+    </section>
   </div>
 </main>
+
+<!-- ASSIGN HOMEWORK: step-by-step sheet -->
+<div class="hw-modal" id="hwModal" hidden>
+  <div class="hw-scrim" data-close></div>
+  <form class="hw-card" id="hwForm" novalidate role="dialog" aria-modal="true" aria-labelledby="hwHead">
+    <div class="hw-top">
+      <div><small id="hwStepLbl">Step 1 of 3</small><h3 id="hwHead">Pick the plays</h3></div>
+      <button type="button" class="hw-x" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="hw-dots"><i class="on"></i><i></i><i></i></div>
+    <div class="hw-body">
+      <div class="hw-step" data-step="0">
+        <div class="field"><label>Game</label><select id="hwGame"></select></div>
+        <div class="field"><label>Plays <small style="color:var(--muted);font-weight:600" id="hwPickN">· tap to pick</small></label><div class="pick-plays" id="hwPlays"></div></div>
+      </div>
+      <div class="hw-step" data-step="1" hidden>
+        <div class="field"><label>Question or note</label><textarea rows="3" id="hwQ" maxlength="240" placeholder="e.g. What hole should we hit on this look?"></textarea></div>
+        <div class="field"><label>How they answer</label>
+          <div class="seg"><label><input type="radio" name="hwType" value="choice" checked>Multiple choice</label><label><input type="radio" name="hwType" value="text">Written answer</label><label><input type="radio" name="hwType" value="watch">Just watch it</label></div></div>
+        <div class="field" id="hwChoiceF"><label>Choices <small style="color:var(--muted);font-weight:600">(comma separated · first one = correct answer)</small></label><input id="hwOpts" placeholder="2 hole, 4 hole, Bounce it outside"></div>
+      </div>
+      <div class="hw-step" data-step="2" hidden>
+        <div class="field-row">
+          <div class="field"><label>Who gets it</label><select id="hwWho"></select></div>
+          <div class="field"><label>Due</label><input type="date" id="hwDue" value="2026-07-07"></div>
+        </div>
+        <div class="hw-sum" id="hwSum"></div>
+        <p style="font-size:.76rem;color:var(--muted);margin:.6rem 0 0">Players see it on their Home screen and on the play itself. Parents get a reminder if it's late — kids are never texted directly.</p>
+      </div>
+    </div>
+    <div class="hw-foot">
+      <button type="button" class="btn btn-ghost" id="hwBack">Back</button>
+      <button type="button" class="btn btn-primary" id="hwNext">Next</button>
+      <button class="btn btn-primary" id="hwSubmit" hidden>📌 Assign homework</button>
+    </div>
+  </form>
+</div>
 <script src="assets/account.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
@@ -150,16 +240,25 @@ if(!A.coach) document.getElementById('demoView').hidden=false;
 const roster=GFNPlayers.team('eagles12u');
 const pl=s=>GFNPlayers.get(s)||{name:s,num:'',pos:''};
 
-/* ---------- stats ---------- */
+/* ---------- to-do strip + tab counts ---------- */
 function statCards(){
   const H=P.homework(); let done=0,total=0; H.forEach(h=>P.groupMembers(h.group).forEach(m=>{ total++; if(P.hwAnswer(h,m)) done++; }));
-  const q=inboxItems().filter(x=>!P.coachReply(x.slug,x.id)).length;
-  document.getElementById('statCards').innerHTML=`
-    <div class="stat-card"><small>Players with passes</small><b>18/22</b><span class="delta">4 to invite</span></div>
-    <div class="stat-card"><small>Homework turned in</small><b>${done}/${total}</b><span class="delta" style="color:var(--gold)">${total-done} still out</span></div>
-    <div class="stat-card"><small>Plays watched this week</small><b>1,204</b><span class="delta">▲ team is locked in</span></div>
-    <div class="stat-card"><small>Questions waiting</small><b>${q}</b>${q?'<span class="delta" style="color:var(--gold)">answer below</span>':''}</div>`;
+  const q=inboxItems().filter(x=>!P.coachReply(x.slug,x.id)).length, out=total-done, miss=4;
+  const card=(n,t,sub,tab)=>`<button class="todo ${n?'':'done'}" data-go="${tab}"><b>${n||'✓'}</b><div><span>${t}</span><small>${sub}</small></div><em>›</em></button>`;
+  document.getElementById('todo').innerHTML=
+    card(q, q?`Question${q>1?'s':''} to answer`:'Inbox clear', q?'Players are waiting on you':'Nice work, coach','inbox')+
+    card(out, out?'Homework still out':'All homework in', `${done}/${total} turned in`,'hw')+
+    card(miss, 'Players to invite', '18/22 have a Player Pass','team');
+  document.getElementById('nInbox').textContent=q||''; document.getElementById('nHw').textContent=out||''; document.getElementById('nTeam').textContent=miss||'';
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ tab(b.dataset.go); document.getElementById('btTabs').scrollIntoView({behavior:'smooth',block:'start'}); });
 }
+function tab(name){
+  document.querySelectorAll('#btTabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
+  document.querySelectorAll('.bt-pane').forEach(p=>p.hidden=p.dataset.pane!==name);
+  history.replaceState(null,'','#'+name);
+}
+document.querySelectorAll('#btTabs [data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+document.getElementById('sendInv').onclick=()=>P.toast('📨 Invites sent to parents: Player Pass + consent form. Once paid &amp; signed, the player\'s Film Room opens automatically.',4200);
 
 /* ---------- inbox: players' study questions ---------- */
 function inboxItems(){
@@ -194,24 +293,24 @@ function groups(){
 }
 function openGrp(id){
   editId=id; const G=P.groups(), g=G.find(x=>x.id===id)||{name:'',cat:'Position groups',members:[]};
-  const f=document.getElementById('grpForm'); f.hidden=false;
+  document.getElementById('grpPanel').hidden=false; document.getElementById('grpTitle').textContent=id?'Edit group':'New group';
   document.getElementById('gName').value=g.name;
   document.getElementById('gCat').innerHTML=cats().map(c=>`<option ${c===g.cat?'selected':''}>${E(c)}</option>`).join('')+'<option value="__new">＋ New category…</option>';
   document.getElementById('gCatNew').hidden=true;
   document.getElementById('gMem').innerHTML=roster.map(p=>`<label><input type="checkbox" value="${p.slug}" ${g.members.includes(p.slug)?'checked':''}>${GFNPlayers.avatar(p,22)}#${p.num} ${E(p.name.split(' ')[0])}</label>`).join('');
-  document.getElementById('gDel').hidden=!id; groups(); document.getElementById('gName').focus();
+  document.getElementById('gDel').hidden=!id; groups(); document.getElementById('gName').focus({preventScroll:innerWidth>760}); if(innerWidth<=760) document.getElementById('grpPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.getElementById('newGrp').onclick=()=>openGrp(null);
 document.getElementById('gCat').onchange=e=>{ document.getElementById('gCatNew').hidden=e.target.value!=='__new'; if(e.target.value==='__new') document.getElementById('gCatNew').focus(); };
-document.getElementById('gCancel').onclick=()=>{ document.getElementById('grpForm').hidden=true; editId=null; groups(); };
-document.getElementById('gDel').onclick=()=>{ P.saveGroups(P.groups().filter(g=>g.id!==editId)); document.getElementById('grpForm').hidden=true; editId=null; groups(); P.toast('Group deleted'); };
+document.getElementById('gCancel').onclick=()=>{ document.getElementById('grpPanel').hidden=true; editId=null; groups(); };
+document.getElementById('gDel').onclick=()=>{ P.saveGroups(P.groups().filter(g=>g.id!==editId)); document.getElementById('grpPanel').hidden=true; editId=null; groups(); P.toast('Group deleted'); };
 document.getElementById('grpForm').onsubmit=e=>{
   e.preventDefault(); const name=document.getElementById('gName').value.trim();
   let cat=document.getElementById('gCat').value; if(cat==='__new') cat=document.getElementById('gCatNew').value.trim();
   const members=[...document.querySelectorAll('#gMem input:checked')].map(i=>i.value);
   if(!name) return P.toast('Name the group'); if(!cat) return P.toast('Name the new category'); if(!members.length) return P.toast('Pick at least one player');
   const G=P.groups(); if(editId){ Object.assign(G.find(g=>g.id===editId),{name,cat,members}); } else G.push({ id:'g'+Date.now().toString(36), name, cat, members });
-  P.saveGroups(G); document.getElementById('grpForm').hidden=true; editId=null; groups(); P.toast(`👥 “${E(name)}” saved under ${E(cat)}`);
+  P.saveGroups(G); document.getElementById('grpPanel').hidden=true; editId=null; groups(); P.toast(`👥 “${E(name)}” saved under ${E(cat)}`);
 };
 
 /* ---------- assign homework ---------- */
@@ -227,8 +326,35 @@ function hwWho(){ const G=P.groups(), sel=document.getElementById('hwWho'), cur=
     +`<optgroup label="One player">${roster.map(p=>`<option value="p:${p.slug}">#${p.num} ${E(p.name)}</option>`).join('')}</optgroup>`;
   if(cur) sel.value=cur; }
 document.querySelectorAll('[name=hwType]').forEach(r=>r.onchange=()=>{ document.getElementById('hwChoiceF').hidden=document.querySelector('[name=hwType]:checked').value!=='choice'; });
+const STEPS=['Pick the plays','Ask the question','Who & when'];
+let step=0; const hwModal=document.getElementById('hwModal');
+function showStep(i){ step=i;
+  document.querySelectorAll('.hw-step').forEach(x=>x.hidden=+x.dataset.step!==i);
+  document.querySelectorAll('.hw-dots i').forEach((d,k)=>d.classList.toggle('on',k<=i));
+  document.getElementById('hwStepLbl').textContent=`Step ${i+1} of 3`; document.getElementById('hwHead').textContent=STEPS[i];
+  document.getElementById('hwBack').style.visibility=i?'visible':'hidden';
+  document.getElementById('hwNext').hidden=i===2; document.getElementById('hwSubmit').hidden=i!==2;
+  if(i===2){ const n=document.querySelectorAll('#hwPlays input:checked').length, who=document.getElementById('hwWho').value;
+    document.getElementById('hwSum').innerHTML=`<b>${n} play${n>1?'s':''}</b> · “${E(document.getElementById('hwQ').value.trim())}” → <b>${E(P.groupName(who))}</b> (${P.groupMembers(who).length} players)`; }
+}
+function stepOk(i){
+  if(i===0&&!document.querySelectorAll('#hwPlays input:checked').length){ P.toast('Pick at least one play 🎞️'); return false; }
+  if(i===1){ const type=document.querySelector('[name=hwType]:checked').value, opts=document.getElementById('hwOpts').value.split(',').map(x=>x.trim()).filter(Boolean);
+    if(!document.getElementById('hwQ').value.trim()){ P.toast('Write the question or note ✍️'); return false; }
+    if(type==='choice'&&opts.length<2){ P.toast('Give at least 2 choices, separated by commas'); return false; } }
+  return true;
+}
+function openHw(){ hwModal.hidden=false; document.documentElement.style.overflow='hidden'; showStep(0); }
+function closeHw(){ hwModal.hidden=true; document.documentElement.style.overflow=''; }
+document.getElementById('hwOpen').onclick=openHw;
+document.querySelectorAll('[data-open-hw]').forEach(b=>b.onclick=openHw);
+hwModal.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeHw);
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&!hwModal.hidden) closeHw(); });
+document.getElementById('hwNext').onclick=()=>{ if(stepOk(step)) showStep(step+1); };
+document.getElementById('hwBack').onclick=()=>showStep(Math.max(0,step-1));
+document.getElementById('hwWho').onchange=()=>showStep(2);
 document.getElementById('hwForm').onsubmit=e=>{
-  e.preventDefault();
+  e.preventDefault(); if(step!==2) return;
   const plays=[...document.querySelectorAll('#hwPlays input:checked')].map(i=>i.value), q=document.getElementById('hwQ').value.trim(), type=document.querySelector('[name=hwType]:checked').value;
   const opts=document.getElementById('hwOpts').value.split(',').map(x=>x.trim()).filter(Boolean);
   if(!plays.length) return P.toast('Pick at least one play 🎞️'); if(!q) return P.toast('Write the question or note ✍️'); if(type==='choice'&&opts.length<2) return P.toast('Give at least 2 choices, separated by commas');
@@ -236,7 +362,7 @@ document.getElementById('hwForm').onsubmit=e=>{
   const H=P.homework(); H.unshift({ id:'hw'+Date.now().toString(36), plays, q, type, options:type==='choice'?opts.slice().sort((a,b)=>a.localeCompare(b)):null, answer:type==='choice'?opts[0]:null,
     group:who, due:isNaN(due)?'soon':due.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}), by:'Coach Mike', posted:'just now', answers:{} });
   P.saveHomework(H); document.getElementById('hwQ').value=''; document.getElementById('hwOpts').value=''; hwPlays();
-  P.toast(`📌 Assigned to ${E(P.groupName(who))} — ${P.groupMembers(who).length} players notified (parents copied).`,4200); tracker(); statCards();
+  P.toast(`📌 Assigned to ${E(P.groupName(who))} — ${P.groupMembers(who).length} players notified (parents copied).`,4200); closeHw(); tracker(); statCards(); tab('hw');
 };
 
 /* ---------- tracker ---------- */
@@ -251,6 +377,7 @@ function tracker(){
 }
 
 hwPlays(); groups(); inbox(); tracker(); statCards();
+const h0=location.hash.slice(1); if(['inbox','hw','groups','team'].includes(h0)) tab(h0);
 }
 </script>
 <script src="assets/motion.js"></script>

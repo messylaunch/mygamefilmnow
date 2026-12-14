@@ -28,10 +28,11 @@
 .hw-opts button{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font:700 .82rem var(--font);padding:.4rem .8rem;border-radius:999px;cursor:pointer}
 .hw-opts button.on{border-color:var(--gold);color:var(--gold)}
 .study-on{border-color:var(--acc)!important;color:var(--acc)!important;background:rgba(94,225,255,.08)!important}
+@media(min-width:940px){.fr-room .layout{grid-template-columns:minmax(0,1fr) 360px}.fr-room aside{position:sticky;top:104px}.fr-room aside .panel-body.flush{max-height:calc(100vh - 330px);overflow:auto}}
 </style>
 </head>
 <body>
-<main class="fr-page">
+<main class="fr-page wide fr-room">
   <div class="container">
     <p style="margin-bottom:.7rem;font-size:.9rem"><a href="index.html">← Home</a> <span style="color:var(--muted)" id="crumb"></span></p>
     <div class="game-pick" id="gamePick"></div>
@@ -48,12 +49,11 @@
         </div>
 
         <div class="action-row">
-          <button class="act-btn" id="likeBtn">❤ <span id="likeCount">0</span></button>
-          <button class="act-btn" id="listBtn">⊕ Save to list</button>
-          <button class="act-btn" id="studyBtn">📚 Study</button>
-          <button class="act-btn" id="tagBtn">🏷️ Tag me</button>
+          <button class="act-btn" id="likeBtn" title="Like this play">❤ <span id="likeCount">0</span></button>
+          <button class="act-btn" id="listBtn" title="Save to one of your lists">⊕ Save to list</button>
+          <button class="act-btn" id="studyBtn" title="Studying it, need help, or a question for coach">📚 Study</button>
+          <button class="act-btn" id="tagBtn" title="You're in this play — it goes in your reel">🏷️ Tag me</button>
         </div>
-        <p style="font-size:.74rem;color:var(--muted);margin-top:.5rem">❤ = you like it · ⊕ = your own lists · 📚 = studying / need help / question for coach · 🏷️ = you're in it (builds your reel)</p>
         <div id="hwSlot"></div>
 
         <div class="panel" style="margin-top:1.2rem">

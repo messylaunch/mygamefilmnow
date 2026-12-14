@@ -44,11 +44,10 @@
 </style>
 </head>
 <body>
-<main class="fr-page">
+<main class="fr-page wide">
   <div class="container">
     <p class="eyeline">Everything you've saved</p>
-    <h1 class="page-title" style="font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.5rem,4.5vw,2rem)">My Plays</h1>
-    <div class="mini-stats" id="stats"></div>
+    <h1 class="page-title" style="margin-bottom:1rem;font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.5rem,4.5vw,2rem)">My Plays</h1>
     <div class="gp-tabs" id="tabs"></div>
     <div id="body"></div>
   </div>
@@ -67,7 +66,6 @@ const myTeam=g=>!g.league;
 
 function stats(){
   const s=P.st(slug), hw=P.hwFor(slug), open=hw.filter(h=>!P.hwAnswer(h,slug)).length;
-  document.getElementById('stats').innerHTML=`<span><b>${s.likes.length}</b>liked</span><span><b>${P.tagged(slug).length}</b>tagged with you</span><span><b>${s.lists.length}</b>lists</span><span><b>${Object.keys(s.study).length}</b>in study</span><span style="${open?'border-color:rgba(251,191,36,.5)':''}"><b style="${open?'color:var(--gold)':''}">${open}</b>homework due</span>`;
   const T=[['likes','❤ Likes',s.likes.length],['tagged','🏷️ Tagged me',P.tagged(slug).length],['lists','📁 My Lists',s.lists.length],['study','📚 Study',Object.keys(s.study).length],['homework','📝 Homework',open||'']];
   document.getElementById('tabs').innerHTML=T.map(([k,l,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}${n!==''?`<span class="n">${n}</span>`:''}</button>`).join('');
 }
