@@ -31,21 +31,36 @@
   /* ---------- phones: snap panels, each with its own clip that plays as it snaps in ---------- */
   if (matchMedia('(max-width:700px)').matches) {
     document.documentElement.classList.add('m-film');
-    const vids = [];
+    /* videos are written as real markup (autoplay muted playsinline), which iPhone Safari trusts
+       more than videos assembled by script. If the phone still won't autoplay (e.g. Auto-Play
+       Video Previews is off), a ▶ shows and one tap plays it. */
     document.querySelectorAll('.beat[data-clip]').forEach((b, k) => {
-      const v = document.createElement('video');
       const src = 'assets/mclips/' + b.dataset.clip;
-      Object.assign(v, { muted: true, defaultMuted: true, loop: true, playsInline: true, autoplay: !k, preload: k ? 'metadata' : 'auto', poster: src + '.jpg' });
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); if (!k) v.setAttribute('autoplay', ''); v.setAttribute('aria-hidden', 'true');
-      v.src = src + '.mp4'; v.className = 'beat-vid';
-      b.prepend(v); vids.push(v);
+      b.insertAdjacentHTML('afterbegin',
+        `<div class="beat-media"><video class="beat-vid" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture preload="${k ? 'metadata' : 'auto'}" poster="${src}.jpg?v=8" aria-hidden="true"><source src="${src}.mp4?v=8" type="video/mp4"></video>` +
+        `<button class="beat-play" type="button" hidden aria-label="Play video">▶</button></div>`);
+    });
+    const tryPlay = (v, btn) => {
+      v.muted = true; v.defaultMuted = true;
+      const p = v.play();
+      if (p && p.then) p.then(() => { btn.hidden = true; }).catch(() => { btn.hidden = false; });
+    };
+    document.querySelectorAll('.beat-media').forEach(m => {
+      const v = m.querySelector('video'), btn = m.querySelector('.beat-play');
+      v.addEventListener('playing', () => { btn.hidden = true; });
+      btn.addEventListener('click', e => { e.preventDefault(); tryPlay(v, btn); });
     });
     const io = new IntersectionObserver(es => es.forEach(e => {
-      const v = e.target.querySelector('.beat-vid'); if (!v) return;
-      if (e.isIntersecting) { v.muted = true; const p = v.play(); if (p) p.catch(() => { v.load(); v.play().catch(() => {}); }); }
-      else v.pause();
+      const v = e.target.querySelector('.beat-vid'), btn = e.target.querySelector('.beat-play'); if (!v) return;
+      if (e.isIntersecting) {
+        tryPlay(v, btn);
+        setTimeout(() => { if (v.paused && e.target.dataset.vis === '1') btn.hidden = false; }, 1500);
+        e.target.dataset.vis = '1';
+      } else { e.target.dataset.vis = '0'; v.pause(); }
     }), { threshold: 0.45 });
     document.querySelectorAll('.beat').forEach(b => io.observe(b));
+    /* any tap on the page counts as permission to play: start whatever is on screen */
+    addEventListener('click', () => document.querySelectorAll('.beat[data-vis="1"] .beat-vid').forEach(v => { if (v.paused) tryPlay(v, v.parentNode.querySelector('.beat-play')); }), { capture: true });
 
     /* snapping: the browser's own scroll-snap (smooth and native on iPhone), switched on
        only while you're in the film. It lets go once the next section reaches the top,

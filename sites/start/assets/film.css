@@ -181,15 +181,21 @@ html.static-film .film-sticky{padding:0}
   html.m-film .beat .hero-cta{margin-top:.6rem}
   html.m-film .beat .lead{margin-left:0;margin-right:0}
   html.m-film .beat .hero-cta{justify-content:flex-start}
-  html.m-film .beat-vid{display:block;width:calc(100% + 40px);max-width:none;align-self:stretch;margin:0 -20px 1.1rem;height:min(40svh,72vw);object-fit:cover;background:#0a0a0c;
-    -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}
+  html.m-film .beat-media{position:relative;align-self:stretch;width:calc(100% + 40px);margin:0 -20px 1.1rem;height:min(40svh,72vw);background:#0a0a0c;overflow:hidden}
+  html.m-film .beat-media::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(180deg,transparent,#000);pointer-events:none}
+  html.m-film .beat-vid{display:block;width:100%;height:100%;object-fit:cover}
+  html.m-film .beat-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.45);color:#fff;font-size:1.4rem;padding-left:4px;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  html.m-film .beat-play[hidden]{display:none}
   html.m-film .beat[data-clip=drive] .beat-vid{object-position:40% 50%}
   html.m-film .beat[data-clip=lens] .beat-vid{object-position:30% 50%}
   html.m-film .beat[data-clip=screen] .beat-vid{object-position:62% 50%}
   /* the hero keeps its full-height look: footage behind, words low */
   html.m-film .beat:first-child,html.m-film .beat[data-clip=lights]{min-height:calc(100svh - 67px);justify-content:flex-end;padding-bottom:5vh;
     background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.55) 58%,rgba(0,0,0,.9) 100%);text-shadow:0 2px 24px rgba(0,0,0,.85)}
-  html.m-film .beat[data-clip=lights] .beat-vid{position:absolute;inset:0;width:100%;height:100%;margin:0;aspect-ratio:auto;z-index:-1;object-position:55% 50%;-webkit-mask-image:none;mask-image:none}
+  html.m-film .beat[data-clip=lights] .beat-media{position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:-1}
+  html.m-film .beat[data-clip=lights] .beat-media::after{display:none}
+  html.m-film .beat[data-clip=lights] .beat-vid{object-position:55% 50%}
+  html.m-film .beat[data-clip=lights] .beat-play{top:30%}
   html.m-film .beat[data-clip=lights]{isolation:isolate}
   html.m-film .beat[data-clip=lights]{align-items:center;text-align:center}
   html.m-film .beat[data-clip=lights] .lead{margin-left:auto;margin-right:auto}
