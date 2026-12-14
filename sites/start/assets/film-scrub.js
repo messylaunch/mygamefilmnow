@@ -28,6 +28,28 @@
     return;
   }
 
+  /* ---------- phones: snap panels, each with its own clip that plays as it snaps in ---------- */
+  if (matchMedia('(max-width:700px)').matches) {
+    document.documentElement.classList.add('m-film');
+    const vids = [];
+    document.querySelectorAll('.beat[data-clip]').forEach((b, k) => {
+      const v = document.createElement('video');
+      const src = 'assets/mclips/' + b.dataset.clip;
+      Object.assign(v, { muted: true, loop: true, playsInline: true, preload: k ? 'none' : 'auto', poster: src + '.jpg' });
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.src = src + '.mp4'; v.className = 'beat-vid';
+      b.prepend(v); vids.push(v);
+    });
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target.querySelector('.beat-vid'); if (!v) return;
+      if (e.isIntersecting) { if (v.preload === 'none') { v.preload = 'auto'; v.load(); } v.play().catch(() => {}); }
+      else v.pause();
+    }), { threshold: 0.45 });
+    document.querySelectorAll('.beat').forEach(b => io.observe(b));
+    window.__ready = true;
+    return;
+  }
+
   const ctx = canvas.getContext('2d');
   const DPR = Math.min(devicePixelRatio || 1, 1.5);
 
