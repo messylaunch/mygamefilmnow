@@ -62,7 +62,8 @@ Two dashboards, one login:
 - **My Schedule grid** — same spreadsheet-style editor GFN admin uses, scoped to their squad: dates, times, opponents, stream windows, prices, scores. Edits go live instantly.
 - **Team Page editor** — bio, sponsors (team keeps 100% of sponsor money), merch items, roster.
 - **Revenue dashboard** — season revenue, tickets per game, pass counts.
-- **Comms** — send texts/emails to boosters + fundraising contacts (300/season team quota; player Top-20s are separate and included with each Player Pass). Over quota bills afterward.
+- **Comms** — email blasts only (no texts): 10,000 team emails a season, +5,000 for $10. Automatic platform emails (game-week reminders to Top-20s and followers, tournament updates, receipts, Film Room alerts) are free and do not count. GFN runs each team's first Top-20 campaign.
+- **AI credits** — 500 a season per team (+500 for $15): 1 per homework/reply/note clean-up, 5 per bracket-photo read, 3 per logo background removal (once), 8 per team-photo poster. Game photos come from a fixed template and are free.
 - **Invite players** — enter names + PARENT contacts; GFN sends Player Pass invite + consent form.
 
 **In the Film Room (team./coach.html):**

@@ -93,6 +93,43 @@ players a coach adds are saved on that browser only.
   scroll, print). Tutorial steps, checklists and use cases sit two-up. Phones keep the same text and fonts, with
   simpler numbered chapter chips. Nothing was removed.
 
+## Done — coach AI, parents, scouts, tournaments, credits (Dec 14, pass 5)
+
+- **Coach Booth simplified** (team./coach.html): to-do strip, four tabs, a 3-step "Assign homework" sheet.
+- **✨ AI helpers** (team/assets/ai.js — demo heuristic; Phase 1 = real model on the server, charged to team credits):
+  clean up a homework question, auto-pick the question type if the coach hasn't, suggest answer choices,
+  draft a reply, tidy calendar notes.
+- **Calendar notes** with a tiny editor: bold, italic, bullets, emoji. Pasted text is cleaned.
+- **Notifications** (team/assets/notify.js): players with the app get a push, parents get the email, for
+  homework, reminders, replies, tags, new film and calendar. Scout and account messages go to parents only.
+- **Parent view** (team./parent.html): messages (scout requests with Reply / Decline / Block), this week,
+  notification settings, privacy toggles.
+- **Scout Desk** (app./scout.html): plans ($29/mo, $199/season, $499 program), staff verification, player
+  search with filters, top plays, saved board, contact requests. Requests go to the parent's inbox — never
+  the player — and the scout sees only the status.
+- **Tournaments** (app/assets/bracket.js): live bracket on the tournament page, winners move on by themselves.
+  "📷 Update scores" (Admin, or the tournament page for admins/coaches) is two steps: 1) confirm scores read
+  from a bracket photo (5 AI credits) or typed in, with unsure numbers flagged; 2) next games with time and
+  field, plus a 3rd-place game or any extra/"if necessary"/losers-bracket game. Regular season is unchanged.
+- **Real team logos** (12, background removed once) and **game photos from two logos** — a fixed template,
+  no AI per game, free.
+- **Full test game** (store home → "watch a full test game"): Eagles vs Rams, 44 plays, demo paywall skip,
+  seek bar by play, sound toggle, play list with likes, game comments pinned to the current play.
+- **Highlight reel player** is seekable by play (segment bar, Play i / N, elapsed / total).
+- **Likes and "added to a playlist" counts** (anonymous) on player pages; **top plays** auto-suggested
+  first in the highlight builder.
+- **Email blasts and AI credits** (app./coach.html → Fundraising & Comms): 10,000 team emails a season,
+  automatic platform emails free, first Top-20 campaign run by GFN; AI credit cost table.
+
+**Recommendation — "Zach has a game Friday" emails:** include them free. They're automatic, low volume
+(one per player per game week to their own Top-20 and followers), and they're what sells streams and passes,
+so charging for them would cut our own revenue. Cap it at one per player per game week, and let families turn it off.
+Team-written blasts (sponsor asks, renewals, fundraisers) count against the 10,000.
+
+**Rough cost to us per team per season (estimates):** email ~$0.10–$1 per 1,000 sent, so 10,000 blasts is
+about $1–$10. AI: a text clean-up is well under 1¢, a photo read a few cents, an image touch-up ~5–10¢,
+so 500 credits is roughly $3–$8 of model cost.
+
 ## Later — live chat & timestamped comments (plan only, not built)
 
 **Goal:** fans chat during a live game, and on the recording the comments replay at the moment they were made

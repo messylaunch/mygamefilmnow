@@ -7,7 +7,7 @@
 (function () {
   var KEY = 'gfn_ai_credits', SEASON = 500;
   /* credits each action costs — what we budget per team per season */
-  var COST = { polish: 1, homework: 1, reply: 1, notes: 1, bracket: 5, logo: 3, photo: 0 };
+  var COST = { polish: 1, homework: 1, reply: 1, notes: 1, bracket: 5, logo: 3, teamphoto: 8, photo: 0 };
 
   function left() { var v = localStorage.getItem(KEY); return v == null ? 412 : +v; }
   function spend(kind) { var n = Math.max(0, left() - (COST[kind] || 1)); localStorage.setItem(KEY, n); return n; }

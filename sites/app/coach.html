@@ -18,7 +18,7 @@
       <div class="stat-card"><small>Team revenue this season</small><b>$2,315</b><span class="delta">▲ $410 this week · streams + recordings + passes</span></div>
       <div class="stat-card"><small>Tickets sold this season</small><b>203</b><span class="delta">Fri vs Storm: 31 pre-sold already</span></div>
       <div class="stat-card"><small>Player passes</small><b>18 / 22</b><span class="delta">4 players not signed up — send reminder</span></div>
-      <div class="stat-card"><small>Texts &amp; emails left</small><b>212 / 300</b><span class="delta">team quota · players' Top-20 lists are separate</span><div class="quota-bar"><i style="width:71%"></i></div></div>
+      <div class="stat-card"><small>Email blasts left</small><b id="emLeftTop">8,240 / 10,000</b><span class="delta">this season · automatic game emails are free</span><div class="quota-bar"><i id="emBarTop" style="width:82%"></i></div></div>
     </div>
 
     <div class="tabs">
@@ -91,30 +91,58 @@
       <div class="layout" style="margin-top:0">
         <div>
           <div class="panel">
-            <div class="panel-head"><h3>📣 Send to your list</h3></div>
+            <div class="panel-head"><h3>📣 Email blast</h3><small style="color:var(--muted);font-size:.72rem">Email + app push only · no texts</small></div>
             <div class="panel-body">
-              <div class="field"><label>Audience</label>
-                <select id="audSel" onchange="updSend()"><option value="94">Team boosters + fundraising contacts (94 contacts)</option><option value="18">All player families (18 passes)</option><option value="94f">Everyone following Eagles 12U (94 fans — free, no quota)</option></select>
+              <div class="em-meter"><div><b id="emLeft">8,240</b> of 10,000 team emails left this season</div><div class="quota-bar"><i id="emBar" style="width:82%"></i></div>
+                <small>1 email to 1 person = 1. Need more? +5,000 for $10. Automatic emails below don't count.</small></div>
+              <div class="field"><label for="audSel">Who gets it</label>
+                <select id="audSel" onchange="updSend()"><option value="440">Every player's Top-20 list (440 people)</option><option value="94">Boosters &amp; fundraising contacts (94)</option><option value="534">Everyone above (534)</option><option value="36">Player families only (36 parents)</option></select>
               </div>
-              <div class="field"><label>Message</label>
-                <textarea rows="3">🦅 GAME DAY Friday 7PM vs Winter Haven Storm! Can't make it to Bryant Stadium? Watch LIVE: {{game_link}} — every ticket supports the team!</textarea>
-                <div class="hint">GHL: this sends through your GoHighLevel sub-account. {{game_link}} personalizes per contact. Quota: 300/season per team; each Player Pass includes the player's own Top-20 list.</div>
+              <div class="field"><label for="emKind">What it's for</label>
+                <select id="emKind"><option>Big game / watch live</option><option>Sponsorship ask</option><option>Pass renewal</option><option>Fundraiser or event</option><option>Something else</option></select></div>
+              <div class="field"><label for="emMsg">Message</label>
+                <textarea id="emMsg" rows="4">🦅 GAME DAY Friday 7PM vs Winter Haven Storm! Can't make it to Bryant Stadium? Watch LIVE: {{game_link}} — every ticket supports the team!</textarea>
+                <div class="hint">{{game_link}} becomes each person's own link. Every email has a one-tap unsubscribe.</div>
               </div>
-              <button class="btn btn-primary" id="sendBtn" onclick="alert('Demo: in Phase 3 this fires the GHL campaign. Costs 1 quota credit per contact (in-app fan notifications are free).')">Send · uses 212 → 118 credits</button>
+              <button class="btn btn-primary" id="sendBtn">Send</button>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:1.2rem">
+            <div class="panel-head"><h3>📬 Sent for you automatically — free</h3></div>
+            <div class="panel-body flush">
+              <div class="notif"><div class="notif-icon">⭐</div><div><b>Your first Top-20 campaign — we run it</b> — GameFilmNow writes and sends the first “come watch” email to every player's Top-20.<small>✓ Sent Jul 1 · 440 people · didn't touch your 10,000</small></div></div>
+              <div class="notif"><div class="notif-icon">🏈</div><div><b>“Zach has a game Friday”</b> — one reminder per player per game week to their own Top-20 and followers, with the watch link.<small>Free and on by default — families can turn it off</small></div></div>
+              <div class="notif"><div class="notif-icon">🏆</div><div><b>Scores, brackets &amp; next games</b> — to people following a team in a tournament.<small>Sent when you update the tournament</small></div></div>
+              <div class="notif"><div class="notif-icon">🧾</div><div><b>Receipts, watch links, pass reminders, consent</b> — anything about a purchase or an account.</div></div>
+              <div class="notif"><div class="notif-icon">📲</div><div><b>Film Room alerts</b> — homework, tags, replies, calendar. Push to the player's app, email to the parent.</div></div>
             </div>
           </div>
           <div class="panel" style="margin-top:1.2rem">
             <div class="panel-head"><h3>🪜 Your Fundraising Ladder</h3><a href="#" onclick="alert('Full playbook: docs/FUNDRAISING-LADDER.md');return false">Open playbook</a></div>
             <div class="panel-body flush">
               <div class="notif"><div class="notif-icon">1️⃣</div><div><b>Every player fills their Top-20</b> — the 20 people who'd actually watch.<small>18 of 22 players done · that's already 360 warm contacts</small></div></div>
-              <div class="notif"><div class="notif-icon">2️⃣</div><div><b>Game-week auto-texts go out</b> — reminders + stream links, hands-free.<small>GHL automation · runs Tue + game-day</small></div></div>
+              <div class="notif"><div class="notif-icon">2️⃣</div><div><b>Game-week emails go out by themselves</b> — reminders + watch links, hands-free.<small>Free · runs Tue + game day · no texts</small></div></div>
               <div class="notif"><div class="notif-icon">3️⃣</div><div><b>Sell the game to local businesses</b> — sponsor slots on your team page.<small>Easier than selling candy. Script's in the playbook.</small></div></div>
-              <div class="notif"><div class="notif-icon">4️⃣</div><div><b>Big-game pushes</b> — bundle + merch offers on rivalry/tournament games.<small>Your car-wash and door-to-door contacts go in the 300 list</small></div></div>
+              <div class="notif"><div class="notif-icon">4️⃣</div><div><b>Big-game pushes</b> — bundle + merch offers on rivalry/tournament games.<small>Your car-wash and door-to-door contacts go in your blast list</small></div></div>
             </div>
           </div>
         </div>
         <aside>
           <div class="panel">
+            <div class="panel-head"><h3>✨ AI credits</h3><small style="color:var(--muted);font-size:.72rem">Eagles 12U</small></div>
+            <div class="panel-body">
+              <div class="em-meter"><div><b id="aiLeft">412</b> of 500 left this season</div><div class="quota-bar"><i id="aiBar" style="width:82%"></i></div><small>Shared by the team's coaches. +500 for $15.</small></div>
+              <table class="ai-cost"><thead><tr><th>What</th><th>Credits</th></tr></thead><tbody>
+                <tr><td>Clean up a homework question / reply / calendar note</td><td>1</td></tr>
+                <tr><td>Read a bracket or score-sheet photo</td><td>5</td></tr>
+                <tr><td>Team logo: remove background (once per team)</td><td>3</td></tr>
+                <tr><td>Team photo poster (AI touch-up)</td><td>8</td></tr>
+                <tr><td>Game photo from two logos</td><td><b class="free">Free</b></td></tr>
+              </tbody></table>
+              <small class="ai-note2">Game photos use a fixed template, so they never spend credits. 500 credits ≈ 400 coach clean-ups + a dozen bracket reads.</small>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:1.2rem">
             <div class="panel-head"><h3>📌 Film room note</h3></div>
             <div class="panel-body">
               <p style="font-size:.88rem;color:var(--muted);margin-bottom:.8rem">Post a question or note to your team's film room — players get notified, answers collect in your notifications.</p>
@@ -155,12 +183,21 @@ apForm.addEventListener('submit',e=>{
 function tab(el,id){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
   ['sched','page','comms'].forEach(s=>document.getElementById('tab-'+s).style.display = s===id?'':'none'); }
 
-// credit math follows the selected audience (in-app fan pushes are free)
+// email blast quota: 10,000 team emails a season. Automatic platform emails are free.
+const EM_CAP=10000, emUsed=()=>+(localStorage.getItem('gfn_em_used')||1760), fmt=n=>n.toLocaleString('en-US');
+function drawQuota(){ const left=EM_CAP-emUsed(), pct=Math.max(0,left/EM_CAP*100)+'%';
+  document.getElementById('emLeft').textContent=fmt(left); document.getElementById('emLeftTop').textContent=fmt(left)+' / '+fmt(EM_CAP);
+  document.getElementById('emBar').style.width=pct; document.getElementById('emBarTop').style.width=pct;
+  const ai=+(localStorage.getItem('gfn_ai_credits')||412); document.getElementById('aiLeft').textContent=ai; document.getElementById('aiBar').style.width=(ai/500*100)+'%'; }
 function updSend(){
-  const v=document.getElementById('audSel').value, btn=document.getElementById('sendBtn');
-  btn.textContent = v==='94f' ? 'Send · free (in-app + push)' : `Send · uses 212 → ${212-(+v)} credits`;
+  const n=+document.getElementById('audSel').value, left=EM_CAP-emUsed(), btn=document.getElementById('sendBtn');
+  btn.textContent = n>left ? `Not enough left — add 5,000 emails ($10)` : `Send to ${fmt(n)} · ${fmt(left)} → ${fmt(left-n)} left`;
 }
-updSend();
+document.getElementById('sendBtn').onclick=()=>{ const n=+document.getElementById('audSel').value, left=EM_CAP-emUsed();
+  if(n>left) return alert('Demo: this would add 5,000 emails for $10.');
+  if(!confirm(`Send this ${document.getElementById('emKind').value.toLowerCase()} email to ${fmt(n)} people? It uses ${fmt(n)} of your ${fmt(left)} emails.`)) return;
+  localStorage.setItem('gfn_em_used', emUsed()+n); drawQuota(); updSend(); };
+drawQuota(); updSend();
 
 // search-as-you-type on opponent cells (same combobox as admin, division filters + create)
 document.querySelectorAll('.cell-opp').forEach(inp=>GFN.combo(inp, ()=>GFN.squadOptions(), {allowCreate:true}));
