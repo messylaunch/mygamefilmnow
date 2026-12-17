@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Try the demo — GameFilmNow</title>
+<meta name="description" content="Take a 5-minute guided tour of GameFilmNow: game film, the Film Room, and the fundraiser that pays your league back.">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .dm-wrap{max-width:1040px;margin:0 auto;padding:2.2rem 1.2rem 5rem}
+  .dm-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:2.2rem;align-items:start}
+  @media(max-width:860px){.dm-hero{grid-template-columns:1fr}}
+  .dm-kick{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--yellow);border:1px solid rgba(255,210,0,.4);border-radius:999px;padding:.3rem .7rem;margin-bottom:1rem}
+  .dm-hero h1{font-family:var(--display);font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;text-transform:uppercase;letter-spacing:.01em}
+  .dm-hero h1 em{font-style:normal;color:var(--yellow)}
+  .dm-lede{color:var(--muted);font-size:1.08rem;margin:1rem 0 1.4rem;max-width:34rem}
+  .dm-proof{display:grid;gap:.75rem;margin-top:1.2rem}
+  .dm-proof div{display:flex;gap:.8rem;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem .95rem}
+  .dm-proof b{display:block;font-size:.95rem}.dm-proof small{color:var(--muted);font-size:.84rem}
+  .dm-proof i{font-style:normal;font-size:1.4rem;line-height:1}
+  .dm-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.4rem;box-shadow:var(--shadow-lg)}
+  .dm-card h2{font-size:1.25rem;margin-bottom:.25rem}.dm-card>p{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
+  .dm-card .field{margin-bottom:.7rem}
+  .dm-who{display:flex;flex-wrap:wrap;gap:.35rem}.dm-who label{cursor:pointer}.dm-who input{position:absolute;opacity:0;pointer-events:none}
+  .dm-who span{display:inline-block;padding:.4rem .7rem;border-radius:999px;border:1px solid var(--line);font-size:.82rem;font-weight:700}
+  .dm-who input:checked+span{border-color:var(--yellow);background:var(--yellow-dim);color:var(--yellow)}
+  .dm-small{font-size:.75rem;color:var(--muted);margin-top:.7rem}
+  .dm-login{margin-top:1rem;border-top:1px solid var(--line);padding-top:.9rem}
+  .dm-login summary{cursor:pointer;font-size:.85rem;font-weight:700;color:var(--muted)}
+  .dm-login .row{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap}.dm-login input{flex:1;min-width:130px}
+  .dm-err{color:var(--red);font-size:.82rem;min-height:1em;margin-top:.3rem}
+  /* hub */
+  .dm-hub h1{font-family:var(--display);font-size:clamp(2rem,4.4vw,3rem);text-transform:uppercase;line-height:1.02}
+  .dm-hub .dm-lede{margin-bottom:1rem}
+  .dm-prog{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:.4rem 0 1.4rem;max-width:420px}.dm-prog i{display:block;height:100%;background:var(--yellow);border-radius:99px;transition:width .4s}
+  .dm-stops{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+  .dm-stop{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.15rem 1.15rem 1.05rem;display:flex;flex-direction:column;gap:.45rem}
+  .dm-stop.done{border-color:rgba(46,224,111,.5)}
+  .dm-stop .n{position:absolute;top:1rem;right:1rem;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.8rem;background:var(--surface-2);color:var(--muted)}
+  .dm-stop.done .n{background:var(--green);color:#04140a}
+  .dm-stop .ic{font-size:1.6rem}.dm-stop h3{font-size:1.05rem;padding-right:2rem}.dm-stop p{color:var(--muted);font-size:.88rem;flex:1}
+  .dm-stop .try{font-size:.8rem;color:var(--ink);background:var(--surface-2);border-radius:10px;padding:.5rem .65rem}
+  .dm-stop .try b{color:var(--yellow)}
+  .dm-stop .btn{margin-top:.3rem}
+  .dm-vids{margin-top:2.6rem}
+  .dm-vids h2{font-size:1.3rem;margin-bottom:.3rem}.dm-vids>p{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
+  .dm-vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+  .dm-vgrid figure{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .dm-vgrid video{width:100%;aspect-ratio:16/9;background:#000}
+  .dm-vgrid figcaption{padding:.7rem .85rem;font-size:.88rem}.dm-vgrid figcaption small{display:block;color:var(--muted);font-size:.78rem}
+  .dm-talk{margin-top:2.6rem;display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;align-items:center;background:linear-gradient(135deg,rgba(255,210,0,.12),rgba(255,210,0,.02));border:1px solid rgba(255,210,0,.35);border-radius:18px;padding:1.6rem}
+  @media(max-width:760px){.dm-talk{grid-template-columns:1fr}}
+  .dm-talk h2{font-family:var(--display);text-transform:uppercase;font-size:1.9rem;line-height:1.05}
+  .dm-talk p{color:var(--muted);font-size:.92rem;margin-top:.5rem}
+  .dm-talk .ok{font-weight:700;color:var(--green)}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="dm-wrap" id="page"></main>
+<script src="assets/forms.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('hdr').innerHTML = GFN.header('demo');
+const E = GFN.esc;
+const LEAD = 'gfn_demo_lead', SEEN = 'gfn_demo_seen';
+const lead = () => { try { return JSON.parse(localStorage.getItem(LEAD)) || null; } catch (e) { return null; } };
+const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN)) || []; } catch (e) { return []; } };
+
+/* the stops of the tour — each signs you in as the right person and opens the right page */
+const STOPS = [
+  { id:'buy', ic:'🎟️', who:'visitor', to:'game.html?id=g2', title:'Buy a game like a fan would',
+    p:'This is what a grandparent three states away sees. Find the game, pay once, watch on any screen.',
+    try:'Tap <b>Buy</b>, sign in as the demo fan, and pay with the filled-in card. Then jump to any play.' },
+  { id:'film', ic:'🎬', who:'player', to:'https://team.mygamefilmnow.com/index.html', title:'The Film Room — through a player\'s eyes',
+    p:'Every play from every game, tagged to the kid who made it. Coach notes, homework, and a highlight reel they build themselves.',
+    try:'Open <b>Film</b>, watch a play, then go to <b>Reel</b> and build a tape with music.' },
+  { id:'coach', ic:'📋', who:'coach', to:'crm.html', title:'The coach\'s side: fans, emails & games',
+    p:'See who bought which game, send a "big win — see you Saturday" email in two taps, and add next week\'s game.',
+    try:'Pick the <b>Big win</b> template and look at who it would reach.' },
+  { id:'fund', ic:'💸', who:'player', to:'https://team.mygamefilmnow.com/fundraiser.html', title:'The fundraiser that pays your league back',
+    p:'Each player lists their Top 20 supporters and sends their link from a parent\'s phone. Sales roll up to the team — and your league earns more as it sells more.',
+    try:'Add a name to the <b>Top 20</b> and see the team\'s tier climb.' },
+  { id:'parent', ic:'👪', who:'parent', to:'https://team.mygamefilmnow.com/parent.html', title:'Parents stay in the loop — automatically',
+    p:'A free parent account comes with every Player Pass: homework nudges, the calendar, and every message — without reading over a kid\'s shoulder.',
+    try:'Tap <b>Remind Zach</b> on a missed homework.' },
+  { id:'scout', ic:'🔭', who:'scout', to:'scout.html', title:'Scouts find your players',
+    p:'Verified scouts search every public player\'s film. Any contact goes to the parent — never the kid.',
+    try:'Search for a running back and open a message thread.' }
+];
+
+/* short screen recordings of the real site (assets/walk/) */
+const VIDS = [
+  ['walk-buy', 'How to buy & watch a game', 'Fans · 40 sec'],
+  ['walk-tv', 'Watch on your TV (AirPlay, Cast, full screen)', 'Fans · 30 sec'],
+  ['walk-film', 'A player\'s Film Room & highlight reel', 'Players · 45 sec'],
+  ['walk-fund', 'The Top 20 fundraiser', 'Players & parents · 35 sec'],
+  ['walk-coach', 'Coach: add a game, email your fans', 'Coaches · 45 sec'],
+  ['walk-parent', 'The free parent account', 'Parents · 30 sec']
+];
+
+function gate(){
+  document.getElementById('page').innerHTML = `
+  <section class="dm-hero">
+    <div>
+      <span class="dm-kick">Free guided demo · 5 minutes</span>
+      <h1>Every game filmed.<br>Every player <em>seen.</em><br>Your league <em>paid.</em></h1>
+      <p class="dm-lede">Walk through GameFilmNow the way your families, players and coaches will — then decide if it fits your league. It's a live sandbox: click anything.</p>
+      <div class="dm-proof">
+        <div><i>💸</i><span><b>A fundraiser that sells itself</b><small>Families already want the film. Your league earns a share of every sale — more as you sell more.</small></span></div>
+        <div><i>🎬</i><span><b>Film study kids actually do</b><small>Coach notes and homework on the exact plays — parents see what's due.</small></span></div>
+        <div><i>📣</i><span><b>Your whole league in one place</b><small>Sign-ups, game film, emails to fans and parents — one login.</small></span></div>
+      </div>
+    </div>
+    <form class="dm-card" id="leadForm" novalidate>
+      <h2>Open the demo</h2>
+      <p>Tell us who you are and you're in — no call, no card.</p>
+      <div class="field"><label for="lName">Your name</label><input id="lName" autocomplete="name" required data-msg="Your name"></div>
+      <div class="field"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required data-msg="An email we can reach you at"></div>
+      <div class="field"><label for="lPhone">Mobile <small style="color:var(--muted)">(optional)</small></label><input id="lPhone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="lOrg">League, team or school</label><input id="lOrg" autocomplete="organization" required data-msg="Your league, team or school"></div>
+      <div class="field"><label>I'm a…</label><div class="dm-who">
+        ${['League director','Coach','Athletic director','Parent','Other'].map((w,i)=>`<label><input type="radio" name="who" value="${w}"${i===0?' checked':''}><span>${w}</span></label>`).join('')}</div></div>
+      <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <button class="btn btn-primary btn-block btn-lg" type="submit">Start the tour →</button>
+      <div class="dm-err" id="lErr"></div>
+      <p class="dm-small">We'll send you a recap and a short note from our team. No spam — unsubscribe in one tap.</p>
+      <details class="dm-login"><summary>Have a demo login?</summary>
+        <div class="row"><input id="dEmail" type="email" placeholder="demo@gamefilmnow.com" autocomplete="username"><input id="dPass" type="password" placeholder="Password" autocomplete="current-password"><button class="btn btn-ghost" type="button" id="dGo">Sign in</button></div>
+        <div class="dm-err" id="dErr"></div></details>
+    </form>
+  </section>`;
+  const f = document.getElementById('leadForm');
+  GFNForm.live(f);
+  f.onsubmit = e => {
+    e.preventDefault();
+    if (!GFNForm.check(f, f.querySelector('[type=submit]'))) return;
+    const o = { name: f.lName.value.trim(), email: f.lEmail.value.trim(), phone: f.lPhone.value.trim(), org: f.lOrg.value.trim(),
+      who: f.querySelector('[name=who]:checked').value, source: 'demo', website: f.website.value, page: location.href };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(o.email)) { document.getElementById('lErr').textContent = 'That email doesn\'t look right.'; return; }
+    const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Opening…';
+    const go = () => { localStorage.setItem(LEAD, JSON.stringify({ name:o.name, email:o.email, org:o.org, who:o.who, at:Date.now() })); GFNDemo.enter(null, 'demo.html#start'); };
+    (window.GFNApi ? GFNApi.call('/leads', { body: o }) : Promise.reject()).then(go, () => go()); // never block the demo on our network
+  };
+  const login = () => {
+    if (GFNDemo.isDemoLogin(document.getElementById('dEmail').value, document.getElementById('dPass').value)) GFNDemo.enter(null, 'demo.html#start');
+    else document.getElementById('dErr').textContent = 'That demo login isn\'t right.';
+  };
+  document.getElementById('dGo').onclick = login;
+  document.getElementById('dPass').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); login(); } };
+}
+
+function hub(){
+  const L = lead(), s = seen(), first = L ? L.name.split(' ')[0] : '';
+  const pct = Math.round(s.length / STOPS.length * 100);
+  document.getElementById('page').innerHTML = `
+  <section class="dm-hub" id="tour">
+    <span class="dm-kick">🎬 Demo mode · sandbox</span>
+    <h1>${first ? E(first) + ', here\'s' : 'Here\'s'} your 5-minute tour</h1>
+    <p class="dm-lede">Each stop drops you into the real product as the right person. Play with anything — nothing is saved, and the yellow <b>🎬 Demo</b> button (bottom right) brings you back here any time.</p>
+    <div class="dm-prog" aria-label="Tour progress"><i style="width:${pct}%"></i></div>
+    <div class="dm-stops">${STOPS.map((x,i)=>`
+      <article class="dm-stop${s.includes(x.id)?' done':''}">
+        <span class="n">${s.includes(x.id)?'✓':i+1}</span>
+        <span class="ic">${x.ic}</span><h3>${x.title}</h3><p>${x.p}</p>
+        <div class="try">Try this: ${x.try}</div>
+        <button class="btn ${s.includes(x.id)?'btn-ghost':'btn-primary'}" data-stop="${x.id}">${s.includes(x.id)?'Go again':'Go →'}</button>
+      </article>`).join('')}</div>
+  </section>
+  <section class="dm-vids" id="videos">
+    <h2>▶ Rather watch? Short walkthroughs</h2>
+    <p>Real screen recordings of the site — the same ones we share with families and coaches.</p>
+    <div class="dm-vgrid">${VIDS.map(v=>`<figure><video src="assets/walk/${v[0]}.mp4" poster="assets/walk/${v[0]}.jpg" controls preload="none" playsinline></video><figcaption><b>${v[1]}</b><small>${v[2]}</small></figcaption></figure>`).join('')}</div>
+  </section>
+  <section class="dm-talk" id="talk">
+    <div><h2>Want this for your league?</h2>
+      <p>We'll set up your teams, film your games, and hand you the marketing kit to launch it at sign-ups. Your league earns back on every sale.</p></div>
+    <div id="talkBox">${talkBox(L)}</div>
+  </section>`;
+  document.querySelectorAll('[data-stop]').forEach(b => b.onclick = () => {
+    const x = STOPS.find(t => t.id === b.dataset.stop);
+    const v = seen(); if (!v.includes(x.id)) { v.push(x.id); localStorage.setItem(SEEN, JSON.stringify(v)); }
+    GFNDemo.as(x.who, x.to);
+  });
+  wireTalk();
+  if (location.hash === '#talk' || location.hash === '#videos') setTimeout(() => document.querySelector(location.hash).scrollIntoView({ behavior:'smooth' }), 80);
+}
+function talkBox(L){
+  if (localStorage.getItem('gfn_demo_call')) return `<p class="ok">✓ Got it${L?', '+E(L.name.split(' ')[0]):''} — we'll reach out within one business day.</p>`;
+  return L ? `<button class="btn btn-primary btn-lg btn-block" id="callMe">📞 Have someone reach out to me</button>
+      <p style="font-size:.8rem">We'll contact ${E(L.email)}. <a href="#" id="notMe" style="color:var(--muted)">Not you?</a></p>`
+    : `<form id="callForm" style="display:grid;gap:.5rem"><input class="input" id="cEmail" type="email" placeholder="Your email" required style="padding:.7rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="btn btn-primary btn-block">📞 Have someone reach out</button></form>`;
+}
+function wireTalk(){
+  const L = lead();
+  const send = (email, name) => GFNApi.call('/leads', { body: { email, name: name || '', org: L && L.org || '', who: L && L.who || '', source: 'demo', note: 'Asked us to reach out from the demo', page: location.href } })
+    .then(() => { localStorage.setItem('gfn_demo_call', '1'); document.getElementById('talkBox').innerHTML = talkBox(lead()); },
+          e => alert(e.message));
+  const c = document.getElementById('callMe'); if (c) c.onclick = () => { c.disabled = true; c.textContent = 'Sending…'; send(L.email, L.name); };
+  const n = document.getElementById('notMe'); if (n) n.onclick = e => { e.preventDefault(); localStorage.removeItem(LEAD); document.getElementById('talkBox').innerHTML = talkBox(null); wireTalk(); };
+  const f = document.getElementById('callForm'); if (f) f.onsubmit = e => { e.preventDefault(); send(f.cEmail.value.trim()); };
+}
+
+if (GFNDemo.on()) hub(); else gate();
+</script>
+</body>
+</html>

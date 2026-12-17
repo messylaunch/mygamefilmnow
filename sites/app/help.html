@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help — GameFilmNow</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .hp{max-width:860px;margin:0 auto;padding:2.2rem 1.1rem 5rem}
+  .hp h1{font-family:var(--display);text-transform:uppercase;font-size:clamp(2rem,5vw,3rem);line-height:1}
+  .hp .lede{color:var(--muted);margin:.6rem 0 1.4rem}
+  .hp-cta{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.6rem}
+  .hp-page{background:var(--surface);border:1px solid rgba(255,210,0,.4);border-radius:12px;padding:.8rem 1rem;margin-bottom:1.2rem;font-size:.88rem;word-break:break-all}
+  .hp details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:.55rem}
+  .hp summary{cursor:pointer;padding:.85rem 1rem;font-weight:700}
+  .hp details div{padding:0 1rem 1rem;color:var(--muted);font-size:.93rem}.hp details a{color:var(--yellow);font-weight:700}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="hp">
+  <h1>How can we help?</h1>
+  <p class="lede">Quick answers below. Still stuck? A real person on our team will help — usually within a few hours.</p>
+  <div id="pg"></div>
+  <div class="hp-cta"><button class="btn btn-primary btn-lg" id="human">🙋 Talk to a person</button><a class="btn btn-ghost btn-lg" href="academy.html">📚 How-to guides (Academy)</a></div>
+  <div id="faq"></div>
+</main>
+<script src="assets/forms.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('hdr').innerHTML = GFN.header('help');
+/* help.html?page=<link> — someone shared the page they're stuck on */
+const pg = new URLSearchParams(location.search).get('page');
+if (pg) document.getElementById('pg').innerHTML = `<div class="hp-page">📎 We'll look at this page with you: <b>${GFN.esc(pg)}</b></div>`;
+function ready(){
+  if (!window.GFNHelp || !GFNHelp.human) return setTimeout(ready, 150);
+  document.getElementById('faq').innerHTML = GFNHelp.faq.map(f => `<details><summary>${GFN.esc(f.q)}</summary><div>${f.a}${f.more ? ` <a href="${GFNLinks.route(f.more) || f.more}">Show me how →</a>` : ''}</div></details>`).join('');
+  document.getElementById('human').onclick = () => GFNHelp.human();
+  if (pg || /[?&]new=1/.test(location.search)) GFNHelp.human();
+}
+ready();
+</script>
+</body>
+</html>

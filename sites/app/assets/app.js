@@ -200,7 +200,8 @@ const GFN = {
         <button class="btn btn-primary btn-block btn-lg" type="submit">${mode==='signup'?'Create Account &amp; Continue':'Sign In &amp; Continue'} →</button>
         <div class="demo-logins"><span>Demo: sign in as</span>
           <button type="button" data-demo="fan">🎟️ Fan</button><button type="button" data-demo="player">🏈 Player family</button><button type="button" data-demo="coach">📋 Coach</button><button type="button" data-demo="scout">🔭 Scout</button><button type="button" data-demo="admin">🛠️ Admin</button></div>
-        <p class="stripe-note">🔒 One account for the store and the Film Room. Demo accounts live in this browser; Phase 1 swaps in real logins (email + text code) and a secure database.</p>
+        <p class="stripe-note">🔒 One account for the store and the Film Room.</p>
+        <p class="stripe-note live-only" style="margin-top:.2rem">Coach or league trying us out? <a href="demo.html" style="color:#ffd200;font-weight:700">Open the demo →</a></p>
       </form></div>`;
     back.classList.add('open');
     back.querySelectorAll('.auth-tabs button').forEach(b=>b.onclick=()=>this.openAuth(reason,then,b.dataset.m));
@@ -214,6 +215,9 @@ const GFN = {
       if(!GFNForm.check(form, form.querySelector('[type=submit]'))) return;
       if(pw.value.length<6){ pw.dataset.msg='Password needs at least 6 characters'; pw.value=''; GFNForm.check(form); return; }
       const email=form.querySelector('#auEmail').value.trim().toLowerCase();
+      if(window.GFNDemo && GFNDemo.isDemoLogin(email, pw.value)){ // the demo login (README) → sandbox, as Coach Mike
+        GFNDemo.enter('coach', 'demo.html#start'); return;
+      }
       let u;
       if(mode==='signup'){
         u={ name:form.querySelector('#auName').value.trim(), email, phone:form.querySelector('#auPhone').value.trim(), role:'fan', since:new Date().toISOString() };
@@ -273,20 +277,30 @@ const GFN = {
         <a class="btn btn-primary btn-block" href="account.html">Go to My Games</a></div></div>`;
       back.classList.add('open'); return;
     }
-    const u=this.user();
+    const u=this.user(), demo=window.GFNDemo && GFNDemo.on();
     back.innerHTML=`<div class="modal">
       <div class="modal-head"><div><h3>${title}</h3><small>${sub}</small></div><button class="modal-x" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
       <div class="modal-body">
         <div class="summary-line"><span>${title}</span><span>$${price.toFixed(2)}</span></div>
         <div class="summary-line total"><span>Total</span><span>$${price.toFixed(2)}</span></div>
         <div class="signed-as">Signed in as <b>${this.esc(u.name)}</b> · receipt to ${this.esc(u.email)} <button type="button" onclick="GFN.signOut()">Not you?</button></div>
-        <div class="field" style="margin-top:1rem"><label>Card number</label><input value="4242 4242 4242 4242" inputmode="numeric"></div>
+        ${demo?`<div class="field" style="margin-top:1rem"><label>Card number</label><input value="4242 4242 4242 4242" inputmode="numeric"></div>
         <div class="field-row"><div class="field"><label>Expiry</label><input value="12 / 29"></div><div class="field"><label>CVC</label><input value="123"></div></div>
-        <p class="stripe-note" style="margin:-.3rem 0 .8rem;color:#ffd200">🚧 Demo card already filled in — just tap Pay. Nothing is charged.</p>
+        <p class="stripe-note" style="margin:-.3rem 0 .8rem;color:#ffd200">🎬 Demo: card already filled in — just tap Pay. Nothing is charged.</p>
         <button class="btn btn-primary btn-block btn-lg" id="gfnPay">Pay $${price.toFixed(2)} &amp; Watch Now</button>
-        <p class="stripe-note">🔒 Demo checkout. Phase 1 swaps this for Stripe — payment and video unlock stay on this page.</p>
+        <p class="stripe-note">🔒 Demo checkout — a sandbox, nothing is charged.</p>`
+        :`<p style="margin:1rem 0 .8rem;font-size:.92rem;color:var(--muted)">Online checkout is opening for this team very soon. Tap below and we'll email <b>${this.esc(u.email)}</b> your secure pay-and-watch link the moment it's ready — you'll be first in.</p>
+        <button class="btn btn-primary btn-block btn-lg" id="gfnWait">Save my spot — email me the link</button>
+        <p class="stripe-note">🔒 Payments are handled by Stripe. We never see or store your card.</p>`}
       </div></div>`;
     back.classList.add('open');
+    const wait=back.querySelector('#gfnWait');
+    if(wait){ wait.onclick=()=>{ wait.disabled=true; wait.textContent='Saving…';
+      const done=ok=>{ back.querySelector('.modal-body').innerHTML=`<div style="text-align:center;padding:1rem 0"><div class="success-check">✓</div><h3>${ok?'You\'re on the list':'Almost — try again'}</h3>
+        <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">${ok?`We'll email <b>${this.esc(u.email)}</b> your link for <b>${this.esc(title)}</b> as soon as checkout opens.`:'We couldn\'t save that just now. Check your connection and try once more.'}</p>
+        <button class="btn btn-primary btn-block" onclick="document.getElementById('gfnModal').classList.remove('open')">OK</button></div>`; };
+      (window.GFNApi?GFNApi.call('/leads',{body:{name:u.name,email:u.email,phone:u.phone||'',source:'checkout-waitlist',note:title+' · $'+price.toFixed(2),page:location.href}}):Promise.reject()).then(()=>done(true),()=>done(false)); };
+      return; }
     back.querySelector('#gfnPay').onclick=()=>{
       GFN.buy(key);
       if(opts.noSuccess){ if(onDone) onDone(); return; }
@@ -349,9 +363,12 @@ const GFN = {
         ${link('tournaments','tournament.html','Tournaments')}
         ${u?link('account','account.html',`My Games${owned?` (${owned})`:''}`):''}
         ${A.filmRoom?`<a href="https://team.mygamefilmnow.com/index.html" class="nav-fr">🎬 Film Room</a>`:''}
+        ${link('academy','academy.html','Academy')}
         ${A.coach?link('coach','coach.html','Coach Tools'):''}
+        ${A.coach?link('crm','crm.html','Fans &amp; Emails'):''}
         ${A.scout?link('scout','scout.html','🔭 Scout Desk'):''}
         ${A.admin?link('admin','admin.html','Admin'):''}
+        ${window.GFNStaff&&GFNStaff.user()||(localStorage.getItem('gfn_staff'))?link('staff','staff.html','🛡️ Staff Desk'):''}
       </nav>
       ${this.accountChip()}
     </div></header>`;
@@ -426,7 +443,7 @@ const GFN = {
       <div class="success-check">🔒</div><h2 style="font-size:1.5rem">${what} is for ${kind==='admin'?'GameFilmNow staff':'coaches'}</h2>
       <p style="margin:.6rem 0 1.4rem">${A.signedIn?'Your account doesn\'t have access to this page.':'Sign in with a '+(kind==='admin'?'staff':'coach')+' account to open it.'}</p>
       ${A.signedIn?'<a class="btn btn-primary btn-lg" href="index.html">Back to Games</a>':`<button class="btn btn-primary btn-lg" onclick="GFN.openAuth('Sign in to continue.',()=>location.reload(),'signin')">Sign In</button>`}
-      ${window.GFNDemo?`<div class="gd-skip"><span>🚧 Demo — skip sign-in</span><button onclick="GFNDemo.here('${kind==='admin'?'admin':'coach'}')">Open as ${kind==='admin'?'🛠️ Admin':'📋 Coach Mike'}</button></div>`:''}</div>`;
+      ${window.GFNDemo&&GFNDemo.on()?`<div class="gd-skip"><span>🚧 Demo — skip sign-in</span><button onclick="GFNDemo.here('${kind==='admin'?'admin':'coach'}')">Open as ${kind==='admin'?'🛠️ Admin':'📋 Coach Mike'}</button></div>`:''}</div>`;
     return false;
   }
 };

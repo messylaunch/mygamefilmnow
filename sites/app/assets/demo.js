@@ -1,15 +1,17 @@
 /* ============================================================
    GameFilmNow — Demo kit (same file in start/, app/, team/)
 
-   For showing the product to people: a floating "🎬 Demo" button on every
-   page. One tap signs you in as any demo person and takes you to the right
-   page — no passwords, no card. Also: unlock every game (skip paywalls) and
-   reset the demo.
+   LIVE vs DEMO. The sites are LIVE by default: no demo buttons, no 🚧 notes,
+   no fake checkout. DEMO MODE is a sandbox that turns on when someone:
+     • signs in with the demo login  (demo@gamefilmnow.com / demomode — see README)
+     • fills in the demo form        (app/demo.html — we keep their details as a lead)
+     • opens a link with ?demo=<who> (your own demo links, e.g. ?demo=coach)
+   In demo mode a floating "🎬 Demo" button lets you become anyone, jump
+   anywhere, unlock every game, and reset. "Exit demo" wipes the sandbox.
+   Nothing done in demo mode is saved for real (only staff page edits are).
 
-   Links carry ?demo=<who>; this file signs that person in on arrival, so it
-   works across the three sites. Load it right AFTER account.js (before the
-   page's own scripts), so pages see the signed-in person.
-   Remove this file (and its script tags) when the real logins go live.
+   Load it right AFTER account.js (before the page's own scripts). It also
+   loads staff.js (staff sign-in + ✏️ page editing) and help.js (the help chat).
    ============================================================ */
 (function () {
   var ROLES = {
@@ -41,7 +43,15 @@
     ['Website', [
       ['🌐 Homepage', 'https://start.mygamefilmnow.com/index.html']]]
   ];
-  var UNLOCK = 'gfn_demo_unlock';
+  var UNLOCK = 'gfn_demo_unlock', ON = 'gfn_demo_on';
+  var BASE = (document.currentScript && document.currentScript.src || '').replace(/demo\.js(\?.*)?$/, '');
+  function isOn() { return localStorage.getItem(ON) === '1'; }
+  function setOn(v) { if (v) localStorage.setItem(ON, '1'); else localStorage.removeItem(ON); }
+  function wipe() { // sandbox reset: everything this browser made in the demo (keeps a staff sign-in)
+    var keep = { gfn_staff: localStorage.getItem('gfn_staff'), gfn_demo_lead: localStorage.getItem('gfn_demo_lead') };
+    localStorage.clear(); sessionStorage.clear();
+    Object.keys(keep).forEach(function (k) { if (keep[k]) localStorage.setItem(k, keep[k]); });
+  }
 
   /* ---- arrive with ?demo=<who>: sign that person in before the page builds ---- */
   function signIn(who) {
@@ -54,7 +64,10 @@
   }
   try {
     var q = new URLSearchParams(location.search), d = q.get('demo');
-    if (d && ROLES[d]) {
+    if (q.get('gfndemo') === '1') { setOn(true); q.delete('gfndemo'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
+    if (d === 'exit') { wipe(); q.delete('demo'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
+    else if (d && ROLES[d]) {
+      setOn(true);
       signIn(d);
       q.delete('demo');
       history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
@@ -76,18 +89,28 @@
     return u.role;
   }
 
+  document.documentElement.classList.add(isOn() ? 'gfn-demo' : 'gfn-live');
+
   window.GFNDemo = {
-    as: function (who, url) { go(url || ROLES[who].to, who); },
+    on: isOn,
+    /* turn the sandbox on (optionally as someone) and go somewhere */
+    enter: function (who, url) { setOn(true); if (who) signIn(who); if (url) go(url); else location.reload(); },
+    exit: function (url) { wipe(); var u = url || location.pathname; location.href = u; },
+    /* the demo login (README): any form can ask */
+    isDemoLogin: function (email, pw) { return String(email).trim().toLowerCase() === 'demo@gamefilmnow.com' && String(pw) === 'demomode'; },
+    as: function (who, url) { setOn(true); go(url || ROLES[who].to, who); },
     /* sign in here and stay on this page */
-    here: function (who) { signIn(who); location.reload(); },
-    unlocked: function () { return localStorage.getItem(UNLOCK) === '1'; },
+    here: function (who) { setOn(true); signIn(who); location.reload(); },
+    unlocked: function () { return isOn() && localStorage.getItem(UNLOCK) === '1'; },
     roles: ROLES
   };
 
   /* ---- the floating button + panel ---- */
   function css() {
     var s = document.createElement('style');
-    s.textContent = '.gd-fab{position:fixed;right:16px;bottom:16px;z-index:300;display:flex;align-items:center;gap:.4rem;padding:.6rem .95rem;border-radius:999px;border:0;cursor:pointer;font:800 .82rem/1 system-ui,sans-serif;color:#0a0a0c;background:#ffd200;box-shadow:0 8px 26px rgba(0,0,0,.45)}' +
+    s.textContent = 'html.gfn-live .gd-skip,html.gfn-live .demo-skip,html.gfn-live .demo-only,html.gfn-live .demo-banner,html.gfn-live .demo-logins,html.gfn-live .demo-view,html.gfn-live .test-game{display:none!important}html.gfn-demo .live-only{display:none!important}' +
+      '.gd-bar{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:299;display:flex;gap:.5rem;align-items:center;padding:.4rem .5rem .4rem .9rem;border-radius:999px;background:rgba(16,18,24,.94);border:1px solid rgba(255,210,0,.5);color:#eef0f4;font:700 .78rem/1.2 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100vw - 20px)}.gd-bar b{color:#ffd200}.gd-bar button{all:unset;cursor:pointer;padding:.35rem .7rem;border-radius:999px;background:#ffd200;color:#0a0a0c;font-weight:800;white-space:nowrap}.gd-bar button.gh{background:transparent;color:#eef0f4;border:1px solid #2a2d38}.gd-bar .x{all:unset;cursor:pointer;color:#9aa0ad;padding:0 .3rem}@media(max-width:620px){.gd-bar .hide-s{display:none}}' +
+      '.gd-fab{position:fixed;right:16px;bottom:16px;z-index:300;display:flex;align-items:center;gap:.4rem;padding:.6rem .95rem;border-radius:999px;border:0;cursor:pointer;font:800 .82rem/1 system-ui,sans-serif;color:#0a0a0c;background:#ffd200;box-shadow:0 8px 26px rgba(0,0,0,.45)}' +
       'html.fr-shell .gd-fab{bottom:calc(90px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gd-fab{bottom:18px}}' +
       '.gd-panel{position:fixed;right:16px;bottom:70px;z-index:301;width:min(380px,calc(100vw - 32px));max-height:min(78vh,680px);overflow-y:auto;background:#101218;color:#eef0f4;border:1px solid #2a2d38;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);font:14px/1.4 system-ui,sans-serif;display:none}' +
       'html.fr-shell .gd-panel{bottom:calc(144px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gd-panel{bottom:72px}}' +
@@ -114,8 +137,9 @@
         return '<button data-go="' + l[1] + '" data-who="' + (l[2] || '') + '">' + l[0] + '</button>'; }).join('') + '</div></div>'; }).join('') +
       '<div class="gd-sec">' +
       (gfn ? '<div class="gd-row"><div>🔓 Unlock every game<small>Skip all paywalls in the store</small></div><input type="checkbox" id="gdUnlock"' + (GFNDemo.unlocked() ? ' checked' : '') + '></div>' : '') +
-      '<div class="gd-row"><div>↺ Reset the demo<small>Clears purchases, messages and posts on this site</small></div><button id="gdReset">Reset</button></div></div>' +
-      '<p class="gd-tip">Checkout never charges: tap Pay with any card. Jump links that need a person (Coach, Scout…) sign you in as them.</p>';
+      '<div class="gd-row"><div>↺ Reset the demo<small>Clears purchases, messages and posts on this site</small></div><button id="gdReset">Reset</button></div>' +
+      '<div class="gd-row"><div>🚪 Exit demo mode<small>Wipes the sandbox and shows the live site</small></div><button id="gdExit">Exit</button></div></div>' +
+      '<p class="gd-tip">This is a sandbox — nothing here is real or saved. Checkout never charges. Jump links that need a person (Coach, Scout…) sign you in as them.</p>';
     document.body.appendChild(p);
     var fab = document.createElement('button'); fab.className = 'gd-fab'; fab.type = 'button'; fab.innerHTML = '🎬 Demo'; fab.setAttribute('aria-label', 'Demo controls');
     document.body.appendChild(fab);
@@ -127,9 +151,28 @@
       if (who && (who === now || (who === 'player' && (now === 'coach' || now === 'admin')) || (who === 'coach' && now === 'admin') || (who === 'scout' && now === 'admin'))) who = '';
       go(b.dataset.go, who); }; });
     var un = p.querySelector('#gdUnlock'); if (un) un.onchange = function () { localStorage.setItem(UNLOCK, un.checked ? '1' : '0'); location.reload(); };
-    p.querySelector('#gdReset').onclick = function () { if (!confirm('Reset the demo on this site? Purchases, messages and posts go back to the start.')) return; localStorage.clear(); sessionStorage.clear(); location.reload(); };
+    p.querySelector('#gdReset').onclick = function () { if (!confirm('Reset the demo on this site? Purchases, messages and posts go back to the start.')) return; wipe(); setOn(true); location.reload(); };
+    p.querySelector('#gdExit').onclick = function () { if (!confirm('Leave demo mode? Everything you did in the sandbox is cleared.')) return; GFNDemo.exit(); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') p.classList.remove('open'); });
   }
-  function ui() { if (document.querySelector('.gd-fab')) return; css(); panel(); }
+  /* a slim bar for people trying the demo: the tour + a way to reach us */
+  function bar() {
+    if (sessionStorage.getItem('gfn_bar_x') || document.querySelector('.gd-bar')) return;
+    var staff = localStorage.getItem('gfn_staff');
+    if (staff) return; // our own team doesn't need the pitch
+    var b = document.createElement('div'); b.className = 'gd-bar';
+    b.innerHTML = '<span>🎬 <b>Demo</b><span class="hide-s"> — a sandbox, play with anything</span></span><button class="gh" data-t>🧭 Tour</button><button data-c>📞 Talk to us</button><button class="x" aria-label="Hide" data-x>✕</button>';
+    document.body.appendChild(b);
+    b.querySelector('[data-x]').onclick = function () { sessionStorage.setItem('gfn_bar_x', '1'); b.remove(); };
+    b.querySelector('[data-t]').onclick = function () { go('https://app.mygamefilmnow.com/demo.html#tour'); };
+    b.querySelector('[data-c]').onclick = function () { go('https://app.mygamefilmnow.com/demo.html#talk'); };
+  }
+  function load(f) { if (!BASE || document.querySelector('script[data-kit="' + f + '"]')) return; var s = document.createElement('script'); s.src = BASE + f + '?v=7'; s.defer = true; s.dataset.kit = f; document.head.appendChild(s); }
+  function ui() {
+    load('staff.js'); load('help.js');
+    if (!isOn() || document.querySelector('.gd-fab')) return;
+    css(); panel(); bar();
+  }
+  if (!isOn()) { var c0 = document.createElement('style'); document.head.appendChild(c0); c0.textContent = 'html.gfn-live .gd-skip,html.gfn-live .demo-skip,html.gfn-live .demo-only,html.gfn-live .demo-banner,html.gfn-live .demo-logins,html.gfn-live .demo-view,html.gfn-live .test-game{display:none!important}'; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
 })();

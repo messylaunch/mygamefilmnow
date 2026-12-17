@@ -141,7 +141,7 @@ function landing(u){
   page.innerHTML=`<div class="sc-hero"><div><span class="sc-badge warn">🔭 For coaches, programs &amp; camps</span>
       <h1 style="margin-top:.6rem">Scout <span style="color:var(--yellow)">youth film</span>, the safe way</h1>
       <p>Pay once and watch every public player's film across every game on GameFilmNow. See something you like? Message the parent — they decide.</p></div>
-    <div class="skip-box"><b>🚧 Demo</b><button class="btn btn-primary" id="tryScout">Skip sign-up → open the Scout Desk</button><button class="btn btn-ghost" id="tryMsgs">See a scout ↔ parent message thread</button><small>Signs you in as a demo scout (T. Alvarez, Kathleen HS) — plan and verification already done.</small></div></div>
+    <div class="skip-box demo-only"><b>🚧 Demo</b><button class="btn btn-primary" id="tryScout">Skip sign-up → open the Scout Desk</button><button class="btn btn-ghost" id="tryMsgs">See a scout ↔ parent message thread</button><small>Signs you in as a demo scout (T. Alvarez, Kathleen HS) — plan and verification already done.</small></div></div>
     <div class="steps"><div><b>1</b><span>Pay once ($199) and verify you're with a real program.</span></div><div><b>2</b><span>Search every player by name, team and position. Watch all their film.</span></div><div><b>3</b><span>Message the parent. It never goes to the player.</span></div></div>
     ${plansHTML(false)}${RULES}`;
   document.getElementById('tryScout').onclick=()=>{ GFNAcct.signInDemo('scout'); location.hash=''; location.reload(); };
@@ -183,7 +183,7 @@ function desk(u){
   const plan=PLANS.find(x=>x.id===u.scoutPlan)||PLANS[0], TH=GFNScoutMsg.all(), board=load(SK,[]), unread=TH.filter(t=>t.unread.scout).length;
   page.innerHTML=`<div class="sc-hero"><div><span class="sc-badge">✓ Verified scout · ${E(u.org||'')}</span>
       <h1 style="margin-top:.6rem">Scout Desk</h1><p>${E(u.name)} · ${E(u.title||'')} · <b>${plan.name}</b> · paid once ($${plan.price}) · full access to all player film</p></div>
-    <button class="btn btn-ghost" id="cancelPlan" style="font-size:.82rem" title="Demo only">🚧 Demo: remove access</button></div>
+    <button class="btn btn-ghost demo-only" id="cancelPlan"  style="font-size:.82rem" title="Demo only">🚧 Demo: remove access</button></div>
     <div class="sc-tabs" id="tabs">${[['players','Players',''],['board','My board',board.length],['msgs','Messages',unread||TH.length],['how','How messages work',''],['rules','Rules','']].map(([k,l,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}${n!==''?`<em>${n}</em>`:''}</button>`).join('')}</div>
     <div id="pane"></div>`;
   document.getElementById('tabs').onclick=e=>{ const b=e.target.closest('[data-t]'); if(b){ tab=b.dataset.t; desk(u); } };
@@ -258,7 +258,7 @@ function messages(pane,u){
       <div class="to-parent" style="margin:0 0 .8rem">🛡️ You're talking with ${E(first)}'s parent, not ${E(first)}. Emails and phone numbers stay hidden on both sides.</div>
       <div class="mx-thread">${bubbles(t)}</div>
       ${t.state==='open'?`<form class="mx-send" id="mxf"><textarea id="mxIn" rows="2" placeholder="Write to ${E(t.parent)}…"></textarea><button class="btn btn-primary">Send</button></form>`:`<p class="mx-closed">This family closed the conversation. You can't send more messages.</p>`}
-      <details class="demo-par"><summary>🚧 Demo: play the parent's side</summary>
+      <details class="demo-par demo-only"><summary>🚧 Demo: play the parent's side</summary>
         <p>This is what ${E(t.parent)} can do from the Parent page in the team app (and from the email).</p>
         <textarea id="pIn" rows="2" placeholder="Reply as the parent…"></textarea>
         <div class="dp-acts"><button class="btn btn-ghost" id="pSend">Reply as parent</button><button class="btn btn-ghost" id="pShare" ${t.shared?'disabled':''}>${t.shared?'✓ Shared with '+E(first):'Share with '+E(first)}</button><button class="btn btn-ghost" id="pDecline">Decline politely</button><button class="btn btn-ghost" id="pBlock">Block</button></div>

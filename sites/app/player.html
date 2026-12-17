@@ -175,7 +175,7 @@ if (!p) {
       document.getElementById('tgSum').textContent = `${total} plays · ${ids.length} games`;
       document.getElementById('fanNote').innerHTML = isMine ? `👪 You're ${E(first)}'s parent — you can watch every tagged play.`
         : open===total ? `✓ You can watch all ${total} of ${E(first)}'s tagged plays.`
-        : `You can watch <b style="color:var(--ink)">${open} of ${total}</b> tagged plays. The rest are in games you don't have yet — get the game (or a Team Pass) to watch ${E(first)}'s plays in it. ${GFN.user()?'<button class="btn btn-ghost" id="demoOwn" style="padding:.25rem .7rem;font-size:.78rem;margin-left:.3rem">🚧 Demo: give me these games</button>':''}`;
+        : `You can watch <b style="color:var(--ink)">${open} of ${total}</b> tagged plays. The rest are in games you don't have yet — get the game (or a Team Pass) to watch ${E(first)}'s plays in it. ${GFN.user()?'<button class="btn btn-ghost demo-only" id="demoOwn" style="padding:.25rem .7rem;font-size:.78rem;margin-left:.3rem">🚧 Demo: give me these games</button>':''}`;
       const tgEl = document.getElementById('tgGames');
       tgEl.querySelectorAll('[data-all]').forEach(b => b.onclick = () => GP.watch(tg[b.dataset.all].map(x=>x.id), 0, {title:E(first)+' — '+E(GP.game(b.dataset.all).label)}));
       const allIds = ids.filter(id => canWatch(GP.game(id)).ok).flatMap(id => tg[id].map(x=>x.id)), ta = document.getElementById('tgAll');

@@ -30,8 +30,16 @@
            : /\.vercel\.app$/.test(host) ? 'demo'
            : 'local';
   if (mode === 'live') { // real domains: real logins share one session, nothing to rewrite
+    var liveDemo = function (h) { // demo mode lives in each subdomain's storage — carry the switch along
+      try { var u = new URL(h, location.href);
+        if (u.origin === location.origin || !/(^|\.)mygamefilmnow\.com$/.test(u.hostname) || localStorage.getItem('gfn_demo_on') !== '1') return h;
+        u.searchParams.set('gfndemo', '1'); if (window.GFNAcct) u.searchParams.set('gfn', GFNAcct.token()); return u.toString(); } catch (e) { return h; } };
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      var h = a.getAttribute('href'), w = liveDemo(h); if (w !== h) a.setAttribute('href', w);
+    }, true);
     window.GFNLinks = { route: function (h) { return h; }, rewrite: function () {}, mode: mode,
-      go: function (h) { location.href = h; }, withAccount: function (h) { return h; } };
+      go: function (h) { location.href = liveDemo(h); }, withAccount: liveDemo };
     return;
   }
 
@@ -68,13 +76,14 @@
   else rewrite();
   // carry the signed-in account across to the other site (demo only — see account.js)
   function withAccount(url) {
-    if (!window.GFNAcct || !url) return url;
+    if (!url) return url;
     try {
       var u = new URL(url, location.href);
       if (u.origin === location.origin) return url;
       var sib = Object.keys(DEMO).some(function (k) { return new URL(DEMO[k]).origin === u.origin; });
       if (!sib) return url; // never hand the account to any other website
-      u.searchParams.set('gfn', GFNAcct.token());
+      if (localStorage.getItem('gfn_demo_on') === '1') u.searchParams.set('gfndemo', '1'); // stay in demo mode on the next site
+      if (window.GFNAcct) u.searchParams.set('gfn', GFNAcct.token());
       return u.toString();
     } catch (e) { return url; }
   }

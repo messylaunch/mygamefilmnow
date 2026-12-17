@@ -118,7 +118,7 @@ function tagged(){
    + order.map(sid=>{ const S=P.SEASONS[sid], a=P.seasonAccess(slug,sid), list=by[sid]||[];
       const cls=a.open?(a.why==='past'?'past':'open'):'lock';
       return `<div class="gp-season"><h3>${S.label}</h3><small>${S.teamName} · ${list.length} tagged</small><span class="gp-access ${cls}">${a.open?'✓ '+a.note:'🔒 '+(a.note||'')}</span>
-        ${a.why==='tournament'&&!a.open?'<button class="gp-btn" data-tp="'+sid+'">🚧 Demo: add Tournament Pass</button>':''}
+        ${a.why==='tournament'&&!a.open?'<button class="gp-btn demo-only" data-tp="'+sid+'">🚧 Demo: add Tournament Pass</button>':''}
         ${a.open&&list.length?`<span class="gp-sp"></span><button class="gp-btn" data-playall="${list.map(p=>p.id).join(',')}" data-title="${E(S.label)}">▶ Play ${list.length}</button>`:''}</div>`
         + (S.future? `<div class="gp-lockbox">🔒 <span>Film from ${S.label} isn't included with this year's pass. When the season starts, a parent adds next season's Player Pass and it all opens here.</span></div>`
            : grid(list,{locked:!a.open, actions:a.open?undefined:false}));

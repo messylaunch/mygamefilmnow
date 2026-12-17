@@ -118,7 +118,7 @@ const FR = {
         <div class="summary-line total"><span>Total</span><span>$${price.toFixed(2)}</span></div>
         <p style="font-size:.9rem;color:var(--muted);margin:1rem 0">You're signed in as a player, so this goes to your parent first — <b style="color:var(--ink)">${FR.parentLabel()}</b> gets a text + email to approve it. The moment she says yes, it unlocks right here.</p>
         <button class="btn btn-primary btn-block btn-lg" id="frAsk">Send request to ${FR.parentName()} 📲</button>
-        <button class="btn btn-ghost btn-block" id="frSkip" style="margin-top:.5rem;border-style:dashed">🚧 Demo: skip the text — approve &amp; unlock now</button>
+        <button class="btn btn-ghost btn-block demo-only" id="frSkip" style="margin-top:.5rem;border-style:dashed">🚧 Demo: skip the text — approve &amp; unlock now</button>
         <p class="stripe-note">🛡️ Kids never enter card details on GameFilmNow. Parents approve and pay from their own account.</p>
       </div></div>`;
     back.classList.add('open');

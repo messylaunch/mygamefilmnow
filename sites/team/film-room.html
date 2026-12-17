@@ -102,7 +102,7 @@ document.getElementById('gamePick').innerHTML=teamGames.concat(game.league?[game
 const acc=P.seasonAccess(slug,game.season);
 if(!acc.open && !FR.me.coach && !game.league){
   document.getElementById('main').innerHTML=`<div class="gp-lockbox" style="margin-top:.5rem"><span style="font-size:1.6rem">🔒</span><div style="flex:1"><b>${E(game.label)} — ${E(P.SEASONS[game.season].label)}</b><br>${E(acc.note||'Not on your pass.')}</div>
-    ${acc.why==='tournament'?'<button class="gp-btn" id="demoTP">🚧 Demo: add Tournament Pass</button>':''}</div>`;
+    ${acc.why==='tournament'?'<button class="gp-btn demo-only" id="demoTP">🚧 Demo: add Tournament Pass</button>':''}</div>`;
   const d=document.getElementById('demoTP'); if(d) d.onclick=()=>{ P.addTournamentPass(slug,game.season); location.reload(); };
 } else {
 

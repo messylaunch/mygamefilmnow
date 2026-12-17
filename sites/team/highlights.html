@@ -279,7 +279,7 @@ function renderPicker(){
     const a=P.seasonAccess(slug,season), S=P.SEASONS[season];
     if(!a.open){
       area.innerHTML=`<div class="gp-lockbox"><span style="font-size:1.6rem">🔒</span><div style="flex:1;min-width:220px"><b>${S.label} — ${S.teamName}</b><br>${a.why==='future'?`Not on your pass yet. Your Player Pass covers this season and every season before it — <b>next season's film unlocks with next season's pass.</b>`:`${a.note}. This is a different squad, so its film is separate from your season pass.`}</div>
-        ${a.why==='tournament'?`<button class="gp-btn pri" id="addTP">Ask Mom for the Tournament Pass</button><button class="gp-btn" id="demoTP">🚧 Demo: add it now</button>`:''}</div>`
+        ${a.why==='tournament'?`<button class="gp-btn pri" id="addTP">Ask Mom for the Tournament Pass</button><button class="gp-btn demo-only" id="demoTP">🚧 Demo: add it now</button>`:''}</div>`
         + (by[season]?`<div class="gp-grid" style="margin-top:.8rem">${by[season].map(p=>P.card(p,slug,{state:s,locked:true,actions:false})).join('')}</div>`:'');
       const d=document.getElementById('demoTP'); if(d) d.onclick=()=>{ P.addTournamentPass(slug,season); P.toast('🚧 Demo: Tournament Pass added — those plays are yours now.'); renderPicker(); renderPass(); };
       const a2=document.getElementById('addTP'); if(a2) a2.onclick=()=>FR.paywallCheckout(`Tournament Pass — ${S.label}`,`${S.teamName} · every game of the tournament`,S.price,'tp_'+season,()=>{ P.addTournamentPass(slug,season); renderPicker(); renderPass(); });
