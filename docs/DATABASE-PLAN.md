@@ -3,7 +3,8 @@
 **Goal:** one real account that works on every phone, tablet, TV and computer, on all three sites.
 Purchases, Player Passes, devices, Top 20 lists, fans and team looks are kept safely on our server instead of in one browser.
 
-**Status:** plan only. Nothing here is built yet. Today every customer record lives in the visitor's own browser (`localStorage`).
+**Status (Dec 17, 2026):** **Phase 1 is built** and switches on by itself once the database is connected (section 9).
+Until then the live site keeps the old browser-only accounts, so nothing breaks.
 
 ---
 
@@ -147,3 +148,39 @@ Phases 1 and 2 are the launch blockers. Phase 3 can follow a page at a time.
 4. **The old-site backup** (already on the launch checklist), sent privately.
 
 Once #1 is done, Phase 1 is about one working session: tables, the account API, swapping `GFNAcct`, and testing on phone, tablet and desktop.
+
+---
+
+## 9. Phase 1 — what's built, and how to switch it on
+
+**Switch it on (2 minutes, in Vercel):** Storage → **Create Database** → **Neon** (the free plan is already on the team) →
+connect it to **`gamefilmnow-app`** (Production + Preview) → then redeploy `gamefilmnow-app` (Deployments → ⋯ → Redeploy).
+The integration adds `DATABASE_URL` itself. The tables are created on the first visit. Nothing else to set.
+
+Check it worked: `https://<store address>/api/account` shows `{"ready":true}`.
+
+**What's in it**
+
+| Piece | Where |
+|---|---|
+| Tables (accounts, sessions, devices, follows, purchases, players, handoffs, audit log), created on first use | `sites/app/api/_db.js` |
+| Sign up, sign in (with "pick a device to sign out" at the limit), me, update name/mobile/follows, change password, remove a device, sign out, one-time cross-site code | `sites/app/api/account.js` |
+| Staff Desk → **🙋 Customers**: find by name/email/mobile; set a temporary password; make someone a Coach (with their teams) or Scout; give or take back a game or pass; sign out all devices; switch an account off | `sites/app/staff.html` + the `staff_*` actions in `account.js` |
+| The pages: `GFNAcct` keeps a copy of the server account, refreshes it on every page, sends name/mobile/follows changes; demo mode untouched | `sites/app/assets/account.js` (same file in `team/`) |
+| Sign-in box: real errors, "Forgot password?" → a person on the team, device picker when full | `sites/app/assets/app.js` |
+| Links to another of our sites carry a one-time 60-second code (`?gfnc=`) instead of the account | `sites/*/assets/links.js` |
+| My Account → Devices: change password | `sites/app/account.html` |
+
+**Rules the server keeps:** a customer can change only their name, mobile and follows. Role, coached teams, purchases and passes are
+set by staff (and later by Stripe and the old-site import). Passwords: scrypt, at least 8 characters. 8 wrong tries in 15 minutes
+locks that email for 15 minutes. Every staff change is written to `audit_log`.
+
+**Not in Phase 1 (on purpose):** buying (Stripe — Phase 2), so checkout on the live site still says "coming soon" and takes a
+waitlist lead. Self-serve "email me a reset link" waits for the email sender; until then "Forgot password?" goes to a person and staff
+set a temporary password. Old-site passwords are checked in Phase 4; until then those customers are told to tap "Forgot password?".
+Staff accounts stay where they are (`/api/auth`) — moving them in is a later tidy-up, not needed for launch.
+
+**Tested locally on a real Postgres 16** (sign up → reload → follow → devices → change password → wrong password → phone sign-in →
+4th device picker → the removed device is signed out → one-time code to another site (works once, same device) → demo mode and back →
+Staff Desk finds the customer, makes them a coach and gives a game → the customer sees Coach Tools and the game → sign out),
+plus "no database yet" falls back to the browser account, and the page-error sweep across all three sites.

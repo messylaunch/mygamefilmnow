@@ -208,6 +208,11 @@ h3{font-size:1.15rem}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
 .auth-tabs button{background:none;border:none;border-bottom:3px solid transparent;color:var(--muted);font-family:var(--font);font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;padding:.85rem 0;cursor:pointer}
 .auth-tabs button.on{color:var(--yellow);border-bottom-color:var(--yellow)}
+.auth-dev{display:flex;gap:.7rem;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;color:var(--ink);font:inherit;cursor:pointer}
+.auth-dev:hover,.auth-dev:focus-visible{border-color:var(--yellow)}
+.auth-dev>span:first-child{font-size:1.3rem}
+.auth-dev b{display:block;font-size:.9rem}
+.auth-dev small{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
 .auth-modal .modal-body{animation:auth-in .25s ease-out}
 @keyframes auth-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .field.check label{display:flex;gap:.6rem;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:600;font-size:.85rem;color:var(--muted);cursor:pointer}

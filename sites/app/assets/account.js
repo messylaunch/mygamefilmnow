@@ -12,11 +12,15 @@
    Purchases, passes, follows and players belong to the account, so they
    show up on every site.
 
-   DEMO NOTE: there is no server yet, so the account lives in the browser and
-   is handed between the sites on each cross-site link (?gfn=…, see links.js).
-   Phase 1 replaces this file with a real login (one session cookie for all of
-   *.mygamefilmnow.com) and a database — the pages keep calling the same
-   functions.
+   LIVE (Phase 1): accounts live on the server (/api/account, Postgres).
+   This browser keeps a copy of the signed-in account so pages can read it
+   right away, and refreshes it from the server on every page. Purchases,
+   passes and role come only from the server. Going to another of our
+   sites passes a one-time 60-second code (?gfnc=…), never the account.
+
+   DEMO MODE (and the live site before the database is connected): the
+   account lives in this browser and rides along on cross-site links
+   (?gfn=…, see links.js), exactly as before.
    ============================================================ */
 window.GFNAcct = (function () {
   var KEY = 'gfn_state', ACCTS = 'gfn_accounts';
@@ -53,15 +57,73 @@ window.GFNAcct = (function () {
     write(KEY, { user: u, updatedAt: u ? Date.now() : 0 });
   })();
 
+  function deviceInfo() { return api.thisDevice(); }
   function state() { return read(KEY, { user: null, updatedAt: 0 }); }
-  function save(u) {
+  function save(u, fromServer) {
     var s = { user: u ? fresh(u) : null, updatedAt: Date.now() };
+    if (u && !fromServer && sess()) push(s.user); // signed in for real → the server gets the change too
     write(KEY, s);
     if (u && u.email) { var a = read(ACCTS, {}); a[u.email] = s.user; write(ACCTS, a); }
     return s.user;
   }
 
-  /* ---- hand-off between sites (demo only) ---- */
+  /* ---- the server account (live site) ---- */
+  var SESS = 'gfn_sess';
+  function demoOn() { return localStorage.getItem('gfn_demo_on') === '1'; }
+  function sess() { return demoOn() ? null : localStorage.getItem(SESS); }
+  function apiBase() {
+    var o = localStorage.getItem('gfn_api_base'); if (o) return o; // local testing only
+    var h = location.hostname;
+    return (h === 'localhost' || h === '127.0.0.1' || location.protocol === 'file:') ? 'https://mygamefilmnow.vercel.app/api' : '/api';
+  }
+  function call(body, keepalive) {
+    var h = { 'Content-Type': 'application/json' }, t = sess();
+    if (t) h.Authorization = 'Bearer ' + t;
+    return fetch(apiBase() + '/account', { method: 'POST', headers: h, body: JSON.stringify(body), keepalive: !!keepalive })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); },
+            function () { return { error: 'Could not reach GameFilmNow — check your connection.', offline: true }; });
+  }
+  function took(j) { // a sign-in answer → keep the session + the account
+    if (j && j.token) { localStorage.setItem(SESS, j.token); if (j.device) localStorage.setItem('gfn_device_id', j.device); }
+    if (j && j.user) save(j.user, true);
+    return j;
+  }
+  function dropSession() { localStorage.removeItem(SESS); }
+  var pushT = null;
+  function push(u) { // send what a customer may change (name, mobile, follows) — never role or purchases
+    clearTimeout(pushT);
+    pushT = setTimeout(function () { call({ action: 'update', name: u.name, phone: u.phone, follows: u.follows }); }, 300);
+  }
+
+  /* refresh the account from the server on every page (live, signed in) */
+  setTimeout(function () {
+    if (!sess() || !window.fetch) return;
+    if (state().user) sessionStorage.removeItem('gfn_rl');
+    var before = JSON.stringify(state().user);
+    call({ action: 'me', device: deviceInfo() }).then(function (j) {
+      if (j.user) {
+        save(j.user, true);
+        if (JSON.stringify(state().user) !== before) {
+          if (!JSON.parse(before || 'null') && !sessionStorage.getItem('gfn_rl')) { sessionStorage.setItem('gfn_rl', '1'); location.reload(); return; }
+          window.dispatchEvent(new CustomEvent('gfn:account', { detail: j.user }));
+        }
+      } else if (j.signedOut) { // signed out elsewhere (device removed, password changed)
+        dropSession(); var had = !!state().user; save(null); if (had) location.reload();
+      }
+    });
+  }, 0);
+
+  /* arriving from another of our sites with a one-time code */
+  (function exchange() {
+    var q = new URLSearchParams(location.search), code = q.get('gfnc');
+    if (!code) return;
+    q.delete('gfnc'); var qs = q.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    if (demoOn() || !window.fetch) return;
+    call({ action: 'exchange', code: code }).then(function (j) { if (j.token) { took(j); location.reload(); } });
+  })();
+
+  /* ---- hand-off between sites (demo, or before the database is connected) ---- */
   function enc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function dec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
 
@@ -69,6 +131,7 @@ window.GFNAcct = (function () {
     var q = new URLSearchParams(location.search), raw = q.get('gfn');
     if (!raw) return;
     try {
+      if (sess()) throw 0; // signed in for real here — ignore the browser copy
       var inc = dec(raw), cur = state();
       if (!cur.user || (inc.updatedAt || 0) >= (cur.updatedAt || 0)) {
         var u = inc.user;
@@ -87,10 +150,26 @@ window.GFNAcct = (function () {
   var api = {
     DEMO: DEMO,
     user: function () { return state().user; },
-    save: save,
+    save: function (u) { return save(u); },
     signIn: function (u) { return save(fresh(u)); },
     signInDemo: function (kind) { var a = read(ACCTS, {}), d = DEMO[kind]; return save(a[d.email] || JSON.parse(JSON.stringify(d))); },
-    signOut: function () { save(null); },
+    signOut: function () { if (sess()) { call({ action: 'signout' }, true); dropSession(); } save(null); },
+    /* the real (server) account — live site. Each returns a promise of the server's answer:
+       { user } signed in · { notReady } database not connected yet · { full, devices } device limit · { error } */
+    server: {
+      on: function () { return !!sess(); },
+      signIn: function (email, password, replace) { return call({ action: 'signin', email: email, password: password, device: deviceInfo(), replace: replace }).then(took); },
+      signUp: function (o) { o.action = 'signup'; o.device = deviceInfo(); return call(o).then(took); },
+      password: function (current, password) { return call({ action: 'password', current: current, password: password }); },
+      /* a link to another of our sites that carries this sign-in (one-time code) */
+      handoff: function (url) {
+        if (!sess()) return Promise.resolve(url);
+        return call({ action: 'handoff' }).then(function (j) {
+          if (!j.code) return url;
+          var u = new URL(url, location.href); u.searchParams.set('gfnc', j.code); return u.toString();
+        });
+      }
+    },
     lookup: function (email) { return read(ACCTS, {})[email] || null; },
     /* what this account can open */
     access: function (u) {
@@ -141,6 +220,8 @@ window.GFNAcct = (function () {
     },
     devices: function () {
       var u = api.user(); if (!u) return { list: [], limit: 0, here: null, ok: true };
+      if (u.server && sess()) { var h = api.thisDevice(), L = u.devices || [];
+        return { list: L, limit: u.deviceLimit || 3, here: h, ok: L.some(function (d) { return d.id === h.id; }) }; }
       if (!u.devices) { // demo accounts start with a device or two already on them
         u.devices = u.role === 'fan' ? [{ id: 'demo-tv', name: 'Living room TV · Chromecast', icon: '📺', at: Date.now() - 864e5 * 9 }]
           : u.role === 'player' ? [{ id: 'demo-ph', name: (u.name || '').split(' ')[0] + '\'s iPhone · Safari', icon: '📱', at: Date.now() - 864e5 * 3 }] : [];
@@ -150,7 +231,8 @@ window.GFNAcct = (function () {
       if (!on && u.devices.length < lim) { here.at = Date.now(); u.devices.push(here); save(u); on = true; }
       return { list: u.devices, limit: lim, here: here, ok: on };
     },
-    removeDevice: function (id) { var u = api.user(); if (!u || !u.devices) return; u.devices = u.devices.filter(function (d) { return d.id !== id; }); save(u); },
+    removeDevice: function (id) { var u = api.user(); if (!u || !u.devices) return; u.devices = u.devices.filter(function (d) { return d.id !== id; }); save(u);
+      if (sess()) return call({ action: 'device_remove', id: id }).then(function (j) { if (j.user) save(j.user, true); return j; }); },
     /* the ?gfn= token links.js adds to cross-site links */
     token: function () { return enc(state()); }
   };

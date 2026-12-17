@@ -48,7 +48,7 @@
   function isOn() { return localStorage.getItem(ON) === '1'; }
   function setOn(v) { if (v) localStorage.setItem(ON, '1'); else localStorage.removeItem(ON); }
   function wipe() { // sandbox reset: everything this browser made in the demo (keeps a staff sign-in)
-    var keep = { gfn_staff: localStorage.getItem('gfn_staff'), gfn_demo_lead: localStorage.getItem('gfn_demo_lead') };
+    var keep = { gfn_staff: localStorage.getItem('gfn_staff'), gfn_demo_lead: localStorage.getItem('gfn_demo_lead'), gfn_sess: localStorage.getItem('gfn_sess'), gfn_device_id: localStorage.getItem('gfn_device_id') }; // a real sign-in comes back after the demo
     localStorage.clear(); sessionStorage.clear();
     Object.keys(keep).forEach(function (k) { if (keep[k]) localStorage.setItem(k, keep[k]); });
   }

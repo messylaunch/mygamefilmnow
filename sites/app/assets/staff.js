@@ -11,7 +11,7 @@
   if (window.GFNStaff) return;
   var host = location.hostname;
   var local = host === 'localhost' || host === '127.0.0.1' || location.protocol === 'file:';
-  var BASE = local ? 'https://mygamefilmnow.vercel.app/api' : '/api';
+  var BASE = localStorage.getItem('gfn_api_base') || (local ? 'https://mygamefilmnow.vercel.app/api' : '/api'); // gfn_api_base: local testing only
   var KEY = 'gfn_staff';
 
   /* which site + page this is, the same on every copy of the site ("start:/index.html") */

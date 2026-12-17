@@ -30,6 +30,20 @@
            : /\.vercel\.app$/.test(host) ? 'demo'
            : 'local';
   var HUBR = function (h) { return h; }, HUBW = function (h) { return h; };
+  /* signed in for real (server account)? Going to another of our sites carries a one-time code, never the account */
+  function realSession() { return !!(window.GFNAcct && GFNAcct.server && GFNAcct.server.on()); }
+  function isOurs(url) {
+    try { var u = new URL(url, location.href); if (u.origin === location.origin) return false;
+      return /(^|\.)mygamefilmnow\.com$/.test(u.hostname) || Object.keys(DEMO).some(function (k) { return new URL(DEMO[k]).origin === u.origin; }); } catch (e) { return false; }
+  }
+  function handOff(e, a, url) { // returns true when it took over the click
+    if (!realSession() || !isOurs(url) || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+    e.preventDefault();
+    var newTab = a && a.target === '_blank', w = newTab ? window.open('', '_blank') : null;
+    GFNAcct.server.handoff(url).then(function (to) { if (w) w.location = to; else location.href = to; });
+    return true;
+  }
+  function goTo(url) { if (realSession() && isOurs(url)) GFNAcct.server.handoff(url).then(function (to) { location.href = to; }); else location.href = url; }
   /* a coach's tools live on two sites — one row of links ties them together.
      Any page can drop in <nav data-coachhub="sched|look|fans|booth|fund|guide"></nav>. */
   var HUB = [['sched', '📅 Schedule & games', 'https://app.mygamefilmnow.com/coach.html'], ['look', '🎨 Team look', 'https://app.mygamefilmnow.com/coach.html#look'],
@@ -53,9 +67,10 @@
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
       var h = a.getAttribute('href'), w = liveDemo(h); if (w !== h) a.setAttribute('href', w);
+      handOff(e, a, w);
     }, true);
     window.GFNLinks = { route: function (h) { return h; }, rewrite: function () {}, mode: mode,
-      go: function (h) { location.href = liveDemo(h); }, withAccount: liveDemo, hub: hub };
+      go: function (h) { goTo(liveDemo(h)); }, withAccount: liveDemo, hub: hub };
     HUBW = liveDemo; hub();
     return;
   }
@@ -100,7 +115,7 @@
       var sib = Object.keys(DEMO).some(function (k) { return new URL(DEMO[k]).origin === u.origin; });
       if (!sib) return url; // never hand the account to any other website
       if (localStorage.getItem('gfn_demo_on') === '1') u.searchParams.set('gfndemo', '1'); // stay in demo mode on the next site
-      if (window.GFNAcct) u.searchParams.set('gfn', GFNAcct.token());
+      if (window.GFNAcct && !realSession()) u.searchParams.set('gfn', GFNAcct.token()); // (a real sign-in goes by one-time code — see handOff)
       return u.toString();
     } catch (e) { return url; }
   }
@@ -111,9 +126,10 @@
     var h = a.getAttribute('href'), to = route(h) || h;
     var w = withAccount(to);
     if (w !== h) a.setAttribute('href', w);
+    handOff(e, a, w);
   }, true);
 
-  function go(href) { location.href = withAccount(route(href) || href); }
+  function go(href) { goTo(withAccount(route(href) || href)); }
 
 
   HUBR = route; HUBW = withAccount; hub();

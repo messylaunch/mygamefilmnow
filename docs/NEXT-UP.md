@@ -2,6 +2,12 @@
 
 What's done, what's next, and the notes to carry into the pitch deck.
 
+## Done — Customer accounts on the server, Phase 1 (Dec 17)
+Real accounts (Postgres on Neon): one login on every device and site, device limits enforced by the server, one-time codes between
+sites, change password, Staff Desk → Customers (temporary passwords, make a coach, comp a game, sign out devices).
+**Switches on when the Neon database is connected to `gamefilmnow-app`** — steps in `docs/DATABASE-PLAN.md` section 9.
+Next: Phase 2 — Stripe checkout + purchases + server-checked video links.
+
 ## Done — UX pass, team looks, Help Center (Dec 17, pass 8)
 
 - **Persona review** on phone / tablet / desktop (fan, parent, player, coach, league director). Fixed: pages scrolling sideways

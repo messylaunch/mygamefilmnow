@@ -42,7 +42,7 @@ The sites are **live by default** (no demo banners, no skip buttons, checkout is
 | [`sites/app/`](sites/app/) | Store template (buy & watch, admin grid, coach tools) → **app.mygamefilmnow.com** |
 | [`sites/team/`](sites/team/) | Film room template (play-by-play, highlights, coach/scout) → **team.mygamefilmnow.com** |
 | [`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-CHECKLIST.md) | **What to install + moving over from the old WordPress site** |
-| [`docs/DATABASE-PLAN.md`](docs/DATABASE-PLAN.md) | **Customer database plan** — tables, sign-in across sites, old-site import, build order |
+| [`docs/DATABASE-PLAN.md`](docs/DATABASE-PLAN.md) | **Customer database** — plan, tables, sign-in across sites, old-site import; **section 9: how to switch on Phase 1 (customer accounts)** |
 | [`docs/HANDBOOK.md`](docs/HANDBOOK.md) | How the platform works, role by role |
 | [`docs/TODO-AFTER-BUILD.md`](docs/TODO-AFTER-BUILD.md) | **Your execution checklist** with copy-paste prompts |
 | [`docs/SITEGROUND-DEPLOY.md`](docs/SITEGROUND-DEPLOY.md) | Put the templates on your subdomains (test mode) |

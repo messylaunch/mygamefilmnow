@@ -11,6 +11,9 @@
   .sd{max-width:1180px;margin:0 auto;padding:1.6rem 1.1rem 5rem}
   .sd-auth{max-width:430px;margin:3rem auto}
   .sd-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.3rem}
+  .sd-sm{padding:.3rem .65rem;font-size:.78rem}
+  #cf input,[data-crole]{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:.55rem .65rem;font:inherit;font-size:.88rem}
+  [data-crole]{padding:.3rem .5rem;font-size:.8rem}
   .sd-card h1{font-size:1.45rem;margin-bottom:.3rem}.sd-card>p{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
   .sd-err{color:var(--red);font-size:.85rem;min-height:1.1em;margin-top:.4rem}
   .sd-ok{color:var(--green);font-size:.85rem}
@@ -92,7 +95,7 @@ function authView(ready){
 
 /* ---------- the desk ---------- */
 const TABS = [
-  ['home', '🏠 Overview', null], ['cases', '🎧 Cases', 'cases'], ['leads', '📇 Demo leads', 'leads'],
+  ['home', '🏠 Overview', null], ['cases', '🎧 Cases', 'cases'], ['customers', '🙋 Customers', 'cases'], ['leads', '📇 Demo leads', 'leads'],
   ['accounts', '👥 Accounts', 'accounts'], ['pages', '✏️ Site words', 'content'], ['looks', '🎨 Team looks', 'content'], ['music', '🎵 Music library', 'music'], ['film', '🎞️ Film uploads', 'film'], ['me', '⚙️ My account', null]
 ];
 function desk(){
@@ -108,7 +111,7 @@ function desk(){
   P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', '#' + tab); desk(); });
   $('#so').onclick = () => { GFNStaff.signOut(); document.getElementById('hdr').innerHTML = GFN.header('staff'); start(); };
   $('#rf').onclick = () => loadAll().then(desk);
-  ({ home, cases, leads, accounts, pages, looks, music, film, me })[tab]();
+  ({ home, cases, customers, leads, accounts, pages, looks, music, film, me })[tab]();
 }
 
 function loadAll(){
@@ -233,6 +236,52 @@ function accounts(){
     if (confirm(`Give ${u.name} this new password?\n\n${pw}\n\n(Copy it first — it won't be shown again.)`)) upd(u.id, { password: pw }).then(r => r && alert('Done. New password for ' + u.email + ':\n' + pw)); });
   B.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const u = data.users.find(x => x.id === b.dataset.rm);
     if (confirm(`Remove ${u.name}'s staff account? They can't sign in any more.`)) GFNStaff.api('/auth', { body: { action: 'remove', id: u.id } }).then(() => { data.users = data.users.filter(x => x.id !== u.id); accounts(); }, er => alert(er.message)); });
+}
+/* ---------- customers (fans, families, coaches, scouts — the store's real accounts) ---------- */
+let custQ = '', custRes = null;
+function customers(){
+  const me = GFNStaff.user(), B = $('#body'), admin = me.can.includes('accounts');
+  const RL = { fan: 'Fan', player: 'Player family', coach: 'Coach', scout: 'Scout', admin: 'Admin (customer)' };
+  const card = a => `<div class="sd-card" style="margin-bottom:.7rem${a.disabled ? ';opacity:.55' : ''}">
+      <div style="display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap"><div><b>${E(a.name)}</b> <small style="color:var(--muted)">${E(RL[a.role] || a.role)}${a.coachOf.length ? ' · coaches ' + E(a.coachOf.join(', ')) : ''}${a.disabled ? ' · switched off' : ''}${a.oldSite ? ' · from the old site (no new password yet)' : ''}</small>
+        <div style="font-size:.85rem;color:var(--muted)">${E(a.email)}${a.phone ? ' · ' + E(a.phone) : ''}</div></div>
+        <div style="font-size:.8rem;color:var(--muted);text-align:right">Joined ${new Date(a.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}<br>Last sign-in ${a.lastLogin ? ago(+new Date(a.lastLogin)) : 'never'}</div></div>
+      <div style="font-size:.85rem;margin:.55rem 0;display:flex;gap:1rem;flex-wrap:wrap"><span>📱 ${a.devices.length} of ${a.deviceLimit} devices${a.devices.length ? ': ' + a.devices.map(d => E(d.name)).join(', ') : ''}</span>
+        <span>🎟️ ${a.owned.length ? a.owned.map(E).join(', ') : 'nothing bought yet'}</span>${a.players.length ? `<span>🏈 ${a.players.map(p => E(p.slug) + ' (' + E(p.status) + ')').join(', ')}</span>` : ''}</div>
+      ${admin ? `<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">
+        <select data-crole="${a.id}" aria-label="Role">${Object.keys(RL).filter(r => r !== 'admin' || me.role === 'owner' || a.role === 'admin').map(r => `<option value="${r}"${r === a.role ? ' selected' : ''}>${RL[r]}</option>`).join('')}</select>
+        <button class="btn btn-ghost sd-sm" data-cpw="${a.id}">New password</button>
+        <button class="btn btn-ghost sd-sm" data-cgrant="${a.id}">Give a game or pass</button>
+        <button class="btn btn-ghost sd-sm" data-cout="${a.id}">Sign out all devices</button>
+        <button class="btn btn-ghost sd-sm" data-coff="${a.id}">${a.disabled ? 'Switch on' : 'Switch off'}</button></div>` : ''}</div>`;
+  B.innerHTML = `<p style="color:var(--muted);font-size:.9rem;margin-bottom:.8rem">Everyone with a store account. Find someone by name, email or mobile — for a forgotten password, a coach who needs Coach Tools, or a comped game.${admin ? '' : ' (Owners and Admins can change accounts; you can look them up.)'}</p>
+    <form id="cf" style="display:flex;gap:.5rem;margin-bottom:1rem;max-width:560px"><input id="cq" placeholder="Name, email or mobile" value="${E(custQ)}" style="flex:1"><button class="btn btn-primary">Find</button></form>
+    <div id="cr">${custRes === null ? '<p style="color:var(--muted)">Type a name, or press Find to see the newest accounts.</p>' : ''}</div>`;
+  const show = r => { custRes = r;
+    $('#cr').innerHTML = r.error ? `<div class="sd-card">${E(r.error)}</div>` : `<p style="color:var(--muted);font-size:.85rem;margin-bottom:.6rem">${r.accounts.length} shown · ${r.total} customer accounts in all</p>${r.accounts.map(card).join('') || '<p>No one matches.</p>'}`;
+    wire(); };
+  const find = () => GFNStaff.api('/account', { body: { action: 'staff_find', q: custQ } }).then(show,
+    er => show({ error: er.status === 503 ? 'Customer accounts aren\'t switched on yet — the database still needs to be added in Vercel (docs/DATABASE-PLAN.md).' : er.message }));
+  $('#cf').onsubmit = e => { e.preventDefault(); custQ = $('#cq').value.trim(); find(); };
+  const set = (id, o) => GFNStaff.api('/account', { body: Object.assign({ action: 'staff_set', id }, o) }).then(r => { custRes.accounts = custRes.accounts.map(a => a.id === id ? r.account : a); show(custRes); return r; }, er => alert(er.message));
+  const byId = id => custRes.accounts.find(a => a.id === id);
+  function wire(){
+    B.querySelectorAll('[data-crole]').forEach(s => s.onchange = () => { const a = byId(s.dataset.crole); let coachOf = a.coachOf, title;
+      if (s.value === 'coach') { const t = prompt('Which team(s) does ' + a.name + ' coach? Team IDs, comma-separated:\n' + Object.keys(GFN.teams).join(', '), a.coachOf.join(', '));
+        if (t === null) { s.value = a.role; return; } coachOf = t.split(',').map(x => x.trim()).filter(Boolean);
+        const t0 = GFN.teams[coachOf[0]]; title = t0 ? 'Coach · ' + t0.name + ' ' + t0.squad : 'Coach'; }
+      set(a.id, { role: s.value, coachOf, title }); });
+    B.querySelectorAll('[data-cpw]').forEach(b => b.onclick = () => { const a = byId(b.dataset.cpw), pw = genPw();
+      if (confirm(`Give ${a.name} this temporary password?\n\n${pw}\n\nThey sign in with it, then change it on their account page. (Copy it first.)`)) set(a.id, { password: pw }).then(r => r && alert('Done. Temporary password for ' + a.email + ':\n' + pw)); });
+    B.querySelectorAll('[data-cgrant]').forEach(b => b.onclick = () => { const a = byId(b.dataset.cgrant);
+      const key = prompt('Give ' + a.name + ' which game or pass? (e.g. rec_g2, pass_eagles12u)\nStart with - to take one back (e.g. -rec_g2).'); if (!key) return;
+      const note = key[0] === '-' ? '' : (prompt('Why? (shows in the history)', 'Comped by support') || '');
+      GFNStaff.api('/account', { body: { action: 'staff_grant', id: a.id, key: key.replace(/^-/, '').trim(), remove: key[0] === '-', note } })
+        .then(r => { custRes.accounts = custRes.accounts.map(x => x.id === a.id ? r.account : x); show(custRes); }, er => alert(er.message)); });
+    B.querySelectorAll('[data-cout]').forEach(b => b.onclick = () => { const a = byId(b.dataset.cout); if (confirm('Sign ' + a.name + ' out on every device? They sign in again with their password.')) set(a.id, { signOutAll: true }); });
+    B.querySelectorAll('[data-coff]').forEach(b => b.onclick = () => { const a = byId(b.dataset.coff); if (a.disabled || confirm('Switch off ' + a.name + '\'s account? They can\'t sign in until it\'s switched back on.')) set(a.id, { disabled: !a.disabled }); });
+  }
+  if (custRes) show(custRes);
 }
 function genPw(){ const w = ['Eagle', 'Blitz', 'Huddle', 'Snap', 'Field', 'Rally', 'Rocket', 'Tiger', 'Hustle', 'Goal']; const a = new Uint32Array(3); crypto.getRandomValues(a); return w[a[0] % 10] + '-' + w[a[1] % 10] + '-' + (1000 + a[2] % 9000); }
 

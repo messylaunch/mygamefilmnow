@@ -38,7 +38,7 @@
     { id: 'acct', cat: 'buy', k: 'account sign up register create need', q: 'Do I need an account?',
       a: 'Only when you buy. Browse and search freely; at checkout we ask for your name, email and a password so your purchases follow you to any device.' },
     { id: 'signin', cat: 'buy', k: 'login log in sign in password forgot reset locked cant', q: 'I can\'t sign in.',
-      a: 'Use the email you bought with, then tap <b>Forgot password</b> to get a reset link. Still stuck? Tap <b>Talk to a person</b> — we\'ll sort it out.' },
+      a: 'Use the email you bought with. Forgot the password? Tap <b>Forgot password?</b> on the sign-in box — a person on our team checks it\'s you and sends a temporary password (usually within a few hours), then you change it under <b>My Account → Devices</b>. Already on all your devices? The sign-in box lets you pick one to sign out.', human: true },
     { id: 'moved', cat: 'buy', k: 'old site new website moved migrate previous purchases before youtube', q: 'I bought games on the old site — where are they?',
       a: 'GameFilmNow moved to a new, faster site. Sign in with the <b>same email</b> and set a new password the first time — your past games are waiting in <b>My Games</b>. Anything missing? Talk to a person and we\'ll add it.', human: false },
     { id: 'refund', cat: 'buy', k: 'refund money back charged twice wrong cancelled rained out', q: 'Refunds & double charges',
@@ -46,7 +46,7 @@
     { id: 'renew', cat: 'buy', k: 'renew subscription cancel monthly recurring auto', q: 'Does anything renew automatically?',
       a: 'No. Games and passes are one-time purchases for that game or season — nothing renews unless you buy it again.' },
     { id: 'devices', cat: 'buy', k: 'device devices limit phone laptop another too many kicked out', q: 'How many devices can I use?',
-      a: '<b>Fan accounts:</b> up to 3 devices (phone, laptop, TV). <b>Parent & player accounts:</b> 2, one watching at a time. Swap devices any time in <b>My Account → Devices</b>.', more: STORE + 'account.html#devices' },
+      a: '<b>Fan accounts:</b> up to 3 devices (phone, laptop, TV). <b>Parent & player accounts:</b> 2, one watching at a time. Signing in on a new one when you\'re full? You pick which device to sign out right there. Or swap any time in <b>My Account → Devices</b>.', more: STORE + 'account.html#devices' },
     { id: 'room', cat: 'room', k: 'film room player pass kid child son daughter access get in', q: 'How does my player get into the Film Room?',
       a: 'A parent gets the <b>Player Pass</b> and signs the consent form. Your player then signs in with their own login — and the parent gets a free parent account.', more: ACAD + '#start-first' },
     { id: 'roomuse', cat: 'room', k: 'how use film room what do first start week routine', q: 'What should a player do in the Film Room each week?',
@@ -231,7 +231,7 @@
       } else { say('bot', 'I\'m not sure about that one — a person can help. Want me to pass it to our team?'); chips(); }
     }, 350);
   }
-  function human() {
+  function human(msg, email) {
     var kid = kidMode(), box = document.querySelector('.gh-log');
     say('bot', kid ? 'No problem — we\'ll get help. We always answer <b>your parent</b>, so add their email.' : 'Sure — tell us what\'s going on. We\'ll include the page you\'re on so we can see it too.');
     var f = document.createElement('form'); f.className = 'gh-form gh-m bot'; f.style.maxWidth = '100%';
@@ -243,6 +243,7 @@
       '<input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
       '<button type="submit">Send to the GameFilmNow team</button><small>📎 We\'ll attach this page: ' + esc(location.href.split('#')[0].slice(0, 70)) + '</small><div class="gh-err"></div>';
     box.appendChild(f); box.scrollTop = box.scrollHeight;
+    if (msg) f.message.value = msg; if (email && !f.email.value) f.email.value = email;
     f.onsubmit = function (e) {
       e.preventDefault();
       var o = {}; new FormData(f).forEach(function (v, k) { o[k] = v; });
@@ -273,7 +274,7 @@
     fab.onclick = function () { if (root.classList.contains('open')) root.classList.remove('open'); else open(); };
     root.querySelector('[data-x]').onclick = function () { root.classList.remove('open'); };
     root.querySelector('.gh-in').onsubmit = function (e) { e.preventDefault(); var i = this.querySelector('input'); if (!i.value.trim()) return; ask(i.value.trim()); i.value = ''; };
-    window.GFNHelp = { open: open, human: function () { open(); human(); }, faq: FAQ, cats: CATS, guides: GUIDES, search: search, center: center, ask: function (q) { open(); ask(q); } };
+    window.GFNHelp = { open: open, human: function (msg, email) { open(); human(msg, email); }, faq: FAQ, cats: CATS, guides: GUIDES, search: search, center: center, ask: function (q) { open(); ask(q); } };
     if (/[?&]help=1/.test(location.search)) open();
   }
   window.GFNHelp = { open: function () {}, faq: FAQ, cats: CATS, guides: GUIDES, search: search, center: center };

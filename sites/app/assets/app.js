@@ -195,7 +195,8 @@ const GFN = {
         ${mode==='signup'?`<div class="field"><label for="auName">Full name</label><input id="auName" autocomplete="name" required data-msg="Your name — it goes on your receipts"></div>`:''}
         <div class="field"><label for="auEmail">Email</label><input id="auEmail" type="email" autocomplete="email" required></div>
         ${mode==='signup'?`<div class="field"><label for="auPhone">Mobile</label><input id="auPhone" type="tel" autocomplete="tel" required data-msg="Mobile — we text your watch links here"><div class="hint">We text your watch links and game-day reminders. Never shared.</div></div>`:''}
-        <div class="field"><label for="auPass">Password</label><input id="auPass" type="password" autocomplete="${mode==='signup'?'new-password':'current-password'}" required minlength="6" data-msg="Password — at least 6 characters"></div>
+        <div class="field"><label for="auPass">Password</label><input id="auPass" type="password" autocomplete="${mode==='signup'?'new-password':'current-password'}" required ${mode==='signup'?'minlength="8" data-msg="Password — at least 8 characters"':'data-msg="Your password"'}>${mode==='signin'?'<div class="hint"><a href="#" id="auForgot" style="color:var(--yellow);font-weight:700">Forgot password?</a></div>':''}</div>
+        <div class="auth-err" id="auErr" role="alert" style="display:none;background:rgba(255,77,77,.1);border:1px solid var(--red,#ff4d4d);border-radius:10px;padding:.65rem .8rem;font-size:.88rem;margin-bottom:.8rem"></div>
         ${mode==='signup'?`<div class="field check"><label><input type="checkbox" id="auAdult" required data-msg="Accounts are for adults — players join through a parent"> I'm 18 or older. Players under 18 get film-room access through a parent's Player Pass.</label></div>`:''}
         <button class="btn btn-primary btn-block btn-lg" type="submit">${mode==='signup'?'Create Account &amp; Continue':'Sign In &amp; Continue'} →</button>
         <div class="demo-logins"><span>Demo: sign in as</span>
@@ -209,15 +210,50 @@ const GFN = {
     const done=()=>{ this.refreshHeader(); if(then) then(); else { back.classList.remove('open'); location.reload(); } };
     back.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{ GFNAcct.signInDemo(b.dataset.demo); done(); });
     GFNForm.live(form);
+    const err=form.querySelector('#auErr'), btn=form.querySelector('[type=submit]'), btnTxt=btn.innerHTML;
+    const showErr=h=>{ err.innerHTML=h; err.style.display=h?'':'none'; };
+    const fg=form.querySelector('#auForgot');
+    if(fg) fg.onclick=ev=>{ ev.preventDefault(); back.classList.remove('open');
+      if(window.GFNHelp&&GFNHelp.human) GFNHelp.human('I forgot my password and need to sign in.', form.querySelector('#auEmail').value.trim());
+      else location.href='help.html?new=1'; };
+    /* the real account (live site) — falls back to this browser if the database isn't connected yet */
+    const server=(email,pw,replace)=>{
+      btn.disabled=true; btn.innerHTML='One moment…'; showErr('');
+      const p = mode==='signup'
+        ? GFNAcct.server.signUp({ name:form.querySelector('#auName').value.trim(), email, phone:form.querySelector('#auPhone').value.trim(), password:pw, adult:form.querySelector('#auAdult').checked })
+        : GFNAcct.server.signIn(email, pw, replace);
+      return p.then(r=>{
+        btn.disabled=false; btn.innerHTML=btnTxt;
+        if(r.user) return 'ok';
+        if(r.notReady) return 'local';
+        if(r.exists){ this.openAuth(reason,then,'signin'); const m=document.getElementById('gfnModal'); m.querySelector('#auEmail').value=email; m.querySelector('#auErr').style.display=''; m.querySelector('#auErr').textContent=r.error; m.querySelector('#auPass').focus(); return 'shown'; }
+        if(r.full){ // device limit: pick one to sign out
+          const ago=t=>{ const m=Math.round((Date.now()-t)/6e4); return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'; };
+          showErr(`<b>${E(r.error)}</b><div style="margin-top:.6rem;display:grid;gap:.4rem">${r.devices.map(d=>`<button type="button" class="auth-dev" data-rep="${E(d.id)}"><span>${d.icon||'💻'}</span><span><b>${E(d.name)}</b><small>Last used ${ago(d.at)} · tap to sign it out &amp; use this one</small></span></button>`).join('')}</div>`);
+          err.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>server(email,pw,b.dataset.rep).then(x=>{ if(x==='ok') done(); }));
+          return 'shown';
+        }
+        showErr(E(r.error||'Something went wrong — try again.')); if(r.moved&&fg) fg.textContent='Forgot password? Tap here — we\'ll help';
+        return 'shown';
+      });
+    };
     form.onsubmit=e=>{
       e.preventDefault();
       const pw=form.querySelector('#auPass');
       if(!GFNForm.check(form, form.querySelector('[type=submit]'))) return;
-      if(pw.value.length<6){ pw.dataset.msg='Password needs at least 6 characters'; pw.value=''; GFNForm.check(form); return; }
+      if(mode==='signup' && pw.value.length<8){ pw.dataset.msg='Password needs at least 8 characters'; pw.value=''; GFNForm.check(form); return; }
       const email=form.querySelector('#auEmail').value.trim().toLowerCase();
       if(window.GFNDemo && GFNDemo.isDemoLogin(email, pw.value)){ // the demo login (README) → sandbox, as Coach Mike
         GFNDemo.enter('coach', 'demo.html#start'); return;
       }
+      if(localStorage.getItem('gfn_demo_on')!=='1' && GFNAcct.server){
+        server(email, pw.value).then(x=>{ if(x==='ok') done(); else if(x==='local') local(); });
+        return;
+      }
+      local();
+    };
+    const local=()=>{ // demo mode (or no database yet): the account lives in this browser
+      const pw=form.querySelector('#auPass'), email=form.querySelector('#auEmail').value.trim().toLowerCase();
       let u;
       if(mode==='signup'){
         u={ name:form.querySelector('#auName').value.trim(), email, phone:form.querySelector('#auPhone').value.trim(), role:'fan', since:new Date().toISOString() };

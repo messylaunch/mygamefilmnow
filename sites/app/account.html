@@ -88,6 +88,15 @@
             <div class="panel-head"><h3>📱 Devices</h3><small id="devCount" style="color:var(--muted)"></small></div>
             <div class="panel-body" id="devBody"></div>
           </div>
+          <div class="panel" id="pwPanel" style="display:none;margin-top:1rem">
+            <div class="panel-head"><h3>🔑 Password</h3><small style="color:var(--muted)">Changing it signs you out on your other devices</small></div>
+            <form class="panel-body" id="pwForm" style="display:grid;gap:.7rem;max-width:420px">
+              <div class="field"><label for="pwCur">Current password</label><input id="pwCur" type="password" autocomplete="current-password" required></div>
+              <div class="field"><label for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8" required><div class="hint">At least 8 characters.</div></div>
+              <div id="pwMsg" role="status" style="font-size:.88rem"></div>
+              <button class="btn btn-primary" style="justify-self:start">Change password</button>
+            </form>
+          </div>
         </section>
 
         <section id="sec-notifications" style="display:none">
@@ -157,6 +166,15 @@ function drawDevices(){
     if(confirm(`Remove ${d.name}? It will need to sign in again${d.id===GFNAcct.thisDevice().id?' — and you\'ll be signed out here':''}.`)){ GFNAcct.removeDevice(d.id); if(d.id===GFNAcct.thisDevice().id){ GFN.signOut(); return; } drawDevices(); } });
 }
 drawDevices();
+/* real (server) accounts can change their password here */
+if(GFNAcct.server && GFNAcct.server.on()){
+  const pf=document.getElementById('pwForm'), pm=document.getElementById('pwMsg');
+  document.getElementById('pwPanel').style.display='';
+  pf.onsubmit=e=>{ e.preventDefault(); pm.textContent='One moment…'; pm.style.color='';
+    if(pf.pwNew.value.length<8){ pm.textContent='Use at least 8 characters.'; pm.style.color='var(--red)'; return; }
+    GFNAcct.server.password(pf.pwCur.value, pf.pwNew.value).then(r=>{ pm.textContent=r.ok?'✓ Password changed.':(r.error||'Something went wrong.'); pm.style.color=r.ok?'var(--green)':'var(--red)'; if(r.ok) pf.reset(); }); };
+  window.addEventListener('gfn:account', ()=>drawDevices());
+}
 if(location.hash==='#devices') show('devices',document.querySelector('a[href="#devices"]'));
 document.getElementById('acctSub').textContent = `${GFNAcct.roleLabel(me)} account · ${me.email} · following ${me.follows.length}`;
 
