@@ -3,7 +3,9 @@
    Tables are created on first use, so a new empty database just works. */
 const { Pool } = require('pg');
 
-const URL_ = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+/* also accepts a prefixed name (Vercel's "custom prefix" when connecting, e.g. STORAGE_DATABASE_URL) */
+const URL_ = process.env.DATABASE_URL || process.env.POSTGRES_URL ||
+  process.env[Object.keys(process.env).find(k => /_DATABASE_URL$/.test(k)) || Object.keys(process.env).find(k => /_POSTGRES_URL$/.test(k)) || ''] || '';
 let pool = null, ready = null;
 
 const SCHEMA_VERSION = 1;
