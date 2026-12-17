@@ -316,3 +316,4 @@ section.tight{padding:3rem 0}
 .flag-toast.low{top:auto;bottom:24px}
 .flag-toast.low.show{animation-name:ft-in-low}
 @keyframes ft-in-low{0%{transform:translate(-50%,160%);opacity:0}9%{transform:translate(-50%,-8px);opacity:1}13%,88%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,160%);opacity:0}}
+.card .btn,.svc .btn{white-space:normal;text-align:center;max-width:100%}

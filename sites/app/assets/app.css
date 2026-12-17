@@ -281,3 +281,5 @@ table.grid th:last-child{background:var(--surface-2);z-index:2}
 /* keep a long role menu on one line */
 .app-nav .nav-links{gap:1.1rem}.app-nav .nav-links a{white-space:nowrap}
 @media (max-width:1240px) and (min-width:841px){.app-nav .nav-links{gap:.8rem}.app-nav .nav-links a{font-size:.8rem;letter-spacing:.02em}}
+/* a team look recolors the page, never the GameFilmNow logo */
+.team-branded .logo-mark{background:#ffd200!important}.team-branded .logo small{color:#ffd200!important}

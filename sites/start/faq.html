@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ & Help — GameFilmNow</title>
+<meta name="description" content="Answers about watching, buying, the Film Room, the Top 20 fundraiser, coaching and league pricing — searchable.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.fq-hero{background:radial-gradient(ellipse 85% 120% at 50% -25%,rgba(255,210,0,.14),transparent 62%),linear-gradient(180deg,#101014,#0a0a0c);padding:4rem 0 1.5rem;text-align:center}
+.fq{max-width:860px;margin:0 auto;padding:1.5rem 20px 4rem}
+.fq-end{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;margin-top:2.4rem}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
+    <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+    <nav class="nav-links">
+      <a href="index.html#how">How It Works</a>
+      <a href="services.html">Services</a>
+      <a href="leagues.html">For Leagues</a>
+      <a href="faq.html" class="active">FAQ</a>
+      <a href="https://app.mygamefilmnow.com/demo.html">Try the Demo</a>
+      <a href="book.html">Book a Call</a>
+    </nav>
+    <a class="btn btn-primary" href="https://app.mygamefilmnow.com">Find Your Team</a>
+  </div>
+</header>
+
+<section class="fq-hero">
+  <div class="container">
+    <span class="kicker">Help &amp; FAQ</span>
+    <h1>Got a question?</h1>
+    <p class="lead" style="margin:1rem auto 0;max-width:34em">Search it, or pick who you are for a 5-step quick start. Our 💬 Help chat answers right away — and hands you to a real person when you need one.</p>
+  </div>
+</section>
+<main class="fq"><div id="hc"></div>
+  <div class="fq-end">
+    <button class="btn btn-primary" id="human" type="button">🙋 Talk to a person</button>
+    <a class="btn btn-ghost" href="https://app.mygamefilmnow.com/academy.html">📚 The Academy</a>
+    <a class="btn btn-ghost" href="https://app.mygamefilmnow.com/demo.html">🎬 Try the demo</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" style="color:#fff" href="index.html"><span class="logo-mark">▶</span>GameFilm<small style="color:var(--gold)">Now</small></a>
+        <p style="margin-top:.8rem;max-width:26em">Live streams, game recordings, and play-by-play film study for youth sports. Every connection counts.</p>
+      </div>
+      <div><h4>Watch</h4><a href="https://app.mygamefilmnow.com">Find a Team</a><a href="https://app.mygamefilmnow.com/academy.html#fans">Watch on your TV</a><a href="https://team.mygamefilmnow.com">Player Portal</a></div>
+      <div><h4>Teams</h4><a href="services.html">Services</a><a href="leagues.html">For Leagues</a><a href="https://app.mygamefilmnow.com/demo.html">Try the Demo</a><a href="book.html">Book a Call</a></div>
+      <div><h4>Company</h4><a href="work-with-us.html">Work With Us</a><a href="https://app.mygamefilmnow.com/academy.html">Academy</a><a href="https://app.mygamefilmnow.com/help.html">Help &amp; Support</a><a href="faq.html?q=safe">Privacy &amp; Kids' Safety</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 GameFilmNow. All rights reserved.</span>
+      <span>Made for the families in the stands — and the ones who can't be.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/demo.js"></script>
+<script src="assets/links.js"></script>
+<script src="assets/help.js?v=8" data-kit="help.js"></script>
+<script>
+GFNHelp.center(document.getElementById('hc'));
+document.getElementById('human').onclick = () => { if (GFNHelp.human) GFNHelp.human(); else location.href = 'https://app.mygamefilmnow.com/help.html?new=1'; };
+</script>
+</body>
+</html>

@@ -46,6 +46,7 @@ document.getElementById('hdr').innerHTML = GFN.header('browse');
 const id = new URLSearchParams(location.search).get('id') || 'g1';
 const g = GFN.games[id];
 const t = GFN.teams[g.home];
+if (window.GFNBrand) GFNBrand.paint(g.home, 'store');
 document.title = `${t.name} ${t.squad} vs ${g.awayName} — GameFilmNow`;
 
 const cov = GFN.covers(g);              // Team Pass / Tournament Pass / single purchases

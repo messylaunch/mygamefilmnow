@@ -162,5 +162,5 @@ h3{font-size:1.15rem}
 .site-footer a:hover{color:var(--yellow)}
 .footer-bottom{border-top:1px solid var(--line);padding-top:1.4rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
 
-.demo-banner{background:var(--yellow);color:#0a0a0c;text-align:center;font-size:.8rem;font-weight:800;padding:.45rem 1rem}
+.demo-banner{background:#ffd200;color:#0a0a0c;text-align:center;font-size:.8rem;font-weight:800;padding:.45rem 1rem}
 .demo-banner a{color:#0a0a0c;text-decoration:underline}

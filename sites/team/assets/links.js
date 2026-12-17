@@ -29,6 +29,22 @@
   var mode = /(^|\.)mygamefilmnow\.com$/.test(host) ? 'live'
            : /\.vercel\.app$/.test(host) ? 'demo'
            : 'local';
+  var HUBR = function (h) { return h; }, HUBW = function (h) { return h; };
+  /* a coach's tools live on two sites — one row of links ties them together.
+     Any page can drop in <nav data-coachhub="sched|look|fans|booth|fund|guide"></nav>. */
+  var HUB = [['sched', '📅 Schedule & games', 'https://app.mygamefilmnow.com/coach.html'], ['look', '🎨 Team look', 'https://app.mygamefilmnow.com/coach.html#look'],
+    ['fans', '📇 Fans & emails', 'https://app.mygamefilmnow.com/crm.html'], ['booth', '🎬 Film Booth', 'https://team.mygamefilmnow.com/coach.html'],
+    ['fund', '💸 Fundraiser', 'https://team.mygamefilmnow.com/fundraiser.html'], ['guide', '📚 Coach guide', 'https://app.mygamefilmnow.com/academy.html#coach']];
+  function hub() {
+    var els = document.querySelectorAll('[data-coachhub]'); if (!els.length) return;
+    if (!document.getElementById('gfnHubCss')) { var st = document.createElement('style'); st.id = 'gfnHubCss';
+      st.textContent = '.gfn-hub{display:flex;gap:.4rem;overflow-x:auto;margin:.2rem 0 1.1rem;padding-bottom:3px;scrollbar-width:none}.gfn-hub::-webkit-scrollbar{display:none}' +
+        '.gfn-hub a{flex:none;padding:.45rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.14);font-weight:700;font-size:.8rem;color:inherit;text-decoration:none;white-space:nowrap;opacity:.8}' +
+        '.gfn-hub a:hover{opacity:1;border-color:rgba(255,255,255,.35)}.gfn-hub a.on{opacity:1;background:rgba(255,255,255,.08);border-color:var(--acc,var(--yellow,#ffd200))}';
+      document.head.appendChild(st); }
+    els.forEach(function (el) { var act = el.getAttribute('data-coachhub'); el.className = 'gfn-hub'; el.setAttribute('aria-label', 'Coach tools');
+      el.innerHTML = HUB.map(function (h) { return '<a href="' + HUBW(HUBR(h[2]) || h[2]) + '"' + (h[0] === act ? ' class="on" aria-current="page"' : '') + '>' + h[1] + '</a>'; }).join(''); });
+  }
   if (mode === 'live') { // real domains: real logins share one session, nothing to rewrite
     var liveDemo = function (h) { // demo mode lives in each subdomain's storage — carry the switch along
       try { var u = new URL(h, location.href);
@@ -39,7 +55,8 @@
       var h = a.getAttribute('href'), w = liveDemo(h); if (w !== h) a.setAttribute('href', w);
     }, true);
     window.GFNLinks = { route: function (h) { return h; }, rewrite: function () {}, mode: mode,
-      go: function (h) { location.href = liveDemo(h); }, withAccount: liveDemo };
+      go: function (h) { location.href = liveDemo(h); }, withAccount: liveDemo, hub: hub };
+    HUBW = liveDemo; hub();
     return;
   }
 
@@ -98,5 +115,7 @@
 
   function go(href) { location.href = withAccount(route(href) || href); }
 
-  window.GFNLinks = { route: route, rewrite: rewrite, mode: mode, go: go, withAccount: withAccount };
+
+  HUBR = route; HUBW = withAccount; hub();
+  window.GFNLinks = { route: route, rewrite: rewrite, mode: mode, go: go, withAccount: withAccount, hub: hub };
 })();

@@ -364,6 +364,7 @@ const GFN = {
         ${u?link('account','account.html',`My Games${owned?` (${owned})`:''}`):''}
         ${A.filmRoom?`<a href="https://team.mygamefilmnow.com/index.html" class="nav-fr">🎬 Film Room</a>`:''}
         ${link('academy','academy.html','Academy')}
+        ${link('help','help.html','Help')}
         ${A.coach?link('coach','coach.html','Coach'):''}
         ${A.coach?link('crm','crm.html','Fans'):''}
         ${A.scout?link('scout','scout.html','🔭 Scout Desk'):''}
@@ -450,3 +451,6 @@ const GFN = {
 
 /* every roster comes from the one player directory (assets/players.js) */
 Object.values(GFN.teams).forEach(t=>Object.defineProperty(t,'roster',{get(){ return GFNPlayers.team(t.id); }}));
+
+/* teams' own colors + logo (Team look) */
+if (window.GFNBrand) Object.keys(GFN.teams).forEach(k => { GFN.teams[k] = GFNBrand.team(GFN.teams[k]); });

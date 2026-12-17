@@ -150,8 +150,11 @@ function todo(scout){
   document.getElementById('todo').innerHTML=
     card(scout, scout?`Scout message${scout>1?'s':''}`:'No new scout messages', scout?'You decide — '+first+' never sees it':'Scouts write to you, never to '+first,'inbox',!scout)+
     card(open.length, open.length?'Homework due':'Homework done', `${H.length-open.length}/${H.length} done this week`,'week',!open.length)+
-    card(0,'Consent signed','Season Pass active','privacy',true);
+    (()=>{ let L=[]; try{ L=JSON.parse(localStorage.getItem('gfn_top20_'+slug)||'[]'); }catch(e){}
+      const named=L.filter(x=>x&&x.name&&x.name.trim()).length, bought=L.filter(x=>x&&x.st>=2).length;
+      return `<button class="todo ${bought>=10?'done':''}" data-href="fundraiser.html"><b>${bought}</b><div><span>Fundraiser · ${bought} of 10 bought</span><small>${named?named+' on '+first+'\'s Top 20 — send the invites':'Start '+first+'\'s Top 20 list'}</small></div><em>›</em></button>`; })();
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
+  document.querySelectorAll('[data-href]').forEach(b=>b.onclick=()=>location.href=b.dataset.href);
 }
 document.getElementById('wk').innerHTML=`<div><b>${H.length-open.length}/${H.length}</b><small>homework done</small></div><div><b>2h 10m</b><small>film watched this week</small></div><div><b>${P.tagged(slug).length}</b><small>plays ${E(first)} is tagged in</small></div><div><b>${Object.keys(st.study).length}</b><small>plays in study</small></div><div><b>47</b><small>times ${E(first)}'s plays were liked or saved</small></div>`;
 document.getElementById('hw').innerHTML=H.map(h=>{ const a=P.hwAnswer(h,slug); return `<div class="game-row"><div class="notif-icon">${a?'✅':'📝'}</div><div class="gr-info"><b>${E(h.q)}</b><small>${E(h.by)} · due ${E(h.due)}${a&&h.type!=='watch'?' · answered “'+E(String(a.a).slice(0,40))+'”':''}</small></div>${a?'<span class="tag tag-new">DONE</span>':`<button class="gp-btn pri" data-nudge="${h.id}">📲 Remind ${E(first)}</button>`}</div>`; }).join('')||'<p style="padding:1rem 1.2rem;color:var(--muted)">No homework this week.</p>';

@@ -101,7 +101,7 @@
             </div>
           </div>
         </section>
-        <p class="ghl-note" style="margin-top:1.2rem"><b>GHL (builder note, not shown to fans in the real app):</b> this account carries tags <code>player-1000</code> (Zach Riddle) + <code>team-500</code> (Eagles 12U); reminders/receipts fire off those tags. Map: <code>docs/GHL-INTEGRATION.md</code>.</p>
+        <p class="ghl-note demo-only" style="margin-top:1.2rem;display:none"><b>GHL (builder note, not shown to fans in the real app):</b> this account carries tags <code>player-1000</code> (Zach Riddle) + <code>team-500</code> (Eagles 12U); reminders/receipts fire off those tags. Map: <code>docs/GHL-INTEGRATION.md</code>.</p>
       </div>
     </div>
   </div>
@@ -164,8 +164,9 @@ document.getElementById('acctSub').textContent = `${GFNAcct.roleLabel(me)} accou
 document.getElementById('acctAccess').innerHTML = `<div class="access-strip">
   <div class="ac on"><b>🎟️ Store</b><small>Buy &amp; watch games</small></div>
   <div class="ac ${A.filmRoom?'on':''}"><b>🎬 Film Room</b><small>${A.filmRoom?'<a href="https://team.mygamefilmnow.com/index.html">Open →</a>':'Unlocks with an active Player Pass'}</small></div>
-  <div class="ac ${A.coach?'on':''}"><b>📋 Coach Tools</b><small>${A.coach?'<a href="coach.html">Open →</a>':'Coaches only'}</small></div>
-  <div class="ac ${A.admin?'on':''}"><b>🛠️ Admin</b><small>${A.admin?'<a href="admin.html">Open →</a>':'GFN staff only'}</small></div></div>`;
+  ${A.coach?'<div class="ac on"><b>📋 Coach Tools</b><small><a href="coach.html">Open →</a></small></div>':''}
+  ${A.admin?'<div class="ac on"><b>🛠️ Admin</b><small><a href="admin.html">Open →</a></small></div>':''}
+  <div class="ac on"><b>📚 Guides</b><small><a href="academy.html">How-to &amp; FAQ →</a></small></div></div>`;
 
 /* My Players — Player Passes on this account: pending consent → active */
 const myPlayers = me.players || [];

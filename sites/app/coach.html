@@ -13,6 +13,7 @@
   <div class="container">
     <h1 class="page-title" style="font-size:1.6rem">🦅 Eagles 12U — Coach Dashboard</h1>
     <p class="page-sub">Logged in as Coach Mike · you can edit everything about your squad, and only your squad.</p>
+    <nav data-coachhub="sched"></nav>
 
     <div class="stat-cards">
       <div class="stat-card"><small>Team revenue this season</small><b>$2,315</b><span class="delta">▲ $410 this week · streams + recordings + passes</span></div>
@@ -23,7 +24,7 @@
 
     <div class="tabs">
       <button class="tab active" onclick="tab(this,'sched')">📅 My Schedule</button>
-      <button class="tab" onclick="tab(this,'page')">🎨 Team Page &amp; Roster</button>
+      <button class="tab" onclick="tab(this,'page')">🎨 Team Look, Page &amp; Roster</button>
       <button class="tab" onclick="tab(this,'comms')">📣 Fundraising &amp; Comms</button>
     </div>
 
@@ -49,6 +50,10 @@
 
     <!-- TEAM PAGE EDITOR -->
     <section id="tab-page" style="display:none">
+      <div class="panel" style="margin-bottom:1.2rem">
+        <div class="panel-head"><h3>🎨 Team look — your colors &amp; logo</h3><small style="color:var(--muted);font-size:.75rem">Your team page, game pages and Film Room</small></div>
+        <div class="panel-body" id="teamLook"></div>
+      </div>
       <div class="layout" style="margin-top:0">
         <div class="panel">
           <div class="panel-head"><h3>🎨 Edit your public page</h3><a href="team.html?id=eagles12u">Preview live page →</a></div>
@@ -160,6 +165,7 @@
 <script src="assets/demo.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/teamlook.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('coach');
 if(GFN.requireRole('coach','Coach Tools')){
@@ -207,6 +213,8 @@ document.querySelectorAll('.cell-opp').forEach(inp=>GFN.combo(inp, ()=>GFN.squad
 const monos=[['PP','#c2410c','#7c2d12'],['LA','#334155','#0f172a']];
 document.querySelectorAll('#tab-page .sponsor-logo').forEach((el,i)=>{const m=monos[i]||['SP','#444','#222'];el.innerHTML=GFX.mono(m[0],m[1],m[2]);});
 document.querySelectorAll('#tab-page .merch-img').forEach(el=>{el.innerHTML=GFX.mono('HD','#1e8a3c','#0b3d1a');el.style.overflow='hidden';el.style.borderRadius='10px';});
+if(window.GFNTeamLook) GFNTeamLook.editor(document.getElementById('teamLook'), GFN.teams.eagles12u, { onSave: drawRoster });
+const lookTab=()=>{ if(location.hash==='#look'){ tab(document.querySelectorAll('.tab')[1],'page'); document.getElementById('teamLook').scrollIntoView({behavior:'smooth',block:'start'}); } }; lookTab(); window.addEventListener('hashchange',lookTab);
 }
 </script>
 <script src="assets/motion.js"></script>

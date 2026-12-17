@@ -27,6 +27,8 @@ The sites are **live by default** (no demo banners, no skip buttons, checkout is
 
 **Edit the site's words:** sign in to the Staff Desk as owner/admin, then on any page click **✏️ Edit page** (or Alt+Shift+E), click text, change it, **Save for everyone**. Everyone else only ever gets a sandbox.
 
+**What's left to connect + moving from the old site:** see [`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-CHECKLIST.md).
+
 **GoHighLevel:** set `GHL_WEBHOOK_URL` in Vercel and every new help case and demo lead is forwarded there too.
 
 **Start here → [`GAMEPLAN.md`](GAMEPLAN.md)** — the master plan for the whole rebuild.
@@ -39,6 +41,7 @@ The sites are **live by default** (no demo banners, no skip buttons, checkout is
 | [`sites/start/`](sites/start/) | Landing funnel template → **start.mygamefilmnow.com** |
 | [`sites/app/`](sites/app/) | Store template (buy & watch, admin grid, coach tools) → **app.mygamefilmnow.com** |
 | [`sites/team/`](sites/team/) | Film room template (play-by-play, highlights, coach/scout) → **team.mygamefilmnow.com** |
+| [`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-CHECKLIST.md) | **What to install + moving over from the old WordPress site** |
 | [`docs/HANDBOOK.md`](docs/HANDBOOK.md) | How the platform works, role by role |
 | [`docs/TODO-AFTER-BUILD.md`](docs/TODO-AFTER-BUILD.md) | **Your execution checklist** with copy-paste prompts |
 | [`docs/SITEGROUND-DEPLOY.md`](docs/SITEGROUND-DEPLOY.md) | Put the templates on your subdomains (test mode) |

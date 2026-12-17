@@ -21,6 +21,7 @@
 document.getElementById('hdr').innerHTML = GFN.header('browse');
 const id = new URLSearchParams(location.search).get('id') || 'eagles12u';
 const t = GFN.teams[id];
+if (window.GFNBrand) GFNBrand.paint(id, 'store');
 const games = Object.values(GFN.games).filter(g=>g.home===id).sort((a,b)=>b.date.localeCompare(a.date));
 
 // Group games by event — season + tournaments together on one page, clearly labeled
@@ -40,7 +41,7 @@ const teamPassOwned = GFN.owned('pass_'+id);
 function followTeam(b){ if(!GFN.user()) return GFN.openAuth('Follow teams and players to get game-day reminders.',()=>location.reload()); b.textContent=GFNAcct.toggleFollow('team:'+id)?'✓ Following':'⭐ Follow Team'; }
 document.title = `${t.name} ${t.squad} — GameFilmNow`;
 document.getElementById('page').innerHTML = `
-  <div class="team-hero">
+  <div class="team-hero" style="background:linear-gradient(120deg,${t.c1}40 0%,var(--surface-2) 70%)">
     <div class="team-crest">${GFX.logo(t)}</div>
     <div>
       <span class="pill">${t.league}</span>

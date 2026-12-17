@@ -16,12 +16,16 @@
   .cr-tier{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1.2rem}
   .cr-tier h3{font-size:.98rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem}.cr-tier h3 small{color:var(--muted);font-weight:600}
   .cr-tb{display:flex;gap:3px;margin:.7rem 0 .35rem}.cr-tb div{flex:1;height:10px;border-radius:3px;background:var(--surface-2);position:relative;overflow:hidden}.cr-tb i{position:absolute;inset:0;right:auto}
-  .cr-tl{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);font-weight:700}
+  .cr-tl{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);font-weight:700}@media(max-width:560px){.cr-tl{display:none}}
   .cr-tabs{display:flex;gap:.3rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:1rem}
   .cr-tabs button{all:unset;cursor:pointer;padding:.6rem .85rem;font-weight:800;font-size:.88rem;color:var(--muted);border-bottom:2px solid transparent}.cr-tabs button.on{color:var(--ink);border-color:var(--yellow)}
   .cr-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem}
   .cr-row input,.cr-row select,.cr-f select,.cr-f input,.cr-f textarea{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:.55rem .65rem;font:inherit;font-size:.88rem}
   table.cr-t{width:100%;border-collapse:collapse;font-size:.86rem}
+  @media(max-width:700px){table.cr-t thead{display:none}table.cr-t,table.cr-t tbody,table.cr-t tr,table.cr-t td{display:block;width:100%}
+    table.cr-t tr{border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem;margin-bottom:.5rem;background:var(--surface)}
+    table.cr-t td{border:0!important;padding:.12rem 0!important}table.cr-t td:nth-child(2)::before{content:'Follows ';color:var(--muted);font-size:.75rem}
+    table.cr-t td:nth-child(4),table.cr-t td:nth-child(5){display:inline-block;width:auto;margin-right:.8rem;color:var(--muted);font-size:.8rem}}
   .cr-t th{text-align:left;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.5rem .55rem;border-bottom:1px solid var(--line)}
   .cr-t td{padding:.55rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
   .tag{display:inline-block;font-size:.7rem;font-weight:800;padding:.12rem .45rem;border-radius:99px;margin:0 .2rem .2rem 0;background:var(--surface-2);color:var(--muted);white-space:nowrap}
@@ -95,6 +99,7 @@ function shell(){
   const buyers = FANS.filter(f => f.buys.length).length, sp = FANS.filter(f => f.buys.some(b => b.k === 'sp')).length, pre = FANS.filter(f => f.buys.some(b => b.k === 'pre')).length;
   document.getElementById('page').innerHTML = `
   <div class="cr-top"><h1>📇 Fans &amp; Emails</h1><p>Everyone who watches the Eagles 12U — what they bought, who they follow, and every email that goes to them. We don't do your bookkeeping, but sign-ups, film, fans and parents all live here.</p></div>
+  <nav data-coachhub="fans"></nav>
   <div class="cr-kpis">
     <div class="cr-kpi"><b>${FANS.length}</b><small>fans &amp; families in your list</small></div>
     <div class="cr-kpi"><b>${buyers}</b><small>bought something this season</small></div>
@@ -109,6 +114,7 @@ function shell(){
     <p class="cr-note" style="margin-top:.5rem">${nxt ? `<b style="color:var(--ink)">${money(nxt.from - SALES)} more</b> in sales moves you to <b style="color:var(--ink)">${nxt.name}</b> — ${nxt.rate}% back on <b>every</b> sale this season (that's ${money(nxt.from * nxt.rate / 100)}+ instead of ${money(nxt.from * cur.rate / 100)}).` : 'Top tier — 40% back on every sale.'}</p></div>
   <nav class="cr-tabs">${[['people', '👥 People'], ['games', '🎟️ By game'], ['auto', '⚙️ Automatic emails'], ['send', '✉️ Send an email'], ['credits', '📦 Email credits']].map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>
   <section id="tb"></section>`;
+  if (window.GFNLinks && GFNLinks.hub) GFNLinks.hub();
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', '#' + tab); shell(); });
   ({ people, games, auto, send, credits })[tab]();
 }
@@ -118,17 +124,20 @@ function matchFil(f){
   if (fil === 'sp' || fil === 'pre') return f.buys.some(b => b.k === fil);
   if (fil === 'parents') return f.parent; return f.buys.some(b => b.g === fil);
 }
+let shown = 15;
 function people(){
   const list = FANS.filter(f => matchFil(f) && (!q || (f.name + ' ' + f.follows + ' ' + f.rel).toLowerCase().includes(q.toLowerCase())));
   document.getElementById('tb').innerHTML = `<div class="cr-row"><input id="q" placeholder="Search a name or player…" value="${E(q)}" style="flex:1;min-width:200px">
     <select id="fil">${[['all', 'Everyone'], ['sp', 'Season Pass holders'], ['pre', 'Pre-ordered an upcoming game'], ['none', 'Haven\'t bought yet'], ['parents', 'Roster parents']].concat(myGames.map(g => [g.id, (g.status === 'upcoming' ? 'Pre-ordered: ' : 'Bought: ') + g.awayName])).map(o => `<option value="${o[0]}"${o[0] === fil ? ' selected' : ''}>${E(o[1])}</option>`).join('')}</select>
     <button class="btn btn-ghost" id="mailThese">✉️ Email these ${list.length}</button></div>
     <table class="cr-t"><thead><tr><th>Name</th><th>Follows</th><th>Bought</th><th>Spent</th><th>Last</th></tr></thead><tbody>
-    ${list.map(f => `<tr><td><b>${E(f.name)}</b>${f.parent ? ' <span class="tag">👪 parent</span>' : ''}<div class="cr-note">${E(f.rel)} · ${E(mask(f.email))}</div></td><td>${E(f.follows)}</td>
+    ${list.slice(0, shown).map(f => `<tr><td><b>${E(f.name)}</b>${f.parent ? ' <span class="tag">👪 parent</span>' : ''}<div class="cr-note">${E(f.rel)} · ${E(mask(f.email))}</div></td><td>${E(f.follows)}</td>
       <td>${f.buys.length ? f.buys.map(b => `<span class="tag ${b.k}">${E(b.label)}</span>`).join('') : '<span class="cr-note">—</span>'}</td><td>${f.spent ? money(f.spent) : '—'}</td><td style="white-space:nowrap">${f.last ? new Date(f.last + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}</td></tr>`).join('')}</tbody></table>
+    ${list.length > shown ? `<button class="btn btn-ghost btn-block" id="more" style="margin-top:.7rem">Show more (${list.length - shown} left)</button>` : ''}
     <p class="cr-note" style="margin-top:.8rem">🔒 Emails are partly hidden to protect your fans — you reach them through GameFilmNow, and every email has a one-tap unsubscribe.</p>`;
   const qi = document.getElementById('q'); qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; people(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); };
-  document.getElementById('fil').onchange = e => { fil = e.target.value; people(); };
+  document.getElementById('fil').onchange = e => { fil = e.target.value; shown = 15; people(); };
+  const mo = document.getElementById('more'); if (mo) mo.onclick = () => { shown += 30; people(); };
   document.getElementById('mailThese').onclick = () => { aud = fil; tab = 'send'; shell(); };
 }
 

@@ -156,3 +156,47 @@ window.GFNAcct = (function () {
   };
   return api;
 })();
+
+/* ============================================================
+   Team look (white-label) — a team's own colors + logo.
+   Set by the coach in Coach Tools → Team page → "Team look".
+   Saved in this browser for now; moves to the team's record
+   once customer accounts live on the server.
+   ============================================================ */
+window.GFNBrand = (function () {
+  var K = 'gfn_brand';
+  function all() { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } }
+  function srv() { try { return JSON.parse(localStorage.getItem(K + '_srv') || '{}'); } catch (e) { return {}; } }
+  /* this browser's own preview wins; otherwise the look GameFilmNow published for the team */
+  function get(id) { return all()[id] || srv()[id] || null; }
+  var painted = [];
+  function sync() {
+    if (!window.fetch) return;
+    var h = location.hostname, base = (h === 'localhost' || h === '127.0.0.1' || location.protocol === 'file:') ? 'https://mygamefilmnow.vercel.app/api' : '/api';
+    fetch(base + '/brand').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.brands) return; var before = localStorage.getItem(K + '_srv'), now = JSON.stringify(d.brands);
+      if (before === now) return; try { localStorage.setItem(K + '_srv', now); } catch (e) {}
+      painted.forEach(function (x) { paint(x[0], x[1]); }); // colors update now; a new logo shows on the next page
+    }).catch(function () {});
+  }
+  setTimeout(sync, 400);
+  function set(id, b) { var a = all(); if (b) a[id] = b; else delete a[id]; try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) { alert('That logo is too big to save — try a smaller image.'); } }
+  function rgb(h) { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function hex(c) { return '#' + c.map(function (x) { return ('0' + Math.round(Math.max(0, Math.min(255, x))).toString(16)).slice(-2); }).join(''); }
+  function lum(h) { return rgb(h).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [.2126, .7152, .0722][i]; }, 0); }
+  /* a version of the color bright enough to read on our dark screens (and to put dark text on) */
+  function bright(h) { var c = rgb(h), k = 0; while (lum(hex(c)) < .2 && k++ < 20) c = c.map(function (v) { return v + (255 - v) * .12; }); return hex(c); }
+  function team(t) { var b = t && get(t.id); if (!b) return t; var o = {}; for (var k in t) o[k] = t[k];
+    if (b.c1) o.c1 = b.c1; if (b.c2) o.c2 = b.c2; if (b.logo) { o.logo = b.logo; o.logoFile = b.logo; } if (b.name) o.name = b.name; return o; }
+  /* paint a page in the team's colors: where = 'store' | 'room' */
+  function paint(id, where) {
+    if (!painted.some(function (x) { return x[0] === id && x[1] === where; })) painted.push([id, where]);
+    var b = get(id); if (!b || !b.on || b.on.indexOf(where) < 0 || !b.c1) return false;
+    var a = bright(b.c1), c = rgb(a), r = document.documentElement.style;
+    if (where === 'room') { r.setProperty('--acc', a); r.setProperty('--acc-dim', 'rgba(' + c.join(',') + ',.14)'); }
+    else { r.setProperty('--yellow', a); r.setProperty('--gold', a); r.setProperty('--yellow-dim', 'rgba(' + c.join(',') + ',.14)'); }
+    document.documentElement.classList.add('team-branded');
+    return true;
+  }
+  return { all: all, get: get, set: set, team: team, paint: paint, bright: bright, published: function (id) { return srv()[id] || null; }, sync: sync };
+})();

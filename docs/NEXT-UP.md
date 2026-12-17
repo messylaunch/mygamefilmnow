@@ -2,6 +2,23 @@
 
 What's done, what's next, and the notes to carry into the pitch deck.
 
+## Done — UX pass, team looks, Help Center (Dec 17, pass 8)
+
+- **Persona review** on phone / tablet / desktop (fan, parent, player, coach, league director). Fixed: pages scrolling sideways
+  on phones (fundraiser, Fans & Emails, demo form, services), the Academy's broken certificate badge, piled-up floating buttons
+  on phones (Help is a small 💬 circle; the demo bar folds into the 🎬 Demo panel), builder notes showing to customers.
+- **Simpler on phones:** Film Room tab bar is 4 tabs + **More**; Top 20 shows your names + 3 empty rows ("Add more");
+  Fans & Emails shows 15 people at a time and turns the table into cards; account page only shows what you can open.
+- **Coach tools tied together:** one row of links on every coach page — schedule, team look, fans & emails, Film Booth,
+  fundraiser, coach guide (`<nav data-coachhub>` in `links.js`).
+- **Parent home** has a Fundraiser card.
+- **Team look (white-label):** colors + logo + where to show them (team & game pages, Film Room). Coaches set it in
+  Coach Tools; staff publish it for everyone (Staff Desk → Team looks, `/api/brand`). The GameFilmNow logo never changes.
+- **Help Center** (`app/help.html`) + **FAQ page** (`start/faq.html`): search, 5-step quick starts per person, 40+ answers
+  by topic. The 💬 chat uses the same answers, offers "Is it one of these?" and hands off to a person.
+- **Quick tips:** first visit to a key page shows 2–3 pointers (`assets/tips.js`); replay from 💬 Help → "Show me around".
+- **Launch checklist** (`docs/LAUNCH-CHECKLIST.md`).
+
 ## Done — live mode, Staff Desk, Academy, CRM, fundraiser (Dec 17, pass 7)
 
 - **Live by default, demo on request** (see `DEMO.md`). Demo visitors give their info first → Staff Desk leads.

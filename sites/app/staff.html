@@ -58,6 +58,7 @@
 <script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/staff.js"></script>
+<script src="assets/teamlook.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('staff');
 const E = GFN.esc, $ = s => document.querySelector(s), P = document.getElementById('page');
@@ -92,7 +93,7 @@ function authView(ready){
 /* ---------- the desk ---------- */
 const TABS = [
   ['home', '🏠 Overview', null], ['cases', '🎧 Cases', 'cases'], ['leads', '📇 Demo leads', 'leads'],
-  ['accounts', '👥 Accounts', 'accounts'], ['pages', '✏️ Site words', 'content'], ['music', '🎵 Music library', 'music'], ['film', '🎞️ Film uploads', 'film'], ['me', '⚙️ My account', null]
+  ['accounts', '👥 Accounts', 'accounts'], ['pages', '✏️ Site words', 'content'], ['looks', '🎨 Team looks', 'content'], ['music', '🎵 Music library', 'music'], ['film', '🎞️ Film uploads', 'film'], ['me', '⚙️ My account', null]
 ];
 function desk(){
   const u = GFNStaff.user();
@@ -107,7 +108,7 @@ function desk(){
   P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', '#' + tab); desk(); });
   $('#so').onclick = () => { GFNStaff.signOut(); document.getElementById('hdr').innerHTML = GFN.header('staff'); start(); };
   $('#rf').onclick = () => loadAll().then(desk);
-  ({ home, cases, leads, accounts, pages, music, film, me })[tab]();
+  ({ home, cases, leads, accounts, pages, looks, music, film, me })[tab]();
 }
 
 function loadAll(){
@@ -250,6 +251,18 @@ function pages(){
     <p class="sd-help" style="margin-top:1.2rem">Tip: <b>Alt + Shift + E</b> also turns editing on and off. "Undo all edits here" on any page puts its original words back.</p>`;
   B.querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); const [s, p] = a.dataset.open.split('|');
     let url = ORIGIN[s] + p; if (window.GFNLinks) url = GFNLinks.route(url) || url; window.open(GFNStaff.link(url), '_blank'); });
+}
+
+/* ---------- team looks (white-label) ---------- */
+let lookTeam = '';
+function looks(){
+  const B = $('#body'), T = Object.values(GFN.teams);
+  if (!lookTeam) lookTeam = T[0].id;
+  B.innerHTML = `<p style="color:var(--muted);font-size:.9rem;margin-bottom:.8rem">A team's own colors and logo on its team page, game pages and Film Room. Coaches set theirs in Coach Tools → Team Look; their request lands in <b>Cases</b> — publish it here.</p>
+    <div class="field" style="max-width:360px"><label for="lt">Team</label><select id="lt">${T.map(t => `<option value="${E(t.id)}"${t.id === lookTeam ? ' selected' : ''}>${E(t.name + ' ' + t.squad)}${GFNBrand.published(t.id) ? ' · custom look' : ''}</option>`).join('')}</select></div>
+    <div id="lookEd" style="margin-top:.8rem"></div>`;
+  $('#lt').onchange = e => { lookTeam = e.target.value; looks(); };
+  GFNTeamLook.editor($('#lookEd'), GFN.teams[lookTeam], { staff: true, onSave: () => GFNBrand.sync() });
 }
 
 /* ---------- music ---------- */

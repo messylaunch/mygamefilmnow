@@ -10,7 +10,7 @@ const FRShell = {
     { id:"eagles12u", name:"Lakeland Eagles", squad:"12U", c1:"#1e8a3c", c2:"#0b3d1a", abbr:"LE", logo:"assets/logos/eagles.svg", note:"3 games on film" },
     { id:"allstars",  name:"Polk All-Stars",  squad:"12U", c1:"#7c3aed", c2:"#2e1065", abbr:"PA", logo:"assets/logos/allstars.svg", note:"tournament squad · 1 game in editing" }
   ],
-  team(){ const id=localStorage.getItem('fr_team')||'eagles12u'; return this.teams.find(t=>t.id===id)||this.teams[0]; },
+  team(){ const id=localStorage.getItem('fr_team')||'eagles12u'; const t=this.teams.find(t=>t.id===id)||this.teams[0]; return window.GFNBrand?GFNBrand.team(t):t; },
   setTeam(id){ localStorage.setItem('fr_team',id); location.reload(); },
 
   crest(t,size){ if(t.logo) return `<svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px"><circle cx="50" cy="50" r="46" fill="#f7f8fb" stroke="${t.c1}" stroke-width="5"/><image href="${t.logo}" x="10" y="10" width="80" height="80"/></svg>`;
@@ -85,6 +85,7 @@ const FRShell = {
       return false;
     }
     document.documentElement.classList.add('fr-shell');
+    if(window.GFNBrand) GFNBrand.paint(this.team().id,'room');
     if(FR.me.parent) document.documentElement.classList.add('has-mode');
     const t=this.team();
     const me=FR.me;
@@ -95,6 +96,8 @@ const FRShell = {
       : mode==='coach' ? [['home','Home','index.html'],['film','Film','film-room.html'],['board','Board','board.html'],['plays','Plays','plays.html'],fund,['coach','Coach','coach.html']]
       : [['home','Home','index.html'],['film','Film','film-room.html'],['board','Board','board.html'],['plays','My Plays','plays.html'],['reel','Reel','highlights.html'],fund,prof];
     if(mode!=='coach' && A.coach) tabs.push(['coach','Coach','coach.html']);
+    /* phones: 4 main tabs + More (the sidebar on bigger screens shows them all) */
+    const MORE = mode==='coach' ? ['board','plays'] : ['board','plays','profile','coach'];
     /* parents don't get film review or the team board; players don't get the parent page */
     const parentBlocked = mode==='parent' && ['home','film','plays','reel','board'].includes(active);
     if(mode==='parent' && active==='home'){ location.replace('parent.html'); return false; }
@@ -122,7 +125,9 @@ const FRShell = {
 
     ${me.parent?`<div class="fr-mode" role="group" aria-label="Who is using the app"><span>Using the app as</span><button data-mode="kid" class="${mode==='kid'?'on':''}">👤 ${GFN_esc(kidFirst)} <small>player</small></button><button data-mode="parent" class="${mode==='parent'?'on':''}">👪 ${GFN_esc(parFirst)} <small>parent</small></button></div>`:''}
     <nav class="fr-tabs" aria-label="App">
-      ${tabs.map(([k,label,href])=>`<a class="fr-tab ${k===active?'on':''}" href="${href}" ${k===active?'aria-current="page"':''}>${this.icons[k]}${label}</a>`).join('')}
+      ${tabs.map(([k,label,href])=>`<a class="fr-tab ${k===active?'on':''} ${MORE.includes(k)&&tabs.length>5?'fr-x':''}" href="${href}" ${k===active?'aria-current="page"':''}>${this.icons[k]}${label}</a>`).join('')}
+      ${tabs.length>5?`<button class="fr-tab fr-more ${MORE.includes(active)?'on':''}" type="button" id="frMore" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
+      <div class="fr-morebox" id="frMoreBox" hidden>${tabs.filter(t=>MORE.includes(t[0])).map(([k,label,href])=>`<a href="${href}" class="${k===active?'on':''}">${this.icons[k]}${label}</a>`).join('')}</div>`:''}
     </nav>
 
     <div class="fr-sheet-back" id="sheetBack"></div>
@@ -162,6 +167,7 @@ const FRShell = {
     const open=id=>{ back.classList.add('open'); document.getElementById(id).classList.add('open'); };
     const closeAll=()=>{ back.classList.remove('open'); document.querySelectorAll('.fr-sheet').forEach(s=>s.classList.remove('open')); };
     document.getElementById('frBell').onclick=()=>open('notifSheet');
+    const mb=document.getElementById('frMore'); if(mb){ const box=document.getElementById('frMoreBox'); mb.onclick=e=>{ e.stopPropagation(); box.hidden=!box.hidden; mb.setAttribute('aria-expanded',String(!box.hidden)); document.documentElement.classList.toggle('fr-more-open',!box.hidden); }; document.addEventListener('click',e=>{ if(!box.hidden&&!box.contains(e.target)){ box.hidden=true; document.documentElement.classList.remove('fr-more-open'); } }); }
     document.getElementById('teamPill').onclick=()=>open('teamSheet');
     back.onclick=closeAll;
     document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);

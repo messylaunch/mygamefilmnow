@@ -112,7 +112,7 @@
   function css() {
     var s = document.createElement('style');
     s.textContent = 'html.gfn-live .gd-skip,html.gfn-live .demo-skip,html.gfn-live .demo-only,html.gfn-live .demo-banner,html.gfn-live .demo-logins,html.gfn-live .demo-view,html.gfn-live .test-game{display:none!important}html.gfn-demo .live-only{display:none!important}' +
-      '.gd-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:299;display:flex;gap:.5rem;align-items:center;padding:.4rem .5rem .4rem .9rem;border-radius:999px;background:rgba(16,18,24,.94);border:1px solid rgba(255,210,0,.5);color:#eef0f4;font:700 .78rem/1.2 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100vw - 20px)}.gd-bar b{color:#ffd200}.gd-bar button{all:unset;cursor:pointer;padding:.35rem .7rem;border-radius:999px;background:#ffd200;color:#0a0a0c;font-weight:800;white-space:nowrap}.gd-bar button.gh{background:transparent;color:#eef0f4;border:1px solid #2a2d38}.gd-bar .x{all:unset;cursor:pointer;color:#9aa0ad;padding:0 .3rem}@media(max-width:620px){.gd-bar .hide-s{display:none}.gd-bar{bottom:66px}}html.fr-shell .gd-bar{bottom:calc(140px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gd-bar{bottom:18px}}' +
+      '.gd-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:299;display:flex;gap:.5rem;align-items:center;padding:.4rem .5rem .4rem .9rem;border-radius:999px;background:rgba(16,18,24,.94);border:1px solid rgba(255,210,0,.5);color:#eef0f4;font:700 .78rem/1.2 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100vw - 20px)}.gd-bar b{color:#ffd200}.gd-bar button{all:unset;cursor:pointer;padding:.35rem .7rem;border-radius:999px;background:#ffd200;color:#0a0a0c;font-weight:800;white-space:nowrap}.gd-bar button.gh{background:transparent;color:#eef0f4;border:1px solid #2a2d38}.gd-bar .x{all:unset;cursor:pointer;color:#9aa0ad;padding:0 .3rem}@media(max-width:760px){.gd-bar{display:none!important}}html.fr-shell .gd-bar{bottom:calc(140px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gd-bar{bottom:18px}}' +
       '.gd-fab{position:fixed;right:16px;bottom:16px;z-index:300;display:flex;align-items:center;gap:.4rem;padding:.6rem .95rem;border-radius:999px;border:0;cursor:pointer;font:800 .82rem/1 system-ui,sans-serif;color:#0a0a0c;background:#ffd200;box-shadow:0 8px 26px rgba(0,0,0,.45)}' +
       'html.fr-shell .gd-fab{bottom:calc(90px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gd-fab{bottom:18px}}' +
       '.gd-panel{position:fixed;right:16px;bottom:70px;z-index:301;width:min(380px,calc(100vw - 32px));max-height:min(78vh,680px);overflow-y:auto;background:#101218;color:#eef0f4;border:1px solid #2a2d38;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);font:14px/1.4 system-ui,sans-serif;display:none}' +
@@ -133,6 +133,7 @@
     var now = current(), gfn = typeof GFN !== 'undefined';
     var p = document.createElement('div'); p.className = 'gd-panel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Demo controls');
     p.innerHTML = '<div class="gd-h"><b>🎬 Demo mode</b><button data-x aria-label="Close">✕</button></div>' +
+      (localStorage.getItem('gfn_staff') ? '' : '<div class="gd-links" style="margin:.2rem 0 .6rem"><button data-go="https://app.mygamefilmnow.com/demo.html#tour">🧭 Guided tour</button><button data-go="https://app.mygamefilmnow.com/demo.html#talk">📞 Talk to us</button></div>') +
       '<p class="gd-now">You are: <b>' + ROLES[now].icon + ' ' + ROLES[now].label + '</b>. Tap anyone to become them — no password, no card.</p>' +
       '<div class="gd-sec"><h4>Be someone</h4><div class="gd-roles">' + Object.keys(ROLES).map(function (k) { var r = ROLES[k];
         return '<button data-as="' + k + '" class="' + (k === now ? 'on' : '') + '"><i>' + r.icon + '</i><span><b>' + r.label + '</b><small>' + r.sub + '</small></span></button>'; }).join('') + '</div></div>' +
@@ -170,9 +171,9 @@
     b.querySelector('[data-t]').onclick = function () { go('https://app.mygamefilmnow.com/demo.html#tour'); };
     b.querySelector('[data-c]').onclick = function () { go('https://app.mygamefilmnow.com/demo.html#talk'); };
   }
-  function load(f) { if (!BASE || document.querySelector('script[data-kit="' + f + '"]')) return; var s = document.createElement('script'); s.src = BASE + f + '?v=7'; s.defer = true; s.dataset.kit = f; document.head.appendChild(s); }
+  function load(f) { if (!BASE || document.querySelector('script[data-kit="' + f + '"]')) return; var s = document.createElement('script'); s.src = BASE + f + '?v=8'; s.defer = true; s.dataset.kit = f; document.head.appendChild(s); }
   function ui() {
-    load('staff.js'); load('help.js');
+    load('staff.js'); load('help.js'); load('tips.js');
     if (!isOn() || document.querySelector('.gd-fab')) return;
     css(); panel(); bar();
   }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Help — GameFilmNow</title>
+<title>Help Center — GameFilmNow</title>
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
 <style>
@@ -14,17 +14,23 @@
   .hp-page{background:var(--surface);border:1px solid rgba(255,210,0,.4);border-radius:12px;padding:.8rem 1rem;margin-bottom:1.2rem;font-size:.88rem;word-break:break-all}
   .hp details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:.55rem}
   .hp summary{cursor:pointer;padding:.85rem 1rem;font-weight:700}
-  .hp details div{padding:0 1rem 1rem;color:var(--muted);font-size:.93rem}.hp details a{color:var(--yellow);font-weight:700}
+  .hp-end{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin-top:2.2rem}
+  .hp-end div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:.35rem;align-items:flex-start}
+  .hp-end small{color:var(--muted);font-size:.85rem;margin-bottom:.4rem}
 </style>
 </head>
 <body>
 <div id="hdr"></div>
 <main class="hp">
-  <h1>How can we help?</h1>
-  <p class="lede">Quick answers below. Still stuck? A real person on our team will help — usually within a few hours.</p>
+  <h1>Help Center</h1>
+  <p class="lede">Search any question, or pick who you are for a 5-step quick start. Still stuck? A real person on our team will help — usually within a few hours.</p>
   <div id="pg"></div>
-  <div class="hp-cta"><button class="btn btn-primary btn-lg" id="human">🙋 Talk to a person</button><a class="btn btn-ghost btn-lg" href="academy.html">📚 How-to guides (Academy)</a></div>
-  <div id="faq"></div>
+  <div id="hc"></div>
+  <div class="hp-end">
+    <div><b>🙋 Talk to a person</b><small>We'll see the page you were on.</small><button class="btn btn-primary" id="human">Start a chat</button></div>
+    <div><b>📚 The Academy</b><small>Longer guides, with certificates.</small><a class="btn btn-ghost" href="academy.html">Open the Academy</a></div>
+    <div><b>▶ Walkthrough videos</b><small>30-second screen recordings.</small><a class="btn btn-ghost" href="demo.html#videos">Watch them</a></div>
+  </div>
 </main>
 <script src="assets/forms.js"></script>
 <script src="assets/account.js"></script>
@@ -32,14 +38,16 @@
 <script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/links.js"></script>
+<script src="assets/help.js?v=8" data-kit="help.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('help');
 /* help.html?page=<link> — someone shared the page they're stuck on */
 const pg = new URLSearchParams(location.search).get('page');
 if (pg) document.getElementById('pg').innerHTML = `<div class="hp-page">📎 We'll look at this page with you: <b>${GFN.esc(pg)}</b></div>`;
+const u = GFNAcct.user();
+GFNHelp.center(document.getElementById('hc'), { role: u ? ({ player: 'player', coach: 'coach', admin: 'coach' })[u.role] || (u.parentOf || u.kids ? 'parent' : 'fan') : 'fan' });
 function ready(){
-  if (!window.GFNHelp || !GFNHelp.human) return setTimeout(ready, 150);
-  document.getElementById('faq').innerHTML = GFNHelp.faq.map(f => `<details><summary>${GFN.esc(f.q)}</summary><div>${f.a}${f.more ? ` <a href="${(window.GFNLinks && GFNLinks.route(f.more)) || f.more}">Show me how →</a>` : ''}</div></details>`).join('');
+  if (!GFNHelp.human) return setTimeout(ready, 150);
   document.getElementById('human').onclick = () => GFNHelp.human();
   if (pg || /[?&]new=1/.test(location.search)) GFNHelp.human();
 }

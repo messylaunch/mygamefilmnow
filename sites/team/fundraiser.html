@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="assets/shell.css">
 <meta name="theme-color" content="#060a10">
 <style>
-.fd-hero{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center;background:linear-gradient(135deg,rgba(46,224,111,.12),rgba(46,224,111,.02));border:1px solid rgba(46,224,111,.35);border-radius:18px;padding:1.2rem 1.3rem;margin-bottom:1rem}
+.fd-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.2rem;align-items:center;background:linear-gradient(135deg,rgba(46,224,111,.12),rgba(46,224,111,.02));border:1px solid rgba(46,224,111,.35);border-radius:18px;padding:1.2rem 1.3rem;margin-bottom:1rem}
 .fd-ring{width:108px;height:108px;position:relative}.fd-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .fd-ring b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--display);font-size:1.7rem;line-height:1}.fd-ring b small{display:block;font-family:var(--font,system-ui);font-size:.62rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 .fd-hero h1{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(1.5rem,4.6vw,2.1rem);line-height:1.05}
@@ -21,12 +21,14 @@
 .fd-team{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;margin-bottom:1rem}
 .fd-team h3{font-size:.95rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.fd-team h3 small{color:var(--muted);font-weight:600}
 .fd-tiers{display:flex;gap:3px;margin:.8rem 0 .4rem}.fd-tiers div{flex:1;height:10px;border-radius:3px;background:var(--surface-2);position:relative;overflow:hidden}.fd-tiers i{position:absolute;inset:0;right:auto}
-.fd-tl{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);font-weight:700}
+.fd-tl{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);font-weight:700}@media(max-width:560px){.fd-tl{display:none}}
 .fd-tabs{display:flex;gap:.3rem;margin:1.2rem 0 .8rem;flex-wrap:wrap}.fd-tabs button{all:unset;cursor:pointer;padding:.45rem .8rem;border-radius:999px;font-weight:800;font-size:.84rem;color:var(--muted);border:1px solid var(--line)}.fd-tabs button.on{color:var(--ink);border-color:var(--acc);background:var(--acc-dim)}
 .t20{display:flex;flex-direction:column;gap:.45rem}
 .t20-row{display:grid;grid-template-columns:28px 1.2fr 1fr auto;gap:.5rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.55rem .65rem}
 .t20-row.parent{grid-template-columns:28px 1.1fr .9fr 1.1fr auto}
-@media(max-width:700px){.t20-row,.t20-row.parent{grid-template-columns:24px 1fr auto}.t20-row .rel,.t20-row .ct{grid-column:2/3}}
+@media(max-width:700px){.t20-row,.t20-row.parent{grid-template-columns:24px minmax(0,1fr)}.t20-row .rel,.t20-row .ct,.t20-row .t20-acts{grid-column:2/3}.t20-row .t20-acts{justify-content:flex-start}.t20-row.empty .t20-acts{display:none}}
+.fd-hero>div{min-width:0}@media(max-width:560px){.fd-hero{grid-template-columns:minmax(0,1fr)}.fd-ring{width:84px;height:84px}}
+.fd-more{all:unset;cursor:pointer;display:block;text-align:center;padding:.7rem;border:1px dashed var(--line);border-radius:12px;font-weight:800;font-size:.86rem;color:var(--acc)}
 .t20-row .n{font-weight:800;color:var(--muted);font-size:.8rem;text-align:center}
 .t20-row input,.t20-row select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:.42rem .55rem;font:inherit;font-size:.86rem}
 .t20-row.empty input{border-style:dashed}
@@ -89,7 +91,7 @@ function render(){
   const b = bought(), goal = 20, pct = Math.min(1, b / 10), sales = teamSales();
   const T = GFNAcademy.TIERS, cur = GFNAcademy.tierFor(sales), nxt = GFNAcademy.nextTier(sales);
   document.getElementById('page').innerHTML = `
-  ${isCoach ? '' : `<section class="fd-hero">
+  ${isCoach ? '<nav data-coachhub="fund"></nav>' : ''}${isCoach ? '' : `<section class="fd-hero">
     <div class="fd-ring"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="18" stroke="var(--surface-2)" stroke-width="4" fill="none"/><circle cx="21" cy="21" r="18" stroke="#2ee06f" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${(pct * 113).toFixed(1)} 113"/></svg><b>${b}<small>of 10 goal</small></b></div>
     <div><h1>${isParent ? E(kid) + '\'s fundraiser' : 'My fundraiser'}</h1>
       <p>${b} ${b === 1 ? 'person is' : 'people are'} watching ${isParent ? E(kid) + '\'s' : 'your'} season. Every pass sends money back to the Eagles.</p>
@@ -102,28 +104,31 @@ function render(){
     <p class="fd-note">${nxt ? `<b style="color:var(--ink)">$${(nxt.from - sales).toLocaleString()} to ${nxt.name}</b> — then the team gets ${nxt.rate}% back on <b>every</b> sale this season.` : '🏆 Top tier — the team gets 40% back on every sale!'}</p></section>
   <nav class="fd-tabs">${(isCoach ? [['team', '🏆 Team progress'], ['list', '📋 Example Top 20'], ['scripts', '💬 Scripts'], ['tips', '🎓 How to win']] : [['list', '📋 My Top 20'], ['scripts', '💬 What to say'], ['tips', '🎓 How to win']]).map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>
   <section id="tb"></section>`;
+  if (window.GFNLinks && GFNLinks.hub) GFNLinks.hub();
   const c = document.getElementById('copyLink'); if (c) c.onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(LINK) : Promise.reject()).then(() => toast('✓ Link copied'), () => prompt('Copy your link:', LINK)); };
   const s = document.getElementById('shareLink'); if (s) s.onclick = () => navigator.share({ title: 'Watch ' + kid + ' play', text: scripts().text.replace('{name}', ''), url: LINK }).catch(() => {});
   document.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { tab = x.dataset.t; render(); });
   ({ list: listView, scripts: scriptView, tips: tipsView, team: teamView })[tab]();
 }
 
+let showAll = false;
 function listView(){
   while (list.length < 20) list.push({ name:'', rel:'', how:'text', st:0, contact:'' });
   const filled = list.filter(x => x.name.trim()).length;
   document.getElementById('tb').innerHTML = `
     <p class="fd-note"><b style="color:var(--ink)">${filled} of 20 listed.</b> Think: grandparents, aunts & uncles, godparents, old coaches, family friends — and anyone far away who can't make it to games (they're your best fans). ${isParent ? 'Contact info stays on this device.' : `Links go out from ${E(par)}'s phone — tap <b>Ask ${E(par)}</b> and they'll get it.`}</p>
     ${isParent ? `<div class="fd-card fd-toggle"><div><h4 style="margin:0">✉️ Let GameFilmNow send the invites for us</h4><div class="fd-note" style="margin:.2rem 0 0">We email everyone on the list who has an email: one invite, a game-week reminder, and a thank-you after they buy. One-tap unsubscribe. We never sell or share the list.</div></div><input type="checkbox" id="auto" ${localStorage.getItem(AUTO) ? 'checked' : ''} aria-label="Auto invites"></div>` : ''}
-    <div class="t20">${list.map((x, i) => `<div class="t20-row ${isParent ? 'parent' : ''} ${x.name.trim() ? '' : 'empty'}" data-i="${i}">
+    <div class="t20">${list.map((x, i) => (showAll || x.name.trim() || i < filled + 3) ? `<div class="t20-row ${isParent ? 'parent' : ''} ${x.name.trim() ? '' : 'empty'}" data-i="${i}">
       <span class="n">${i + 1}</span>
       <input data-f="name" value="${E(x.name)}" placeholder="${i < 3 ? ['Grandma…', 'Uncle…', 'Old coach…'][i] : 'Name'}" aria-label="Name ${i + 1}">
       <select data-f="rel" class="rel" aria-label="Who they are"><option value="">Who are they?</option>${RELS.map(r => `<option${r === x.rel ? ' selected' : ''}>${r}</option>`).join('')}</select>
       ${isParent ? `<input data-f="contact" class="ct" value="${E(x.contact)}" placeholder="Phone or email (optional)" aria-label="Contact ${i + 1}">` : ''}
       <div class="t20-acts">${x.name.trim() ? `<button class="st st-${x.st}" data-st title="Tap to move to the next step">${STEPS[x.st]}</button>
         ${x.st < 2 ? `<button class="fd-btn" data-send style="padding:.32rem .6rem;font-size:.76rem">${isParent ? '📲 Send' : '🙋 Ask ' + E(par)}</button>` : x.st === 2 ? `<button class="fd-btn" data-thank style="padding:.32rem .6rem;font-size:.76rem">❤️ Thank</button>` : ''}` : ''}</div>
-    </div>`).join('')}</div>
+    </div>` : '').join('')}${!showAll && filled + 3 < 20 ? `<button class="fd-more" id="showAll">+ Add more people (up to 20)</button>` : ''}</div>
     <p class="fd-note">Tap a person's step to move it along: To ask → Asked → Bought → Thanked. ${isParent ? '' : `${E(par)} sees your list too.`}</p>`;
   const tb = document.getElementById('tb');
+  const sa = document.getElementById('showAll'); if (sa) sa.onclick = () => { showAll = true; listView(); };
   tb.querySelectorAll('[data-f]').forEach(inp => inp.onchange = () => { const i = +inp.closest('[data-i]').dataset.i; list[i][inp.dataset.f] = inp.value.trim(); save(); if (inp.dataset.f === 'name') listView(); });
   tb.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const i = +b.closest('[data-i]').dataset.i; list[i].st = (list[i].st + 1) % 4; save(); render(); if (list[i].st === 2) toast('🎉 ' + list[i].name + ' is watching! +$' + AVG + ' for the team'); });
   tb.querySelectorAll('[data-send]').forEach(b => b.onclick = () => send(+b.closest('[data-i]').dataset.i, 'ask'));
