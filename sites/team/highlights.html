@@ -33,6 +33,12 @@
 .tape-row .btns button{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;font:700 .75rem var(--font);padding:.35rem .5rem;cursor:pointer}
 .tape-row .btns button.set{border-color:var(--gold);color:var(--gold)}
 @media(max-width:600px){.tape-row{grid-template-columns:auto 70px minmax(0,1fr)}.tape-row .th{width:70px}.tape-row .btns{grid-column:1/-1;justify-content:flex-start}}
+.my-songs-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.82rem;margin:.9rem 0 .4rem}.my-songs-h small{color:var(--muted);font-weight:700}
+.mtrack .rm{position:absolute;top:.3rem;right:.35rem;font-size:.75rem;color:var(--muted);cursor:pointer;padding:.1rem .25rem}.mtrack{position:relative}
+.mtrack.lib small::after{content:" · GFN library"}
+.versions{margin-top:1rem;border-top:1px solid var(--line);padding-top:.9rem}.v-h{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.v-h small{color:var(--muted);font-size:.75rem}
+.v-row{display:flex;align-items:center;gap:.5rem;padding:.55rem .65rem;border:1px solid var(--line);border-radius:10px;margin-top:.45rem;font-size:.86rem}.v-row.on{border-color:var(--acc)}.v-row b{flex:1}.v-row small{color:var(--muted)}
+.v-tip{font-size:.74rem;color:var(--muted);margin-top:.5rem}
 .music-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
 .mtrack{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem;cursor:pointer;color:var(--ink);text-align:left;font:inherit;position:relative}
 .mtrack small{display:block;color:var(--muted);font-size:.72rem}
@@ -88,6 +94,9 @@
               <button class="btn btn-ghost" id="zipBtn">⬇ Download all my plays (ZIP)</button>
             </div>
             <p id="pubNote" style="font-size:.78rem;color:var(--muted);margin-top:.6rem"></p>
+            <div class="versions"><div class="v-h"><b>🗂️ My versions</b><small id="verN"></small><span class="gp-sp"></span><button class="gp-btn pri" id="verSave">💾 Save as a version</button></div>
+              <div id="verList"></div>
+              <p class="v-tip">Keep up to 3 versions — e.g. "Offense", "Defense", "Full season". Load one to keep editing; the one you publish is what fans and scouts see.</p></div>
           </div>
         </div>
         <div>
@@ -95,7 +104,9 @@
             <div class="panel-head"><h3>🎵 Music &amp; sound</h3></div>
             <div class="panel-body">
               <div class="music-row" id="music"></div>
-              <label class="mtrack" style="display:block;margin-top:.5rem;text-align:center">⬆ Upload my own song<small id="upName">MP3 / M4A — stays private to your reel</small><input type="file" accept="audio/*" id="upload" hidden></label>
+              <div class="my-songs-h">🎧 My songs <small id="mySongsN">0 / 3</small></div>
+              <div class="music-row" id="mySongs"></div>
+              <label class="mtrack" id="upLabel" style="display:block;margin-top:.5rem;text-align:center">⬆ Upload my own song<small id="upName">MP3 / M4A · keep up to 3 · instrumentals work best</small><input type="file" accept="audio/*" id="upload" hidden></label>
               <div class="vol"><span>🎵 Music</span><input type="range" min="0" max="1" step="0.05" id="mVol"><b id="mVolT"></b></div>
               <div class="vol"><span>🏟️ Game sound</span><input type="range" min="0" max="1" step="0.05" id="gVol"><b id="gVolT"></b></div>
             </div>
@@ -159,13 +170,14 @@ function render(){
   reel=JSON.parse(JSON.stringify(P.reel(slug))); delete reel.auto;
   document.getElementById('viewProfile').href='profile.html?p='+slug;
   renderAll();
+  loadSongs().then(()=>{ renderMusic(); if(reel.music&&reel.music.startsWith('my:')) renderPreview(); });
 }
-function renderAll(){ renderPreview(); renderTape(); renderMusic(); renderPicker(); renderPass(); }
+function renderAll(){ renderPreview(); renderTape(); renderMusic(); renderPicker(); renderPass(); renderVersions(); }
 
 /* ---------- preview ---------- */
 function renderPreview(){
   if(player) player.stop();
-  player=P.player(document.getElementById('preview'), Object.assign({}, reel, {customMusic:reel.music==='custom'?customURL:null}), { title:E(me.name)+' · '+reel.clips.length+' plays' });
+  player=P.player(document.getElementById('preview'), Object.assign({}, reel, {customMusic:songURL()}), { title:E(me.name)+' · '+reel.clips.length+' plays' });
   const secs=reel.clips.reduce((t,c)=>t+((c.tout??LEN)-(c.tin||0))+(c.spot?1.4:0),0);
   document.getElementById('reelMeta').textContent=`${reel.clips.length} plays · ${Math.floor(secs/60)}:${String(Math.round(secs%60)).padStart(2,'0')}`;
   document.getElementById('pubNote').innerHTML = reel.published ? '✅ Published — family, fans and scouts see this reel on your profile.' : 'Not published yet — only you can see this until you save &amp; publish.';
@@ -230,25 +242,76 @@ document.getElementById('spotClear').onclick=()=>{ reel.clips[spotI].spot=null; 
 document.getElementById('spotX').onclick=()=>sm.classList.remove('on');
 sm.onclick=e=>{ if(e.target===sm) sm.classList.remove('on'); };
 
-/* ---------- music ---------- */
-let pv=null;
+/* ---------- music ----------
+   • GameFilmNow beats (built in) + the instrumental library staff upload in the Staff Desk (/api/music)
+   • My songs: up to 3 of the player's own, kept on this device (IndexedDB) */
+let pv=null, mySongs=[];
+const SONG_MAX=3;
+const songDB=()=>new Promise((ok,no)=>{ const r=indexedDB.open('gfn_music',1); r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); });
+const songTx=(mode,fn)=>songDB().then(db=>new Promise((ok,no)=>{ const t=db.transaction('songs',mode), st=t.objectStore('songs'), out=fn(st); t.oncomplete=()=>ok(out&&out.result!==undefined?out.result:out); t.onerror=()=>no(t.error); }));
+function loadSongs(){ return songTx('readonly',st=>st.getAll()).then(list=>{ mySongs.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); mySongs=(list||[]).filter(x=>x.slug===slug).sort((a,b)=>a.at-b.at).map(x=>Object.assign(x,{url:URL.createObjectURL(x.blob)})); }).catch(()=>{ mySongs=[]; }); }
+function songURL(){ const m=reel&&reel.music; if(m&&m.startsWith('my:')){ const x=mySongs.find(s=>'my:'+s.id===m); return x?x.url:null; } return reel&&reel.music==='custom'?customURL:null; }
+(function libMusic(){ // staff-uploaded instrumentals
+  const go=()=>{ if(!window.GFNApi) return setTimeout(go,200);
+    GFNApi.call('/music').then(r=>{ (r.tracks||[]).forEach(t=>{ const id='lib:'+t.id; if(!P.MUSIC.some(m=>m.id===id)) P.MUSIC.push({ id, name:t.title, vibe:'🎛️ '+(t.mood||'Beat'), src:GFNApi.base+t.url.replace(/^\/api/,''), lib:true }); });
+      if(reel) renderMusic(); }, ()=>{}); };
+  go();
+})();
 function renderMusic(){
   const el=document.getElementById('music');
-  el.innerHTML=P.MUSIC.map(m=>`<button class="mtrack ${reel.music===m.id?'on':''}" data-m="${m.id}"><b>${m.name}</b><small>${m.vibe} · instrumental</small><span class="pv" data-pv="${m.src}" title="Preview">▶</span></button>`).join('')
-    + `<button class="mtrack ${!reel.music?'on':''}" data-m=""><b>No music</b><small>game sound only</small></button>`
-    + (customURL?`<button class="mtrack ${reel.music==='custom'?'on':''}" data-m="custom"><b>My song</b><small>${E(reel.customName||'uploaded')}</small></button>`:'');
+  el.innerHTML=P.MUSIC.map(m=>`<button class="mtrack ${m.lib?'lib':''} ${reel.music===m.id?'on':''}" data-m="${m.id}"><b>${E(m.name)}</b><small>${m.vibe} · instrumental</small><span class="pv" data-pv="${m.src}" title="Preview">▶</span></button>`).join('')
+    + `<button class="mtrack ${!reel.music?'on':''}" data-m=""><b>No music</b><small>game sound only</small></button>`;
+  document.getElementById('mySongs').innerHTML=mySongs.map(x=>`<button class="mtrack ${reel.music==='my:'+x.id?'on':''}" data-m="my:${x.id}"><b>${E(x.name)}</b><small>my song · on this device</small><span class="pv" data-pv="${x.url}" title="Preview">▶</span><span class="rm" data-rm="${x.id}" title="Remove this song">✕</span></button>`).join('');
+  document.getElementById('mySongsN').textContent=mySongs.length+' / '+SONG_MAX;
+  document.getElementById('upLabel').style.opacity=mySongs.length>=SONG_MAX?.55:1;
+  document.getElementById('upName').textContent=mySongs.length>=SONG_MAX?'You have 3 songs — remove one (✕) to add another':'MP3 / M4A · keep up to 3 · instrumentals work best';
   const mv=document.getElementById('mVol'), gv=document.getElementById('gVol');
   mv.value=reel.musicVol??.6; gv.value=reel.gameVol??.35;
   document.getElementById('mVolT').textContent=Math.round(mv.value*100)+'%'; document.getElementById('gVolT').textContent=Math.round(gv.value*100)+'%';
 }
+document.getElementById('mySongs').onclick=e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){ e.stopPropagation(); const x=mySongs.find(s=>s.id===rm.dataset.rm); if(!x||!confirm('Remove “'+x.name+'” from your songs?')) return;
+    songTx('readwrite',st=>st.delete(x.id)).then(loadSongs).then(()=>{ if(reel.music==='my:'+x.id){ reel.music=null; persist(); renderPreview(); } renderMusic(); P.toast('Song removed.'); }); return; }
+  document.getElementById('music').onclick(e);
+};
 document.getElementById('music').onclick=e=>{
   const pb=e.target.closest('[data-pv]');
   if(pb){ e.stopPropagation(); if(pv&&!pv.paused&&pv._src===pb.dataset.pv){ pv.pause(); pb.textContent='▶'; return; } if(pv) pv.pause(); document.querySelectorAll('.pv').forEach(x=>x.textContent='▶'); pv=new Audio(pb.dataset.pv); pv._src=pb.dataset.pv; pv.volume=+document.getElementById('mVol').value; pv.play().catch(()=>{}); pb.textContent='❚❚'; return; }
   const b=e.target.closest('[data-m]'); if(!b) return; reel.music=b.dataset.m||null; persist(); renderMusic(); renderPreview();
 };
-document.getElementById('upload').onchange=e=>{ const f=e.target.files[0]; if(!f) return; if(!/^audio\//.test(f.type)) return P.toast('That file isn’t audio — try an MP3.');
-  customURL=URL.createObjectURL(f); reel.music='custom'; reel.customName=f.name.slice(0,40); document.getElementById('upName').textContent='✓ '+f.name.slice(0,40); persist(); renderMusic(); renderPreview();
-  P.toast('🎵 Your song is on the reel. (Demo: kept in this browser — Phase 1 uploads it.)'); };
+document.getElementById('upload').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; if(!/^audio\//.test(f.type)) return P.toast('That file isn’t audio — try an MP3.');
+  if(mySongs.length>=SONG_MAX) return P.toast('You can keep 3 songs — tap ✕ on one to make room.');
+  if(f.size>25*1024*1024) return P.toast('That song is over 25 MB — try an MP3.');
+  const x={ id:'s'+Date.now().toString(36), slug, name:f.name.replace(/\.[a-z0-9]+$/i,'').slice(0,40), blob:f, at:Date.now() };
+  songTx('readwrite',st=>st.put(x)).then(loadSongs).then(()=>{ reel.music='my:'+x.id; persist(); renderMusic(); renderPreview(); P.toast('🎵 “'+x.name+'” is on your reel ('+mySongs.length+'/3 songs).'); })
+    .catch(()=>{ customURL=URL.createObjectURL(f); reel.music='custom'; reel.customName=x.name; persist(); renderMusic(); renderPreview(); P.toast('🎵 Your song is on the reel for now.'); }); };
+
+/* ---------- versions: keep up to 3 copies of the tape ---------- */
+const VER_MAX=3;
+function versions(){ return P.st(slug).versions||[]; }
+function saveVersions(v){ const s=P.st(slug); s.versions=v; P.save(slug,s); }
+function renderVersions(){
+  const v=versions(), cur=reel._ver;
+  document.getElementById('verN').textContent=v.length+' / '+VER_MAX;
+  document.getElementById('verList').innerHTML=v.map((x,i)=>`<div class="v-row ${cur===x.id?'on':''}"><span>${['1️⃣','2️⃣','3️⃣'][i]}</span><b>${E(x.name)}</b><small>${x.reel.clips.length} plays · ${new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}${x.published?' · ⭐ on profile':''}</small>
+    <button class="gp-btn" data-vl="${x.id}">${cur===x.id?'Editing':'Load'}</button><button class="gp-btn" data-vr="${x.id}" title="Rename">✎</button><button class="gp-btn" data-vd="${x.id}" title="Delete">🗑</button></div>`).join('') || '<p class="v-tip" style="margin-top:.4rem">No saved versions yet.</p>';
+}
+document.getElementById('verSave').onclick=()=>{
+  if(!reel.clips.length) return P.toast('Add at least one play first.');
+  let v=versions();
+  const ex=v.find(x=>x.id===reel._ver);
+  if(ex && confirm('Update “'+ex.name+'” with what you have now?\n(Cancel to save it as a new version instead.)')){ ex.reel=JSON.parse(JSON.stringify(reel)); ex.at=Date.now(); saveVersions(v); renderVersions(); return P.toast('✓ “'+ex.name+'” updated'); }
+  if(v.length>=VER_MAX) return P.toast('You have 3 versions — delete one (🗑) or load one and update it.');
+  const name=(prompt('Name this version:', ['Offense','Defense','Full season'][v.length]||'My tape')||'').trim(); if(!name) return;
+  const id='v'+Date.now().toString(36); reel._ver=id; v.push({ id, name:name.slice(0,30), reel:JSON.parse(JSON.stringify(reel)), at:Date.now() }); saveVersions(v); persist(); renderVersions(); P.toast('💾 Saved “'+name+'” ('+v.length+'/3)');
+};
+document.getElementById('verList').onclick=e=>{
+  const b=e.target.closest('button'); if(!b) return; let v=versions();
+  if(b.dataset.vl){ const x=v.find(y=>y.id===b.dataset.vl); reel=JSON.parse(JSON.stringify(x.reel)); reel._ver=x.id; persist(); renderAll(); P.toast('Loaded “'+x.name+'”'); }
+  if(b.dataset.vr){ const x=v.find(y=>y.id===b.dataset.vr); const n=(prompt('Rename:',x.name)||'').trim(); if(n){ x.name=n.slice(0,30); saveVersions(v); renderVersions(); } }
+  if(b.dataset.vd){ const x=v.find(y=>y.id===b.dataset.vd); if(confirm('Delete “'+x.name+'”? Your current tape stays as it is.')){ saveVersions(v.filter(y=>y.id!==x.id)); if(reel._ver===x.id){ delete reel._ver; persist(); } renderVersions(); } }
+};
 document.getElementById('mVol').oninput=e=>{ reel.musicVol=+e.target.value; document.getElementById('mVolT').textContent=Math.round(e.target.value*100)+'%'; player&&player.setMusicVol(reel.musicVol); if(pv) pv.volume=reel.musicVol; persist(); };
 document.getElementById('gVol').oninput=e=>{ reel.gameVol=+e.target.value; document.getElementById('gVolT').textContent=Math.round(e.target.value*100)+'%'; player&&player.setGameVol(reel.gameVol); persist(); };
 
@@ -304,7 +367,7 @@ P.wireCards(document.getElementById('pickArea'), slug, renderPicker, (act,id)=>{
   changed(); return true;
 });
 
-document.getElementById('publishBtn').onclick=()=>{ if(!reel.clips.length) return P.toast('Add at least one play first.'); reel.published=true; persist(); renderPreview(); P.toast('✅ Published! It’s on your profile now — your parent got a heads-up too.'); };
+document.getElementById('publishBtn').onclick=()=>{ if(!reel.clips.length) return P.toast('Add at least one play first.'); reel.published=true; persist(); renderPreview(); { const v=versions(); v.forEach(x=>x.published=x.id===reel._ver); saveVersions(v); renderVersions(); } P.toast('✅ Published! It’s on your profile now — your parent got a heads-up too.'); };
 document.getElementById('zipBtn').onclick=()=>P.toast(`⬇ Demo: a ZIP of all ${P.tagged(slug,true).length} plays on your pass starts downloading (Phase 1: straight from Bunny Storage).`,4200);
 document.getElementById('unlockBtn').onclick=()=>FR.paywallCheckout(`Highlight Mode — ${me.name}`,'Highlight builder + ZIP download + public reel',40,'highlight_unlock',render);
 render();

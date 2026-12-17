@@ -2,6 +2,33 @@
 
 Live streams, game recordings, and play-by-play film study for youth sports — plus the fundraiser that actually works.
 
+## 🔑 Logins (read this first)
+
+> ⚠️ **This repo is public.** Never put real passwords, the setup code or API keys in it. Real secrets live in Vercel → project **gamefilmnow-app** → Settings → Environment Variables.
+
+| What | Where | Login |
+|---|---|---|
+| **Demo mode** (sandbox — sample data, nothing is saved for real) | Any site → Sign in, or [app…/demo.html](https://app.mygamefilmnow.com/demo.html) | `demo@gamefilmnow.com` / `demomode` |
+| **Master (owner) account** | [app…/staff.html](https://app.mygamefilmnow.com/staff.html) (or [gamefilmnow-app.vercel.app/staff.html](https://gamefilmnow-app.vercel.app/staff.html)) | Created once by you with the **setup code** (in Vercel env `SETUP_CODE` — not in this repo) |
+| **Staff accounts** | same Staff Desk | The owner/admins create these in Staff Desk → Accounts |
+
+The sites are **live by default** (no demo banners, no skip buttons, checkout is a "save my spot" waitlist until Stripe is connected). Demo mode is turned on by the demo login, by the "Try the demo" form (which asks for name + email + mobile first — those land in Staff Desk → Demo leads), or by `?demo=coach|player|parent|scout|admin`. `?demo=exit` leaves it.
+
+**Roles** (Staff Desk → Accounts):
+
+| Role | Can |
+|---|---|
+| Owner (master) | everything, and is the only one who can make admins |
+| Admin | create staff + uploaders, edit site words, cases, leads, music, film |
+| Support staff | help cases + demo leads |
+| Film uploader | film uploads only |
+
+**Staff Desk** (`app…/staff.html`): help cases (from the 💬 Help bubble on every page — includes the page link the customer was stuck on), demo leads (CSV export), accounts, site words, instrumental music library, film uploads.
+
+**Edit the site's words:** sign in to the Staff Desk as owner/admin, then on any page click **✏️ Edit page** (or Alt+Shift+E), click text, change it, **Save for everyone**. Everyone else only ever gets a sandbox.
+
+**GoHighLevel:** set `GHL_WEBHOOK_URL` in Vercel and every new help case and demo lead is forwarded there too.
+
 **Start here → [`GAMEPLAN.md`](GAMEPLAN.md)** — the master plan for the whole rebuild.
 
 ## What's in this repo
@@ -19,6 +46,7 @@ Live streams, game recordings, and play-by-play film study for youth sports — 
 | [`docs/MARKETING-PLAN.md`](docs/MARKETING-PLAN.md) | Positioning, the ladder, offers, channels, calendar |
 | [`docs/FUNDRAISING-LADDER.md`](docs/FUNDRAISING-LADDER.md) | Team handout deliverable (print it) |
 | [`docs/COACHES-PLAYBOOK.md`](docs/COACHES-PLAYBOOK.md) | The 30-Minute Film Session deliverable (print it) |
+| [`sites/app/api/`](sites/app/api/) | Serverless API (staff accounts, help cases, leads, site words, music) on Vercel Blob |
 | [`docs/VIDEO-WALKTHROUGH-SCRIPTS.md`](docs/VIDEO-WALKTHROUGH-SCRIPTS.md) | 9 walkthrough videos: screens + word-for-word scripts |
 
 ## Trying the templates locally

@@ -281,6 +281,7 @@ window.GFNPlays = (function () {
               <button class="gp-btn" data-c="next" aria-label="Next play">⏭</button>
               <button class="gp-btn" data-c="snd" aria-label="Sound">🔇</button>
               ${ids.length>1?`<button class="gp-btn ${auto?'on':''}" data-c="auto" title="Auto-play the next play">⟳ Auto-play ${auto?'on':'off'}</button>`:''}
+              <span class="gp-tv">${API.tvButtons('gp-btn')}</span>
               <span class="gp-sp"></span>
               <span class="gp-pl-acts"></span>
             </div>
@@ -335,6 +336,7 @@ window.GFNPlays = (function () {
         if(c==='auto'){ auto=!auto; localStorage.setItem('gp_autoplay',auto?'1':'0'); b.classList.toggle('on',auto); b.textContent='⟳ Auto-play '+(auto?'on':'off'); API.toast(auto?'⟳ Auto-play on — plays roll one into the next':'Auto-play off — each play stops so you can study it'); }
       });
       back.querySelectorAll('.gp-pl-bar [data-k], .gp-pl-q [data-k]').forEach(b=>b.onclick=()=>go(+b.dataset.k));
+      API.wireTV(back.querySelector('.gp-tv'), ()=>vids[a], back.querySelector('.gp-pl-stage'));
       setSrc(vids[0],i); vids[0].classList.add('on'); a=0; label(); preload();
       back.classList.add('on'); vids[0].play().catch(()=>{});
       return { go, close };
@@ -410,10 +412,30 @@ window.GFNPlays = (function () {
        freezes, an arrow points at the player for a beat, then it rolls.
        Music bed + game-sound volume.
        ============================================================ */
+    /* watch on the big screen: full screen everywhere, AirPlay on Apple devices, Cast in Chrome/Android */
+    tvButtons(cls){
+      cls=cls?` class="${cls}"`:'';
+      const air=!!window.WebKitPlaybackTargetAvailabilityEvent, cast=!air && typeof HTMLMediaElement!=='undefined' && 'remote' in HTMLMediaElement.prototype;
+      return `${air?`<button${cls} data-tv="air" aria-label="AirPlay to a TV" title="AirPlay to your TV">📺 AirPlay</button>`:''}${cast?`<button${cls} data-tv="cast" aria-label="Cast to a TV" title="Cast to your TV">📡 Cast</button>`:''}<button${cls} data-tv="fs" aria-label="Full screen" title="Full screen">⛶</button>`;
+    },
+    wireTV(scope, getV, fsEl){
+      if(!scope) return;
+      scope.querySelectorAll('[data-tv]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const v=getV(), k=b.dataset.tv;
+        if(k==='fs'){
+          if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+          const t=fsEl||v;
+          if(t.requestFullscreen) t.requestFullscreen().catch(()=>{ if(v.webkitEnterFullscreen) v.webkitEnterFullscreen(); });
+          else if(t.webkitRequestFullscreen) t.webkitRequestFullscreen();
+          else if(v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone: the video itself goes full screen (AirPlay button is there too)
+        }
+        if(k==='air' && v.webkitShowPlaybackTargetPicker) v.webkitShowPlaybackTargetPicker();
+        if(k==='cast' && v.remote) v.remote.prompt().catch(err=>API.toast(err && err.name==='NotFoundError'?'No TV found — put your TV and phone on the same Wi-Fi and try again.':'Casting isn\'t available here. Tap 💬 Help → "Watch on my TV" for other ways.'));
+      });
+    },
     player(el, reel, opts){
       opts=opts||{};
       const items=(reel.clips||[]).filter(c=>PLAYS[c.id]);
-      const mus=API.MUSIC.find(m=>m.id===reel.music);
+      const mus=API.MUSIC.find(m=>m.id===reel.music) || (reel.music && String(reel.music).indexOf('lib:')===0 ? { id:reel.music, src:(window.GFNApi?GFNApi.base:'/api')+'/music?play='+reel.music.slice(4) } : null); // staff library beat
       const dur=c=>Math.max(.5,(c.tout||CLIP_LEN)-(c.tin||0)), total=items.reduce((t,c)=>t+dur(c),0);
       const fmt=x=>{ x=Math.max(0,Math.round(x)); return Math.floor(x/60)+':'+String(x%60).padStart(2,'0'); };
       el.innerHTML=`<div class="gp-reel ${items.length>20?'dense':''}" tabindex="0">
@@ -427,10 +449,11 @@ window.GFNPlays = (function () {
           <div class="gp-reel-row">
             <button data-a="prev" aria-label="Previous play">⏮</button><button data-a="pp" aria-label="Play or pause">▶</button><button data-a="next" aria-label="Next play">⏭</button>
             <span class="gp-reel-n"></span><span class="gp-reel-t"></span>
-            <button data-a="mute" aria-label="Sound on or off">🔊</button>
+            <button data-a="mute" aria-label="Sound on or off">🔊</button>${API.tvButtons()}
           </div>
         </div>
       </div>`;
+      API.wireTV(el, ()=>el.querySelector('video'), el.querySelector('.gp-reel'));
       const root=el.querySelector('.gp-reel'), v=el.querySelector('video'), big=el.querySelector('.gp-reel-big'), spot=el.querySelector('.gp-spot'), cap=el.querySelector('.gp-reel-cap'), bars=[...el.querySelectorAll('.gp-reel-bar b')];
       const nEl=el.querySelector('.gp-reel-n'), tEl=el.querySelector('.gp-reel-t'), pp=el.querySelector('[data-a=pp]'), mute=el.querySelector('[data-a=mute]');
       const audio=new Audio(); const hasMusic=!!(reel.customMusic||mus); if(reel.customMusic) audio.src=reel.customMusic; else if(mus) audio.src=mus.src; audio.loop=true; audio.volume=reel.musicVol??.6;

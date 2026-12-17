@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fans &amp; Emails — GameFilmNow Coach Tools</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .cr{max-width:1200px;margin:0 auto;padding:1.6rem 1.1rem 5rem}
+  .cr-top h1{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1}
+  .cr-top p{color:var(--muted);font-size:.92rem;margin:.4rem 0 1.1rem;max-width:46rem}
+  .cr-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.7rem;margin-bottom:1rem}
+  .cr-kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem .95rem}.cr-kpi b{display:block;font-family:var(--display);font-size:1.7rem;line-height:1.1}.cr-kpi small{color:var(--muted);font-size:.78rem}
+  .cr-kpi.money b{color:var(--green)}
+  .cr-tier{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1.2rem}
+  .cr-tier h3{font-size:.98rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem}.cr-tier h3 small{color:var(--muted);font-weight:600}
+  .cr-tb{display:flex;gap:3px;margin:.7rem 0 .35rem}.cr-tb div{flex:1;height:10px;border-radius:3px;background:var(--surface-2);position:relative;overflow:hidden}.cr-tb i{position:absolute;inset:0;right:auto}
+  .cr-tl{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);font-weight:700}
+  .cr-tabs{display:flex;gap:.3rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:1rem}
+  .cr-tabs button{all:unset;cursor:pointer;padding:.6rem .85rem;font-weight:800;font-size:.88rem;color:var(--muted);border-bottom:2px solid transparent}.cr-tabs button.on{color:var(--ink);border-color:var(--yellow)}
+  .cr-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem}
+  .cr-row input,.cr-row select,.cr-f select,.cr-f input,.cr-f textarea{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:.55rem .65rem;font:inherit;font-size:.88rem}
+  table.cr-t{width:100%;border-collapse:collapse;font-size:.86rem}
+  .cr-t th{text-align:left;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.5rem .55rem;border-bottom:1px solid var(--line)}
+  .cr-t td{padding:.55rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
+  .tag{display:inline-block;font-size:.7rem;font-weight:800;padding:.12rem .45rem;border-radius:99px;margin:0 .2rem .2rem 0;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+  .tag.sp{background:rgba(255,210,0,.15);color:var(--yellow)}.tag.pre{background:rgba(94,225,255,.15);color:#5ee1ff}.tag.g{background:rgba(46,224,111,.12);color:var(--green)}
+  .cr-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem}
+  .cr-game{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem}
+  .cr-game h4{font-size:.98rem}.cr-game small{color:var(--muted)}
+  .cr-game .nums{display:flex;gap:1rem;margin:.6rem 0;font-size:.82rem;color:var(--muted)}.cr-game .nums b{display:block;color:var(--ink);font-size:1.15rem}
+  .cr-game .auto{font-size:.8rem;background:var(--surface-2);border-radius:9px;padding:.5rem .6rem}
+  .cr-auto{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;margin-bottom:.55rem}
+  .cr-auto b{display:block}.cr-auto small{color:var(--muted);font-size:.82rem}.cr-auto input{width:42px;height:24px;accent-color:var(--green);flex:none}
+  .cr-auto .lock{font-size:.72rem;color:var(--muted);white-space:nowrap}
+  .cr-split{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start}@media(max-width:900px){.cr-split{grid-template-columns:1fr}}
+  .cr-f{display:grid;gap:.7rem}.cr-f label{display:block;font-size:.74rem;font-weight:800;color:var(--muted);margin-bottom:.25rem}.cr-f select,.cr-f input,.cr-f textarea{width:100%}.cr-f textarea{min-height:150px;resize:vertical}
+  .cr-tpls{display:flex;gap:.35rem;flex-wrap:wrap}.cr-tpls button{all:unset;cursor:pointer;font-size:.8rem;font-weight:700;padding:.4rem .7rem;border-radius:999px;border:1px solid var(--line)}.cr-tpls button.on{border-color:var(--yellow);color:var(--yellow);background:var(--yellow-dim)}
+  .cr-mail{background:#fff;color:#1a1a1a;border-radius:12px;overflow:hidden;font-size:.9rem}
+  .cr-mail .bar{background:#0a0a0c;color:#ffd200;padding:.7rem 1rem;font-family:var(--display);letter-spacing:.05em}
+  .cr-mail .in{padding:1rem 1.1rem;white-space:pre-wrap;line-height:1.55}.cr-mail .in .btnl{display:inline-block;margin-top:.6rem;background:#ffd200;color:#0a0a0c;font-weight:800;padding:.55rem 1rem;border-radius:8px}
+  .cr-mail .ft{font-size:.72rem;color:#777;padding:.6rem 1.1rem;border-top:1px solid #eee}
+  .cr-meter{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem}
+  .cr-meter .q{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:.5rem 0}.cr-meter .q i{display:block;height:100%;background:var(--yellow)}
+  .cr-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.7rem;margin-top:1rem}
+  .cr-pack{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;text-align:center}.cr-pack b{display:block;font-family:var(--display);font-size:1.8rem}.cr-pack small{color:var(--muted);display:block;margin-bottom:.6rem}
+  .cr-hist{margin-top:1rem}.cr-hist div{display:flex;justify-content:space-between;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.85rem}.cr-hist small{color:var(--muted)}
+  .cr-note{font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="cr" id="page"></main>
+<script src="assets/forms.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/academy.js"></script>
+<script>
+document.getElementById('hdr').innerHTML = GFN.header('crm');
+if (GFN.requireRole('coach', 'Fans & Emails')) {
+const E = GFN.esc, fmt = n => n.toLocaleString('en-US'), money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const TEAM = 'eagles12u', G = GFN.games, myGames = Object.values(G).filter(g => g.home === TEAM).sort((a, b) => a.date < b.date ? 1 : -1);
+const roster = (window.GFNPlayers ? GFNPlayers.team(TEAM) : []);
+/* ---- fans: built from the team's sales (demo data, the same every time) ---- */
+const FIRST = ['Linda','Ray','Keisha','Joe','Tasha','Marcus','Denise','Carlos','Brenda','Terrell','Gloria','Devon','Angela','Victor','Sharon','Andre','Patricia','Luis','Monique','Greg','Yolanda','Tony','Rachel','Darnell','Carmen','Kevin','Lisa','Omar','Teresa','Jamal','Nancy','Hector','Renee','Brian','Felicia','Eddie','Paula','Reggie','Diane','Mario','Wanda','Chris','Tina','Ruben','Kim','Dwayne','Laura','Sergio','Janet','Malik','Erica','Frank','Sonia','Curtis','Alicia','Ron','Vanessa','Jorge','Debra','Isaac'];
+const SURN = ['Riddle','Johnson','Williams','Brown','Davis','Garcia','Martinez','Wilson','Anderson','Thomas','Moore','Jackson','White','Harris','Clark','Lewis','Robinson','Walker','Young','Hall'];
+const REL = ['Grandparent','Aunt / Uncle','Parent','Family friend','Cousin','Neighbor','Godparent','Booster'];
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const done = myGames.filter(g => g.status !== 'upcoming'), up = myGames.filter(g => g.status === 'upcoming');
+const FANS = FIRST.map((f, i) => {
+  const l = SURN[Math.floor(rnd() * SURN.length)], p = roster.length ? roster[Math.floor(rnd() * roster.length)] : { name: 'Zach Riddle', slug: 'zach-riddle' };
+  const buys = [], r = rnd();
+  if (r < .32) buys.push({ k: 'sp', label: 'Season Pass', amt: 49.99, at: '2026-06-20' });
+  else done.forEach(g => { if (rnd() < .45) buys.push({ k: 'g', g: g.id, label: g.awayName.replace(/ \d+U$/, ''), amt: g.recording, at: g.date }); });
+  up.forEach(g => { if (rnd() < .38) buys.push({ k: 'pre', g: g.id, label: 'Pre-order: ' + g.awayName.replace(/ \d+U$/, ''), amt: g.bundle || g.stream, at: '2026-07-10' }); });
+  const email = (f[0] + l).toLowerCase() + ['@gmail.com', '@yahoo.com', '@icloud.com', '@outlook.com'][i % 4];
+  return { id: 'f' + i, name: f + ' ' + l, email, rel: REL[Math.floor(rnd() * REL.length)], follows: p.name, slug: p.slug, buys, parent: rnd() < .22,
+    spent: buys.reduce((a, b) => a + b.amt, 0), last: buys.length ? buys.map(b => b.at).sort().pop() : null };
+});
+const mask = e => e.replace(/^(.)(.*)(@.*)$/, (m, a, b, c) => a + '•'.repeat(Math.min(6, b.length)) + c);
+const SALES = Math.round(FANS.reduce((a, f) => a + f.spent, 0) * 9.3); // the whole team's season (lists above are a sample)
+const T = GFNAcademy.TIERS, cur = GFNAcademy.tierFor(SALES), nxt = GFNAcademy.nextTier(SALES);
+/* ---- email credits (shared with Coach Tools) ---- */
+const EM_CAP = 10000, used = () => +(localStorage.getItem('gfn_em_used') || 1760), extra = () => +(localStorage.getItem('gfn_em_extra') || 0);
+const left = () => EM_CAP + extra() - used();
+const AUTO_KEY = 'gfn_crm_auto', SENT_KEY = 'gfn_crm_sent';
+const autos = () => { try { return JSON.parse(localStorage.getItem(AUTO_KEY)) || {}; } catch (e) { return {}; } };
+const sent = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY)) || []; } catch (e) { return []; } };
+let tab = location.hash.slice(1) || 'people', q = '', fil = 'all', tpl = 'win', aud = 'all';
+
+function shell(){
+  const buyers = FANS.filter(f => f.buys.length).length, sp = FANS.filter(f => f.buys.some(b => b.k === 'sp')).length, pre = FANS.filter(f => f.buys.some(b => b.k === 'pre')).length;
+  document.getElementById('page').innerHTML = `
+  <div class="cr-top"><h1>📇 Fans &amp; Emails</h1><p>Everyone who watches the Eagles 12U — what they bought, who they follow, and every email that goes to them. We don't do your bookkeeping, but sign-ups, film, fans and parents all live here.</p></div>
+  <div class="cr-kpis">
+    <div class="cr-kpi"><b>${FANS.length}</b><small>fans &amp; families in your list</small></div>
+    <div class="cr-kpi"><b>${buyers}</b><small>bought something this season</small></div>
+    <div class="cr-kpi"><b>${sp}</b><small>Season Pass holders</small></div>
+    <div class="cr-kpi"><b>${pre}</b><small>pre-ordered an upcoming game</small></div>
+    <div class="cr-kpi money"><b>${money(SALES * cur.rate / 100)}</b><small>your team's share so far (${cur.rate}%)</small></div>
+    <div class="cr-kpi"><b>${fmt(left())}</b><small>emails left this season</small></div>
+  </div>
+  <div class="cr-tier"><h3>💸 Team earn-back · ${cur.name} tier — ${cur.rate}% <small>${money(SALES)} in season sales</small></h3>
+    <div class="cr-tb">${T.map((t, i) => { const end = T[i + 1] ? T[i + 1].from : 30000, f = Math.max(0, Math.min(1, (SALES - t.from) / (end - t.from))); return `<div title="${t.name}: ${t.rate}%"><i style="width:${f * 100}%;background:${t.color}"></i></div>`; }).join('')}</div>
+    <div class="cr-tl">${T.map(t => `<span>${t.name} ${t.rate}%${t.from ? ' · $' + fmt(t.from) + '+' : ''}</span>`).join('')}</div>
+    <p class="cr-note" style="margin-top:.5rem">${nxt ? `<b style="color:var(--ink)">${money(nxt.from - SALES)} more</b> in sales moves you to <b style="color:var(--ink)">${nxt.name}</b> — ${nxt.rate}% back on <b>every</b> sale this season (that's ${money(nxt.from * nxt.rate / 100)}+ instead of ${money(nxt.from * cur.rate / 100)}).` : 'Top tier — 40% back on every sale.'}</p></div>
+  <nav class="cr-tabs">${[['people', '👥 People'], ['games', '🎟️ By game'], ['auto', '⚙️ Automatic emails'], ['send', '✉️ Send an email'], ['credits', '📦 Email credits']].map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>
+  <section id="tb"></section>`;
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', '#' + tab); shell(); });
+  ({ people, games, auto, send, credits })[tab]();
+}
+
+function matchFil(f){
+  if (fil === 'all') return true; if (fil === 'none') return !f.buys.length;
+  if (fil === 'sp' || fil === 'pre') return f.buys.some(b => b.k === fil);
+  if (fil === 'parents') return f.parent; return f.buys.some(b => b.g === fil);
+}
+function people(){
+  const list = FANS.filter(f => matchFil(f) && (!q || (f.name + ' ' + f.follows + ' ' + f.rel).toLowerCase().includes(q.toLowerCase())));
+  document.getElementById('tb').innerHTML = `<div class="cr-row"><input id="q" placeholder="Search a name or player…" value="${E(q)}" style="flex:1;min-width:200px">
+    <select id="fil">${[['all', 'Everyone'], ['sp', 'Season Pass holders'], ['pre', 'Pre-ordered an upcoming game'], ['none', 'Haven\'t bought yet'], ['parents', 'Roster parents']].concat(myGames.map(g => [g.id, (g.status === 'upcoming' ? 'Pre-ordered: ' : 'Bought: ') + g.awayName])).map(o => `<option value="${o[0]}"${o[0] === fil ? ' selected' : ''}>${E(o[1])}</option>`).join('')}</select>
+    <button class="btn btn-ghost" id="mailThese">✉️ Email these ${list.length}</button></div>
+    <table class="cr-t"><thead><tr><th>Name</th><th>Follows</th><th>Bought</th><th>Spent</th><th>Last</th></tr></thead><tbody>
+    ${list.map(f => `<tr><td><b>${E(f.name)}</b>${f.parent ? ' <span class="tag">👪 parent</span>' : ''}<div class="cr-note">${E(f.rel)} · ${E(mask(f.email))}</div></td><td>${E(f.follows)}</td>
+      <td>${f.buys.length ? f.buys.map(b => `<span class="tag ${b.k}">${E(b.label)}</span>`).join('') : '<span class="cr-note">—</span>'}</td><td>${f.spent ? money(f.spent) : '—'}</td><td style="white-space:nowrap">${f.last ? new Date(f.last + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}</td></tr>`).join('')}</tbody></table>
+    <p class="cr-note" style="margin-top:.8rem">🔒 Emails are partly hidden to protect your fans — you reach them through GameFilmNow, and every email has a one-tap unsubscribe.</p>`;
+  const qi = document.getElementById('q'); qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; people(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.getElementById('fil').onchange = e => { fil = e.target.value; people(); };
+  document.getElementById('mailThese').onclick = () => { aud = fil; tab = 'send'; shell(); };
+}
+
+function games(){
+  document.getElementById('tb').innerHTML = `<div class="cr-games">${myGames.map(g => {
+    const b = FANS.filter(f => f.buys.some(x => x.g === g.id)), sp = FANS.filter(f => f.buys.some(x => x.k === 'sp')).length;
+    const rev = b.reduce((a, f) => a + f.buys.filter(x => x.g === g.id).reduce((s, x) => s + x.amt, 0), 0);
+    const st = { upcoming: '📅 Upcoming', recording: '🎬 Film is live', processing: '⏳ Film is processing' }[g.status] || g.status;
+    const auto = g.status === 'upcoming' ? `⚙️ When the film goes live, <b>${b.length + sp}</b> people (${b.length} pre-orders + ${sp} Season Pass) get "Your film is ready" automatically.`
+      : g.status === 'processing' ? `⏳ Film is being tagged. The moment it's live, <b>${b.length + sp}</b> buyers get "Your film is ready" — nothing for you to do.`
+      : `✓ "Your film is ready" went to ${b.length + sp} buyers.`;
+    return `<article class="cr-game"><h4>vs ${E(g.awayName)}</h4><small>${new Date(g.date + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} · ${st}${g.score ? ' · ' + E(g.score) : ''}</small>
+      <div class="nums"><span><b>${b.length}</b>${g.status === 'upcoming' ? 'pre-orders' : 'bought'}</span><span><b>${sp}</b>Season Pass</span><span><b>${money(rev)}</b>sales</span></div>
+      <div class="auto">${auto}</div>
+      <div style="display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap"><button class="btn btn-ghost" style="padding:.35rem .7rem;font-size:.8rem" data-aud="${g.id}">✉️ Email buyers</button>${g.score && /^W/.test(g.score) ? `<button class="btn btn-primary" style="padding:.35rem .7rem;font-size:.8rem" data-win="${g.id}">🎉 Send "Big win"</button>` : ''}</div></article>`; }).join('')}</div>`;
+  document.querySelectorAll('[data-aud]').forEach(b => b.onclick = () => { aud = b.dataset.aud; tpl = 'film'; tab = 'send'; shell(); });
+  document.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { aud = 'all'; tpl = 'win'; tab = 'send'; shell(); });
+}
+
+const AUTOS = [
+  ['receipt', '🧾 Receipt + watch link', 'Right after every purchase. Includes their link so they can\'t lose it.', true],
+  ['ready', '🎬 "Your film is ready"', 'To everyone who pre-ordered the game or has a Season Pass, the moment film goes live.', false],
+  ['live', '🔴 "We\'re live!"', 'At kickoff, to everyone who bought the live stream.', false],
+  ['remind', '⏰ Game-day reminder', 'Morning of the game, to buyers and roster parents.', false],
+  ['change', '📢 Game changed or cancelled', 'Time, field or cancellation — to everyone who bought.', true],
+  ['nudge', '👋 "Haven\'t got yours yet?"', '2 days before a game, to fans who bought last game but not this one.', false],
+  ['thanks', '❤️ Thank-you after a first purchase', 'A short note from the team with a highlight clip.', false]
+];
+function auto(){
+  const a = autos();
+  document.getElementById('tb').innerHTML = `<p class="cr-note" style="margin-bottom:.8rem">These go out by themselves and <b style="color:var(--ink)">don't use your email credits</b>. Turn off any you don't want.</p>
+    ${AUTOS.map(([k, t, d, locked]) => `<div class="cr-auto"><div><b>${t}</b><small>${d}</small></div>${locked ? '<span class="lock">🔒 always on</span>' : `<input type="checkbox" data-a="${k}" ${a[k] === false ? '' : 'checked'} aria-label="${E(t)}">`}</div>`).join('')}`;
+  document.querySelectorAll('[data-a]').forEach(i => i.onchange = () => { const x = autos(); x[i.dataset.a] = i.checked; localStorage.setItem(AUTO_KEY, JSON.stringify(x)); });
+}
+
+const NEXT = up[up.length - 1] || myGames[0], LAST = done[0];
+const TPL = {
+  win: ['🎉 Big win', `What a game! 🦅 The Eagles beat the ${LAST ? LAST.awayName.replace(/ \d+U$/, '') : 'Rams'} ${LAST ? (LAST.score || '').replace(/^W /, '') : ''}. Thank you for being in our corner — every pass helps this team.\n\nRelive every play from Saturday, and grab next week's game now:`, 'Watch the film'],
+  next: ['📅 Next game', `Next up: Eagles vs ${NEXT.awayName.replace(/ \d+U$/, '')} — ${new Date(NEXT.date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} at ${NEXT.time}, ${NEXT.venue}.\n\nCan't make it? Watch live from anywhere — and pre-order the replay so you never miss a play.`, 'Get your pass'],
+  fund: ['💸 Fundraiser push', `We're ${nxt ? money(nxt.from - SALES) : 'almost'} away from our next fundraising tier — when we hit it, the team earns more back on every pass this season.\n\nA Season Pass covers every game for one price. Would you help us get there?`, 'Get the Season Pass'],
+  thanks: ['❤️ Thank you', `A quick thank-you from the whole Eagles 12U team. Your support pays for equipment, fields and film — and the kids see every like and every view.\n\nHere's a highlight from this season:`, 'Watch the highlight'],
+  film: ['🎬 Film is ready', `The film from Eagles vs ${LAST ? LAST.awayName.replace(/ \d+U$/, '') : 'the Rams'} is up. Every play is tagged — jump straight to your player.`, 'Watch now']
+};
+const AUD = () => [['all', 'Everyone', FANS.length], ['sp', 'Season Pass holders', FANS.filter(f => f.buys.some(b => b.k === 'sp')).length], ['pre', 'Pre-ordered an upcoming game', FANS.filter(f => f.buys.some(b => b.k === 'pre')).length],
+  ['none', 'Haven\'t bought yet', FANS.filter(f => !f.buys.length).length], ['parents', 'Roster parents', FANS.filter(f => f.parent).length]].concat(myGames.map(g => [g.id, (g.status === 'upcoming' ? 'Pre-ordered: ' : 'Bought: ') + g.awayName, FANS.filter(f => f.buys.some(b => b.g === g.id)).length]));
+function send(){
+  const t = TPL[tpl], a = AUD().find(x => x[0] === aud) || AUD()[0], n = a[2] * 9; // the full team list is ~9× this sample
+  document.getElementById('tb').innerHTML = `<div class="cr-split"><div class="cr-f">
+      <div><label>Start from a template</label><div class="cr-tpls">${Object.entries(TPL).map(([k, v]) => `<button data-tpl="${k}" class="${k === tpl ? 'on' : ''}">${v[0]}</button>`).join('')}</div></div>
+      <div><label for="aud">Who gets it</label><select id="aud">${AUD().map(o => `<option value="${o[0]}"${o[0] === aud ? ' selected' : ''}>${E(o[1])} (${fmt(o[2] * 9)})</option>`).join('')}</select></div>
+      <div><label for="subj">Subject</label><input id="subj" value="${E(t[0].replace(/^\S+ /, '') + ' — Eagles 12U')}"></div>
+      <div><label for="body">Message</label><textarea id="body">${E(t[1])}</textarea><div class="cr-note">A button with each person's own link is added at the bottom. One-tap unsubscribe is automatic.</div></div>
+      <button class="btn btn-primary btn-lg" id="go">${n > left() ? 'Not enough credits — add more' : `Send to ${fmt(n)} people · uses ${fmt(n)} of ${fmt(left())}`}</button>
+    </div>
+    <div><label class="cr-note" style="display:block;margin-bottom:.4rem;font-weight:800">PREVIEW</label><div class="cr-mail"><div class="bar">🦅 EAGLES 12U · GAMEFILMNOW</div><div class="in" id="pv"></div><div class="ft">You're getting this because you follow the Eagles 12U on GameFilmNow. Unsubscribe in one tap.</div></div>
+      <div class="cr-hist">${sent().slice(0, 6).map(s => `<div><span>${E(s.subj)}<br><small>${E(s.aud)}</small></span><small>${fmt(s.n)} sent · ${new Date(s.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div>`).join('')}</div></div></div>`;
+  const pv = () => { document.getElementById('pv').innerHTML = `<b>Hi Linda,</b>\n\n${E(document.getElementById('body').value)}\n<span class="btnl">${E(t[2])} →</span>`; };
+  pv(); document.getElementById('body').oninput = pv;
+  document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { tpl = b.dataset.tpl; send(); });
+  document.getElementById('aud').onchange = e => { aud = e.target.value; send(); };
+  document.getElementById('go').onclick = () => {
+    if (n > left()) { tab = 'credits'; return shell(); }
+    if (!confirm(`Send "${document.getElementById('subj').value}" to ${fmt(n)} people?\nUses ${fmt(n)} of your ${fmt(left())} emails.`)) return;
+    localStorage.setItem('gfn_em_used', used() + n);
+    const s = sent(); s.unshift({ subj: document.getElementById('subj').value, aud: a[1], n, at: Date.now() }); localStorage.setItem(SENT_KEY, JSON.stringify(s.slice(0, 30)));
+    alert(`✓ Sent to ${fmt(n)} people. ${fmt(left())} emails left this season.`); shell();
+  };
+}
+
+function credits(){
+  const cap = EM_CAP + extra(), l = left();
+  document.getElementById('tb').innerHTML = `<div class="cr-meter"><b>${fmt(l)}</b> of ${fmt(cap)} emails left this season<div class="q"><i style="width:${Math.max(0, l / cap * 100)}%"></i></div>
+      <span class="cr-note">Your plan includes 10,000 emails a season. 1 email to 1 person = 1 credit. Automatic emails (receipts, film ready, live now, reminders) are free and never count.</span></div>
+    <div class="cr-packs">${[[5000, 10, 'Good for 2–3 blasts'], [25000, 40, 'Best for leagues · save 20%'], [100000, 120, 'Whole season, every team · save 40%']].map(([n, p, s]) => `<div class="cr-pack"><b>+${fmt(n)}</b><small>${s}</small><button class="btn btn-primary btn-block" data-buy="${n}" data-p="${p}">Add for $${p}</button></div>`).join('')}</div>
+    <p class="cr-note" style="margin-top:.8rem">Credits never expire during the season and roll over once.</p>`;
+  document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => GFN.openCheckout(`+${fmt(+b.dataset.buy)} team emails`, 'Eagles 12U · Fans & Emails', +b.dataset.p, 'emails_' + Date.now(), () => { localStorage.setItem('gfn_em_extra', extra() + +b.dataset.buy); shell(); }, { noSuccess: true }));
+}
+shell();
+}
+</script>
+<script src="assets/links.js"></script>
+</body>
+</html>

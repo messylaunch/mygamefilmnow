@@ -94,7 +94,10 @@
   window.GFNDemo = {
     on: isOn,
     /* turn the sandbox on (optionally as someone) and go somewhere */
-    enter: function (who, url) { setOn(true); if (who) signIn(who); if (url) go(url); else location.reload(); },
+    enter: function (who, url) {
+      setOn(true); if (who) signIn(who);
+      if (url) { var u = new URL(url, location.href); if (u.pathname === location.pathname && u.search === location.search) { location.hash = u.hash; location.reload(); return; } go(url); }
+      else location.reload(); },
     exit: function (url) { wipe(); var u = url || location.pathname; location.href = u; },
     /* the demo login (README): any form can ask */
     isDemoLogin: function (email, pw) { return String(email).trim().toLowerCase() === 'demo@gamefilmnow.com' && String(pw) === 'demomode'; },
@@ -109,7 +112,7 @@
   function css() {
     var s = document.createElement('style');
     s.textContent = 'html.gfn-live .gd-skip,html.gfn-live .demo-skip,html.gfn-live .demo-only,html.gfn-live .demo-banner,html.gfn-live .demo-logins,html.gfn-live .demo-view,html.gfn-live .test-game{display:none!important}html.gfn-demo .live-only{display:none!important}' +
-      '.gd-bar{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:299;display:flex;gap:.5rem;align-items:center;padding:.4rem .5rem .4rem .9rem;border-radius:999px;background:rgba(16,18,24,.94);border:1px solid rgba(255,210,0,.5);color:#eef0f4;font:700 .78rem/1.2 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100vw - 20px)}.gd-bar b{color:#ffd200}.gd-bar button{all:unset;cursor:pointer;padding:.35rem .7rem;border-radius:999px;background:#ffd200;color:#0a0a0c;font-weight:800;white-space:nowrap}.gd-bar button.gh{background:transparent;color:#eef0f4;border:1px solid #2a2d38}.gd-bar .x{all:unset;cursor:pointer;color:#9aa0ad;padding:0 .3rem}@media(max-width:620px){.gd-bar .hide-s{display:none}}' +
+      '.gd-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:299;display:flex;gap:.5rem;align-items:center;padding:.4rem .5rem .4rem .9rem;border-radius:999px;background:rgba(16,18,24,.94);border:1px solid rgba(255,210,0,.5);color:#eef0f4;font:700 .78rem/1.2 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100vw - 20px)}.gd-bar b{color:#ffd200}.gd-bar button{all:unset;cursor:pointer;padding:.35rem .7rem;border-radius:999px;background:#ffd200;color:#0a0a0c;font-weight:800;white-space:nowrap}.gd-bar button.gh{background:transparent;color:#eef0f4;border:1px solid #2a2d38}.gd-bar .x{all:unset;cursor:pointer;color:#9aa0ad;padding:0 .3rem}@media(max-width:620px){.gd-bar .hide-s{display:none}.gd-bar{bottom:66px}}html.fr-shell .gd-bar{bottom:calc(140px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gd-bar{bottom:18px}}' +
       '.gd-fab{position:fixed;right:16px;bottom:16px;z-index:300;display:flex;align-items:center;gap:.4rem;padding:.6rem .95rem;border-radius:999px;border:0;cursor:pointer;font:800 .82rem/1 system-ui,sans-serif;color:#0a0a0c;background:#ffd200;box-shadow:0 8px 26px rgba(0,0,0,.45)}' +
       'html.fr-shell .gd-fab{bottom:calc(90px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gd-fab{bottom:18px}}' +
       '.gd-panel{position:fixed;right:16px;bottom:70px;z-index:301;width:min(380px,calc(100vw - 32px));max-height:min(78vh,680px);overflow-y:auto;background:#101218;color:#eef0f4;border:1px solid #2a2d38;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);font:14px/1.4 system-ui,sans-serif;display:none}' +

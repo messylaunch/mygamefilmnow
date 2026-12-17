@@ -278,3 +278,6 @@ table.grid th:last-child{background:var(--surface-2);z-index:2}
 .ai-cost td:last-child,.ai-cost th:last-child{text-align:right;font-weight:800;padding-left:.6rem;white-space:nowrap}
 .ai-cost .free{color:#2ee06f}
 .ai-note2{display:block;color:var(--muted);font-size:.76rem;margin-top:.7rem}
+/* keep a long role menu on one line */
+.app-nav .nav-links{gap:1.1rem}.app-nav .nav-links a{white-space:nowrap}
+@media (max-width:1240px) and (min-width:841px){.app-nav .nav-links{gap:.8rem}.app-nav .nav-links a{font-size:.8rem;letter-spacing:.02em}}

@@ -24,6 +24,7 @@ const FRShell = {
     plays:'<svg viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7"/><path d="M17 14.5l4 2.5-4 2.5z"/><path d="M19 4.5c-1.2-1.3-3.2-.6-3.2 1.1 0 1.6 3.2 3.4 3.2 3.4s3.2-1.8 3.2-3.4c0-1.7-2-2.4-3.2-1.1z" transform="translate(-1 0) scale(.95)"/></svg>',
     parent:'<svg viewBox="0 0 24 24"><circle cx="8.5" cy="7.5" r="3"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3 20c.8-3.6 3-5.5 5.5-5.5S13.2 16.4 14 20"/><path d="M14.5 15.2c.6-.5 1.3-.7 2-.7 2 0 3.5 1.6 4 4.5"/></svg>',
     board:'<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+    fund:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.6-.9-1.7-1.4-3-1.4-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.4 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.1-1.6M12 6v1.8M12 16.4V18"/></svg>',
     coach:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><path d="M7 13.5l3-3 2.5 2 4-4.5"/><circle cx="16.5" cy="8" r="0.5"/></svg>'
   },
 
@@ -89,9 +90,10 @@ const FRShell = {
     const me=FR.me;
     const mode=this.mode(), kidFirst=(me.name||'Zach').split(' ')[0], parFirst=(me.parent||'Parent').split(' ')[0];
     const prof=['profile','Profile','profile.html?p='+(me.slug||'zach-riddle')];
-    const tabs = mode==='parent' ? [['parent','Home','parent.html'],prof]
-      : mode==='coach' ? [['home','Home','index.html'],['film','Film','film-room.html'],['board','Board','board.html'],['plays','Plays','plays.html'],['coach','Coach','coach.html']]
-      : [['home','Home','index.html'],['film','Film','film-room.html'],['board','Board','board.html'],['plays','My Plays','plays.html'],['reel','Reel','highlights.html'],prof];
+    const fund=['fund','Fund','fundraiser.html'];
+    const tabs = mode==='parent' ? [['parent','Home','parent.html'],fund,prof]
+      : mode==='coach' ? [['home','Home','index.html'],['film','Film','film-room.html'],['board','Board','board.html'],['plays','Plays','plays.html'],fund,['coach','Coach','coach.html']]
+      : [['home','Home','index.html'],['film','Film','film-room.html'],['board','Board','board.html'],['plays','My Plays','plays.html'],['reel','Reel','highlights.html'],fund,prof];
     if(mode!=='coach' && A.coach) tabs.push(['coach','Coach','coach.html']);
     /* parents don't get film review or the team board; players don't get the parent page */
     const parentBlocked = mode==='parent' && ['home','film','plays','reel','board'].includes(active);

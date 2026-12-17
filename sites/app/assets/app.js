@@ -359,13 +359,13 @@ const GFN = {
       <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
       <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
       <nav class="nav-links">
-        ${link('browse','index.html','Browse Games')}
+        ${link('browse','index.html','Games')}
         ${link('tournaments','tournament.html','Tournaments')}
         ${u?link('account','account.html',`My Games${owned?` (${owned})`:''}`):''}
         ${A.filmRoom?`<a href="https://team.mygamefilmnow.com/index.html" class="nav-fr">🎬 Film Room</a>`:''}
         ${link('academy','academy.html','Academy')}
-        ${A.coach?link('coach','coach.html','Coach Tools'):''}
-        ${A.coach?link('crm','crm.html','Fans &amp; Emails'):''}
+        ${A.coach?link('coach','coach.html','Coach'):''}
+        ${A.coach?link('crm','crm.html','Fans'):''}
         ${A.scout?link('scout','scout.html','🔭 Scout Desk'):''}
         ${A.admin?link('admin','admin.html','Admin'):''}
         ${window.GFNStaff&&GFNStaff.user()||(localStorage.getItem('gfn_staff'))?link('staff','staff.html','🛡️ Staff Desk'):''}

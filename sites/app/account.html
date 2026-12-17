@@ -29,6 +29,7 @@
         <a href="#feed" onclick="show('feed',this);return false">⭐ My Feed</a>
         <a href="#family" onclick="show('family',this);return false">👨‍👩‍👧 Family List</a>
         <a href="#notifications" onclick="show('notifications',this);return false">🔔 Notifications</a>
+        <a href="#devices" onclick="show('devices',this);return false">📱 Devices</a>
         <a href="#" onclick="alert('Demo: profile settings — name, phone, email, password, payment methods.');return false">⚙️ Settings</a>
         <a href="#" onclick="GFN.signOut();return false">↩ Sign out</a>
         <div class="demo-switch demo-only"><small>Demo: switch account</small>
@@ -82,6 +83,13 @@
         </section>
 
         <!-- NOTIFICATIONS -->
+        <section id="sec-devices" style="display:none">
+          <div class="panel">
+            <div class="panel-head"><h3>📱 Devices</h3><small id="devCount" style="color:var(--muted)"></small></div>
+            <div class="panel-body" id="devBody"></div>
+          </div>
+        </section>
+
         <section id="sec-notifications" style="display:none">
           <div class="panel">
             <div class="panel-head"><h3>🔔 Notifications</h3><a href="#" onclick="return false">Mark all read</a></div>
@@ -129,11 +137,27 @@ if(!window.__gfnGate){
 document.getElementById('hdr').innerHTML = GFN.header('account');
 
 function show(sec, link){
-  ['players','mygames','feed','family','notifications'].forEach(s=>document.getElementById('sec-'+s).style.display = s===sec?'':'none');
+  ['players','mygames','feed','family','notifications','devices'].forEach(s=>document.getElementById('sec-'+s).style.display = s===sec?'':'none');
   document.querySelectorAll('.side-nav a').forEach(a=>a.classList.remove('active'));
   if(link) link.classList.add('active');
 }
 const me=GFN.user(), A=GFNAcct.access(me), E=GFN.esc;
+
+/* devices: parent/family accounts 2, fans & coaches 3 — one watching at a time */
+function drawDevices(){
+  const D=GFNAcct.devices(), fam=me.role==='player';
+  document.getElementById('devCount').textContent=`${D.list.length} of ${D.limit} used`;
+  document.getElementById('devBody').innerHTML=`
+    ${D.ok?'':`<div style="background:rgba(255,77,77,.1);border:1px solid var(--red);border-radius:12px;padding:.8rem 1rem;margin-bottom:1rem"><b>This device isn't on your account yet.</b><br><small style="color:var(--muted)">Your ${fam?'parent':'fan'} account is on its ${D.limit} devices. Remove one below to watch here.</small></div>`}
+    <p style="color:var(--muted);font-size:.9rem;margin-bottom:.9rem">${fam?`Your <b style="color:var(--ink)">free parent account</b> works on <b style="color:var(--ink)">2 devices</b> — say, both parents' phones — with one watching at a time.`:`Your account works on <b style="color:var(--ink)">3 devices</b> — say, your phone, laptop and TV — with one watching at a time.`} Swap a device any time.</p>
+    ${D.list.map(d=>`<div style="display:flex;gap:.8rem;align-items:center;padding:.7rem 0;border-top:1px solid var(--line)"><span style="font-size:1.5rem">${d.icon||'💻'}</span><span style="flex:1"><b>${E(d.name)}</b>${d.id===D.here.id?' <span style="font-size:.7rem;font-weight:800;color:var(--green)">THIS DEVICE</span>':''}<br><small style="color:var(--muted)">Added ${new Date(d.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></span><button class="btn btn-ghost" style="padding:.35rem .7rem;font-size:.8rem" data-rmdev="${d.id}">Remove</button></div>`).join('')}
+    ${D.ok?'':`<div style="display:flex;gap:.8rem;align-items:center;padding:.7rem 0;border-top:1px dashed var(--line);opacity:.7"><span style="font-size:1.5rem">${D.here.icon}</span><span style="flex:1"><b>${E(D.here.name)}</b> <span style="font-size:.7rem;font-weight:800;color:var(--red)">NOT ADDED</span></span></div>`}
+    <div style="margin-top:1rem;font-size:.85rem;color:var(--muted)">📺 Watching on a TV? <a href="academy.html#fans-tv" style="color:var(--yellow);font-weight:700">AirPlay, Cast &amp; HDMI — how to</a>${fam?' · Grandparents and relatives can get their own pass — every pass helps the team.':''}</div>`;
+  document.querySelectorAll('[data-rmdev]').forEach(b=>b.onclick=()=>{ const d=GFNAcct.devices().list.find(x=>x.id===b.dataset.rmdev);
+    if(confirm(`Remove ${d.name}? It will need to sign in again${d.id===GFNAcct.thisDevice().id?' — and you\'ll be signed out here':''}.`)){ GFNAcct.removeDevice(d.id); if(d.id===GFNAcct.thisDevice().id){ GFN.signOut(); return; } drawDevices(); } });
+}
+drawDevices();
+if(location.hash==='#devices') show('devices',document.querySelector('a[href="#devices"]'));
 document.getElementById('acctSub').textContent = `${GFNAcct.roleLabel(me)} account · ${me.email} · following ${me.follows.length}`;
 
 /* what this ONE account opens — same login on every site */

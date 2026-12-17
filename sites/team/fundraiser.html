@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Fundraiser — GameFilmNow Film Room</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/team.css">
+<link rel="stylesheet" href="assets/shell.css">
+<meta name="theme-color" content="#060a10">
+<style>
+.fd-hero{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center;background:linear-gradient(135deg,rgba(46,224,111,.12),rgba(46,224,111,.02));border:1px solid rgba(46,224,111,.35);border-radius:18px;padding:1.2rem 1.3rem;margin-bottom:1rem}
+.fd-ring{width:108px;height:108px;position:relative}.fd-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fd-ring b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--display);font-size:1.7rem;line-height:1}.fd-ring b small{display:block;font-family:var(--font,system-ui);font-size:.62rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.fd-hero h1{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(1.5rem,4.6vw,2.1rem);line-height:1.05}
+.fd-hero p{color:var(--muted);font-size:.9rem;margin:.3rem 0 .7rem}
+.fd-link{display:flex;gap:.4rem;flex-wrap:wrap}.fd-link code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:.5rem .65rem;font-size:.78rem}
+.fd-btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;padding:.5rem .8rem;border-radius:10px;font-weight:800;font-size:.82rem;border:1px solid var(--line);white-space:nowrap}
+.fd-btn.pri{background:var(--acc);color:#04101a;border-color:var(--acc)}.fd-btn.grn{background:#2ee06f;color:#04140a;border-color:#2ee06f}
+.fd-btn:hover{border-color:var(--acc)}
+.fd-team{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;margin-bottom:1rem}
+.fd-team h3{font-size:.95rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.fd-team h3 small{color:var(--muted);font-weight:600}
+.fd-tiers{display:flex;gap:3px;margin:.8rem 0 .4rem}.fd-tiers div{flex:1;height:10px;border-radius:3px;background:var(--surface-2);position:relative;overflow:hidden}.fd-tiers i{position:absolute;inset:0;right:auto}
+.fd-tl{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);font-weight:700}
+.fd-tabs{display:flex;gap:.3rem;margin:1.2rem 0 .8rem;flex-wrap:wrap}.fd-tabs button{all:unset;cursor:pointer;padding:.45rem .8rem;border-radius:999px;font-weight:800;font-size:.84rem;color:var(--muted);border:1px solid var(--line)}.fd-tabs button.on{color:var(--ink);border-color:var(--acc);background:var(--acc-dim)}
+.t20{display:flex;flex-direction:column;gap:.45rem}
+.t20-row{display:grid;grid-template-columns:28px 1.2fr 1fr auto;gap:.5rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.55rem .65rem}
+.t20-row.parent{grid-template-columns:28px 1.1fr .9fr 1.1fr auto}
+@media(max-width:700px){.t20-row,.t20-row.parent{grid-template-columns:24px 1fr auto}.t20-row .rel,.t20-row .ct{grid-column:2/3}}
+.t20-row .n{font-weight:800;color:var(--muted);font-size:.8rem;text-align:center}
+.t20-row input,.t20-row select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:.42rem .55rem;font:inherit;font-size:.86rem}
+.t20-row.empty input{border-style:dashed}
+.t20-acts{display:flex;gap:.3rem;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.st{all:unset;cursor:pointer;font-size:.72rem;font-weight:800;padding:.3rem .55rem;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.st-0{color:var(--muted)}.st-1{color:#ffd200;border-color:#ffd200}.st-2{color:#2ee06f;border-color:#2ee06f}.st-3{color:#ff7ab6;border-color:#ff7ab6}
+.fd-note{font-size:.78rem;color:var(--muted);margin:.6rem 0}
+.fd-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin-bottom:.8rem}
+.fd-card h4{font-size:.95rem;margin-bottom:.4rem}.fd-card blockquote{background:var(--bg);border-left:3px solid var(--acc);border-radius:0 9px 9px 0;padding:.7rem .85rem;font-size:.9rem;margin:.4rem 0 .6rem}
+.fd-toggle{display:flex;gap:.8rem;align-items:flex-start;justify-content:space-between}.fd-toggle input{width:42px;height:24px;accent-color:#2ee06f;flex:none}
+.lb{width:100%;border-collapse:collapse;font-size:.88rem}.lb th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:.4rem .5rem;border-bottom:1px solid var(--line)}.lb td{padding:.55rem .5rem;border-bottom:1px solid var(--line)}
+.lb .bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;min-width:70px}.lb .bar i{display:block;height:100%;background:var(--acc)}
+.fd-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#101218;border:1px solid var(--acc);color:var(--ink);padding:.6rem 1rem;border-radius:12px;font-weight:700;font-size:.85rem;z-index:500;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<main class="fr-page wide" id="page"></main>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/notify.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/team.js"></script>
+<script src="assets/scoutmsg.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/academy.js"></script>
+<script>
+if (FRShell.mount('fund') !== false) {
+const me = FR.me, mode = FRShell.mode(), isParent = mode === 'parent', isCoach = mode === 'coach' || !!me.coach;
+const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const R = h => (window.GFNLinks && GFNLinks.route(h)) || h;
+const kid = (me.name || 'Zach').split(' ')[0], par = (me.parent || 'Mom').split(' ')[0];
+const slug = me.slug || 'zach-riddle', KEY = 'gfn_top20_' + slug, AUTO = 'gfn_top20_auto_' + slug;
+const LINK = 'https://app.mygamefilmnow.com/player.html?p=' + slug + '&ref=' + slug;
+const STEPS = ['To ask', 'Asked', 'Bought ✓', 'Thanked ❤️'];
+const RELS = ['Grandparent', 'Aunt / Uncle', 'Cousin', 'Godparent', 'Family friend', 'Neighbor', 'Old coach', 'Teacher', 'Church family', 'Parent\'s coworker', 'Business owner', 'Other'];
+const SEED = [
+  { name:'Grandma Linda', rel:'Grandparent', how:'text', st:3 }, { name:'Uncle Ray', rel:'Aunt / Uncle', how:'call', st:2 },
+  { name:'Aunt Keisha', rel:'Aunt / Uncle', how:'text', st:2 }, { name:'Papa Joe', rel:'Grandparent', how:'call', st:1 },
+  { name:'Coach Davis', rel:'Old coach', how:'person', st:1 }, { name:'Ms. Alvarez', rel:'Teacher', how:'email', st:0 },
+  { name:'The Johnsons', rel:'Neighbor', how:'person', st:0 }, { name:'Cousin Dre', rel:'Cousin', how:'text', st:0 }
+];
+const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) return v; } catch (e) {} return SEED.map(x => Object.assign({ contact:'' }, x)); };
+let list = load(), tab = isCoach ? 'team' : 'list';
+const save = () => localStorage.setItem(KEY, JSON.stringify(list));
+const toast = t => { const d = document.createElement('div'); d.className = 'fd-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
+
+/* team totals (demo numbers + this family's yeses) */
+const TEAM_BASE = 7840, AVG = 25;
+const bought = () => list.filter(x => x.st >= 2).length;
+const teamSales = () => TEAM_BASE + bought() * AVG;
+const scripts = () => ({
+  text: `Hi ${'{name}'}! It's ${kid} 🏈 Our games are filmed this season and you can watch every one — live or later. I'd love for you to see me play! Here's my link: ${LINK} ❤️`,
+  call: `"Hey ${'{name}'}, it's ${kid}. Our season's starting and every game is filmed this year. I wanted to ask if you'd watch — I'll text you my link. And part of it helps our team."`,
+  person: `"${'{name}'}! I'm playing for the Eagles this year. Our games are online — can I send you my link so you can see how I'm doing?"`,
+  email: `Subject: Come watch my season! 🏈\n\nHi ${'{name}'},\n\nIt's ${kid}! This season every one of our games is filmed — you can watch live from anywhere or catch the replay, and every play I make is tagged so you can jump right to it.\n\nHere's my link: ${LINK}\n\nPart of every pass helps our team. It would mean a lot to have you watching!\n\n${kid}`,
+  thanks: `Thank you SO much ${'{name}'}! 🙌 Here's my favorite play from last game: ${LINK}`
+});
+
+function render(){
+  const b = bought(), goal = 20, pct = Math.min(1, b / 10), sales = teamSales();
+  const T = GFNAcademy.TIERS, cur = GFNAcademy.tierFor(sales), nxt = GFNAcademy.nextTier(sales);
+  document.getElementById('page').innerHTML = `
+  ${isCoach ? '' : `<section class="fd-hero">
+    <div class="fd-ring"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="18" stroke="var(--surface-2)" stroke-width="4" fill="none"/><circle cx="21" cy="21" r="18" stroke="#2ee06f" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${(pct * 113).toFixed(1)} 113"/></svg><b>${b}<small>of 10 goal</small></b></div>
+    <div><h1>${isParent ? E(kid) + '\'s fundraiser' : 'My fundraiser'}</h1>
+      <p>${b} ${b === 1 ? 'person is' : 'people are'} watching ${isParent ? E(kid) + '\'s' : 'your'} season. Every pass sends money back to the Eagles.</p>
+      <div class="fd-link"><code>${E(LINK)}</code><button class="fd-btn pri" id="copyLink">📋 Copy my link</button>${navigator.share ? '<button class="fd-btn" id="shareLink">📤 Share</button>' : ''}</div></div>
+  </section>`}
+  <section class="fd-team"><h3>🦅 Eagles 12U team fundraiser <small>$${sales.toLocaleString()} this season · ${cur.name} tier · ${cur.rate}% back to the team</small></h3>
+    <div class="fd-tiers">${T.map((t, i) => { const end = T[i + 1] ? T[i + 1].from : t.from * 1.5 || 30000; const f = Math.max(0, Math.min(1, (sales - t.from) / (end - t.from)));
+      return `<div title="${t.name}: ${t.rate}%"><i style="width:${f * 100}%;background:${t.color}"></i></div>`; }).join('')}</div>
+    <div class="fd-tl">${T.map(t => `<span>${t.name} ${t.rate}%</span>`).join('')}</div>
+    <p class="fd-note">${nxt ? `<b style="color:var(--ink)">$${(nxt.from - sales).toLocaleString()} to ${nxt.name}</b> — then the team gets ${nxt.rate}% back on <b>every</b> sale this season.` : '🏆 Top tier — the team gets 40% back on every sale!'}</p></section>
+  <nav class="fd-tabs">${(isCoach ? [['team', '🏆 Team progress'], ['list', '📋 Example Top 20'], ['scripts', '💬 Scripts'], ['tips', '🎓 How to win']] : [['list', '📋 My Top 20'], ['scripts', '💬 What to say'], ['tips', '🎓 How to win']]).map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>
+  <section id="tb"></section>`;
+  const c = document.getElementById('copyLink'); if (c) c.onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(LINK) : Promise.reject()).then(() => toast('✓ Link copied'), () => prompt('Copy your link:', LINK)); };
+  const s = document.getElementById('shareLink'); if (s) s.onclick = () => navigator.share({ title: 'Watch ' + kid + ' play', text: scripts().text.replace('{name}', ''), url: LINK }).catch(() => {});
+  document.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { tab = x.dataset.t; render(); });
+  ({ list: listView, scripts: scriptView, tips: tipsView, team: teamView })[tab]();
+}
+
+function listView(){
+  while (list.length < 20) list.push({ name:'', rel:'', how:'text', st:0, contact:'' });
+  const filled = list.filter(x => x.name.trim()).length;
+  document.getElementById('tb').innerHTML = `
+    <p class="fd-note"><b style="color:var(--ink)">${filled} of 20 listed.</b> Think: grandparents, aunts & uncles, godparents, old coaches, family friends — and anyone far away who can't make it to games (they're your best fans). ${isParent ? 'Contact info stays on this device.' : `Links go out from ${E(par)}'s phone — tap <b>Ask ${E(par)}</b> and they'll get it.`}</p>
+    ${isParent ? `<div class="fd-card fd-toggle"><div><h4 style="margin:0">✉️ Let GameFilmNow send the invites for us</h4><div class="fd-note" style="margin:.2rem 0 0">We email everyone on the list who has an email: one invite, a game-week reminder, and a thank-you after they buy. One-tap unsubscribe. We never sell or share the list.</div></div><input type="checkbox" id="auto" ${localStorage.getItem(AUTO) ? 'checked' : ''} aria-label="Auto invites"></div>` : ''}
+    <div class="t20">${list.map((x, i) => `<div class="t20-row ${isParent ? 'parent' : ''} ${x.name.trim() ? '' : 'empty'}" data-i="${i}">
+      <span class="n">${i + 1}</span>
+      <input data-f="name" value="${E(x.name)}" placeholder="${i < 3 ? ['Grandma…', 'Uncle…', 'Old coach…'][i] : 'Name'}" aria-label="Name ${i + 1}">
+      <select data-f="rel" class="rel" aria-label="Who they are"><option value="">Who are they?</option>${RELS.map(r => `<option${r === x.rel ? ' selected' : ''}>${r}</option>`).join('')}</select>
+      ${isParent ? `<input data-f="contact" class="ct" value="${E(x.contact)}" placeholder="Phone or email (optional)" aria-label="Contact ${i + 1}">` : ''}
+      <div class="t20-acts">${x.name.trim() ? `<button class="st st-${x.st}" data-st title="Tap to move to the next step">${STEPS[x.st]}</button>
+        ${x.st < 2 ? `<button class="fd-btn" data-send style="padding:.32rem .6rem;font-size:.76rem">${isParent ? '📲 Send' : '🙋 Ask ' + E(par)}</button>` : x.st === 2 ? `<button class="fd-btn" data-thank style="padding:.32rem .6rem;font-size:.76rem">❤️ Thank</button>` : ''}` : ''}</div>
+    </div>`).join('')}</div>
+    <p class="fd-note">Tap a person's step to move it along: To ask → Asked → Bought → Thanked. ${isParent ? '' : `${E(par)} sees your list too.`}</p>`;
+  const tb = document.getElementById('tb');
+  tb.querySelectorAll('[data-f]').forEach(inp => inp.onchange = () => { const i = +inp.closest('[data-i]').dataset.i; list[i][inp.dataset.f] = inp.value.trim(); save(); if (inp.dataset.f === 'name') listView(); });
+  tb.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const i = +b.closest('[data-i]').dataset.i; list[i].st = (list[i].st + 1) % 4; save(); render(); if (list[i].st === 2) toast('🎉 ' + list[i].name + ' is watching! +$' + AVG + ' for the team'); });
+  tb.querySelectorAll('[data-send]').forEach(b => b.onclick = () => send(+b.closest('[data-i]').dataset.i, 'ask'));
+  tb.querySelectorAll('[data-thank]').forEach(b => b.onclick = () => send(+b.closest('[data-i]').dataset.i, 'thanks'));
+  const a = document.getElementById('auto'); if (a) a.onchange = () => { if (a.checked) { localStorage.setItem(AUTO, '1'); toast('✓ We\'ll send invites to everyone with an email'); } else { localStorage.removeItem(AUTO); toast('Auto-invites off'); } };
+}
+function send(i, kind){
+  const x = list[i], S = scripts(), first = x.name.replace(/^(grandma|grandpa|uncle|aunt|cousin|papa|nana|coach|mr\.?|ms\.?|mrs\.?)\s+/i, m => m) ;
+  if (!isParent) { // kids never send — their parent does
+    toast('📲 Sent to ' + par + ': "Can you send my link to ' + x.name + '?"');
+    if (kind === 'ask' && x.st === 0) { x.st = 1; save(); render(); }
+    return;
+  }
+  const msg = (kind === 'thanks' ? S.thanks : x.how === 'email' ? S.email : S.text).split('{name}').join(first);
+  const c = (x.contact || '').trim();
+  let url = '';
+  if (/@/.test(c)) { const [sub, ...body] = msg.startsWith('Subject:') ? msg.split('\n') : ['Subject: Come watch my season! 🏈', msg]; url = 'mailto:' + encodeURIComponent(c) + '?subject=' + encodeURIComponent(sub.replace('Subject: ', '')) + '&body=' + encodeURIComponent(body.join('\n').trim()); }
+  else if (c.replace(/\D/g, '').length >= 10) url = 'sms:' + c.replace(/[^\d+]/g, '') + '?&body=' + encodeURIComponent(msg);
+  if (url) location.href = url;
+  else (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(() => toast('✓ Message copied — paste it in a text to ' + x.name), () => prompt('Copy this message:', msg));
+  if (kind === 'ask' && x.st === 0) x.st = 1; else if (kind === 'thanks') x.st = 3;
+  save(); setTimeout(render, 400);
+}
+function scriptView(){
+  const S = scripts(), card = (h, k, ic) => `<div class="fd-card"><h4>${ic} ${h}</h4><blockquote style="white-space:pre-line">${E(S[k].split('{name}').join('[their name]'))}</blockquote><button class="fd-btn" data-copy="${k}">📋 Copy</button></div>`;
+  document.getElementById('tb').innerHTML = `<p class="fd-note">Lead with wanting them to watch you play — not the money. ${isParent ? '' : 'Send from your parent\'s phone.'}</p>
+    ${card('Text (from a parent\'s phone)', 'text', '📱')}${card('Phone call (parent on speaker)', 'call', '📞')}${card('In person', 'person', '🤝')}${card('Email', 'email', '✉️')}${card('Thank-you (within 24 hours)', 'thanks', '❤️')}`;
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const t = S[b.dataset.copy].split('{name}').join(''); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('✓ Copied'), () => prompt('Copy:', t)); });
+}
+function tipsView(){
+  document.getElementById('tb').innerHTML = `
+    <div class="fd-card"><h4>🧠 The mindset</h4><p class="fd-note" style="margin:0">You're not begging — you're giving the people who love you a front-row seat. "No" is fine: say thanks and move on. Your list has 19 other people.</p></div>
+    <div class="fd-card"><h4>🎯 7 things that raise more</h4><ol class="fd-note" style="margin:0;padding-left:1.1rem;display:grid;gap:.25rem">
+      <li><b style="color:var(--ink)">The 10-second video</b> in uniform — 3× more yeses than a text.</li><li><b style="color:var(--ink)">Game-day reminder</b> — people forget, they don't refuse.</li>
+      <li><b style="color:var(--ink)">Share a clip after a big play.</b></li><li><b style="color:var(--ink)">The milestone push</b> — "3 people away from my goal!"</li>
+      <li><b style="color:var(--ink)">Team challenge</b> — every sale moves the team bar.</li><li><b style="color:var(--ink)">Season Pass for grandparents</b> — one yes = the whole season.</li><li><b style="color:var(--ink)">The thank-you loop</b> — within 24 hours, with your best clip.</li></ol></div>
+    <div class="fd-card"><h4>🔁 The 3-touch rule</h4><p class="fd-note" style="margin:0">Ask → one reminder a few days later → one game-day reminder. Then stop, and still say thanks.</p></div>
+    <a class="fd-btn pri" href="${R(GFNAcademy.A + 'academy.html#fund')}">🎓 Take Fundraising 101 — get your certificate →</a>`;
+}
+function teamView(){
+  const roster = (FR.roster || []).filter(p => p.num);
+  const rows = roster.map((p, i) => { const listed = p.slug === slug ? list.filter(x => x.name.trim()).length : [20, 20, 17, 14, 20, 9, 12, 20, 6, 18, 3, 15, 20, 11, 0, 8][i % 16];
+    const yes = p.slug === slug ? bought() : Math.round(listed * [.45, .3, .5, .2, .6, .25][i % 6]); return { p, listed, yes }; }).sort((a, b) => b.yes - a.yes);
+  const total = rows.reduce((a, r) => a + r.listed, 0), done = rows.filter(r => r.listed >= 20).length;
+  document.getElementById('tb').innerHTML = `<p class="fd-note"><b style="color:var(--ink)">${done} of ${rows.length} players</b> have all 20 listed · ${total} people on the team's lists. Nudge the stragglers' parents — and celebrate effort, not dollar amounts.</p>
+    <table class="lb"><thead><tr><th>#</th><th>Player</th><th>Top 20</th><th>Watching</th><th></th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><b>${E(r.p.name)}</b> <small style="color:var(--muted)">#${r.p.num}</small></td><td><div class="bar"><i style="width:${r.listed / 20 * 100}%"></i></div><small style="color:var(--muted)">${r.listed}/20</small></td><td><b>${r.yes}</b></td>
+      <td>${r.listed < 20 ? `<button class="fd-btn" data-nudge="${E(r.p.name)}" style="padding:.28rem .55rem;font-size:.74rem">📲 Nudge parent</button>` : '<span style="color:#2ee06f;font-weight:800;font-size:.8rem">✓ Done</span>'}</td></tr>`).join('')}</tbody></table>`;
+  document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => { b.disabled = true; b.textContent = '✓ Sent'; toast('📲 Sent to ' + b.dataset.nudge.split(' ')[0] + '\'s parent: "Help finish the Top 20 — it takes 10 minutes"'); });
+}
+render();
+}
+</script>
+<script src="assets/motion.js"></script>
+<script src="assets/links.js"></script>
+</body>
+</html>

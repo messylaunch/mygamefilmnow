@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Leagues — GameFilmNow</title>
+<meta name="description" content="Every game filmed, a Film Room for every player, and a fundraiser that pays your league back — up to 40% of every sale.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.lg-hero{background:radial-gradient(ellipse 85% 120% at 50% -25%,rgba(255,210,0,.16),transparent 62%),linear-gradient(180deg,#101014,#0a0a0c);padding:4.5rem 0 3.2rem;border-bottom:1px solid var(--line);text-align:center}
+.lg-sec{padding:3.6rem 0;border-bottom:1px solid var(--line)}
+.lg-sec h2{text-align:center;margin-bottom:.6rem}.lg-sec .lead{text-align:center;margin:0 auto 2rem;max-width:40em}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;max-width:1000px;margin:0 auto}
+.tier{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem 1.2rem;text-align:center;position:relative}
+.tier .pct{font-family:var(--display);font-size:3.4rem;line-height:1}
+.tier b{display:block;text-transform:uppercase;letter-spacing:.08em;margin-top:.3rem}
+.tier small{color:var(--muted);display:block;margin-top:.3rem}
+.tier.hot{border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow),0 18px 40px rgba(255,210,0,.12)}
+.tier .badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--yellow);color:#0a0a0c;font-size:.66rem;font-weight:800;letter-spacing:.08em;padding:.25rem .6rem;border-radius:99px;white-space:nowrap}
+.calc{max-width:640px;margin:2rem auto 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem}
+.calc label{font-weight:700;font-size:.9rem}.calc input[type=range]{width:100%;accent-color:var(--yellow);margin:.7rem 0}
+.calc .out{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.95rem}.calc .out b{font-family:var(--display);font-size:1.8rem;color:var(--yellow);display:block}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.2rem;max-width:1100px;margin:0 auto}
+.pk .card{display:flex;flex-direction:column}.pk .card ul{list-style:none;margin:.8rem 0 1.2rem;flex:1}
+.pk .card li{padding:.3rem 0 .3rem 1.5rem;position:relative;font-size:.92rem;color:var(--muted)}.pk .card li::before{content:"✓";position:absolute;left:0;color:var(--yellow);font-weight:800}
+.pk .price{font-family:var(--display);font-size:2.6rem;line-height:1;margin-top:.4rem}.pk .price small{font-family:inherit;font-size:.9rem;color:var(--muted)}
+.pk .was{color:var(--muted);font-size:.85rem}
+.pk .card.feat{border-color:var(--yellow)}
+.stack{max-width:760px;margin:0 auto;border-collapse:collapse;width:100%}
+.stack td{padding:.75rem .6rem;border-bottom:1px solid var(--line)}.stack td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.stack tr.tot td{border-bottom:0;font-size:1.1rem}.stack tr.tot td:last-child{color:var(--muted);text-decoration:line-through}
+.stack tr.you td{font-size:1.25rem}.stack tr.you td:last-child{color:var(--yellow);font-family:var(--display);font-size:2rem}
+.fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;max-width:1000px;margin:0 auto}
+.fam div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem}.fam b{display:block;margin-bottom:.3rem}.fam p{color:var(--muted);font-size:.9rem;margin:0}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
+    <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+    <nav class="nav-links">
+      <a href="index.html#how">How It Works</a>
+      <a href="services.html">Services</a>
+      <a href="leagues.html" class="active">For Leagues</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="https://app.mygamefilmnow.com/demo.html">Try the Demo</a>
+      <a href="book.html">Book a Call</a>
+    </nav>
+    <a class="btn btn-primary" href="https://app.mygamefilmnow.com">Find Your Team</a>
+  </div>
+</header>
+
+<section class="lg-hero">
+  <div class="container">
+    <span class="kicker">For league directors &amp; athletic directors</span>
+    <h1 style="max-width:15em;margin:0 auto">Film every game. Pay your league back.</h1>
+    <p class="lead" style="margin:1.2rem auto 1.8rem;max-width:36em">We film your games, give every player a Film Room, and turn it into the easiest fundraiser your families have ever done. Your league earns <b style="color:#fff">up to 40%</b> of every sale — and pays nothing up front.</p>
+    <div class="hero-cta" style="justify-content:center">
+      <a class="btn btn-primary btn-lg" href="https://app.mygamefilmnow.com/demo.html">🎬 Take the 5-minute demo</a>
+      <a class="btn btn-ghost btn-lg" href="book.html">📅 Book a call</a>
+    </div>
+  </div>
+</section>
+
+<section class="lg-sec">
+  <div class="container">
+    <h2>Sell more, keep more.</h2>
+    <p class="lead">Every pass your families and fans buy sends money back to your league. Hit the next tier and the higher rate applies to <b style="color:#fff">every sale this season</b> — not just the new ones.</p>
+    <div class="tiers">
+      <div class="tier"><div class="pct">10%</div><b>Rookie</b><small>From your first sale</small></div>
+      <div class="tier hot"><span class="badge">MOST LEAGUES</span><div class="pct" style="color:#5ee1ff">25%</div><b>Varsity</b><small>$2,500+ in season sales</small></div>
+      <div class="tier"><div class="pct" style="color:var(--yellow)">30%</div><b>All-Conference</b><small>$10,000+ in season sales</small></div>
+      <div class="tier"><div class="pct" style="color:#2ee06f">40%</div><b>Champion</b><small>$20,000+ in season sales</small></div>
+    </div>
+    <div class="calc">
+      <label for="sales">If your families &amp; fans buy <span id="sv">$12,000</span> this season…</label>
+      <input type="range" id="sales" min="1000" max="40000" step="500" value="12000">
+      <div class="out"><span>Your tier<b id="tn">All-Conference</b></span><span>Back to your league<b id="tb">$3,600</b></span><span>Up front<b>$0</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="lg-sec">
+  <div class="container">
+    <h2>A solid price. Packed with value.</h2>
+    <p class="lead">Families feel an $80 jump at sign-ups. So we don't ask you to raise fees and hope — we give you everything you need to show them what's inside, and the fundraiser pays for the rest.</p>
+    <div class="pk">
+      <div class="card"><span class="svc-num" style="font-family:var(--display);color:var(--yellow);letter-spacing:.2em;font-size:.9rem">LEAGUE PARTNER</span><div class="price">$0 <small>up front</small></div><div class="was">We earn when your families buy</div>
+        <ul><li>Every game filmed — live stream + full replay</li><li>Player Pass: a Film Room for every player</li><li>Free parent account with every Player Pass</li><li>The Top 20 fundraiser + earn-back tiers</li><li>Team pages, fan emails &amp; sign-ups in one place</li><li>The GameFilmNow Academy (free courses + certificates)</li></ul>
+        <a class="btn btn-ghost" href="book.html">Talk to us</a></div>
+      <div class="card feat"><span class="svc-num" style="font-family:var(--display);color:var(--yellow);letter-spacing:.2em;font-size:.9rem">FAST START TOOLKIT</span><div class="price">$250 <small>one time</small></div><div class="was">Valued at $6,068 — see below</div>
+        <ul><li>Everything in League Partner</li><li>The Fundraising Toolkit — scripts, Top 20 drive, sponsor kit</li><li>The Coach's Toolkit — film sessions, homework, game-week plays</li><li>Launch kit: Facebook posts, graphics, parent-meeting slides</li><li>30-day posting calendar + email sequences</li><li>A year of the Coach's Circle (podcast + monthly calls)</li><li>Kickoff call with our team</li></ul>
+        <a class="btn btn-primary" href="book.html">Get the Fast Start →</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="lg-sec">
+  <div class="container">
+    <h2>What's inside the Fast Start</h2>
+    <p class="lead">What these would cost you on their own.</p>
+    <table class="stack">
+      <tr><td>🎯 <b>Fundraising Toolkit</b> — Top 20 drive, scripts, sponsor kit, team challenge</td><td>$3,000</td></tr>
+      <tr><td>📋 <b>Coach's Toolkit</b> — the 30-minute film system, homework library, game-week plan</td><td>$2,000</td></tr>
+      <tr><td>🎙️ <b>Coach's Circle</b> — podcast + monthly coaching calls, one year ($89/mo)</td><td>$1,068</td></tr>
+      <tr><td>📣 <b>Launch kit</b> — posts, graphics, slides, email sequences</td><td>included</td></tr>
+      <tr class="tot"><td><b>Total value</b></td><td>$6,068</td></tr>
+      <tr class="you"><td><b>Your price</b></td><td>$250</td></tr>
+    </table>
+    <p class="lead" style="margin-top:1.6rem;font-size:.95rem">And on game day, each game brings a two-camera crew and photos — <b style="color:#fff">normally $650+ a game</b> to hire yourself — at no cost to the league.</p>
+  </div>
+</section>
+
+<section class="lg-sec">
+  <div class="container">
+    <h2>Built for families</h2>
+    <p class="lead">Parents are already paying for sign-ups. Here's why this one is an easy yes.</p>
+    <div class="fam">
+      <div><b>👪 Free parent account</b><p>Comes with every Player Pass, synced to the player: homework nudges, the calendar, every message — on 2 devices.</p></div>
+      <div><b>📺 Grandma can watch</b><p>Live or later, on any screen — AirPlay, Cast or HDMI. A Fan Pass works on 3 devices.</p></div>
+      <div><b>✂️ Their own highlight tape</b><p>Players build it themselves with music — no more $100 per tape.</p></div>
+      <div><b>🛡️ Kid-safe</b><p>Parent consent first. Scouts and strangers never contact players — everything goes to the parent.</p></div>
+    </div>
+    <div class="hero-cta" style="justify-content:center;margin-top:2.2rem">
+      <a class="btn btn-primary btn-lg" href="https://app.mygamefilmnow.com/demo.html">🎬 See it in the demo</a>
+      <a class="btn btn-ghost btn-lg" href="https://app.mygamefilmnow.com/academy.html#league">📚 Read the League Launch Kit</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" style="color:#fff" href="index.html"><span class="logo-mark">▶</span>GameFilm<small style="color:var(--gold)">Now</small></a>
+        <p style="margin-top:.8rem;max-width:26em">Live streams, game recordings, and play-by-play film study for youth sports. Every connection counts.</p>
+      </div>
+      <div><h4>Watch</h4><a href="https://app.mygamefilmnow.com">Find a Team</a><a href="https://app.mygamefilmnow.com/academy.html#fans">Watch on your TV</a><a href="https://team.mygamefilmnow.com">Player Portal</a></div>
+      <div><h4>Teams</h4><a href="services.html">Services</a><a href="leagues.html">For Leagues</a><a href="https://app.mygamefilmnow.com/demo.html">Try the Demo</a><a href="book.html">Book a Call</a></div>
+      <div><h4>Company</h4><a href="work-with-us.html">Work With Us</a><a href="https://app.mygamefilmnow.com/academy.html">Academy</a><a href="https://app.mygamefilmnow.com/help.html">Help &amp; Support</a><a href="index.html#faq">Privacy &amp; Kids' Safety</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 GameFilmNow. All rights reserved.</span>
+      <span>Made for the families in the stands — and the ones who can't be.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var T=[[0,10,'Rookie'],[2500,25,'Varsity'],[10000,30,'All-Conference'],[20000,40,'Champion']], r=document.getElementById('sales');
+  function f(){ var v=+r.value, t=T[0]; T.forEach(function(x){ if(v>=x[0]) t=x; });
+    document.getElementById('sv').textContent='$'+v.toLocaleString(); document.getElementById('tn').textContent=t[2]+' · '+t[1]+'%';
+    document.getElementById('tb').textContent='$'+Math.round(v*t[1]/100).toLocaleString(); }
+  r.oninput=f; f();
+})();
+</script>
+<script src="assets/demo.js"></script>
+<script src="assets/links.js"></script>
+</body>
+</html>

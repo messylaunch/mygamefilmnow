@@ -7,6 +7,14 @@
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
 <link rel="stylesheet" href="assets/plays.css">
+<style>
+.film-key{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;font-size:.78rem;margin:0 0 .8rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.film-key>b{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.2rem}
+.film-key em{display:none}
+.film-st{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap;padding:.18rem .5rem;border-radius:99px;border:1px solid var(--line);font-size:.78rem;cursor:help}
+.film-st small{font-weight:800;font-size:.72rem}
+.fs-live{border-color:var(--green);color:var(--green)}.fs-late{border-color:var(--red);color:var(--red)}.fs-tag,.fs-up{border-color:var(--yellow);color:var(--yellow)}.fs-wait{border-color:#5ee1ff;color:#5ee1ff}.fs-sched{color:var(--muted)}
+</style>
 </head>
 <body>
 <div id="hdr"></div>
@@ -42,12 +50,13 @@
         <button class="btn btn-ghost" onclick="alert('Demo: CSV import — paste a season schedule straight from Excel, one row per game.')">⬆ Import CSV</button>
         <button class="btn btn-primary" onclick="addRow()">＋ Add Game Row</button>
       </div>
+      <div class="film-key" id="filmKey"></div>
       <div class="grid-wrap">
         <table class="grid" id="schedGrid">
           <thead><tr>
             <th>Team (squad)</th><th>Event</th><th>Date</th><th>Time</th><th>Opponent</th>
-            <th title="Stream on sale">📡</th><th>Stream window</th><th>Stream $</th>
-            <th title="Recording on sale">🎬</th><th>Rec $</th><th>Score</th><th>Assigned crew</th><th></th>
+            <th title="Stream on sale (live stream)">📡 <small style="font-size:.65rem">Live</small></th><th>Stream window</th><th>Stream $</th>
+            <th title="Recording on sale (full game replay)">🎬 <small style="font-size:.65rem">Replay</small></th><th>Rec $</th><th>Score</th><th>Assigned crew</th><th title="Where the game's film is">Film</th><th></th>
           </tr></thead>
           <tbody id="gridBody"></tbody>
         </table>
@@ -254,12 +263,20 @@ function tab(el,id){ document.querySelectorAll('.tab').forEach(t=>t.classList.re
   ['sched','queue','crew','tourn','teams','orders','staff'].forEach(s=>document.getElementById('tab-'+s).style.display = s===id?'':'none'); }
 
 const rows=[
-  {team:'Eagles 12U',event:'Fall Season 2026',date:'2026-07-10',time:'19:00',opp:'Winter Haven Storm 12U',stream:true,win:'18:50–21:30',sp:9.99,rec:true,rp:7.99,score:'',crew:'Devon R.'},
-  {team:'Storm 12U',event:'Fall Season 2026',date:'2026-07-11',time:'11:00',opp:'Bartow Bulldogs 12U',stream:true,win:'10:50–13:30',sp:9.99,rec:true,rp:7.99,score:'',crew:'Devon R.'},
-  {team:'Rams 10U',event:'Fall Season 2026',date:'2026-07-12',time:'14:00',opp:'Lake Wales Hornets 10U',stream:true,win:'13:50–16:30',sp:9.99,rec:true,rp:7.99,score:'',crew:'— assign —'},
-  {team:'Eagles 12U',event:'Fall Season 2026',date:'2026-07-05',time:'09:00',opp:'Mulberry Panthers 12U',stream:false,win:'ended',sp:'',rec:true,rp:7.99,score:'W 14–6',crew:'Devon R.'},
-  {team:'Eagles 12U',event:'WH Classic — Rd 2',date:'2026-06-28',time:'13:00',opp:'Plant City Raiders 12U',stream:false,win:'ended',sp:'',rec:true,rp:7.99,score:'W 28–7',crew:'Sarah E. (edit ✓)'}
+  {team:'Eagles 12U',event:'Fall Season 2026',date:'2026-07-10',time:'19:00',opp:'Winter Haven Storm 12U',stream:true,win:'18:50–21:30',sp:9.99,rec:true,rp:7.99,score:'',crew:'Devon R.',film:'sched'},
+  {team:'Storm 12U',event:'Fall Season 2026',date:'2026-07-11',time:'11:00',opp:'Bartow Bulldogs 12U',stream:true,win:'10:50–13:30',sp:9.99,rec:true,rp:7.99,score:'',crew:'Devon R.',film:'sched'},
+  {team:'Rams 10U',event:'Fall Season 2026',date:'2026-07-12',time:'14:00',opp:'Lake Wales Hornets 10U',stream:true,win:'13:50–16:30',sp:9.99,rec:true,rp:7.99,score:'',crew:'— assign —',film:'sched'},
+  {team:'Eagles 12U',event:'Fall Season 2026',date:'2026-07-05',time:'09:00',opp:'Mulberry Panthers 12U',stream:false,win:'ended',sp:'',rec:true,rp:7.99,score:'W 14–6',crew:'Devon R.',film:'late'},
+  {team:'Storm 12U',event:'Fall Season 2026',date:'2026-07-04',time:'10:00',opp:'Haines City Hawks 12U',stream:false,win:'ended',sp:'',rec:true,rp:7.99,score:'L 7–13',crew:'Devon R.',film:'wait'},
+  {team:'Rams 10U',event:'Fall Season 2026',date:'2026-07-04',time:'13:00',opp:'Bartow Bulldogs 10U',stream:false,win:'ended',sp:'',rec:true,rp:7.99,score:'W 20–6',crew:'Devon R.',film:'up'},
+  {team:'Eagles 12U',event:'Fall Season 2026',date:'2026-07-04',time:'18:00',opp:'Auburndale Rams 12U',stream:false,win:'ended',sp:'',rec:true,rp:7.99,score:'W 21–14',crew:'Sarah E. (edit ✓)',film:'tag'},
+  {team:'Eagles 12U',event:'WH Classic — Rd 2',date:'2026-06-28',time:'13:00',opp:'Plant City Raiders 12U',stream:false,win:'ended',sp:'',rec:true,rp:7.99,score:'W 28–7',crew:'Sarah E. (edit ✓)',film:'live'}
 ];
+/* film status — every icon has its name on hover AND a short word next to it (no guessing) */
+const FILM={ sched:['📅','Scheduled','Not played yet — the crew is assigned'], wait:['⏳','Waiting','Recorded — waiting for the footage upload'], up:['⬆️','Uploading','Footage is uploading — the editor clock starts when it lands'],
+  tag:['✂️','Tagging','Uploaded — the editor is cutting and tagging plays (24h clock)'], live:['✅','Live','Film is live: team film room + recording on sale'], late:['⚠️','Late','Past the 24h film clock — needs attention'] };
+function filmCell(k){ const f=FILM[k]||FILM.sched; return `<span class="film-st fs-${k}" title="${f[1]}: ${f[2]}" aria-label="${f[1]}: ${f[2]}">${f[0]} <small>${f[1]}</small></span>`; }
+document.getElementById('filmKey').innerHTML='<b>Film key</b>'+Object.entries(FILM).map(([k,f])=>`<span class="film-st fs-${k}" title="${f[2]}">${f[0]} <small>${f[1]}</small><em>${f[2]}</em></span>`).join('');
 function rowHtml(r){
   return `<tr>
     <td><input type="text" class="cell-team" value="${r.team}" placeholder="Type to search…" style="max-width:130px;font-weight:700"></td>
@@ -274,6 +291,7 @@ function rowHtml(r){
     <td><input type="number" value="${r.rp}" step="0.01" style="max-width:70px"></td>
     <td><input type="text" value="${r.score}" placeholder="—" style="max-width:80px"></td>
     <td><input type="text" value="${r.crew}" style="max-width:110px"></td>
+    <td>${filmCell(r.film||'sched')}</td>
     <td><div class="row-actions"><button class="icon-btn" title="Full editor" onclick="document.getElementById('rowModal').classList.add('open')">✎</button><button class="icon-btn danger" title="Delete" onclick="this.closest('tr').remove()">🗑</button></div></td>
   </tr>`;
 }
@@ -307,7 +325,7 @@ wireCombos();
   document.getElementById('gpMake').onclick=e=>{ e.target.textContent='✨ Making…'; setTimeout(()=>{ draw(3); e.target.textContent='↻ Remake'; },500); };
 })();
 function addRow(){
-  document.getElementById('gridBody').insertAdjacentHTML('afterbegin', rowHtml({team:'',event:'Fall Season 2026',date:'',time:'',opp:'',stream:true,win:'',sp:9.99,rec:true,rp:7.99,score:'',crew:''}));
+  document.getElementById('gridBody').insertAdjacentHTML('afterbegin', rowHtml({team:'',event:'Fall Season 2026',date:'',time:'',opp:'',stream:true,win:'',sp:9.99,rec:true,rp:7.99,score:'',crew:'',film:'sched'}));
   wireCombos(document.getElementById('gridBody'));
 }
 }

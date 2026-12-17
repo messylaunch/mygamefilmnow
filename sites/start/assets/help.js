@@ -13,7 +13,7 @@
   if (window.GFNHelp) return;
   var ACAD = 'https://app.mygamefilmnow.com/academy.html';
   var FAQ = [
-    { k: 'tv airplay chromecast cast television roku fire smart big screen', q: 'Watch on my TV',
+    { k: 'tv airplay chromecast cast television roku firestick smart big screen', q: 'Watch on my TV',
       a: 'Three easy ways: <b>iPhone/iPad →</b> tap the <b>AirPlay</b> button on the player (or the full-screen button, then AirPlay). <b>Android/Chrome →</b> tap <b>Cast</b>. <b>Any TV with HDMI →</b> plug in a laptop and go full screen. Your Fan Pass works on up to 3 devices.', more: ACAD + '#fans-tv' },
     { k: 'full screen fullscreen bigger rotate landscape', q: 'Make the video full screen',
       a: 'Tap the <b>⛶</b> button in the bottom-right of the player, or turn your phone sideways. Press Esc (or swipe down) to leave full screen.', more: ACAD + '#fans-tv' },
@@ -30,11 +30,11 @@
     { k: 'homework assignment coach notes missing', q: 'Homework & coach notes',
       a: 'Coaches post homework on plays in the Film Room. Players answer there; parents get a nudge if it\'s not done. Parents see the to-do list but not the film review itself.' },
     { k: 'fundraiser fundraising top 20 sell link raise money supporters', q: 'Fundraiser / Top 20',
-      a: 'Every player has a fundraiser link. In the Film Room open <b>Fundraiser → My Top 20</b>, list 20 people who\'d love to support you, and send each one your link (from a parent\'s phone). The Academy has scripts that work.', more: ACAD + '#players-fund' },
+      a: 'Every player has a fundraiser link. In the Film Room open <b>Fundraiser → My Top 20</b>, list 20 people who\'d love to support you, and send each one your link (from a parent\'s phone). The Academy has scripts that work.', more: ACAD + '#fund-list' },
     { k: 'highlight reel tape music song instrumental beat', q: 'Highlight tape & music',
       a: 'In the Film Room open <b>Reel</b>. Pick your best plays, choose a beat from our library or upload your own (keep up to 3), and save up to 3 versions of your tape.' },
     { k: 'coach add game schedule upload when promote email blast fans', q: 'Coaches: add & promote a game',
-      a: 'In <b>Coach Tools → Add a game</b> as soon as the schedule is set (2+ weeks out is best), then promote it 7 days, 2 days and game-morning. The <b>Fans & Emails</b> page sends blasts and shows who bought what.', more: ACAD + '#coaches-games' },
+      a: 'In <b>Coach Tools → Add a game</b> as soon as the schedule is set (2+ weeks out is best), then promote it 7 days, 2 days and game-morning. The <b>Fans & Emails</b> page sends blasts and shows who bought what.', more: ACAD + '#coach-games' },
     { k: 'scout recruit college message contact', q: 'Scouts & recruiting',
       a: 'Verified scouts pay once for Scout Access and can watch every public player\'s film. Messages always go to a parent — never to the player.' },
     { k: 'broken bug error not working wont play loading black screen buffering stuck', q: 'Something isn\'t working',
@@ -48,7 +48,11 @@
   function match(text) {
     var words = String(text).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean), best = null, score = 0;
     FAQ.forEach(function (f) {
-      var s = 0; words.forEach(function (w) { if (w.length > 2 && f.k.indexOf(w) >= 0) s += w.length > 4 ? 2 : 1; });
+      var keys = f.k.split(' '), s = 0;
+      words.forEach(function (w) {
+        if (keys.indexOf(w) >= 0) s += 2;                                   // whole word (tv, buy, login…)
+        else if (w.length > 3 && keys.some(function (k) { return k.length > 3 && (k.indexOf(w) === 0 || w.indexOf(k) === 0); })) s += 1; // watching → watch
+      });
       if (s > score) { score = s; best = f; }
     });
     return score >= 2 ? best : null;

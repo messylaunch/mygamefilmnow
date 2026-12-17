@@ -31,6 +31,7 @@
 <script src="assets/demo.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/links.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('help');
 /* help.html?page=<link> — someone shared the page they're stuck on */
@@ -38,7 +39,7 @@ const pg = new URLSearchParams(location.search).get('page');
 if (pg) document.getElementById('pg').innerHTML = `<div class="hp-page">📎 We'll look at this page with you: <b>${GFN.esc(pg)}</b></div>`;
 function ready(){
   if (!window.GFNHelp || !GFNHelp.human) return setTimeout(ready, 150);
-  document.getElementById('faq').innerHTML = GFNHelp.faq.map(f => `<details><summary>${GFN.esc(f.q)}</summary><div>${f.a}${f.more ? ` <a href="${GFNLinks.route(f.more) || f.more}">Show me how →</a>` : ''}</div></details>`).join('');
+  document.getElementById('faq').innerHTML = GFNHelp.faq.map(f => `<details><summary>${GFN.esc(f.q)}</summary><div>${f.a}${f.more ? ` <a href="${(window.GFNLinks && GFNLinks.route(f.more)) || f.more}">Show me how →</a>` : ''}</div></details>`).join('');
   document.getElementById('human').onclick = () => GFNHelp.human();
   if (pg || /[?&]new=1/.test(location.search)) GFNHelp.human();
 }

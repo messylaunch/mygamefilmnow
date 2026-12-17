@@ -2,6 +2,31 @@
 
 What's done, what's next, and the notes to carry into the pitch deck.
 
+## Done — live mode, Staff Desk, Academy, CRM, fundraiser (Dec 17, pass 7)
+
+- **Live by default, demo on request** (see `DEMO.md`). Demo visitors give their info first → Staff Desk leads.
+- **Real backend (first piece):** `sites/app/api/` on Vercel with a private Blob store — staff accounts
+  (owner / admin / support / film uploader), help cases, demo leads, site words, instrumental music library.
+  The start and team sites proxy `/api/*` to the app project.
+- **Staff Desk** (`app/staff.html`) — cases, leads (CSV), accounts, site words, music, film uploads.
+- **💬 Help bubble on every page** — FAQ bot; "Talk to a person" files a case with the page link.
+  `GHL_WEBHOOK_URL` (Vercel env) forwards cases + leads to GoHighLevel.
+- **✏️ Edit page** for owner/admin: click text on any page, Save for everyone.
+- **Academy** (`app/academy.html`) — courses by track (everyone, players, parents, fans, coaches, leagues),
+  quizzes, printable certificates. Football 101 + Coach certification are "coming soon" (send the material).
+- **Top 20 fundraiser** (`team/fundraiser.html`) — kids list names; parents send the invites.
+- **Fans & Emails** (`app/crm.html`) — who bought what, film-ready automatic emails, custom blasts, email packs.
+- **Revenue-share tiers** 10 / 25 / 30 / 40% and **For Leagues** page (`start/leagues.html`) with the
+  $250 Fast Start toolkit value stack. (Prices + tiers are proposals — change them freely.)
+- **Devices:** parent/player accounts 2 devices, fan accounts 3 (Account → Devices). Client-side for now.
+- **TV:** AirPlay / Cast / full-screen buttons on every player; TV guide in the Academy.
+- **Music:** staff upload instrumentals; players keep up to 3 own songs (on their device) and 3 tape versions.
+- **Admin film key:** every film status icon has a name + a legend.
+- **Walkthrough videos** (`app/assets/walk/`) — real screen recordings with captions.
+
+Still not real yet: customer accounts + purchases (browser-only until Stripe + a customer database),
+device limits (enforced in the browser), emails actually sending (needs GHL / an email service).
+
 ## Done in this pass (demo)
 
 - **Cross-site links stay inside the demo.** "Find Your Team", "Player Portal", etc. used to point at

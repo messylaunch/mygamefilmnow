@@ -129,6 +129,28 @@ window.GFNAcct = (function () {
       if (u.role === 'fan') u.role = 'player';
       save(u);
     },
+    /* devices: a parent (family) account gets 2, a fan or coach 3 — one watching at a time.
+       (Demo: kept on the account in this browser. Phase 1 checks it on the server at every play.) */
+    deviceLimit: function (u) { u = u === undefined ? api.user() : u; if (!u) return 0; return u.role === 'player' || u.role === 'scout' ? 2 : 3; },
+    thisDevice: function () {
+      var id = localStorage.getItem('gfn_device_id');
+      if (!id) { id = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('gfn_device_id', id); }
+      var ua = navigator.userAgent, kind = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Android phone' : 'Android tablet') : /CrKey|SMART-TV|Tizen|Web0S|AppleTV|TV/.test(ua) ? 'Smart TV' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
+      var br = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox\//.test(ua) ? 'Firefox' : 'Browser';
+      return { id: id, name: kind + ' · ' + br, icon: /iPhone|Android phone/.test(kind) ? '📱' : /iPad|tablet/.test(kind) ? '📲' : /TV/.test(kind) ? '📺' : '💻' };
+    },
+    devices: function () {
+      var u = api.user(); if (!u) return { list: [], limit: 0, here: null, ok: true };
+      if (!u.devices) { // demo accounts start with a device or two already on them
+        u.devices = u.role === 'fan' ? [{ id: 'demo-tv', name: 'Living room TV · Chromecast', icon: '📺', at: Date.now() - 864e5 * 9 }]
+          : u.role === 'player' ? [{ id: 'demo-ph', name: (u.name || '').split(' ')[0] + '\'s iPhone · Safari', icon: '📱', at: Date.now() - 864e5 * 3 }] : [];
+        save(u);
+      }
+      var here = api.thisDevice(), lim = api.deviceLimit(u), on = u.devices.some(function (d) { return d.id === here.id; });
+      if (!on && u.devices.length < lim) { here.at = Date.now(); u.devices.push(here); save(u); on = true; }
+      return { list: u.devices, limit: lim, here: here, ok: on };
+    },
+    removeDevice: function (id) { var u = api.user(); if (!u || !u.devices) return; u.devices = u.devices.filter(function (d) { return d.id !== id; }); save(u); },
     /* the ?gfn= token links.js adds to cross-site links */
     token: function () { return enc(state()); }
   };
