@@ -45,6 +45,9 @@
   .ac-body h4{font-size:1rem;color:var(--ink);margin:1.2rem 0 .4rem}
   .ac-body b{color:var(--ink)}
   .ac-body blockquote{border-left:3px solid var(--yellow);background:var(--surface-2);padding:.8rem 1rem;border-radius:0 10px 10px 0;font-style:italic}
+  .ac-big{font-size:1.08rem;line-height:1.6}.ac-big li{margin-bottom:.45rem}
+  .ac-first{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,rgba(255,210,0,.16),rgba(46,224,111,.1));border:1px solid rgba(255,210,0,.4);border-radius:14px;padding:1rem 1.2rem;margin:0 0 1.2rem}
+  .ac-first b{font-size:1.1rem}.ac-first small{display:block;color:var(--muted)}
   .ac-tip{background:var(--yellow-dim);border:1px solid rgba(255,210,0,.35);border-radius:10px;padding:.75rem .9rem;margin-bottom:1rem;font-size:.93rem}
   .ac-t{width:100%;border-collapse:collapse;font-size:.9rem}.ac-t th,.ac-t td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line)}.ac-t th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
   .ac-nav{display:flex;justify-content:space-between;gap:.6rem;margin-top:1.4rem;flex-wrap:wrap}
@@ -87,6 +90,7 @@ function catalog(){
   const fit = u ? ({ player:'players', coach:'coaches', fan:'fans', scout:'coaches', admin:'everyone' })[u.role] : null;
   P.innerHTML = `<section class="ac-hero"><h1>GameFilmNow <em>Academy</em></h1>
     <p>Free, short courses that get you the most out of GameFilmNow — and certificates when you finish. Pick your path.${fit ? ` We\'d start with <b>${E(AC.TRACKS.find(t => t.id === fit).label)}</b>.` : ''}</p></section>
+    ${AC.progress('etiquette').passed ? '' : `<div class="ac-first"><div><b>🤝 New here? Start with Good Sport.</b><small>5 short pages on how we cheer, chat and share. About 5 minutes. You get a certificate.</small></div><a class="btn btn-primary" href="#etiquette">Start →</a></div>`}
     <div class="ac-tracks"><button data-tr="all" class="${track === 'all' ? 'on' : ''}">All</button>${AC.TRACKS.map(t => `<button data-tr="${t.id}" class="${track === t.id ? 'on' : ''}">${t.icon} ${t.label}</button>`).join('')}</div>
     ${AC.TRACKS.filter(t => track === 'all' || t.id === track).map(t => { const list = AC.COURSES.filter(c => c.track === t.id); if (!list.length) return '';
       return `<section class="ac-sec"><h2>${t.icon} ${t.label}</h2><p>${t.blurb}</p><div class="ac-grid">${list.map(card).join('')}</div></section>`; }).join('')}`;

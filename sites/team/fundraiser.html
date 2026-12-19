@@ -116,11 +116,11 @@ function listView(){
   while (list.length < 20) list.push({ name:'', rel:'', how:'text', st:0, contact:'' });
   const filled = list.filter(x => x.name.trim()).length;
   document.getElementById('tb').innerHTML = `
-    <p class="fd-note"><b style="color:var(--ink)">${filled} of 20 listed.</b> Think: grandparents, aunts & uncles, godparents, old coaches, family friends — and anyone far away who can't make it to games (they're your best fans). ${isParent ? 'Contact info stays on this device.' : `Links go out from ${E(par)}'s phone — tap <b>Ask ${E(par)}</b> and they'll get it.`}</p>
+    <p class="fd-note"><b style="color:var(--ink)">${filled} of 20 listed.</b> Think big: family, family friends, neighbors, old coaches, teachers — and <b style="color:var(--ink)">local business owners</b> who love backing hometown kids. No family nearby? That's fine — anyone who'd cheer for you counts. ${isParent ? 'Contact info stays on this device.' : `Links go out from ${E(par)}'s phone — tap <b>Ask ${E(par)}</b> and they'll get it.`}</p>
     ${isParent ? `<div class="fd-card fd-toggle"><div><h4 style="margin:0">✉️ Let GameFilmNow send the invites for us</h4><div class="fd-note" style="margin:.2rem 0 0">We email everyone on the list who has an email: one invite, a game-week reminder, and a thank-you after they buy. One-tap unsubscribe. We never sell or share the list.</div></div><input type="checkbox" id="auto" ${localStorage.getItem(AUTO) ? 'checked' : ''} aria-label="Auto invites"></div>` : ''}
     <div class="t20">${list.map((x, i) => (showAll || x.name.trim() || i < filled + 3) ? `<div class="t20-row ${isParent ? 'parent' : ''} ${x.name.trim() ? '' : 'empty'}" data-i="${i}">
       <span class="n">${i + 1}</span>
-      <input data-f="name" value="${E(x.name)}" placeholder="${i < 3 ? ['Grandma…', 'Uncle…', 'Old coach…'][i] : 'Name'}" aria-label="Name ${i + 1}">
+      <input data-f="name" value="${E(x.name)}" placeholder="${i < 3 ? ['Aunt…', 'Neighbor…', 'Local business…'][i] : 'Name'}" aria-label="Name ${i + 1}">
       <select data-f="rel" class="rel" aria-label="Who they are"><option value="">Who are they?</option>${RELS.map(r => `<option${r === x.rel ? ' selected' : ''}>${r}</option>`).join('')}</select>
       ${isParent ? `<input data-f="contact" class="ct" value="${E(x.contact)}" placeholder="Phone or email (optional)" aria-label="Contact ${i + 1}">` : ''}
       <div class="t20-acts">${x.name.trim() ? `<button class="st st-${x.st}" data-st title="Tap to move to the next step">${STEPS[x.st]}</button>
@@ -164,7 +164,12 @@ function tipsView(){
     <div class="fd-card"><h4>🎯 7 things that raise more</h4><ol class="fd-note" style="margin:0;padding-left:1.1rem;display:grid;gap:.25rem">
       <li><b style="color:var(--ink)">The 10-second video</b> in uniform — 3× more yeses than a text.</li><li><b style="color:var(--ink)">Game-day reminder</b> — people forget, they don't refuse.</li>
       <li><b style="color:var(--ink)">Share a clip after a big play.</b></li><li><b style="color:var(--ink)">The milestone push</b> — "3 people away from my goal!"</li>
-      <li><b style="color:var(--ink)">Team challenge</b> — every sale moves the team bar.</li><li><b style="color:var(--ink)">Season Pass for grandparents</b> — one yes = the whole season.</li><li><b style="color:var(--ink)">The thank-you loop</b> — within 24 hours, with your best clip.</li></ol></div>
+      <li><b style="color:var(--ink)">Team challenge</b> — every sale moves the team bar.</li><li><b style="color:var(--ink)">Lead with the Season Pass</b> — one yes = the whole season.</li><li><b style="color:var(--ink)">The thank-you loop</b> — within 24 hours, with your best clip.</li></ol></div>
+    <div class="fd-card"><h4>🚀 Dream big: 3 ideas to try this week</h4><ol class="fd-note" style="margin:0;padding-left:1.1rem;display:grid;gap:.35rem">
+      <li><b style="color:var(--ink)">Hometown Hero card.</b> With a parent, hand a local business owner a card with your photo, number and link: "Can I count you as one of my 20 fans?"</li>
+      <li><b style="color:var(--ink)">The 15-second shout-out.</b> When a business buys, film "Thanks, Papa's Pizza!" in uniform. They post it — free ads for them, new fans for you.</li>
+      <li><b style="color:var(--ink)">Game of the Week.</b> A business "presents" one game: they buy passes for their staff and get a shout-out on the team page.</li></ol>
+      <p class="fd-note" style="margin:.5rem 0 0">🛡️ Always go with a parent.</p></div>
     <div class="fd-card"><h4>🔁 The 3-touch rule</h4><p class="fd-note" style="margin:0">Ask → one reminder a few days later → one game-day reminder. Then stop, and still say thanks.</p></div>
     <a class="fd-btn pri" href="${R(GFNAcademy.A + 'academy.html#fund')}">🎓 Take Fundraising 101 — get your certificate →</a>`;
 }

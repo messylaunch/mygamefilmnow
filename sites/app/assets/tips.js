@@ -99,6 +99,7 @@
   }
   function auto() {
     var t = here(); if (!t || seen()[t.id] || localStorage.getItem(OFF) || /[?&](nowalk|help)=1/.test(location.search)) return;
+    if (window.GFNWelcomePending) return setTimeout(auto, 1500); // the welcome questions go first
     if (document.querySelector('.gh-root.open, .gd-panel.open, .modal-back.open, #gfnModal.open')) return;
     run(t, false);
   }

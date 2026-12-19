@@ -19,6 +19,32 @@ window.GFNAcademy = (function () {
 
   var C = [
   /* ------------------------------------------------------------------ */
+  /* first course for everyone: short, big words-free, and ends with a certificate */
+  { id: 'etiquette', track: 'everyone', icon: '🤝', title: 'Good Sport: House Rules', mins: 5, level: 'Free · Everyone · Take this first',
+    sub: 'Five short pages on how we cheer, chat and share. Get your Good Sport certificate.',
+    lessons: [
+      { id: 'kids', t: 'These are kids', h:
+        '<p class="ac-big">Every player on the screen is somebody\'s child.</p>' +
+        '<ul class="ac-big"><li>Cheer for <b>every</b> kid — on both teams.</li><li>Never call out a kid for a mistake.</li><li>If you wouldn\'t say it to their parent\'s face, don\'t type it.</li></ul>' +
+        '<div class="ac-tip">💛 A kind word in the chat can make a kid\'s whole week.</div>' },
+      { id: 'chat', t: 'Live chat', h:
+        '<ul class="ac-big"><li>Keep it positive. Cheer, react, have fun.</li><li>No links. No phone numbers. No names of kids who aren\'t on the field.</li><li>See something mean? Tap <b>Report</b>. Don\'t argue back.</li></ul>' +
+        '<p>A mean message gets checked right away and removed. Each one is a warning. <b>After 4 warnings, your chat is paused.</b></p>' },
+      { id: 'share', t: 'Sharing film', h:
+        '<ul class="ac-big"><li>Share <b>your own</b> player\'s clips. Ask before sharing someone else\'s child.</li><li>Share the game <b>link</b>, not a screen recording. The link keeps the money going to the team.</li><li>Never post where a kid lives or goes to school.</li></ul>' },
+      { id: 'coach', t: 'Coaches, refs and other parents', h:
+        '<ul class="ac-big"><li>Don\'t coach from the chat. Let the coach coach.</li><li>Refs are often teenagers. No yelling at refs — online or at the field.</li><li>Have a worry about your child? Talk to the coach in private, not in the chat.</li></ul>' },
+      { id: 'help', t: 'Getting help', h:
+        '<ul class="ac-big"><li>Stuck? Tap <b>💬 Help</b> at the bottom of any page.</li><li>Tap <b>Talk to a person</b> and a real person answers.</li><li>Worried about a child\'s safety? Tell us right away. We act the same day.</li></ul>' +
+        '<div class="ac-tip">🎓 Last step: 3 easy questions, then your Good Sport certificate.</div>' }
+    ],
+    quiz: [
+      { q: 'You see a mean message about a player. What do you do?', a: ['Tap Report', 'Reply and argue', 'Copy it and share it'], c: 0 },
+      { q: 'What happens after 4 warnings?', a: ['Nothing', 'Your chat is paused', 'You win a prize'], c: 1 },
+      { q: 'What is the best way to share a game?', a: ['Record the screen', 'Send the game link', 'Post where the kids go to school'], c: 1 }
+    ] },
+
+  /* ------------------------------------------------------------------ */
   { id: 'start', track: 'everyone', icon: '🚀', title: 'Getting Started with GameFilmNow', mins: 8, level: 'Free · Everyone',
     sub: 'What it is, the first things to do, and how to get help.',
     lessons: [
@@ -40,8 +66,13 @@ window.GFNAcademy = (function () {
         '<p>Pre-ordered a recording? We email you the moment the film is ready.</p>' },
       { id: 'one', t: 'One account, every screen', h:
         '<p>Your account holds everything you bought, the players you follow, and (for families) your Player Pass. Sign in on any device to pick up where you left off.</p>' +
-        '<table class="ac-t"><tr><th>Account</th><th>Devices</th><th>Watching at once</th></tr><tr><td>Fan Pass / buyer</td><td>3 (e.g. phone, laptop, TV)</td><td>1</td></tr><tr><td>Parent (free with Player Pass)</td><td>2</td><td>1</td></tr><tr><td>Player</td><td>2</td><td>1</td></tr></table>' +
+        '<table class="ac-t"><tr><th>Account</th><th>Devices</th><th>Watching at once</th></tr><tr><td>Everyone — fans, parents, players</td><td>3 (e.g. phone, laptop, TV)</td><td>1 live game</td></tr></table>' +
         '<p>Need another device? Remove an old one in <b>My Account → Devices</b>. Each family member who wants their own screen can get their own pass — that\'s what keeps the money going back to the team.</p>' },
+      { id: 'install', t: 'Put it on your home screen', h:
+        '<p>GameFilmNow works like an app. No app store. It takes 10 seconds.</p>' +
+        '<h4>📱 iPhone or iPad</h4><ol class="ac-big"><li>Open the site in <b>Safari</b>.</li><li>Tap <b>Share</b> (the square with the arrow ⬆️).</li><li>Scroll down. Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>' +
+        '<h4>🤖 Android</h4><ol class="ac-big"><li>Open the site in <b>Chrome</b>.</li><li>Tap <b>⋮</b> (top right).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>' +
+        '<div class="ac-tip">💡 Players: add the <b>Film Room</b> (team.mygamefilmnow.com). Family: add the <b>store</b> (app.mygamefilmnow.com). Then turn on notifications so you never miss a game.</div>' },
       { id: 'help', t: 'Getting help', h:
         '<p>Tap <b>💬 Help</b> (bottom-left on every page). It answers the common questions right away. Tap <b>Talk to a person</b> and our team gets your question <b>plus the page you\'re on</b> — so we see exactly what you see.</p><p>You can also send anyone the help link: <b>app.mygamefilmnow.com/help.html</b>.</p>' }
     ],
@@ -90,6 +121,11 @@ window.GFNAcademy = (function () {
         '<ol><li><b>Family</b> — grandparents, aunts, uncles, cousins, godparents.</li><li><b>Family friends</b> — neighbors, parents\' best friends, church family.</li><li><b>Your people</b> — old coaches, teachers you like, a family business owner.</li><li><b>Far-away fans</b> — the ones who can never make it to a game. They\'re your <b>best</b> buyers.</li></ol>' +
         '<p>For each person, pick how you\'ll ask: a text from a parent\'s phone, a call together, or in person.</p>' +
         '<div class="ac-tip">🛡️ Your list stays with your family. We only email your Top 20 if your parent turns on <b>Let GameFilmNow send the invites</b> — one invite, a game-week reminder, a thank-you, and a one-tap unsubscribe. We never sell or share the list.</div>' },
+      { id: 'big', t: 'Dream big: who else is on your list?', h:
+        '<p>Not everyone has family nearby — and that\'s fine. Your Top 20 can be <b>anyone who\'d cheer for you</b>.</p>' +
+        '<ul><li>🏪 <b>Local business owners</b> — the pizza place, the barber, the dentist, the car shop. They love backing hometown kids, and many buy a Season Pass and share it with their staff.</li><li>⛪ Church, club and neighborhood friends.</li><li>🍎 Teachers and old coaches.</li><li>💼 A parent\'s boss or coworkers.</li></ul>' +
+        '<h4>3 ideas that work (try one this week)</h4><ol><li><b>The "Hometown Hero" card.</b> Hand the owner a small card with your photo, number and link. "Can I count you as one of my 20 fans?"</li><li><b>The 15-second thank-you.</b> After they buy, film a quick "Thanks, Papa\'s Pizza!" in uniform. Many businesses post it — free ads for them, more fans for you.</li><li><b>Game of the Week.</b> Ask a business to "present" one game: they buy passes for their staff and get a shout-out on the team page.</li></ol>' +
+        '<div class="ac-tip">🛡️ Always go with a parent. Never go alone into a business or a stranger\'s home.</div>' },
       { id: 'scripts', t: 'The ask: scripts that work', h:
         '<h4>📱 Text (sent from a parent\'s phone)</h4><blockquote>Hi Grandma! It\'s Zach 🏈 Our games are being filmed this season and you can watch every one — live or later. I\'d love for you to see me play! Here\'s my link: [your link] ❤️</blockquote>' +
         '<h4>📞 Phone call (with a parent on speaker)</h4><blockquote>"Hey Uncle Ray, it\'s Zach. Our season starts Saturday and every game is filmed this year. I wanted to ask if you\'d watch — I\'ll text you my link. And part of it helps our team."</blockquote>' +
@@ -101,7 +137,7 @@ window.GFNAcademy = (function () {
         '<li><b>Share a clip after a big play.</b> Post-game: "Did you see my catch? 👀" with the clip — the best sales pitch there is.</li>' +
         '<li><b>The milestone push.</b> "I\'m 3 people away from my goal of 10!" People love helping you finish.</li>' +
         '<li><b>The team challenge.</b> Coaches can set a team goal; every sale moves the bar for everyone.</li>' +
-        '<li><b>Season Pass for grandparents.</b> One yes = the whole season. Lead with it for your closest people.</li>' +
+        '<li><b>Lead with the Season Pass.</b> For your closest fans, one yes = the whole season.</li>' +
         '<li><b>The thank-you loop.</b> Within 24 hours of a yes: thank-you text + your best clip. They become your biggest fan — and say yes next year.</li></ol>' },
       { id: 'follow', t: 'Follow up without being annoying', h:
         '<p>Use the <b>3-touch rule</b>: ask, one reminder a few days later, and one game-day reminder. After that, stop — and still say thanks for being in your corner.</p><ul><li>Day 1 — the ask.</li><li>Day 4 — "Just making sure you saw my link!"</li><li>Game day — "We play at 10! Here\'s the link if you want to watch."</li></ul>' },
@@ -123,9 +159,9 @@ window.GFNAcademy = (function () {
       { id: 'acct', t: 'Your free parent account', h:
         '<p>Every Player Pass comes with a <b>free parent account</b> linked to your player. You get: homework nudges, the team calendar, game-day reminders, every message (including scouts), and the fundraiser.</p><p>What you <b>don\'t</b> see: your player\'s film-review space and the team\'s private board. That\'s their locker room — it\'s what makes them actually use it.</p>' },
       { id: 'devices', t: 'Devices: how many and how to swap', h:
-        '<table class="ac-t"><tr><th>Account</th><th>Devices</th><th>Watching at once</th></tr><tr><td>Parent (free)</td><td>2 — e.g. both parents\' phones</td><td>1</td></tr><tr><td>Fan Pass</td><td>3 — phone, laptop, TV</td><td>1</td></tr></table>' +
+        '<table class="ac-t"><tr><th>Account</th><th>Devices</th><th>Watching at once</th></tr><tr><td>Parent (free)</td><td>3 — e.g. both parents\' phones + the TV</td><td>1 live game</td></tr><tr><td>Fan</td><td>3 — phone, laptop, TV</td><td>1 live game</td></tr></table>' +
         '<ol><li>Open <b>My Account → Devices</b>.</li><li>Tap <b>Remove</b> next to an old device.</li><li>Sign in on the new one.</li></ol>' +
-        '<div class="ac-tip">💡 Grandparents and relatives should get their own pass. It\'s quick for them — and every pass sends money back to the team.</div>' },
+        '<div class="ac-tip">💡 Relatives, family friends and anyone cheering from far away should get their own pass. It\'s quick for them — and every pass sends money back to the team.</div>' },
       { id: 'hw', t: 'Homework nudges & the calendar', h:
         '<p>If your player\'s homework sits for 2 days, you get a nudge: <i>"Zach hasn\'t done 1 homework yet."</i> Tap <b>📲 Remind Zach</b> to send a friendly push to their phone.</p><p>The calendar shows games, practices and film sessions. Tap any event to add it to your phone\'s calendar.</p>' },
       { id: 'msgs', t: 'Messages & scouts', h:
@@ -166,6 +202,13 @@ window.GFNAcademy = (function () {
     lessons: [
       { id: 'film', t: 'Film study in 30 minutes a week', h:
         '<ol><li><b>Sunday (10 min):</b> skim the game. Star 5 plays: 3 teaching moments, 2 wins.</li><li><b>Sunday (10 min):</b> add a one-line note to each — what to see, what to fix.</li><li><b>Monday (5 min):</b> assign 1 homework question to the players in those plays.</li><li><b>Practice (5 min):</b> show the 2 wins first. Celebrate, then teach.</li></ol><div class="ac-tip">💡 Kids study what\'s about <b>them</b>. Tag the player in every note.</div>' },
+      { id: 'practice', t: 'Turn film into practice', h:
+        '<p><b>Start with wins.</b> Open practice with 2 clips of things that went right. Name the kid. Kids who feel good listen better.</p>' +
+        '<h4>🏈 Pick 3–4 offense plays</h4><ul><li>A run that worked — what did the line do right?</li><li>A pass that almost worked — where should the QB look first?</li><li>A missed block — whose job was it?</li><li>A penalty — what caused it?</li></ul>' +
+        '<h4>🛡️ Pick 3–4 defense plays</h4><ul><li>A great tackle — show the form.</li><li>A missed tackle — freeze the frame on the feet.</li><li>A long run against you — who missed their gap?</li><li>A turnover — what did we do right?</li></ul>' +
+        '<h4>🔁 Then drill it — and say why</h4><table class="ac-t"><tr><th>Drill</th><th>Why it matters</th></tr><tr><td>Form tackling (fit and freeze)</td><td>Safe, low tackles. Fewer misses, fewer injuries.</td></tr><tr><td>Gap fits (walk-through)</td><td>Every player knows their hole. Stops the long run.</td></tr><tr><td>Hand-off and mesh</td><td>No fumbles in the backfield.</td></tr><tr><td>Route on air</td><td>QB and receiver get on the same timing.</td></tr></table>' +
+        '<h4>💭 Feeling vs. doing</h4><p>Kids often <i>feel</i> they did it right. Film shows what they <i>did</i>. Ask first: "How did that tackle feel?" Then show it: "You felt low — look, your head came up and you hit high." Now they believe it, and fix it.</p>' +
+        '<div class="ac-tip">💡 Pause on the moment that matters. One frame teaches more than the whole play.</div>' },
       { id: 'games', t: 'Adding a game — and when', h:
         '<p><b>Add every game as soon as your schedule is set</b> — ideally 2+ weeks out. That\'s what lets families pre-order, and pre-orders are your best sales.</p><ol><li>Coach Tools → <b>Add a game</b>.</li><li>Pick the opponent, date, time and field.</li><li>Choose: live stream, recording, or both.</li><li>Publish. It shows on your team page right away.</li></ol>' +
         '<table class="ac-t"><tr><th>When</th><th>What</th></tr><tr><td>Schedule set</td><td>Add every game for the season</td></tr><tr><td>Game changes</td><td>Edit it — buyers get an automatic update</td></tr><tr><td>After the game</td><td>Film goes up within 24h; pre-order buyers get "your film is ready"</td></tr></table>' },

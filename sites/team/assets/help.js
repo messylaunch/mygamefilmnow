@@ -18,89 +18,97 @@
   var CATS = [['watch', '📺 Watching'], ['buy', '🎟️ Buying & your account'], ['room', '🎬 Film Room (players)'], ['parent', '👪 Parents'], ['fund', '💸 Fundraiser'], ['coach', '📋 Coaches'], ['league', '🏟️ Leagues & pricing'], ['scout', '🔭 Scouts'], ['fix', '🛠️ Something\'s not right']];
   var FAQ = [
     { id: 'tv', cat: 'watch', k: 'tv airplay chromecast cast television roku firestick apple smart big screen', q: 'How do I watch on my TV?',
-      a: 'Three easy ways: <b>iPhone/iPad →</b> tap the <b>AirPlay</b> button on the player. <b>Android/Chrome →</b> tap <b>Cast 📺</b>. <b>Any TV with HDMI →</b> plug in a laptop and go full screen. Smart TVs, Roku and Fire TV work through AirPlay or Cast too.', more: ACAD + '#fans-tv' },
+      a: 'Three ways. <b>iPhone or iPad:</b> tap <b>AirPlay</b> on the player. <b>Android or Chrome:</b> tap <b>Cast 📺</b>. <b>Any TV with HDMI:</b> plug in a laptop and go full screen. Roku, Fire TV and smart TVs work with AirPlay or Cast.', more: ACAD + '#fans-tv' },
     { id: 'full', cat: 'watch', k: 'full screen fullscreen bigger rotate landscape', q: 'How do I make the video full screen?',
-      a: 'Tap <b>⛶</b> in the bottom-right of the player, or turn your phone sideways. Press Esc (or swipe down) to leave.', more: ACAD + '#fans-full' },
+      a: 'Tap <b>⛶</b> at the bottom right of the video, or turn your phone sideways. Swipe down or press Esc to go back.', more: ACAD + '#fans-full' },
     { id: 'where', cat: 'watch', k: 'where find bought purchased my games library lost link', q: 'Where are the games I bought?',
-      a: 'Sign in and open <b>My Games</b> (top menu). Everything you bought is there for good. We also email you the watch link right after you buy.', more: STORE + 'account.html' },
+      a: 'Sign in and tap <b>My Games</b> at the top. Everything you bought is there. We also email you the link right after you buy.', more: STORE + 'account.html' },
     { id: 'live', cat: 'watch', k: 'live stream start time when begins starts countdown', q: 'When does the live stream start?',
-      a: 'The game page shows a countdown. The stream starts right on that page at game time — no other link to find — and comes off sale when the game ends. Missed it? The full recording follows.' },
+      a: 'The game page counts down to kickoff. The live game starts right there, on that page. Before it starts you\'ll see a short promo video. <b>Lives are not replayed</b> — when the game ends, the live ends. The edited recording goes on sale after.' },
     { id: 'rec', cat: 'watch', k: 'recording replay after later edited how long ready 72 hours', q: 'When is the recording ready, and how long do I keep it?',
-      a: 'Edited recordings go on sale within <b>72 hours</b> of the final whistle (players see play-by-play in their Film Room within 24). Once you buy it, it\'s yours to re-watch any time.' },
+      a: 'The edited game goes on sale within <b>72 hours</b>. Players see their plays in the Film Room within 24 hours. Once you buy it, you can watch it again any time.' },
     { id: 'pbp', cat: 'watch', k: 'play by play plays jump skip specific play my kid', q: 'Can I jump to a certain play?',
-      a: 'Yes — recordings with play-by-play have a play list next to the video. Tap any play to jump straight to it.' },
+      a: 'Yes. Most recordings have a list of plays next to the video. Tap a play to jump to it.' },
     { id: 'share', cat: 'watch', k: 'share login password family grandma another person send', q: 'Can I share my account with family?',
-      a: 'Your account works on your own devices (up to 3). For family far away, send them the game link — buying their own costs less than a movie ticket, and every pass sends money back to the team.' },
-    { id: 'buy', cat: 'buy', k: 'buy purchase pay price cost how much checkout order', q: 'How do I buy a game?',
-      a: '<b>1.</b> Find your team on the store. <b>2.</b> Open the game. <b>3.</b> Tap <b>Buy</b> and pay. It unlocks right on that page and saves to <b>My Games</b>.', more: ACAD + '#start-buy' },
+      a: 'Your account is for your own phone, laptop and TV (3 devices). For someone else, send them the game link. Their own pass costs less than a movie ticket — and every pass helps the team.' },
+    { id: 'install', cat: 'watch', k: 'app download install home screen icon pwa add phone iphone android', q: 'Is there an app?',
+      a: 'Yes — add it to your home screen. It takes 10 seconds and needs no app store. <b>iPhone:</b> open the site in Safari → tap <b>Share ⬆️</b> → <b>Add to Home Screen</b>. <b>Android:</b> open it in Chrome → tap <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>).', more: ACAD + '#start-install' },
+    { id: 'chat', cat: 'watch', k: 'live chat comments mean rude report warning muted blocked', q: 'How does live chat work?',
+      a: 'Anyone watching the live can chat. Be kind — these are kids. Tap <b>Report</b> on a mean message. Our AI checks it right away and a person can double-check. Unkind messages come down, and after <b>4 warnings</b> your chat is paused. No links or phone numbers.' },
+    { id: 'season', pic: 'season', cat: 'room', k: 'season end over access download keep film after expire', q: 'What happens when the season ends?',
+      a: 'The team\'s Film Room closes at season end. Players get <b>one more month</b> to download their film. After that, one download a year. Parents can still watch everything they bought — any time.' },
+    { id: 'manners', cat: 'parent', k: 'etiquette rules manners course certificate behavior comments', q: 'What are the house rules?',
+      a: 'Be kind, cheer for every kid, and keep it positive. Take the free 5-minute <b>Good Sport</b> course — you get a certificate at the end.', more: ACAD + '#etiquette' },
+    { id: 'buy', pic: 'watch', cat: 'buy', k: 'buy purchase pay price cost how much checkout order', q: 'How do I buy a game?',
+      a: '<b>1.</b> Find your team. <b>2.</b> Open the game. <b>3.</b> Tap <b>Buy</b> and pay. It opens right away and stays in <b>My Games</b>.', more: ACAD + '#start-buy' },
     { id: 'which', cat: 'buy', k: 'difference stream recording bundle team pass season pass player pass which one options', q: 'Stream, recording, bundle, Team Pass — which do I need?',
-      a: '<b>Live Stream</b> — watch it live. <b>Recording</b> — the full edited game, yours to keep. <b>Bundle</b> — both, for less. <b>Team Pass</b> — every game of the season. <b>Player Pass</b> — for players: their own Film Room, highlight tape and a free parent account.' },
+      a: '<b>Live</b> — watch it as it happens. <b>Recording</b> — the full edited game to keep. <b>Bundle</b> — both, for less. <b>Team Pass</b> — every game this season. <b>Player Pass</b> — for players: their own Film Room, highlight tape and a free parent account.' },
     { id: 'acct', cat: 'buy', k: 'account sign up register create need', q: 'Do I need an account?',
-      a: 'Only when you buy. Browse and search freely; at checkout we ask for your name, email and a password so your purchases follow you to any device.' },
+      a: 'Yes, to buy. Your account keeps what you bought safe, so it works on any of your devices. Looking around is free — no account needed.' },
     { id: 'signin', cat: 'buy', k: 'login log in sign in password forgot reset locked cant', q: 'I can\'t sign in.',
-      a: 'Use the email you bought with. Forgot the password? Tap <b>Forgot password?</b> on the sign-in box — a person on our team checks it\'s you and sends a temporary password (usually within a few hours), then you change it under <b>My Account → Devices</b>. Already on all your devices? The sign-in box lets you pick one to sign out.', human: true },
+      a: 'Use the email you bought with. Forgot your password? Tap <b>Forgot password?</b>. A real person checks it\'s you and sends a temporary password, usually within a few hours. Then change it in <b>My Account</b>. All 3 devices full? The sign-in box lets you sign one out.', human: true },
     { id: 'moved', cat: 'buy', k: 'old site new website moved migrate previous purchases before youtube', q: 'I bought games on the old site — where are they?',
-      a: 'GameFilmNow moved to a new, faster site. Sign in with the <b>same email</b> and set a new password the first time — your past games are waiting in <b>My Games</b>. Anything missing? Talk to a person and we\'ll add it.', human: false },
+      a: 'We moved to a new, faster site. Sign in with the <b>same email</b> and make a new password the first time. Your old games are in <b>My Games</b>. Missing one? Talk to a person and we\'ll add it.', human: false },
     { id: 'refund', cat: 'buy', k: 'refund money back charged twice wrong cancelled rained out', q: 'Refunds & double charges',
-      a: 'If a game was cancelled or you were charged twice, tap <b>Talk to a person</b> — we fix money problems same day.', human: true },
+      a: 'Game cancelled, or charged twice? Tap <b>Talk to a person</b>. We fix money problems the same day.', human: true },
     { id: 'renew', cat: 'buy', k: 'renew subscription cancel monthly recurring auto', q: 'Does anything renew automatically?',
-      a: 'No. Games and passes are one-time purchases for that game or season — nothing renews unless you buy it again.' },
+      a: 'No. You pay once for a game or a season. Nothing renews unless you buy it again.' },
     { id: 'devices', cat: 'buy', k: 'device devices limit phone laptop another too many kicked out', q: 'How many devices can I use?',
-      a: 'Every account works on <b>3 devices</b> — like your phone, laptop and TV. <b>One live game plays at a time</b>, so a pass can\'t be passed around. New device and you\'re full? Pick one to sign out right there, or swap any time in <b>My Account → Devices</b>.', more: STORE + 'account.html#devices' },
+      a: 'Every account works on <b>3 devices</b> — like a phone, a laptop and a TV. <b>One live game plays at a time.</b> Full? Sign one out right there, or in <b>My Account → Devices</b>.', more: STORE + 'account.html#devices' },
     { id: 'room', cat: 'room', k: 'film room player pass kid child son daughter access get in', q: 'How does my player get into the Film Room?',
-      a: 'A parent gets the <b>Player Pass</b> and signs the consent form. Your player then signs in with their own login — and the parent gets a free parent account.', more: ACAD + '#start-first' },
+      a: 'A parent buys the <b>Player Pass</b> and fills out the short setup (the player\'s profile and privacy). Then the player signs in. The parent gets a free parent account too.', more: ACAD + '#start-first' },
     { id: 'roomuse', cat: 'room', k: 'how use film room what do first start week routine', q: 'What should a player do in the Film Room each week?',
-      a: '<b>1.</b> Do the homework Coach posted. <b>2.</b> Watch your own plays from the last game. <b>3.</b> Tap <b>📚 Study</b> on any play you have a question about — it goes straight to Coach. About 30 minutes a week.', more: ACAD + '#player-study' },
+      a: '<b>1.</b> Do Coach\'s homework. <b>2.</b> Watch your own plays from the last game. <b>3.</b> Stuck on a play? Tap <b>📚 Study</b> — it goes to Coach. About 30 minutes a week.', more: ACAD + '#player-study' },
     { id: 'hw', cat: 'room', k: 'homework assignment coach notes due question answer', q: 'How does film homework work?',
-      a: 'Coach picks plays and asks a question. Players answer in the Film Room; parents get a nudge if it\'s not done. Parents see the to-do list, not the film review itself.' },
+      a: 'Coach picks a few plays and asks a question. The player answers in the Film Room. The parent gets a reminder if it isn\'t done.' },
     { id: 'tag', cat: 'room', k: 'tag tagged me teammate mention find my plays', q: 'How do I find the plays I\'m in?',
-      a: 'Open <b>My Plays → Tagged me</b>. If a play is missing, open it and tap <b>Tag me</b>.' },
+      a: 'Open <b>My Plays → Tagged me</b>. Missing a play? Open it and tap <b>Tag me</b>.' },
     { id: 'reel', cat: 'room', k: 'highlight reel tape make build edit', q: 'How do I make my highlight tape?',
-      a: 'Open <b>Reel</b> in the Film Room. Pick your best plays, put them in order, trim the ends, spotlight yourself and add music. Save up to 3 versions and publish one to your player page.', more: ACAD + '#player-reel' },
+      a: 'Open <b>Reel</b> in the Film Room. Pick your best plays, put them in order, trim them, and add music. Save up to 3 tapes. Publish your favorite to your player page.', more: ACAD + '#player-reel' },
     { id: 'music', cat: 'room', k: 'music song instrumental beat upload own audio', q: 'Can I put music on my tape?',
-      a: 'Yes — pick a beat from the GameFilmNow library, or upload up to 3 of your own songs (they stay on your device).' },
+      a: 'Yes. Pick a beat from our library, or add up to 3 of your own songs.' },
     { id: 'profile', cat: 'room', k: 'profile public page player page share link scouts see', q: 'Who can see my player page?',
-      a: 'Your published tape and stats are public so family and scouts can watch. Your contact info never shows — messages go to your parent.' },
+      a: 'The parent picks: <b>Public</b> (anyone can see the page and buy games), <b>Family</b> (only people the family shares it with) or <b>Approved friends</b>. Contact info never shows. Messages always go to a parent.' },
     { id: 'parent', cat: 'parent', k: 'parent account free mom dad guardian', q: 'What does the free parent account do?',
-      a: 'It comes with every Player Pass and is synced to your player: homework nudges, the team calendar, every coach and scout message, and the fundraiser — on 3 devices.', more: ACAD + '#parents-acct' },
-    { id: 'safe', cat: 'parent', k: 'safe safety privacy contact strangers kids children messages scout dm', q: 'Is it safe for my kid?',
-      a: 'Yes. Nobody can message a player directly — coaches\' notes, scout messages and invites all go to the parent. Contact info is never shown. You decide what your player sees.' },
+      a: 'It comes free with every Player Pass. You see everything your player sees: homework, the team calendar, and every message from coaches or scouts. Works on 3 devices.', more: ACAD + '#parents-acct' },
+    { id: 'safe', pic: 'safe', cat: 'parent', k: 'safe safety privacy contact strangers kids children messages scout dm', q: 'Is it safe for my kid?',
+      a: 'Yes. No one can message a kid directly. Coaches, scouts and fans all go through the parent. We never show a phone number, email or address. In live chat, mean messages get reported, checked and removed.' },
     { id: 'consent', cat: 'parent', k: 'consent form sign permission', q: 'Why do I sign a consent form?',
-      a: 'So a parent says yes before a player gets Film Room access or a public player page. You can change your privacy choices any time in the parent view.' },
+      a: 'So a parent says yes before a kid gets the Film Room or a player page. You pick who can see the page. Kids under 13 always need a parent\'s okay — that\'s the law (COPPA). You can change your choices any time.' },
     { id: 'top20', cat: 'fund', k: 'fundraiser fundraising top 20 sell raise money supporters list', q: 'How does the Top 20 fundraiser work?',
-      a: 'Each player lists 20 people who\'d love to watch them play — grandparents, aunts, uncles, old coaches. A parent sends each one the player\'s link. Every pass they buy sends money back to the team.', more: ACAD + '#fund-list' },
+      a: 'Each player lists 20 people who\'d love to watch them play. Think big: family, family friends, neighbors, old coaches, teachers — and <b>local business owners</b> who like to back hometown kids. A parent sends each one the link. Every pass helps the team.', more: ACAD + '#fund-list' },
     { id: 'fundsay', cat: 'fund', k: 'what to say script text message ask awkward', q: 'What do I say when I ask?',
-      a: 'Lead with wanting them to watch, not the money: <i>"Grandma, I\'m on film every game this season — here\'s my link so you can watch from home."</i> The Fundraiser page has copy-and-send scripts.', more: ACAD + '#fund-scripts' },
-    { id: 'share$', cat: 'fund', k: 'team share revenue percent money back earn tiers how much does the team get', q: 'How much does the team earn?',
+      a: 'Lead with the game, not the money: <i>"I\'m on film every game this season. Here\'s my link so you can watch me play."</i> Then ask for one thing. The Fundraiser page has ready-to-send scripts.', more: ACAD + '#fund-scripts' },
+    { id: 'share$', pic: 'money', cat: 'fund', k: 'team share revenue percent money back earn tiers how much does the team get', q: 'How much does the team earn?',
       a: 'A share of <b>every</b> sale, from the very first one. Sell more and you move up a tier — Rookie, Varsity ($2,500 in season sales), All-Conference ($10,000), Champion ($20,000) — and the bigger share counts for the <b>whole season</b>. We go over your league\'s exact numbers on a call.', more: 'https://start.mygamefilmnow.com/leagues.html' },
     { id: 'addgame', cat: 'coach', k: 'coach add game schedule new when create', q: 'Coaches: when should I add a game?',
-      a: 'As soon as the schedule is set — 2+ weeks out is best, so pre-orders can start. <b>Coach Tools → + Add game</b>.', more: ACAD + '#coach-games' },
+      a: 'As soon as you know the date — 2 weeks ahead or more is best, so people can buy early. <b>Coach Tools → + Add game</b>.', more: ACAD + '#coach-games' },
     { id: 'promo', cat: 'coach', k: 'promote promotion market advertise sell more get people', q: 'Coaches: how do I promote a game?',
-      a: 'Post the link 7 days out, again 2 days out, and on game morning. Game-week emails go out by themselves; use <b>Fans & Emails</b> for a thank-you after big wins.', more: ACAD + '#coach-promo' },
+      a: 'Post the game link 7 days before, 2 days before, and on game morning. Game-week emails send by themselves. After a big win, send a thank-you with a clip.', more: ACAD + '#coach-promo' },
     { id: 'emails', cat: 'coach', k: 'email blast emails send fans list how many credits more buy', q: 'Coaches: how do team emails work?',
-      a: 'You get 10,000 team emails a season (1 email to 1 person = 1). Automatic emails — receipts and "your film is ready" — are free. Need more? Add 5,000 for $10 in <b>Fans & Emails → Email credits</b>.', more: STORE + 'crm.html' },
+      a: 'You get 10,000 team emails a season (1 email to 1 person = 1). Receipts and "your film is ready" emails are free. Need more? Add 5,000 for $10 in <b>Fans & Emails</b>.', more: STORE + 'crm.html' },
     { id: 'crm', cat: 'coach', k: 'who bought buyers customers list fans purchases see', q: 'Coaches: can I see who bought?',
-      a: 'Yes — <b>Fans & Emails</b> shows everyone who follows your team, what they bought and when, with emails partly hidden to protect them.', more: STORE + 'crm.html' },
+      a: 'Yes. <b>Fans & Emails</b> shows who follows your team and what they bought. Emails are partly hidden to keep people safe.', more: STORE + 'crm.html' },
     { id: 'look', cat: 'coach', k: 'colors logo brand white label customize team look theme', q: 'Coaches: can we use our own colors and logo?',
-      a: 'Yes — <b>Coach Tools → Team Look</b>. Pick your colors, upload your logo, and choose where they show: your team page, game pages and your Film Room.', more: STORE + 'coach.html#look' },
+      a: 'Yes. <b>Coach Tools → Team Look</b>. Pick your colors and add your logo.', more: STORE + 'coach.html#look' },
     { id: 'booth', cat: 'coach', k: 'assign homework booth questions answer players film session', q: 'Coaches: how do I assign film homework?',
-      a: 'Open the <b>Film Booth</b> (Film Room → Coach), tap <b>+ Assign homework</b>, pick plays and ask one question. Players\' questions show up there too.', more: ACAD + '#coach-hw' },
+      a: 'Open the <b>Film Booth</b> in the Film Room. Tap <b>+ Assign homework</b>, pick plays, ask one question.', more: ACAD + '#coach-hw' },
     { id: 'invite', cat: 'coach', k: 'invite players roster add parents sign up passes', q: 'Coaches: how do I get my players signed up?',
-      a: 'In Coach Tools, add each player with a <b>parent\'s</b> email or mobile. We invite the parent to get the Player Pass and sign consent — kids are never contacted.' },
+      a: 'In Coach Tools, add each player with a <b>parent\'s</b> email. We invite the parent — never the kid. Each invite link works once.' },
     { id: 'cost', cat: 'league', k: 'cost price league director upfront how much fee pay us', q: 'Leagues: what does it cost?',
-      a: '<b>$0 up front.</b> We film your games and earn when families buy — and your league gets a share of every sale. The optional <b>$250 Fast Start Toolkit</b> adds the fundraising and coach toolkits and a launch kit.', more: 'https://start.mygamefilmnow.com/leagues.html' },
+      a: '<b>$0 up front.</b> We film your games and get paid when families buy. Your league gets a share of every sale. The optional <b>$250 Fast Start Toolkit</b> adds a launch kit and training.', more: 'https://start.mygamefilmnow.com/leagues.html' },
     { id: 'start', cat: 'league', k: 'get started filmed sign up league team book call', q: 'Leagues & teams: how do we get started?',
-      a: 'Take the 5-minute demo or book a call — we\'ll plan your season, add your games and send your launch kit.', more: 'https://start.mygamefilmnow.com/book.html' },
+      a: 'Try the 5-minute demo or book a call. We plan your season, add your games and send your launch kit.', more: 'https://start.mygamefilmnow.com/book.html' },
     { id: 'scout', cat: 'scout', k: 'scout recruit college coach access message contact', q: 'Scouts: how does access work?',
-      a: 'Verified scouts pay once for Scout Access and can watch every public player\'s film and search by position. Messages always go to a parent — never to the player.' },
+      a: 'Verified scouts pay for Scout Access. They can watch public players\' film and search by position. Messages always go to a parent — never to the player.' },
     { id: 'broken', cat: 'fix', k: 'broken bug error not working wont doesnt work loading stuck', q: 'Something isn\'t working.',
-      a: 'Sorry! Refresh the page first. Still broken? Tap <b>Talk to a person</b> — we attach the page you\'re on so we see exactly what you see.', human: true },
+      a: 'Sorry! Refresh the page first. Still stuck? Tap <b>Talk to a person</b>. We see the page you\'re on, so you don\'t have to explain.', human: true },
     { id: 'buffer', cat: 'fix', k: 'buffering slow lag choppy freezing black screen video wont play quality', q: 'The video is buffering or won\'t play.',
-      a: 'Try Wi-Fi or move closer to the router, close other apps, then refresh. The player lowers quality on slow connections automatically. Still black? Talk to a person.', more: ACAD + '#fans-fix' },
+      a: 'Get on Wi-Fi or move closer to the router. Close other apps. Refresh. Slow internet? The video drops quality by itself so it keeps playing.', more: ACAD + '#fans-fix' },
     { id: 'sound', cat: 'fix', k: 'sound audio no volume mute muted hear', q: 'There\'s no sound.',
-      a: 'Tap the 🔇/🔊 button on the player — videos start muted on phones. Check your phone isn\'t on silent.' },
+      a: 'Tap 🔇 on the player — videos start muted on phones. Also check your phone isn\'t on silent.' },
     { id: 'demo', cat: 'fix', k: 'demo try trial test sandbox see how it works', q: 'Can I try it first?',
-      a: 'Yes — the demo is a sandbox where you can click anything. It takes about 5 minutes.', more: DEMO }
+      a: 'Yes. The demo is a practice copy — tap anything, nothing is real. It takes about 5 minutes.', more: DEMO }
   ];
   /* step-by-step quick starts, one per person — the Help Center shows them */
   var GUIDES = {
@@ -134,6 +142,54 @@
 
   /* the Help Center: search box + quick start by person + every question by topic.
      GFNHelp.center(el) — used by app/help.html and start/faq.html */
+  /* hand-drawn style pictures for the Help Center / FAQ (wobbly lines via an SVG filter, marker-style font) */
+  var SK_FONT = "'Comic Neue','Chalkboard SE','Marker Felt','Comic Sans MS','Segoe Print',cursive";
+  function skBox(x, y, w, h, fill, rot) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="16" fill="' + fill + '" stroke="#111" stroke-width="3" filter="url(#skw)" transform="rotate(' + (rot || 0) + ' ' + (x + w / 2) + ' ' + (y + h / 2) + ')"/>'; }
+  function skT(x, y, t, size, fill, weight) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="' + SK_FONT + '" font-size="' + (size || 18) + '" font-weight="' + (weight || 700) + '" fill="' + (fill || '#111') + '">' + t + '</text>'; }
+  function skA(x1, y1, x2, y2, dash) { var mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 14;
+    return '<path d="M' + x1 + ' ' + y1 + ' Q' + mx + ' ' + my + ' ' + x2 + ' ' + y2 + '" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round"' + (dash ? ' stroke-dasharray="7 7"' : '') + ' marker-end="url(#ska)" filter="url(#skw)"/>'; }
+  function skSvg(bg, inner, label) {
+    return '<svg viewBox="0 0 640 280" role="img" aria-label="' + label + '" style="width:100%;height:auto;display:block"><defs>' +
+      '<filter id="skw"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>' +
+      '<marker id="ska" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker></defs>' +
+      '<rect x="6" y="6" width="628" height="268" rx="22" fill="' + bg + '" stroke="#111" stroke-width="3" filter="url(#skw)"/>' + inner + '</svg>';
+  }
+  var SKETCH = {
+    watch: { t: 'How watching works', s: function () { return skSvg('#fff4c2',
+      skT(320, 46, 'Watching a game = 3 steps', 26, '#111', 800) +
+      skBox(40, 80, 160, 130, '#ffd200', -2) + skT(120, 135, '🔎', 40) + skT(120, 178, 'Find your team', 18) +
+      skBox(240, 80, 160, 130, '#7ee0ff', 1.5) + skT(320, 135, '💳', 40) + skT(320, 178, 'Pay once', 18) +
+      skBox(440, 80, 160, 130, '#9cf2b4', -1.5) + skT(520, 132, '📱💻📺', 30) + skT(520, 178, 'Watch on 3 screens', 17) +
+      skA(203, 145, 236, 145) + skA(403, 145, 436, 145) +
+      skT(320, 250, 'One live game at a time · saved in My Games', 17, '#333', 700), 'Find your team, pay once, watch on 3 screens'); } },
+    safe: { t: 'How we keep kids safe', s: function () { return skSvg('#e6f4ff',
+      skT(320, 44, 'Everything goes through the parent', 24, '#111', 800) +
+      skBox(30, 70, 150, 50, '#fff', -1) + skT(105, 102, '📋 Coach', 18) +
+      skBox(30, 135, 150, 50, '#fff', 1) + skT(105, 167, '🔭 Scout', 18) +
+      skBox(30, 200, 150, 50, '#fff', -1.5) + skT(105, 232, '📣 Fans', 18) +
+      skBox(250, 110, 150, 100, '#ffd200', 1.5) + skT(325, 152, '👪', 36) + skT(325, 192, 'Parent', 20, '#111', 800) +
+      skBox(480, 120, 130, 80, '#9cf2b4', -2) + skT(545, 155, '🏈', 30) + skT(545, 188, 'Player', 18) +
+      skA(184, 95, 246, 140) + skA(184, 160, 246, 160) + skA(184, 225, 246, 180) + skA(404, 160, 476, 160, true) +
+      skT(440, 140, 'parent OKs', 14, '#333') +
+      '<path d="M190 255 Q340 275 480 215" fill="none" stroke="#e11" stroke-width="3" stroke-dasharray="6 6" filter="url(#skw)"/>' + skT(400, 262, '✖ no direct messages to kids', 15, '#c00', 800), 'Coaches, scouts and fans all go through the parent'); } },
+    money: { t: 'Where your money goes', s: function () { return skSvg('#ffe3ef',
+      skT(320, 44, 'Every pass helps the team', 26, '#111', 800) +
+      skBox(40, 90, 170, 120, '#ffd200', -2) + skT(125, 140, '🎟️', 40) + skT(125, 182, 'You buy a pass', 18) +
+      skBox(300, 70, 300, 70, '#9cf2b4', 1) + skT(450, 113, '🏈 Your team & league get a share', 18) +
+      skBox(300, 160, 300, 70, '#7ee0ff', -1) + skT(450, 203, '🎥 Pays the film crew & cameras', 18) +
+      skA(214, 135, 296, 105) + skA(214, 165, 296, 195) +
+      skT(320, 258, 'The more the team sells, the bigger its share', 17, '#333'), 'Each pass sends a share to the team and league'); } },
+    season: { t: 'When the season ends', s: function () { return skSvg('#eef0ff',
+      skT(320, 44, 'Your film after the season', 26, '#111', 800) +
+      '<path d="M50 150 L600 150" stroke="#111" stroke-width="4" filter="url(#skw)"/>' +
+      skBox(30, 80, 140, 50, '#9cf2b4', -1) + skT(100, 112, '🏈 Season', 18) +
+      skBox(190, 80, 150, 50, '#ffd200', 1) + skT(265, 112, '🔒 Team app closes', 16) +
+      skBox(360, 80, 120, 50, '#7ee0ff', -1) + skT(420, 112, '⬇️ +1 month', 17) +
+      skBox(495, 80, 120, 50, '#ffc2d8', 1.5) + skT(555, 112, '1 download/yr', 16) +
+      skT(265, 190, 'Players: download your film', 16, '#333') + skT(555, 190, 'after that', 16, '#333') +
+      skBox(130, 210, 380, 46, '#fff', -0.5) + skT(320, 240, '👪 Parents can still watch what they bought — always', 16, '#111', 800), 'Team app closes at season end, one month to download, then one download a year'); } }
+  };
+  function sketch(id) { var k = SKETCH[id]; return k ? '<figure class="hc-sk"><div>' + k.s() + '</div><figcaption>' + k.t + '</figcaption></figure>' : ''; }
   function center(el, opts) {
     opts = opts || {};
     if (!document.getElementById('hcCss')) { var st = document.createElement('style'); st.id = 'hcCss';
@@ -145,12 +201,14 @@
         '.hc-cats{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.8rem}.hc-cats button{all:unset;cursor:pointer;padding:.38rem .7rem;border-radius:999px;font-size:.8rem;font-weight:700;opacity:.75;border:1px solid transparent}.hc-cats button.on{opacity:1;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.06)}' +
         '.hc-q details{border:1px solid rgba(255,255,255,.1);border-radius:12px;margin-bottom:.5rem;background:rgba(255,255,255,.03)}.hc-q summary{cursor:pointer;padding:.85rem 1rem;font-weight:700;list-style:none;display:flex;gap:.6rem;justify-content:space-between}.hc-q summary::after{content:"+";opacity:.6;font-weight:400;font-size:1.2rem;line-height:1}.hc-q details[open] summary::after{content:"–"}' +
         '.hc-q details div{padding:0 1rem 1rem;opacity:.85;font-size:.94rem;line-height:1.55}.hc-q details a{color:#ffd200;font-weight:700}.hc-q mark{background:rgba(255,210,0,.25);color:inherit;border-radius:3px}' +
+        '.hc-sks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin:0 0 .4rem}.hc-sk{margin:0}.hc-sk>div{transform:rotate(-.6deg);filter:drop-shadow(4px 5px 0 rgba(0,0,0,.35))}.hc-sk:nth-child(2n)>div{transform:rotate(.7deg)}.hc-sk figcaption{font-size:.8rem;opacity:.7;margin-top:.45rem;text-align:center;font-weight:700}' +
+        '.hc-q .hc-sk{max-width:520px;margin:.8rem 0 .3rem}' +
         '.hc-none{padding:1rem;border:1px dashed rgba(255,255,255,.2);border-radius:12px;opacity:.85}.hc-none button{all:unset;cursor:pointer;color:#ffd200;font-weight:800}';
       document.head.appendChild(st); }
     var role = opts.role || 'fan', cat = 'all', q = '';
     var R = Object.keys(GUIDES);
     el.innerHTML = '<div class="hc-s"><span>🔎</span><input type="search" placeholder="Search — e.g. watch on TV, refund, highlight tape…" aria-label="Search help" data-q></div>' +
-      '<div data-guide></div><div class="hc-h">Questions &amp; answers</div><div class="hc-cats" data-cats></div><div class="hc-q" data-list></div>';
+      '<div data-guide></div><div data-pics></div><div class="hc-h">Questions &amp; answers</div><div class="hc-cats" data-cats></div><div class="hc-q" data-list></div>';
     function guide() {
       var g = GUIDES[role];
       el.querySelector('[data-guide]').innerHTML = q ? '' : '<div class="hc-h" style="margin-top:0">Quick start — pick who you are</div><div class="hc-roles">' + R.map(function (k) { return '<button data-r="' + k + '" class="' + (k === role ? 'on' : '') + '">' + GUIDES[k].i + ' ' + GUIDES[k].t + '</button>'; }).join('') + '</div>' +
@@ -163,13 +221,15 @@
       var items = q ? search(q, 8) : FAQ.filter(function (f) { return cat === 'all' || f.cat === cat; });
       el.querySelector('[data-cats]').innerHTML = q ? '' : '<button data-c="all" class="' + (cat === 'all' ? 'on' : '') + '">All</button>' + CATS.map(function (c) { return '<button data-c="' + c[0] + '" class="' + (cat === c[0] ? 'on' : '') + '">' + c[1] + '</button>'; }).join('');
       el.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { cat = b.dataset.c; list(); }; });
-      el.querySelector('[data-list]').innerHTML = items.length ? items.map(function (f, n) { return '<details' + (q && n === 0 ? ' open' : '') + '><summary>' + hi(esc(f.q)) + '</summary><div>' + hi(f.a) + (f.more ? ' <a href="' + esc(route(f.more)) + '">Show me how →</a>' : '') + '</div></details>'; }).join('')
+      el.querySelector('[data-list]').innerHTML = items.length ? items.map(function (f, n) { return '<details' + (q && n === 0 ? ' open' : '') + '><summary>' + hi(esc(f.q)) + '</summary><div>' + hi(f.a) + (f.pic ? sketch(f.pic) : '') + (f.more ? ' <a href="' + esc(route(f.more)) + '">Show me how →</a>' : '') + '</div></details>'; }).join('')
         : '<div class="hc-none">No answer for that yet. <button data-ask>Ask our helper or a person →</button></div>';
       var a = el.querySelector('[data-ask]'); if (a) a.onclick = function () { if (window.GFNHelp && GFNHelp.ask) GFNHelp.ask(q); };
     }
     var qi = el.querySelector('[data-q]'), tm;
     qi.oninput = function () { clearTimeout(tm); tm = setTimeout(function () { q = qi.value.trim(); guide(); list(); }, 120); };
     var start = new URLSearchParams(location.search).get('q'); if (start) { qi.value = start; q = start; }
+    function pics() { el.querySelector('[data-pics]').innerHTML = q ? '' : '<div class="hc-h">How it works — in pictures</div><div class="hc-sks">' + ['watch', 'safe', 'money', 'season'].map(sketch).join('') + '</div>'; }
+    var _g = guide; guide = function () { _g(); pics(); };
     guide(); list();
   }
   function kidMode() { return document.documentElement.classList.contains('fr-shell') && localStorage.getItem('gfn_fr_mode') !== 'parent' && localStorage.getItem('gfn_fr_mode') !== 'coach'; }
