@@ -86,7 +86,7 @@
     { id: 'promo', cat: 'coach', k: 'promote promotion market advertise sell more get people', q: 'Coaches: how do I promote a game?',
       a: 'Post the game link 7 days before, 2 days before, and on game morning. Game-week emails send by themselves. After a big win, send a thank-you with a clip.', more: ACAD + '#coach-promo' },
     { id: 'emails', cat: 'coach', k: 'email blast emails send fans list how many credits more buy', q: 'Coaches: how do team emails work?',
-      a: 'You get 10,000 team emails a season (1 email to 1 person = 1). Receipts and "your film is ready" emails are free. Need more? Add 5,000 for $10 in <b>Fans & Emails</b>.', more: STORE + 'crm.html' },
+      a: 'You get 10,000 team emails a season (1 email to 1 person = 1). Receipts and "your film is ready" emails are free. Need more? Add 5,000 for $10 in <b>Fans & Emails</b>. Each player also gets <b>100 clip emails</b> a season — the player picks, a parent approves. Mid-season and season-end Top Plays emails are free.', more: STORE + 'crm.html' },
     { id: 'crm', cat: 'coach', k: 'who bought buyers customers list fans purchases see', q: 'Coaches: can I see who bought?',
       a: 'Yes. <b>Fans & Emails</b> shows who follows your team and what they bought. Emails are partly hidden to keep people safe.', more: STORE + 'crm.html' },
     { id: 'look', cat: 'coach', k: 'colors logo brand white label customize team look theme', q: 'Coaches: can we use our own colors and logo?',

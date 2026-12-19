@@ -121,6 +121,7 @@ const FRShell = {
       <span class="fr-spacer"></span>
       <a class="fr-brand" href="index.html"><span class="rec-dot"></span>Film<small>Room</small></a>
       <span class="fr-spacer"></span>
+      ${mode==='kid'?'<button class="fr-bell fr-ask" id="frAsk" aria-label="Ask Coach" title="Ask Coach">🧢</button>':''}
       <button class="fr-bell" id="frBell" aria-label="Notifications">🔔${unread?`<span class="dot">${unread}</span>`:''}</button>
       <a class="fr-me" href="https://app.mygamefilmnow.com/account.html" title="Your account — same login as the store">${me.photo?`<img src="${me.photo}" alt="">`:me.initials}</a>
     </header>
@@ -170,6 +171,7 @@ const FRShell = {
     const open=id=>{ back.classList.add('open'); document.getElementById(id).classList.add('open'); };
     const closeAll=()=>{ back.classList.remove('open'); document.querySelectorAll('.fr-sheet').forEach(s=>s.classList.remove('open')); };
     document.getElementById('frBell').onclick=()=>open('notifSheet');
+    const ak=document.getElementById('frAsk'); if(ak) ak.onclick=()=>{ if(window.GFNAskCoach) return GFNAskCoach.open(); const sc=document.createElement('script'); sc.src='assets/askcoach.js'; sc.onload=()=>GFNAskCoach.open(); document.head.appendChild(sc); };
     const mb=document.getElementById('frMore'); if(mb){ const box=document.getElementById('frMoreBox'); mb.onclick=e=>{ e.stopPropagation(); box.hidden=!box.hidden; mb.setAttribute('aria-expanded',String(!box.hidden)); document.documentElement.classList.toggle('fr-more-open',!box.hidden); }; document.addEventListener('click',e=>{ if(!box.hidden&&!box.contains(e.target)){ box.hidden=true; document.documentElement.classList.remove('fr-more-open'); } }); }
     document.getElementById('teamPill').onclick=()=>open('teamSheet');
     back.onclick=closeAll;

@@ -54,6 +54,7 @@
 <script src="assets/scoutmsg.js"></script>
 <script src="assets/shell.js"></script>
 <script src="assets/academy.js"></script>
+<script src="assets/plays.js"></script>
 <script>
 if (FRShell.mount('fund') !== false) {
 const me = FR.me, mode = FRShell.mode(), isParent = mode === 'parent', isCoach = mode === 'coach' || !!me.coach;
@@ -65,13 +66,13 @@ const LINK = 'https://app.mygamefilmnow.com/player.html?p=' + slug + '&ref=' + s
 const STEPS = ['To ask', 'Asked', 'Bought ✓', 'Thanked ❤️'];
 const RELS = ['Grandparent', 'Aunt / Uncle', 'Cousin', 'Godparent', 'Family friend', 'Neighbor', 'Old coach', 'Teacher', 'Church family', 'Parent\'s coworker', 'Business owner', 'Other'];
 const SEED = [
-  { name:'Grandma Linda', rel:'Grandparent', how:'text', st:3 }, { name:'Uncle Ray', rel:'Aunt / Uncle', how:'call', st:2 },
+  { name:'Grandma Linda', rel:'Grandparent', how:'email', st:3, contact:'linda@example.com' }, { name:'Uncle Ray', rel:'Aunt / Uncle', how:'call', st:2, contact:'ray@example.com' },
   { name:'Aunt Keisha', rel:'Aunt / Uncle', how:'text', st:2 }, { name:'Papa Joe', rel:'Grandparent', how:'call', st:1 },
-  { name:'Coach Davis', rel:'Old coach', how:'person', st:1 }, { name:'Ms. Alvarez', rel:'Teacher', how:'email', st:0 },
-  { name:'The Johnsons', rel:'Neighbor', how:'person', st:0 }, { name:'Cousin Dre', rel:'Cousin', how:'text', st:0 }
+  { name:'Coach Davis', rel:'Old coach', how:'person', st:1 }, { name:'Ms. Alvarez', rel:'Teacher', how:'email', st:0, contact:'alvarez@example.com' },
+  { name:'The Johnsons', rel:'Neighbor', how:'person', st:0 }, { name:'Cousin Dre', rel:'Cousin', how:'text', st:0 }, { name:'Papa\'s Pizza Co.', rel:'Business owner', how:'email', st:1, contact:'owner@example.com' }
 ];
 const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) return v; } catch (e) {} return SEED.map(x => Object.assign({ contact:'' }, x)); };
-let list = load(), tab = isCoach ? 'team' : 'list';
+let list = load(), tab = isCoach ? 'team' : (new URLSearchParams(location.search).get('tab') === 'mail' ? 'mail' : 'list');
 const save = () => localStorage.setItem(KEY, JSON.stringify(list));
 const toast = t => { const d = document.createElement('div'); d.className = 'fd-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
 
@@ -102,13 +103,13 @@ function render(){
       return `<div title="${t.name}"><i style="width:${f * 100}%;background:${t.color}"></i></div>`; }).join('')}</div>
     <div class="fd-tl">${T.map(t => `<span>${t.name}</span>`).join('')}</div>
     <p class="fd-note">${nxt ? `<b style="color:var(--ink)">$${(nxt.from - sales).toLocaleString()} to ${nxt.name}</b> — then the team gets a bigger share of <b>every</b> sale this season.` : '🏆 Top tier — the biggest share back on every sale!'}</p></section>
-  <nav class="fd-tabs">${(isCoach ? [['team', '🏆 Team progress'], ['list', '📋 Example Top 20'], ['scripts', '💬 Scripts'], ['tips', '🎓 How to win']] : [['list', '📋 My Top 20'], ['scripts', '💬 What to say'], ['tips', '🎓 How to win']]).map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>
+  <nav class="fd-tabs">${(isCoach ? [['team', '🏆 Team progress'], ['list', '📋 Example Top 20'], ['scripts', '💬 Scripts'], ['tips', '🎓 How to win']] : [['list', '📋 My Top 20'], ['mail', '✉️ Clip emails'], ['scripts', '💬 What to say'], ['tips', '🎓 How to win']]).map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>
   <section id="tb"></section>`;
   if (window.GFNLinks && GFNLinks.hub) GFNLinks.hub();
   const c = document.getElementById('copyLink'); if (c) c.onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(LINK) : Promise.reject()).then(() => toast('✓ Link copied'), () => prompt('Copy your link:', LINK)); };
   const s = document.getElementById('shareLink'); if (s) s.onclick = () => navigator.share({ title: 'Watch ' + kid + ' play', text: scripts().text.replace('{name}', ''), url: LINK }).catch(() => {});
   document.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { tab = x.dataset.t; render(); });
-  ({ list: listView, scripts: scriptView, tips: tipsView, team: teamView })[tab]();
+  ({ list: listView, mail: mailView, scripts: scriptView, tips: tipsView, team: teamView })[tab]();
 }
 
 let showAll = false;
@@ -172,6 +173,67 @@ function tipsView(){
       <p class="fd-note" style="margin:.5rem 0 0">🛡️ Always go with a parent.</p></div>
     <div class="fd-card"><h4>🔁 The 3-touch rule</h4><p class="fd-note" style="margin:0">Ask → one reminder a few days later → one game-day reminder. Then stop, and still say thanks.</p></div>
     <a class="fd-btn pri" href="${R(GFNAcademy.A + 'academy.html#fund')}">🎓 Take Fundraising 101 — get your certificate →</a>`;
+}
+
+/* ---------- clip emails: 100 per kid a season; the kid picks, the parent approves and sends ---------- */
+const MAILK = 'gfn_mail_' + slug, CREDITS = 100;
+const mailSt = () => { try { return Object.assign({ used: 0, reqs: [], funnels: { week: true, big: false, wrap: true } }, JSON.parse(localStorage.getItem(MAILK)) || {}); } catch (e) { return { used: 0, reqs: [], funnels: { week: true, big: false, wrap: true } }; } };
+const mailSave = s => localStorage.setItem(MAILK, JSON.stringify(s));
+const TPL = {
+  big:    { i: '🔥', t: 'Big play!',         sub: n => `${kid} made a big play — watch it`,           body: (n, p) => `Hi ${n},\n\nCheck out this play from my last game! ${p ? '(' + p + ')' : ''}\n\nWatch it here: ${LINK}\n\nThanks for cheering for me!\n— ${kid}` },
+  week:   { i: '🏈', t: 'Game this week',    sub: n => `Watch ${kid} play this week`,                  body: (n, p) => `Hi ${n},\n\nWe play this week and every game is filmed. You can watch live or later — here's a play from last week to get you ready.\n\n${LINK}\n\n— ${kid}` },
+  thanks: { i: '❤️', t: 'Thank you',         sub: n => `Thank you from ${kid}!`,                       body: (n, p) => `Hi ${n},\n\nThank you for watching my season — it means a lot. Here's my favorite play so far!\n\n${LINK}\n\n— ${kid}` },
+  wrap:   { i: '🏆', t: 'My season so far',  sub: n => `${kid}'s top plays this season`,               body: (n, p) => `Hi ${n},\n\nHere are my top plays this season! Thanks for being one of my 20 fans.\n\n${LINK}\n\n— ${kid}` }
+};
+const myClips = () => { const P = window.GFNPlays; if (!P) return []; try { return P.topPlays(slug, 6).map(p => ({ id: p.id, label: p.label, line: P.gameLine(p), poster: (P.clip(p) || {}).poster })); } catch (e) { return []; } };
+let draft = { tpl: 'big', clip: null, to: [] };
+function mailView(){
+  const S = mailSt(), left = CREDITS - S.used, clips = myClips(), people = list.map((x, i) => Object.assign({ i }, x)).filter(x => x.name.trim());
+  const withEmail = people.filter(x => /@/.test(x.contact || ''));
+  if (!draft.clip && clips[0]) draft.clip = clips[0].id;
+  const waiting = S.reqs.filter(r => r.status === 'waiting');
+  const reqCard = r => { const c = clips.find(x => x.id === r.clip) || {}, T = TPL[r.tpl];
+    return `<div class="fd-card" data-req="${r.id}"><div style="display:flex;gap:.7rem;align-items:flex-start">${c.poster ? `<img src="${E(c.poster)}" alt="" style="width:92px;border-radius:8px;flex:none">` : ''}
+      <div style="flex:1;min-width:0"><b>${T.i} ${E(T.t)}</b> <span class="fd-note">to ${r.to.length} ${r.to.length === 1 ? 'person' : 'people'}: ${E(r.to.map(i => (list[i] || {}).name).filter(Boolean).join(', '))}</span>
+      <div class="fd-note" style="margin:.25rem 0">${E(c.label || '')} ${c.line ? '· ' + E(c.line) : ''}</div>
+      ${r.status === 'waiting' ? (isParent ? `<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem"><button class="fd-btn pri" data-ok="${r.id}">✓ Approve & send (${r.to.length} credit${r.to.length === 1 ? '' : 's'})</button><button class="fd-btn" data-no="${r.id}">Not now</button></div>` : `<span class="st st-1">Waiting for ${E(par)}</span>`)
+        : r.status === 'sent' ? `<span class="st st-2">Sent ✓</span>` : `<span class="st st-0">${E(par)} said not now</span>`}</div></div></div>`; };
+  document.getElementById('tb').innerHTML = `
+    <div class="fd-card"><h4 style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap">✉️ Clip emails <small class="fd-note" style="margin:0">${left} of ${CREDITS} emails left this season</small></h4>
+      <div class="fd-tiers" style="margin:.4rem 0"><div><i style="width:${(S.used / CREDITS) * 100}%;background:#2ee06f"></i></div></div>
+      <p class="fd-note" style="margin:0">1 email to 1 person = 1. ${isParent ? `${E(kid)} picks the clip and the people — <b style="color:var(--ink)">you approve every email</b> before it goes out.` : `You pick a clip and who gets it. <b style="color:var(--ink)">${E(par)} approves it</b> and it goes out from GameFilmNow.`} Want to text instead? Share your link for free, or add texts ($5 for 100) — ${isParent ? '<button class="fd-btn" id="texts" style="padding:.2rem .5rem;font-size:.75rem">Add texts</button>' : 'ask ' + E(par) + '.'}</p></div>
+    ${waiting.length ? `<h4 style="margin:1rem 0 .5rem">${isParent ? '⏳ Waiting for your OK' : '⏳ Sent to ' + E(par)}</h4>${waiting.map(reqCard).join('')}` : ''}
+    <div class="fd-card"><h4>1. Pick a clip</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem">${clips.map(c => `<button class="fd-clip${draft.clip === c.id ? ' on' : ''}" data-clip="${c.id}" style="all:unset;cursor:pointer;border:2px solid ${draft.clip === c.id ? 'var(--yellow)' : 'var(--line)'};border-radius:10px;overflow:hidden;background:var(--surface-2)">${c.poster ? `<img src="${E(c.poster)}" alt="" style="width:100%;display:block;aspect-ratio:16/9;object-fit:cover">` : ''}<span style="display:block;padding:.35rem .45rem;font-size:.75rem;font-weight:700">${E(c.label)}</span></button>`).join('') || '<p class="fd-note">Your tagged plays show up here after your first game.</p>'}</div></div>
+    <div class="fd-card"><h4>2. Pick a message</h4><div style="display:flex;gap:.4rem;flex-wrap:wrap">${Object.keys(TPL).map(k => `<button class="fd-btn${draft.tpl === k ? ' pri' : ''}" data-tpl="${k}">${TPL[k].i} ${TPL[k].t}</button>`).join('')}</div>
+      <blockquote style="white-space:pre-line;margin-top:.6rem">${E('Subject: ' + TPL[draft.tpl].sub() + '\n\n' + TPL[draft.tpl].body('[their name]', (clips.find(c => c.id === draft.clip) || {}).label))}</blockquote></div>
+    <div class="fd-card"><h4>3. Who gets it?</h4>${withEmail.length ? `<div style="display:flex;flex-wrap:wrap;gap:.35rem">${withEmail.map(x => `<label class="fd-btn" style="cursor:pointer;${draft.to.includes(x.i) ? 'border-color:var(--yellow);color:var(--yellow)' : ''}"><input type="checkbox" data-to="${x.i}" ${draft.to.includes(x.i) ? 'checked' : ''} style="margin-right:.35rem">${E(x.name)}</label>`).join('')}</div>`
+        : `<p class="fd-note" style="margin:0">No emails on your Top 20 yet. ${isParent ? 'Add an email next to a name on <b>My Top 20</b>.' : 'Ask ' + E(par) + ' to add emails to your Top 20.'}</p>`}
+      <button class="fd-btn pri" id="mailGo" style="margin-top:.7rem" ${draft.to.length && draft.clip ? '' : 'disabled'}>${isParent ? `✉️ Send to ${draft.to.length} (${draft.to.length} credit${draft.to.length === 1 ? '' : 's'})` : `🙋 Send to ${E(par)} for OK`}</button></div>
+    ${isParent ? `<div class="fd-card"><h4>⚡ Ready-made funnels</h4><p class="fd-note">Turn one on and it runs by itself. Each email uses credits — never more than your 100.</p>
+      ${[['week', '🏈 Game week', 'Monday: invite with last week\'s best clip → game morning: reminder → 2 days later: thank-you to buyers.'], ['big', '🔥 Big play', 'When a play of yours gets 10+ likes, we draft a "Big play!" email for your OK.'], ['wrap', '🏆 Season wrap (free)', 'Mid-season and season end: your top plays go to your Top 20 and team sponsors. Free — no credits.']].map(([k, t, d]) =>
+        `<label class="cr-auto" style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;padding:.6rem 0;border-top:1px solid var(--line)"><span><b style="display:block">${t}</b><small class="fd-note">${d}</small></span><input type="checkbox" data-fn="${k}" ${S.funnels[k] ? 'checked' : ''} style="width:22px;height:22px;accent-color:#2ee06f;flex:none"></label>`).join('')}</div>` : ''}
+    ${S.reqs.filter(r => r.status !== 'waiting').length ? `<h4 style="margin:1rem 0 .5rem">📬 Sent and past</h4>${S.reqs.filter(r => r.status !== 'waiting').slice(-5).reverse().map(reqCard).join('')}` : ''}`;
+  const tb = document.getElementById('tb');
+  tb.querySelectorAll('[data-clip]').forEach(b => b.onclick = () => { draft.clip = b.dataset.clip; mailView(); });
+  tb.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { draft.tpl = b.dataset.tpl; mailView(); });
+  tb.querySelectorAll('[data-to]').forEach(b => b.onchange = () => { const i = +b.dataset.to; draft.to = b.checked ? draft.to.concat(i) : draft.to.filter(x => x !== i); mailView(); });
+  tb.querySelectorAll('[data-fn]').forEach(b => b.onchange = () => { const s = mailSt(); s.funnels[b.dataset.fn] = b.checked; mailSave(s); toast(b.checked ? '✓ Funnel on' : 'Funnel off'); });
+  const t = document.getElementById('texts'); if (t) t.onclick = () => toast('📱 Texts are a paid add-on — $5 for 100. Coming with checkout. Sharing your link is always free.');
+  const go = document.getElementById('mailGo');
+  if (go) go.onclick = () => {
+    const s = mailSt(), n = draft.to.length;
+    if (!n || !draft.clip) return;
+    if (isParent && s.used + n > CREDITS) return toast('Only ' + (CREDITS - s.used) + ' emails left this season');
+    s.reqs.push({ id: 'm' + Date.now(), tpl: draft.tpl, clip: draft.clip, to: draft.to.slice(), status: isParent ? 'sent' : 'waiting', at: Date.now() });
+    if (isParent) s.used += n;
+    mailSave(s); draft.to = [];
+    toast(isParent ? '✉️ Sent to ' + n + (n === 1 ? ' person' : ' people') : '📲 Sent to ' + par + ' for OK');
+    mailView();
+  };
+  tb.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { const s = mailSt(), r = s.reqs.find(x => x.id === b.dataset.ok);
+    if (s.used + r.to.length > CREDITS) return toast('Only ' + (CREDITS - s.used) + ' emails left this season');
+    r.status = 'sent'; r.okAt = Date.now(); s.used += r.to.length; mailSave(s); toast('✉️ Approved and sent'); mailView(); });
+  tb.querySelectorAll('[data-no]').forEach(b => b.onclick = () => { const s = mailSt(); s.reqs.find(x => x.id === b.dataset.no).status = 'declined'; mailSave(s); mailView(); });
 }
 function teamView(){
   const roster = (FR.roster || []).filter(p => p.num);
