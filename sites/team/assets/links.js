@@ -19,10 +19,11 @@
     app:   'https://app.mygamefilmnow.com',
     team:  'https://team.mygamefilmnow.com'
   };
-  var DEMO = { // Vercel production addresses (Vercel → project → Domains)
-    start: 'https://mygamefilmnow-messylaunchs-projects.vercel.app',
-    app:   'https://gamefilmnow-app-messylaunchs-projects.vercel.app',
-    team:  'https://mygamefilmnow-team-messylaunchs-projects.vercel.app'
+  var DEMO = { // PUBLIC Vercel production addresses. Never the "-<team>-projects.vercel.app" ones:
+               // those sit behind Vercel Authentication and send visitors to a Vercel sign-in.
+    start: 'https://mygamefilmnow.vercel.app',
+    app:   'https://gamefilmnow-app.vercel.app',
+    team:  'https://mygamefilmnow-team.vercel.app'
   };
 
   var host = location.hostname;
