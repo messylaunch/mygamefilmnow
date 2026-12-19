@@ -8,10 +8,12 @@ function GFN_esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 const FRShell = {
   teams: [
     { id:"eagles12u", name:"Lakeland Eagles", squad:"12U", c1:"#1e8a3c", c2:"#0b3d1a", abbr:"LE", logo:"assets/logos/eagles.svg", note:"3 games on film" },
+    { id:"eagles10u", name:"Lakeland Eagles", squad:"10U", c1:"#1e8a3c", c2:"#0b3d1a", abbr:"LE", logo:"assets/logos/eagles.svg", note:"10U division · 1 game on film" },
     { id:"allstars",  name:"Polk All-Stars",  squad:"12U", c1:"#7c3aed", c2:"#2e1065", abbr:"PA", logo:"assets/logos/allstars.svg", note:"tournament squad · 1 game in editing" }
   ],
-  team(){ const id=localStorage.getItem('fr_team')||'eagles12u'; const t=this.teams.find(t=>t.id===id)||this.teams[0]; return window.GFNBrand?GFNBrand.team(t):t; },
+  team(){ const id=(FR.me.parent&&FR.me.teamId)||localStorage.getItem('fr_team')||FR.me.teamId||'eagles12u'; const t=this.teams.find(t=>t.id===id)||this.teams[0]; return window.GFNBrand?GFNBrand.team(t):t; },
   setTeam(id){ localStorage.setItem('fr_team',id); location.reload(); },
+  setKid(slug){ localStorage.setItem('gfn_kid',slug); location.reload(); },
 
   crest(t,size){ if(t.logo) return `<svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px"><circle cx="50" cy="50" r="46" fill="#f7f8fb" stroke="${t.c1}" stroke-width="5"/><image href="${t.logo}" x="10" y="10" width="80" height="80"/></svg>`;
     return `<svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px"><defs><linearGradient id="sw${t.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.c1}"/><stop offset="1" stop-color="${t.c2}"/></linearGradient></defs><path d="M50 3 L92 17 V52 C92 79 73 93 50 98 C27 93 8 79 8 52 V17 Z" fill="url(#sw${t.id})" stroke="#fff" stroke-width="4"/><text x="50" y="62" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="32" fill="#fff">${t.abbr}</text></svg>`; },
@@ -113,7 +115,7 @@ const FRShell = {
     <header class="fr-top">
       <button class="team-pill" id="teamPill" aria-label="Switch team">
         <span class="tp-crest">${this.crest(t,30)}</span>
-        <span><b>${t.name}</b><small>${t.squad} · tap to switch</small></span>
+        <span><b>${me.kids&&me.kids.length>1?GFN_esc(me.name.split(' ')[0])+' · '+t.name:t.name}</b><small>${t.squad} · tap to switch${me.kids&&me.kids.length>1?' player':''}</small></span>
         <span class="tp-chev">▼</span>
       </button>
       <span class="fr-spacer"></span>
@@ -143,7 +145,8 @@ const FRShell = {
       <div class="grab"></div>
       <div class="fr-sheet-head"><h3>Your Teams</h3><button data-close aria-label="Close">✕</button></div>
       <div class="fr-sheet-body">
-        ${this.teams.map(x=>`<div class="sw-row" data-team="${x.id}"><span class="sw-crest">${this.crest(x,40)}</span><span><b>${x.name} ${x.squad}</b><small>${x.note}</small></span>${x.id===t.id?'<span class="on-badge">CURRENT</span>':''}</div>`).join('')}
+        ${me.kids&&me.kids.length>1?`<p style="padding:.6rem 1.2rem 0;font-size:.75rem;color:var(--muted);font-weight:700;letter-spacing:.06em">YOUR PLAYERS</p>`+me.kids.map(k=>{ const kt=this.teams.find(x=>x.id===k.teamId)||t; return `<div class="sw-row" data-kid="${k.slug}"><span class="sw-crest">${this.crest(kt,40)}</span><span><b>${GFN_esc(k.name)} · #${k.num} ${k.pos}</b><small>${GFN_esc(k.team)}</small></span>${k.slug===me.slug?'<span class="on-badge">CURRENT</span>':''}</div>`; }).join('')+`<p style="padding:.6rem 1.2rem 0;font-size:.75rem;color:var(--muted)">Each player has their own Film Room, homework and Top 20 — you see both.</p>`:''}
+        ${me.kids&&me.kids.length>1?'':this.teams.map(x=>`<div class="sw-row" data-team="${x.id}"><span class="sw-crest">${this.crest(x,40)}</span><span><b>${x.name} ${x.squad}</b><small>${x.note}</small></span>${x.id===t.id?'<span class="on-badge">CURRENT</span>':''}</div>`).join('')}
         <p style="padding:.9rem 1.2rem;font-size:.75rem;color:var(--muted)">Added to a new team? It shows up here as soon as your coach adds you to the roster.</p>
       </div>
     </div>
@@ -171,7 +174,7 @@ const FRShell = {
     document.getElementById('teamPill').onclick=()=>open('teamSheet');
     back.onclick=closeAll;
     document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
-    document.querySelectorAll('.sw-row').forEach(r=>r.onclick=()=>{ const id=r.dataset.team; if(id!==t.id) FRShell.setTeam(id); else closeAll(); });
+    document.querySelectorAll('.sw-row').forEach(r=>r.onclick=()=>{ if(r.dataset.kid){ if(r.dataset.kid!==me.slug) FRShell.setKid(r.dataset.kid); else closeAll(); return; } const id=r.dataset.team; if(id!==t.id) FRShell.setTeam(id); else closeAll(); });
     addEventListener('keydown',e=>{ if(e.key==='Escape') closeAll(); });
 
     /* shutter transitions between app pages */

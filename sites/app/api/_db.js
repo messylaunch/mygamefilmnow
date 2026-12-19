@@ -8,7 +8,7 @@ const URL_ = process.env.DATABASE_URL || process.env.POSTGRES_URL ||
   process.env[Object.keys(process.env).find(k => /_DATABASE_URL$/.test(k)) || Object.keys(process.env).find(k => /_POSTGRES_URL$/.test(k)) || ''] || '';
 let pool = null, ready = null;
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS gfn_meta (k text PRIMARY KEY, v text NOT NULL)`,
   /* people — role: fan | player (a parent/guardian family account) | coach | scout | admin.
@@ -63,7 +63,17 @@ const SCHEMA = [
      decided_by text, decided_at timestamptz, UNIQUE (message_id, reporter_id))`,
   `CREATE TABLE IF NOT EXISTS chat_strikes (
      account_id text PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, warnings integer NOT NULL DEFAULT 0,
-     muted_at timestamptz, last_at timestamptz NOT NULL DEFAULT now())`
+     muted_at timestamptz, last_at timestamptz NOT NULL DEFAULT now())`,
+  /* v3 — parent consent + policy acceptance record (which Terms version, when, from where) */
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS terms_version text`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS terms_at timestamptz`,
+  `ALTER TABLE players ADD COLUMN IF NOT EXISTS privacy text NOT NULL DEFAULT 'family'`,
+  `ALTER TABLE players ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT ''`,
+  `ALTER TABLE players ADD COLUMN IF NOT EXISTS birth_year integer`,
+  `CREATE TABLE IF NOT EXISTS consents (
+     id bigserial PRIMARY KEY, player_slug text NOT NULL, parent_account_id text NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+     terms_version text NOT NULL, privacy text NOT NULL, under13 boolean NOT NULL, signed_name text NOT NULL,
+     ip text, user_agent text, at timestamptz NOT NULL DEFAULT now())`
 ];
 
 function configured() { return !!URL_; }

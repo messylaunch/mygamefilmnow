@@ -102,6 +102,10 @@ const GFN = {
     "storm12u": { id:"storm12u", name:"Winter Haven Storm", abbr:"WS", c1:"#2563eb", c2:"#101d4d", squad:"12U", league:"Mid-Florida Youth League", city:"Winter Haven, FL", record:"5–2",
       sponsors:[{n:"Haven Hardware",m:"HH",c1:"#b45309",c2:"#713f12"}], roster:[{num:4,name:"Jayden Brooks",pos:"QB"},{num:21,name:"Chris Otero",pos:"RB"}],
       merch:[{n:"Storm Tee",p:20,m:"TE"}], teamPass:49.99 },
+    "eagles10u": { id:"eagles10u", name:"Lakeland Eagles", abbr:"LE", c1:"#1e8a3c", c2:"#0b3d1a", squad:"10U", league:"Mid-Florida Youth League", city:"Lakeland, FL", record:"4–2",
+      sponsors:[{n:"Papa's Pizza Co.",m:"PP",c1:"#c2410c",c2:"#7c2d12"}],
+      roster:[{num:8,name:"Jace Riddle",pos:"QB"},{num:12,name:"Kai Thompson",pos:"WR"},{num:33,name:"Leo Baptiste",pos:"RB"},{num:52,name:"Owen Pratt",pos:"LB"}],
+      merch:[{n:"Eagles Hoodie",p:38,m:"HD"}], teamPass:44.99 },
     "rams10u": { id:"rams10u", name:"Auburndale Rams", abbr:"AR", c1:"#dc2626", c2:"#5f1111", squad:"10U", league:"Mid-Florida Youth League", city:"Auburndale, FL", record:"3–4",
       sponsors:[], roster:[{num:9,name:"Eli Turner",pos:"WR"}], merch:[], teamPass:44.99 }
   },
@@ -141,6 +145,9 @@ const GFN = {
     "g7": { id:"g7", home:"eagles12u", awayName:"Kathleen Chiefs 12U", awayId:null, event:"Winter Haven Classic — Round 1",
             date:"2026-06-27", time:"9:00 AM", status:"recording", stream:null, recording:7.99, bundle:null,
             score:"W 20–13", venue:"Chain O' Lakes Complex" },
+    "g9": { id:"g9", home:"eagles10u", awayName:"Auburndale Rams 10U", awayId:"rams10u", event:"Fall Season 2026",
+            date:"2026-07-11", time:"10:00 AM", status:"recording", stream:null, recording:7.99, bundle:null,
+            score:"W 18–12", venue:"Bryant Stadium Field 2" },
     /* tonight's game. Demo: it's live now (the clips play as the feed). Live site: live once staff press Go Live. */
     "g8": { id:"g8", home:"eagles12u", awayName:"Winter Haven Storm 12U", awayId:"storm12u", event:"Fall Season 2026 — Rivalry Night",
             date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10), time:"7:00 PM", status:"upcoming", demoLive:true,
@@ -459,21 +466,13 @@ const GFN = {
     };
   },
   consentStep(p, via){
-    const back=this.modal(), u=this.user(), E=this.esc;
+    const back=this.modal(), E=this.esc;
     back.innerHTML=`<div class="modal"><div class="modal-body" style="text-align:center;padding:2rem 1.4rem">
-      <div class="success-check">📲</div><h3>Paid — one step left</h3>
-      <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1rem">We just sent the parent consent form to <b style="color:var(--ink)">${E(u.phone||u.email)}</b>. As soon as it's signed, <b style="color:var(--ink)">${E(p.name)}</b> is activated: a public player profile, and the Film Room opens on this same account.</p>
-      <button class="btn btn-primary btn-block btn-lg" id="ppSign">Demo: sign the consent form ✍️</button>
-      <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="account.html#players">I'll do it later</a></div></div>`;
+      <div class="success-check">✍️</div><h3>Paid — one step left</h3>
+      <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1rem">Set up <b style="color:var(--ink)">${E(p.name)}</b>'s profile and give your OK as the parent (about 2 minutes). Then the Film Room opens on this same account.</p>
+      <a class="btn btn-primary btn-block btn-lg" href="consent.html?p=${p.slug}">Set up ${E(p.name.split(' ')[0])} now</a>
+      <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="account.html#players">I'll do it later (we email you the link)</a></div></div>`;
     back.classList.add('open');
-    back.querySelector('#ppSign').onclick=()=>{
-      GFNAcct.signConsent(p.slug);
-      this.refreshHeader();
-      back.querySelector('.modal-body').innerHTML=`<div class="success-check">✓</div><h3>${E(p.name)} is activated! 🎉</h3>
-        <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">${E(via)} is live. Family and fans can follow ${E(p.name.split(' ')[0])}'s public profile, and the Film Room is unlocked — same login.</p>
-        <a class="btn btn-primary btn-block btn-lg" href="https://team.mygamefilmnow.com/index.html">🎬 Open the Film Room</a>
-        <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="player.html?p=${p.slug}">View ${E(p.name.split(' ')[0])}'s profile</a>`;
-    };
   },
 
   /* page-level lock for role pages (coach tools, admin) */

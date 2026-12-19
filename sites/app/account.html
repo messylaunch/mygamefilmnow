@@ -193,8 +193,8 @@ document.getElementById('myPlayersEl').innerHTML = myPlayers.length ? myPlayers.
   const active=x.status==='active';
   return `<div class="follow-row">${GFNPlayers.avatar(p,44,[t.c1,t.c2])}<div><b style="font-size:.95rem">${E(p.name)} #${p.num}</b><br><small style="color:var(--muted)">${p.pos} · ${t.name} ${t.squad} · ${E(x.via)}</small></div>
     ${active ? `<div style="display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end"><a class="btn btn-ghost" href="player.html?p=${p.slug}">Profile</a><a class="btn btn-primary" href="https://team.mygamefilmnow.com/index.html">Film Room →</a></div>`
-             : `<button class="btn btn-primary" onclick="GFNAcct.signConsent('${p.slug}');location.reload()">Demo: sign consent ✍️</button>`}</div>
-    ${active?'':`<p style="padding:0 1.2rem .9rem;font-size:.8rem;color:var(--yellow)">⏳ Waiting on the parent consent form (sent by text + email). Unsigned after 7 days = automatic full refund.</p>`}`;
+             : `<a class="btn btn-primary" href="consent.html?p=${p.slug}">Set up ${E(p.name.split(' ')[0])} ✍️</a>`}</div>
+    ${active?'':`<p style="padding:0 1.2rem .9rem;font-size:.8rem;color:var(--yellow)">⏳ Waiting on your OK — 2 minutes: profile, who can see it, and your signature. Unsigned after 7 days = automatic full refund.</p>`}`;
 }).join('') : `<p style="padding:1.6rem;text-align:center;color:var(--muted)">No players on this account.<br>Parents: open your player's team page and choose <b style="color:var(--ink)">Player Pass</b> (season or tournament) to activate their profile and the Film Room.</p>`;
 
 /* Following — from the account */

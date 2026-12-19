@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set up your player — GameFilmNow</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .cs{max-width:680px;margin:0 auto;padding:2rem 1.1rem 5rem}
+  .cs h1{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.05}
+  .cs .lede{color:var(--muted);margin:.5rem 0 1.4rem}
+  .cs-step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;margin-bottom:1rem}
+  .cs-step h2{font-size:1.05rem;margin:0 0 .7rem;display:flex;gap:.55rem;align-items:center}
+  .cs-step h2 span{background:var(--yellow);color:#111;border-radius:999px;width:1.6rem;height:1.6rem;display:grid;place-items:center;font-size:.85rem;flex:none}
+  .cs label{display:block;font-size:.85rem;font-weight:700;margin:.65rem 0 .25rem}
+  .cs label.cs-opt,.cs label.cs-chk{display:flex;font-weight:400;font-size:.9rem}
+  .cs input[type=text],.cs input[type=email],.cs input[type=number],.cs select,.cs textarea{width:100%;background:var(--surface-2);border:1.5px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:16px;padding:.65rem .8rem}
+  .cs .row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  .cs small.h{display:block;color:var(--muted);font-size:.78rem;margin-top:.25rem}
+  .cs-opt{display:flex;gap:.7rem;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:.75rem .85rem;margin:.5rem 0;cursor:pointer}
+  .cs-opt:has(input:checked){border-color:var(--yellow);background:var(--yellow-dim)}
+  .cs-opt input{margin-top:.25rem;accent-color:var(--yellow);width:18px;height:18px;flex:none}
+  .cs-opt b{display:block}.cs-opt small{color:var(--muted);font-size:.82rem}
+  .cs-note{border-radius:12px;padding:.75rem .9rem;font-size:.88rem;margin:.6rem 0;line-height:1.45}
+  .cs-note.info{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.35)}
+  .cs-note.warn{background:rgba(255,210,0,.08);border:1px solid rgba(255,210,0,.35)}
+  .cs-note.safe{background:rgba(46,224,111,.07);border:1px solid rgba(46,224,111,.3)}
+  .cs-chk{display:flex;gap:.6rem;align-items:flex-start;margin:.55rem 0;font-size:.9rem}
+  .cs-chk input{width:20px;height:20px;accent-color:var(--yellow);flex:none;margin-top:.1rem}
+  .cs-err{color:#ff8a8a;font-size:.9rem;min-height:1.2em;margin:.5rem 0}
+  .cs-done{text-align:center;padding:2rem 1rem}
+  .cs-done .big{font-size:3rem}
+  @media (max-width:520px){.cs .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="cs" id="cs"></main>
+<script src="assets/forms.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('hdr').innerHTML = GFN.header('account');
+const TERMS = '2026-12'; // bump when Terms / Privacy change — everyone re-accepts
+const E = GFN.esc, $ = s => document.querySelector(s), C = document.getElementById('cs');
+const slug = new URLSearchParams(location.search).get('p');
+const u = GFN.user();
+const mine = u && (u.players || []).find(x => x.slug === slug);
+const P = slug && GFNPlayers.get(slug), T = mine && GFN.teams[mine.team];
+
+if (!u) {
+  C.innerHTML = `<h1>Set up your player</h1><p class="lede">Sign in with the account you bought the Player Pass with.</p><button class="btn btn-primary btn-lg" id="si">Sign in</button>`;
+  $('#si').onclick = () => GFN.openAuth('Sign in to finish your player\'s setup.', () => location.reload(), 'signin');
+} else if (!mine || !P) {
+  C.innerHTML = `<h1>Set up your player</h1><p class="lede">We couldn't find that player on your account. Open <a href="account.html#players">My Account → My Players</a>, or get a Player Pass from your player's team page first.</p>`;
+} else if (mine.status === 'active') {
+  C.innerHTML = `<div class="cs-done"><div class="big">✅</div><h1>${E(P.name.split(' ')[0])} is all set</h1><p class="lede">Consent is signed. Change who can see the profile any time in My Account.</p><a class="btn btn-primary" href="https://team.mygamefilmnow.com/index.html">Open the Film Room →</a></div>`;
+} else form();
+
+function form(){
+  const first = P.name.split(' ')[0];
+  C.innerHTML = `
+  <h1>Set up ${E(first)}'s profile</h1>
+  <p class="lede">About 2 minutes. A parent or guardian fills this in — kids never give us their own email, phone or address.</p>
+
+  <div class="cs-step"><h2><span>1</span> You, the parent</h2>
+    <label for="pn">Your name</label><input type="text" id="pn" value="${E(u.name)}" autocomplete="name">
+    <label for="pe">Your email</label><input type="email" id="pe" value="${E(u.email)}" autocomplete="email">
+    <small class="h">Everything about ${E(first)} comes to this email: messages from coaches and scouts, homework nudges, purchases.</small>
+    <div class="cs-note info">👀 <b>You see everything on ${E(first)}'s profile</b> — every play, comment, message and setting. ${E(first)} can't hide anything from your account, and scouts or coaches can only write to you.</div>
+  </div>
+
+  <div class="cs-step"><h2><span>2</span> About ${E(first)}</h2>
+    <div class="row"><div><label for="kn">Name on the profile</label><input type="text" id="kn" value="${E(P.name)}"><small class="h">First name + last initial is fine (e.g. ${E(first)} ${E((P.name.split(' ')[1] || 'R')[0])}.)</small></div>
+      <div><label for="ky">Birth year</label><select id="ky"><option value="">Pick one</option>${Array.from({ length: 14 }, (_, i) => 2021 - i).map(y => `<option>${y}</option>`).join('')}</select><small class="h">Only the year. Tells us if extra kid-privacy rules apply.</small></div></div>
+    <div class="row"><div><label for="kj">Jersey #</label><input type="number" id="kj" value="${P.num}" min="0" max="99"></div>
+      <div><label for="kp">Position</label><input type="text" id="kp" value="${E(P.pos)}"></div></div>
+    <label for="kb">Short bio <span style="color:var(--muted);font-weight:400">(optional — you approve it)</span></label><textarea id="kb" rows="2" maxlength="140" placeholder="e.g. Loves defense. Working on my first step.">${E(P.bio || '')}</textarea>
+    <small class="h">No school name, town, social handles or phone numbers — we remove them.</small>
+  </div>
+
+  <div class="cs-step"><h2><span>3</span> Who can see ${E(first)}'s profile?</h2>
+    <label class="cs-opt"><input type="radio" name="pv" value="public"><span><b>🌎 Public</b><small>Anyone with the link — great for scouts and the Top 20 fundraiser.</small></span></label>
+    <label class="cs-opt"><input type="radio" name="pv" value="family" checked><span><b>👪 Family only</b><small>Only people you send the private link to. Scouts can't find the profile.</small></span></label>
+    <label class="cs-opt"><input type="radio" name="pv" value="friends"><span><b>✅ Approved friends</b><small>People ask to follow; you say yes or no for each one.</small></span></label>
+    <div class="cs-note warn" id="pubNote" hidden>🌎 <b>Public means public.</b> Anyone can see ${E(first)}'s profile, name, number and tagged plays — and <b>anyone can buy the games ${E(first)} plays in</b>, like any game in the store. You can switch to Family only any time.</div>
+    <div class="cs-note info">🏟️ <b>About game film:</b> your league already told families that games are filmed and sold as a <b>fan-raiser</b> — it pays for the film crew, local jobs and the team. Games are for sale no matter which setting you pick; this setting is only about ${E(first)}'s own profile page.</div>
+  </div>
+
+  <div class="cs-step"><h2><span>4</span> Your OK</h2>
+    <div class="cs-note safe" id="coppa" hidden>🛡️ <b>${E(first)} is under 13</b>, so a US law (COPPA) says we need a parent's OK before we keep anything about them. We keep only what's on this page. You can see it, change it, or have us delete it any time: My Account → My Players, or email help@mygamefilmnow.com.</div>
+    <label class="cs-chk"><input type="checkbox" id="c1"><span>I'm ${E(first)}'s parent or legal guardian.</span></label>
+    <label class="cs-chk"><input type="checkbox" id="c2"><span>I agree to the <a href="https://start.mygamefilmnow.com/terms.html" target="_blank">Terms</a> and <a href="https://start.mygamefilmnow.com/privacy.html" target="_blank">Privacy Policy</a> (version ${TERMS}), and I give my OK for ${E(first)} to have a GameFilmNow profile and Film Room.</span></label>
+    <label class="cs-chk"><input type="checkbox" id="c3"><span>I understand I see everything on ${E(first)}'s account, and I can change the privacy setting or delete the profile any time.</span></label>
+    <label for="sig">Type your full name to sign</label><input type="text" id="sig" autocomplete="off" placeholder="${E(u.name)}">
+    <p class="cs-err" id="err" role="alert"></p>
+    <button class="btn btn-primary btn-lg btn-block" id="go">Sign &amp; open ${E(first)}'s Film Room</button>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:.6rem;text-align:center">Change your mind? Don't sign — the Player Pass is refunded in full after 7 days, automatically.</p>
+  </div>`;
+  const yr = $('#ky');
+  const upd = () => { $('#pubNote').hidden = document.querySelector('[name=pv]:checked').value !== 'public';
+    const y = +yr.value; $('#coppa').hidden = !(y && new Date().getFullYear() - y < 13); };
+  document.querySelectorAll('[name=pv]').forEach(r => r.onchange = upd); yr.onchange = upd;
+  $('#go').onclick = () => {
+    const err = m => { $('#err').textContent = m; return false; };
+    const y = +yr.value, pv = document.querySelector('[name=pv]:checked').value;
+    if (!$('#pn').value.trim()) return err('Add your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#pe').value.trim())) return err('Add your email — that\'s where everything about your player goes.');
+    if (!$('#kn').value.trim()) return err('Add the name for the profile.');
+    if (!y) return err('Pick the birth year.');
+    if (!$('#c1').checked || !$('#c2').checked || !$('#c3').checked) return err('Tick all three boxes to give your OK.');
+    if ($('#sig').value.trim().toLowerCase().replace(/\s+/g, ' ') !== $('#pn').value.trim().toLowerCase().replace(/\s+/g, ' ')) return err('Type your name exactly as above to sign.');
+    const bio = $('#kb').value.replace(/(https?:\/\/\S+|www\.\S+|@\w{3,}|(\d[\s.-]?){7,})/gi, '').trim();
+    const rec = { slug, team: mine.team, privacy: pv, under13: new Date().getFullYear() - y < 13, birthYear: y, name: $('#kn').value.trim(), num: +$('#kj').value, pos: $('#kp').value.trim(), bio,
+      signedName: $('#sig').value.trim(), parentEmail: $('#pe').value.trim(), terms: TERMS, at: Date.now() };
+    const finish = () => {
+      const all = JSON.parse(localStorage.getItem('gfn_consents') || '{}'); all[slug] = rec; localStorage.setItem('gfn_consents', JSON.stringify(all));
+      GFNAcct.signConsent(slug);
+      C.innerHTML = `<div class="cs-done"><div class="big">🎉</div><h1>${E(rec.name.split(' ')[0])} is in!</h1>
+        <p class="lede">Signed ${new Date(rec.at).toLocaleString()} · Terms ${TERMS} · Profile: <b>${{ public: 'Public', family: 'Family only', friends: 'Approved friends' }[pv]}</b>. A copy is in your email.</p>
+        <div class="cs-step" style="text-align:left"><h2>First things for ${E(rec.name.split(' ')[0])} to do</h2>
+          <ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li><b>Add the Film Room to the home screen</b> — it works like an app (Share → Add to Home Screen).</li><li>Take the <b>2-minute etiquette course</b> — it unlocks comments.</li><li>Watch the last game and <b>tag 3 of your plays</b>.</li><li>Pick <b>20 people</b> who'd love to watch you (the Top 20).</li></ol></div>
+        <a class="btn btn-primary btn-lg" href="https://team.mygamefilmnow.com/index.html">Open the Film Room →</a></div>`;
+      window.scrollTo(0, 0);
+    };
+    $('#go').disabled = true;
+    if (GFNAcct.server.on()) GFNAcct.server.api('/account', { action: 'consent', ...rec }).then(j => { if (j.ok) finish(); else { $('#go').disabled = false; err(j.error || 'Could not save — try again.'); } });
+    else finish();
+  };
+}
+</script>
+<script src="assets/links.js"></script>
+</body>
+</html>

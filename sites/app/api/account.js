@@ -10,6 +10,7 @@
    POST {action:'signout'}                                   → { ok }
    POST {action:'handoff'}                                   → { code }   one-time, 60 s: carries the sign-in to app./team./start.
    POST {action:'exchange', code}                            → { token, user }
+   POST {action:'consent', slug, privacy, birthYear, name, signedName, terms}  parent signs → player active (needs the Player Pass)
    Staff Desk (staff sign-in): staff_find {q} · staff_set {id, password?, role?, coachOf?, title?, disabled?, signOutAll?}
                                · staff_grant {id, key, note?, remove?}   (Owner/Admin; finding needs Support staff or up)
    device = { id, name, icon } from the browser. */
@@ -18,6 +19,7 @@ const L = require('./_lib');
 const D = require('./_db');
 
 const DAY = 864e5, SESSION_DAYS = 60;
+const TERMS = '2026-12'; // keep in step with consent.html + the sign-up box
 const STATUS = { consent_pending: 'consent-pending', active: 'active', paused: 'paused' };
 
 const cleanId = s => String(s || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40);
@@ -31,14 +33,14 @@ async function userOf(a) {
   const [follows, owned, players, devices] = await Promise.all([
     D.q(`SELECT target FROM follows WHERE account_id=$1 ORDER BY created_at`, [a.id]),
     D.q(`SELECT DISTINCT product_key FROM purchases WHERE account_id=$1 AND refunded_at IS NULL`, [a.id]),
-    D.q(`SELECT slug, team_id, status, via, pass_key FROM players WHERE parent_account_id=$1 ORDER BY created_at`, [a.id]),
+    D.q(`SELECT slug, team_id, status, via, pass_key, privacy FROM players WHERE parent_account_id=$1 ORDER BY created_at`, [a.id]),
     D.q(`SELECT id, name, icon, last_seen_at FROM devices WHERE account_id=$1 AND removed_at IS NULL ORDER BY created_at`, [a.id])
   ]);
   return {
     id: a.id, name: a.name, email: a.email, phone: a.phone, role: a.role, title: a.title || undefined,
     coachOf: a.coach_of || [], since: a.created_at,
     follows: follows.map(r => r.target), owned: owned.map(r => r.product_key),
-    players: players.map(p => ({ slug: p.slug, team: p.team_id, status: STATUS[p.status] || p.status, via: p.via, key: p.pass_key })),
+    players: players.map(p => ({ slug: p.slug, team: p.team_id, status: STATUS[p.status] || p.status, via: p.via, key: p.pass_key, privacy: p.privacy })),
     devices: devices.map(d => ({ id: d.id, name: d.name, icon: d.icon, at: +new Date(d.last_seen_at) })),
     deviceLimit: limitFor(a), server: true
   };
@@ -106,7 +108,7 @@ module.exports = async (req, res) => {
       if (!b.adult) return L.send(res, 400, { error: 'Accounts are for adults — players join through a parent.' });
       if (await D.one(`SELECT id FROM accounts WHERE email=$1`, [email])) return L.send(res, 409, { error: 'There is already an account with that email — sign in instead.', exists: true });
       const pw = L.hashPw(b.password), id = L.id('C');
-      const a = await D.one(`INSERT INTO accounts(id, email, name, phone, pw_hash, pw_salt, last_login_at) VALUES($1,$2,$3,$4,$5,$6,now()) RETURNING *`, [id, email, name, phone, pw.hash, pw.salt]);
+      const a = await D.one(`INSERT INTO accounts(id, email, name, phone, pw_hash, pw_salt, last_login_at, terms_version, terms_at) VALUES($1,$2,$3,$4,$5,$6,now(),$7,now()) RETURNING *`, [id, email, name, phone, pw.hash, pw.salt, TERMS]);
       const dev = cleanDevice(b.device);
       await admitDevice(a, dev);
       await D.q(`INSERT INTO audit_log(who, action, target) VALUES($1,'signup',$2)`, [a.id, email]);
@@ -238,6 +240,27 @@ module.exports = async (req, res) => {
     if (act === 'signout') {
       await D.q(`UPDATE sessions SET revoked_at=now() WHERE id=$1`, [me.s.id]);
       return L.send(res, 200, { ok: true });
+    }
+
+    if (act === 'consent') {
+      const slug = cleanId(b.slug), privacy = ['public', 'family', 'friends'].includes(b.privacy) ? b.privacy : 'family';
+      const y = +b.birthYear, now = new Date().getFullYear();
+      if (!slug || !(y > now - 20 && y < now - 3)) return L.send(res, 400, { error: 'Pick the birth year.' });
+      if (L.clean(b.signedName, 80).toLowerCase() !== a.name.toLowerCase() && L.clean(b.signedName, 80).length < 3) return L.send(res, 400, { error: 'Type your full name to sign.' });
+      if (b.terms !== TERMS) return L.send(res, 409, { error: 'Our Terms just changed — reload the page and sign again.' });
+      const team = L.clean(b.team, 40).replace(/[^a-z0-9_-]/gi, '');
+      const paid = await D.one(`SELECT 1 FROM purchases WHERE account_id=$1 AND refunded_at IS NULL AND product_key LIKE $2 LIMIT 1`, [a.id, 'playerpass\\_%\\_' + slug]);
+      const row = await D.one(`SELECT * FROM players WHERE slug=$1`, [slug]);
+      if (row && row.parent_account_id !== a.id) return L.send(res, 403, { error: 'This player is linked to another parent account. Ask us for help.' });
+      if (!row && !paid) return L.send(res, 403, { error: 'Get the Player Pass first — this form comes right after checkout.' });
+      const under13 = now - y < 13;
+      if (row) await D.q(`UPDATE players SET status='active', privacy=$2, display_name=$3, birth_year=$4 WHERE slug=$1`, [slug, privacy, L.clean(b.name, 60), y]);
+      else await D.q(`INSERT INTO players(id, slug, team_id, parent_account_id, status, via, pass_key, privacy, display_name, birth_year) VALUES($1,$2,$3,$4,'active','Player Pass','',$5,$6,$7)`, [L.id('P'), slug, team, a.id, privacy, L.clean(b.name, 60), y]);
+      await D.q(`INSERT INTO consents(player_slug, parent_account_id, terms_version, privacy, under13, signed_name, ip, user_agent) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [slug, a.id, TERMS, privacy, under13, L.clean(b.signedName, 80), String(req.headers['x-forwarded-for'] || '').split(',')[0].trim().slice(0, 60), L.clean(req.headers['user-agent'], 200)]);
+      await D.q(`UPDATE accounts SET role = CASE WHEN role='fan' THEN 'player' ELSE role END, terms_version=$2, terms_at=now() WHERE id=$1`, [a.id, TERMS]);
+      await D.q(`INSERT INTO audit_log(who, action, target, detail) VALUES($1,'consent-signed',$2,$3)`, [a.id, slug, { privacy, under13, terms: TERMS }]);
+      return L.send(res, 200, { ok: true, user: await userOf(await D.one(`SELECT * FROM accounts WHERE id=$1`, [a.id])) });
     }
 
     if (act === 'handoff') {

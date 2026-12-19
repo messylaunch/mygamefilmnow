@@ -6,16 +6,20 @@ const FR = {
   /* who's using the Film Room — from the ONE account (assets/account.js).
      Player family → their activated player · Coach → the coach. */
   me: (function(){
+    const TN={ eagles12u:"Lakeland Eagles 12U", eagles10u:"Lakeland Eagles 10U", storm12u:"Winter Haven Storm 12U", rams10u:"Auburndale Rams 10U", allstars:"Polk All-Stars 12U" };
     const u = window.GFNAcct && GFNAcct.user();
-    const act = u && (u.players||[]).find(p=>p.status==='active');
+    /* a family with more than one player: the parent picks which kid (team pill → Your players) */
+    const kids = u ? (u.players||[]).filter(p=>p.status==='active') : [];
+    const act = kids.find(p=>p.slug===localStorage.getItem('gfn_kid')) || kids[0];
     const p = act && window.GFNPlayers && GFNPlayers.get(act.slug);
-    if (p) return { name:p.name, num:p.num, pos:p.pos, team:"Lakeland Eagles 12U", initials:GFNPlayers.initials(p), slug:p.slug, photo:p.photo, parent:u.name };
+    if (p) return { name:p.name, num:p.num, pos:p.pos, team:TN[p.team]||p.team, teamId:p.team, initials:GFNPlayers.initials(p), slug:p.slug, photo:p.photo, parent:u.name,
+      kids: kids.map(k=>{ const q=GFNPlayers.get(k.slug); return q && { slug:q.slug, name:q.name, num:q.num, pos:q.pos, teamId:q.team, team:TN[q.team]||q.team }; }).filter(Boolean) };
     if (u && (u.role==='coach'||u.role==='admin')) return { name:u.name, num:0, pos:'COACH', team:"Lakeland Eagles 12U", initials:u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(), coach:true, slug:'zach-riddle' };
-    return { name:"Zach Riddle", num:17, pos:"RB", team:"Lakeland Eagles 12U", initials:"ZR", slug:'zach-riddle', photo:'assets/players/zach-riddle.jpg' };
+    return { name:"Zach Riddle", num:17, pos:"RB", team:"Lakeland Eagles 12U", teamId:'eagles12u', initials:"ZR", slug:'zach-riddle', photo:'assets/players/zach-riddle.jpg' };
   })(),
 
   /* roster powers @mention search — every pick links to a profile */
-  roster: (window.GFNPlayers ? GFNPlayers.team('eagles12u').map(p=>({ name:p.name, num:p.num, pos:p.pos, slug:p.slug })) : [])
+  roster: (window.GFNPlayers ? GFNPlayers.team((window.GFNAcct && GFNAcct.user() && (GFNAcct.user().players||[]).length ? (((GFNAcct.user().players||[]).find(p=>p.slug===localStorage.getItem('gfn_kid'))||(GFNAcct.user().players||[]).filter(p=>p.status==='active')[0]||{}).team) : 0) || 'eagles12u').map(p=>({ name:p.name, num:p.num, pos:p.pos, slug:p.slug })) : [])
     .concat([{ name:"Coach Mike", num:0, pos:"COACH" }]),
   profileHref(p){ return p && p.slug && window.GFNPlayers && GFNPlayers.hasProfile(GFNPlayers.get(p.slug)) ? 'profile.html?p='+p.slug : null; },
   handle(p){ return '@'+p.name.replace(/\s+/g,''); },

@@ -37,6 +37,13 @@ window.GFNPlayers = (function () {
                         bio:'', stats:[], tagged:5, views:61, followers:2, seasons:1, reel:null },
     'chris-otero':    { name:'Chris Otero',    num:21, pos:'RB', team:'storm12u' },
     'nate-coleman':   { name:'Nate Coleman',   num:57, pos:'LB', team:'storm12u' },
+    /* ---- Lakeland Eagles 10U (same club, younger division) ---- */
+    'jace-riddle':    { name:'Jace Riddle',    num:8,  pos:'QB', team:'eagles10u', photo:null, pass:'Fall Season 2026',
+                        bio:'Little brother, big arm. Zach taught me the snap count. 🏈', stats:[['Passing yards','388'],['TD passes','5'],['Rushing yards','120']],
+                        tagged:9, views:144, followers:5, seasons:1, reel:null },
+    'kai-thompson':   { name:'Kai Thompson',   num:12, pos:'WR', team:'eagles10u' },
+    'leo-baptiste':   { name:'Leo Baptiste',   num:33, pos:'RB', team:'eagles10u' },
+    'owen-pratt':     { name:'Owen Pratt',     num:52, pos:'LB', team:'eagles10u' },
     /* ---- Auburndale Rams 10U ---- */
     'eli-turner':     { name:'Eli Turner',     num:9,  pos:'WR', team:'rams10u' }
   };

@@ -33,8 +33,9 @@ window.GFNAcct = (function () {
     fan:    { name:'John Smith',   email:'john@demo.gfn',  phone:'(863) 555-0142', role:'fan',
               players:[], follows:['zach-riddle','team:eagles12u'], owned:['rec_g2'] },
     player: { name:'Maria Riddle', email:'maria@demo.gfn', phone:'(863) 555-0118', role:'player',
-              players:[{ slug:'zach-riddle', team:'eagles12u', status:'active', via:'Fall Season 2026 Player Pass', key:'playerpass_eagles12u_zach-riddle' }],
-              follows:['team:eagles12u'], owned:['playerpass_eagles12u_zach-riddle','pass_eagles12u'] },
+              players:[{ slug:'zach-riddle', team:'eagles12u', status:'active', via:'Fall Season 2026 Player Pass', key:'playerpass_eagles12u_zach-riddle' },
+                       { slug:'jace-riddle', team:'eagles10u', status:'active', via:'Fall Season 2026 Player Pass', key:'playerpass_eagles10u_jace-riddle' }],
+              follows:['team:eagles12u','team:eagles10u'], owned:['playerpass_eagles12u_zach-riddle','pass_eagles12u','playerpass_eagles10u_jace-riddle','pass_eagles10u'] },
     coach:  { name:'Mike Daniels', email:'coach@demo.gfn', phone:'(863) 555-0190', role:'coach', title:'Head Coach · Eagles 12U',
               coachOf:['eagles12u'], players:[], follows:['team:eagles12u'], owned:[] },
     scout:  { name:'T. Alvarez',   email:'scout@demo.gfn', phone:'', role:'scout', title:'Assistant coach · Kathleen HS',
@@ -152,7 +153,10 @@ window.GFNAcct = (function () {
     user: function () { return state().user; },
     save: function (u) { return save(u); },
     signIn: function (u) { return save(fresh(u)); },
-    signInDemo: function (kind) { var a = read(ACCTS, {}), d = DEMO[kind]; return save(a[d.email] || JSON.parse(JSON.stringify(d))); },
+    signInDemo: function (kind) { var a = read(ACCTS, {}), d = DEMO[kind], u = a[d.email] || JSON.parse(JSON.stringify(d));
+      d.players.forEach(function (p) { if (!u.players.some(function (x) { return x.slug === p.slug; })) u.players.push(JSON.parse(JSON.stringify(p))); }); // newer demo kids
+      d.owned.forEach(function (k) { if (u.owned.indexOf(k) < 0) u.owned.push(k); });
+      return save(u); },
     signOut: function () { if (sess()) { call({ action: 'signout' }, true); dropSession(); } save(null); },
     /* the real (server) account — live site. Each returns a promise of the server's answer:
        { user } signed in · { notReady } database not connected yet · { full, devices } device limit · { error } */
