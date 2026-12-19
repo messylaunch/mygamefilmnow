@@ -77,7 +77,7 @@ document.getElementById('page').innerHTML = `
 
     <aside>
       <div class="panel">
-        <div class="panel-head"><h3>🤝 Sponsors</h3><a href="#" onclick="alert('Demo: sponsor slots are ad space sold by the team.');return false">Sponsor us</a></div>
+        <div class="panel-head"><h3>🤝 Sponsors</h3><a href="#" id="sponsorUs">Sponsor us</a></div>
         <div class="panel-body flush">
           ${t.sponsors.length? t.sponsors.map(s=>`<div class="sponsor"><div class="sponsor-logo">${GFX.mono(s.m,s.c1,s.c2)}</div>${s.n}</div>`).join('') : '<p style="padding:1rem 1.2rem;color:var(--muted);font-size:.9rem">Your business here — support the team.</p>'}
         </div>
@@ -98,6 +98,24 @@ document.getElementById('page').innerHTML = `
       </div>`:''}
     </aside>
   </div>`;
+/* sponsors: what a local business gets, and one tap to talk to us */
+const sp = document.getElementById('sponsorUs');
+if (sp) sp.onclick = e => { e.preventDefault(); const back = GFN.modal(), E = GFN.esc, name = t.name + ' ' + t.squad;
+  back.innerHTML = `<div class="modal"><div class="modal-body" style="padding:1.6rem 1.4rem">
+    <h3 style="font-size:1.3rem">🤝 Sponsor the ${E(name)}</h3>
+    <p style="color:var(--muted);font-size:.92rem;margin:.4rem 0 .9rem">Put your business in front of every family that watches this team — and help the kids at the same time.</p>
+    <ul style="display:grid;gap:.45rem;padding-left:1.1rem;font-size:.95rem;margin-bottom:1rem">
+      <li><b>Your logo</b> on this team page and on every game page.</li>
+      <li><b>A thank-you</b> in the mid-season and season-end Top Plays emails.</li>
+      <li><b>"Presented by" a Game of the Week</b>, with a shout-out on the live stream page.</li>
+      <li><b>Team Passes</b> for your staff or clients to watch every game.</li></ul>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:1rem">The team sets the price. Tell us a little and we'll connect you with the coach — usually within a day.</p>
+    <button class="btn btn-primary btn-block btn-lg" id="spGo">I'd like to sponsor</button></div></div>`;
+  back.classList.add('open');
+  back.querySelector('#spGo').onclick = () => { back.classList.remove('open');
+    const msg = 'I run a local business and would like to sponsor the ' + name + '. Please connect me with the team.';
+    if (window.GFNHelp && GFNHelp.human) GFNHelp.human(msg); else location.href = 'help.html?q=sponsor'; };
+};
 </script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>
