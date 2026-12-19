@@ -8,7 +8,7 @@ const URL_ = process.env.DATABASE_URL || process.env.POSTGRES_URL ||
   process.env[Object.keys(process.env).find(k => /_DATABASE_URL$/.test(k)) || Object.keys(process.env).find(k => /_POSTGRES_URL$/.test(k)) || ''] || '';
 let pool = null, ready = null;
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS gfn_meta (k text PRIMARY KEY, v text NOT NULL)`,
   /* people — role: fan | player (a parent/guardian family account) | coach | scout | admin.
@@ -47,7 +47,23 @@ const SCHEMA = [
      id text PRIMARY KEY, session_id text NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
      expires_at timestamptz NOT NULL, used_at timestamptz)`,
   `CREATE TABLE IF NOT EXISTS audit_log (
-     id bigserial PRIMARY KEY, at timestamptz NOT NULL DEFAULT now(), who text, action text NOT NULL, target text, detail jsonb)`
+     id bigserial PRIMARY KEY, at timestamptz NOT NULL DEFAULT now(), who text, action text NOT NULL, target text, detail jsonb)`,
+  `CREATE INDEX IF NOT EXISTS audit_target ON audit_log(target, at)`,
+  /* v2 — live games: one stream at a time per account, live chat, reports, warnings */
+  `CREATE TABLE IF NOT EXISTS live_watch (
+     account_id text PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, device_id text NOT NULL, game_id text NOT NULL,
+     beat_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS chat_messages (
+     id bigserial PRIMARY KEY, game_id text NOT NULL, account_id text NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+     name text NOT NULL, text text NOT NULL, at timestamptz NOT NULL DEFAULT now(), hidden_at timestamptz, hidden_why text)`,
+  `CREATE INDEX IF NOT EXISTS chat_game ON chat_messages(game_id, id)`,
+  `CREATE TABLE IF NOT EXISTS chat_reports (
+     id bigserial PRIMARY KEY, message_id bigint NOT NULL REFERENCES chat_messages(id) ON DELETE CASCADE, reporter_id text NOT NULL,
+     at timestamptz NOT NULL DEFAULT now(), ai_verdict text, ai_reason text, status text NOT NULL DEFAULT 'open',
+     decided_by text, decided_at timestamptz, UNIQUE (message_id, reporter_id))`,
+  `CREATE TABLE IF NOT EXISTS chat_strikes (
+     account_id text PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, warnings integer NOT NULL DEFAULT 0,
+     muted_at timestamptz, last_at timestamptz NOT NULL DEFAULT now())`
 ];
 
 function configured() { return !!URL_; }

@@ -3,6 +3,7 @@
   "private": true,
   "description": "Store site (static) + a small API in /api for staff sign-in, support cases, demo leads, page edits and the music library",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@vercel/blob": "^2.9.0",
     "pg": "^8.23.1"
   }

@@ -158,6 +158,13 @@ window.GFNAcct = (function () {
        { user } signed in · { notReady } database not connected yet · { full, devices } device limit · { error } */
     server: {
       on: function () { return !!sess(); },
+      /* call another API file with this sign-in (e.g. /live) → promise of the JSON answer (+ _status) */
+      api: function (path, body, keepalive) {
+        var h = { 'Content-Type': 'application/json' }, t = sess(); if (t) h.Authorization = 'Bearer ' + t;
+        return fetch(apiBase() + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined, keepalive: !!keepalive })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); },
+                function () { return { error: 'Could not reach GameFilmNow — check your connection.', offline: true }; });
+      },
       signIn: function (email, password, replace) { return call({ action: 'signin', email: email, password: password, device: deviceInfo(), replace: replace }).then(took); },
       signUp: function (o) { o.action = 'signup'; o.device = deviceInfo(); return call(o).then(took); },
       password: function (current, password) { return call({ action: 'password', current: current, password: password }); },
@@ -210,7 +217,7 @@ window.GFNAcct = (function () {
     },
     /* devices: a parent (family) account gets 2, a fan or coach 3 — one watching at a time.
        (Demo: kept on the account in this browser. Phase 1 checks it on the server at every play.) */
-    deviceLimit: function (u) { u = u === undefined ? api.user() : u; if (!u) return 0; return u.role === 'player' || u.role === 'scout' ? 2 : 3; },
+    deviceLimit: function (u) { u = u === undefined ? api.user() : u; if (!u) return 0; return u.role === 'admin' ? 10 : 3; }, // everyone 3 devices · 1 live stream at a time
     thisDevice: function () {
       var id = localStorage.getItem('gfn_device_id');
       if (!id) { id = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('gfn_device_id', id); }

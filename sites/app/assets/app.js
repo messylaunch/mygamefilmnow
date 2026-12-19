@@ -140,7 +140,12 @@ const GFN = {
             streamStart:"2026-07-19T14:00", streamEnd:"2026-07-19T16:30", venue:"Auburndale City Park" },
     "g7": { id:"g7", home:"eagles12u", awayName:"Kathleen Chiefs 12U", awayId:null, event:"Winter Haven Classic — Round 1",
             date:"2026-06-27", time:"9:00 AM", status:"recording", stream:null, recording:7.99, bundle:null,
-            score:"W 20–13", venue:"Chain O' Lakes Complex" }
+            score:"W 20–13", venue:"Chain O' Lakes Complex" },
+    /* tonight's game. Demo: it's live now (the clips play as the feed). Live site: live once staff press Go Live. */
+    "g8": { id:"g8", home:"eagles12u", awayName:"Winter Haven Storm 12U", awayId:"storm12u", event:"Fall Season 2026 — Rivalry Night",
+            date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10), time:"7:00 PM", status:"upcoming", demoLive:true,
+            stream:9.99, recording:7.99, bundle:14.99, venue:"Bryant Stadium Field 1",
+            streamStart:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)+"T19:00", streamEnd:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)+"T21:30" }
   },
 
   tournament: {
@@ -490,3 +495,6 @@ Object.values(GFN.teams).forEach(t=>Object.defineProperty(t,'roster',{get(){ ret
 
 /* teams' own colors + logo (Team look) */
 if (window.GFNBrand) Object.keys(GFN.teams).forEach(k => { GFN.teams[k] = GFNBrand.team(GFN.teams[k]); });
+
+/* demo mode: the demo live game (g8) shows as live right now */
+if (window.GFNDemo && GFNDemo.on()) Object.values(GFN.games).forEach(g => { if (g.demoLive) g.status = 'live'; });

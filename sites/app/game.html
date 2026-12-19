@@ -41,6 +41,7 @@
 <script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/plays.js"></script>
+<script src="assets/live.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
 const id = new URLSearchParams(location.search).get('id') || 'g1';
@@ -53,6 +54,8 @@ const cov = GFN.covers(g);              // Team Pass / Tournament Pass / single 
 const bypass = sessionStorage.getItem('gfn_bypass_'+id)==='1';
 const ownsStream = cov.stream, ownsRec = cov.rec || bypass;
 const pbp = window.GFNPlays ? GFNPlays.forGame(id) : [];
+const isDemo = !!(window.GFNDemo && GFNDemo.on());
+const liveBox = ownsStream && (g.status==='upcoming' || g.status==='live');
 const viaChip = cov.via ? `<span class="via-pass">✓ In your ${cov.via}</span>` : null;
 const d = new Date(g.date+"T12:00:00");
 const dateStr = d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
@@ -73,6 +76,8 @@ function stage(){
       <p>Live ${dateStr} · ${g.time} · ${g.venue}. Buy the stream and watch right here — no redirects, no hunting for links.</p>
       ${countdown()}</div>`;
   }
+  if (g.status==='live') return `<div class="vs-inner"><div class="lock">🔴</div><h2>Live right now — ${t.name} ${t.squad} vs ${g.awayName}</h2>
+      <p>Grab the live stream or a Team Pass below and it starts playing right here the second you pay.</p></div>`;
   if (g.status==='processing') return `<div class="vs-inner"><div class="lock">🎬</div><h2>Final ${g.score} — recording in the edit room</h2>
     <p>Our editors are cutting this game now. Recordings go on sale within 72 hours of the final whistle${ownsRec?" — yours will unlock right here the moment it's ready.":" — follow "+t.name+" and we'll notify you the moment it drops."}</p></div>`;
   if (g.status==='recording') {
@@ -90,9 +95,9 @@ function stage(){
 /* -------- products: stream auto-off after window, forwards to recording -------- */
 function products(){
   let rows='';
-  if (g.status==='upcoming') {
+  if (g.status==='upcoming' || g.status==='live') {
     rows += ownsStream
-      ? `<div class="product"><div class="product-icon">📡</div><div><b>Live Stream</b><small>Starts ${g.time} · auto-ends when the game does</small></div><div class="buy">${viaChip||'<span class="owned-chip">✓ PURCHASED</span>'}</div></div>`
+      ? `<div class="product"><div class="product-icon">📡</div><div><b>Live Stream</b><small>${g.status==='live'?'On now':'Starts '+g.time} · one screen at a time · no replay after the final whistle</small></div><div class="buy">${viaChip||'<span class="owned-chip">✓ PURCHASED</span>'}</div></div>`
       : `<div class="product"><div class="product-icon">📡</div><div><b>Live Stream</b><small>Watch live from anywhere · comes off sale automatically when the game ends</small></div>
           <div class="buy"><span class="price">$${g.stream}</span><button class="btn btn-primary" onclick="buy('stream')">Buy Stream</button></div></div>`;
     rows += `<div class="product"><div class="product-icon">🎬</div><div><b>Game Recording</b><small>Full edited game, ready within 72 hours after the final whistle</small></div>
@@ -129,7 +134,7 @@ document.getElementById('page').innerHTML = `
   ${cov.via?`<div class="pass-note">🎫 Your <b>${cov.via}</b> covers this game — nothing to buy. Just press play.</div>`:''}
   <div class="layout" style="margin-top:0">
     <div>
-      ${ownsRec && pbp.length && g.status==='recording' ? `<div id="fullGame"></div>${bypass?'<p class="demo-skip">🚧 Demo: paywall skipped for this visit. <a href="#" id="unskip">Put it back</a></p>':''}` : `<div class="video-stage ${ (g.status==='recording'&&ownsRec) ? '' : 'locked'}">
+      ${liveBox ? `<div id="liveBox"></div><p class="demo-skip demo-only">🚧 Demo: the feed is sample clips. On the live site this is the camera — it starts when staff press Go Live.</p>` : ownsRec && pbp.length && g.status==='recording' ? `<div id="fullGame"></div>${bypass?'<p class="demo-skip">🚧 Demo: paywall skipped for this visit. <a href="#" id="unskip">Put it back</a></p>':''}` : `<div class="video-stage ${ (g.status==='recording'&&ownsRec) ? '' : 'locked'}">
         <div class="stage-bg">${GFN.matchupFor(g)}</div>${stage()}</div>`}
       <div style="margin-top:1rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;align-items:center">
         <div><h2 style="font-size:1.3rem">${t.name} ${t.squad} vs ${g.awayName}</h2>
@@ -193,6 +198,13 @@ if (FG) {
     const u=GFN.user(); if(!u) return GFN.openAuth('Create a free account to comment on games.',()=>location.reload());
     const C=JSON.parse(localStorage.getItem(CK)||'[]'); C.unshift({n:u.name.split(' ')[0]+' '+(u.name.split(' ')[1]||'')[0]+'.',w:'fan',t:v,p:cur,at:'now'}); localStorage.setItem(CK,JSON.stringify(C));
     document.getElementById('cmIn').value=''; drawCm(); GP.toast('💬 Posted at Play '+pbp[cur].n); };
+}
+/* ---------- live: our player (promo loop until Go Live), chat bubble while live ---------- */
+if (liveBox) {
+  const title = `${t.name} ${t.squad} vs ${g.awayName}`;
+  GFNLive.mount(document.getElementById('liveBox'), { game:id, title, owns:true, startsAt:g.streamStart, demo:isDemo && g.status==='live',
+    onState: st => { if (st==='live') GFNLive.chat({ game:id, title }); } });
+  if (isDemo && g.status==='live') GFNLive.chat({ game:id, title, demo:true });
 }
 const pb = document.getElementById('pbpBtn');
 if (pb) pb.onclick = () => GFNPlays.watch(pbp.map(x=>x.id), 0, { title:`${t.name} ${t.squad} vs ${g.awayName} — play-by-play` });

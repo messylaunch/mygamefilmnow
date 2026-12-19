@@ -88,10 +88,10 @@ function verify(tok) {
 
 /* roles, most powerful first */
 const ROLES = {
-  owner:    { label: 'Owner (master)', rank: 4, can: ['accounts', 'admins', 'content', 'cases', 'leads', 'music', 'film'] },
-  admin:    { label: 'Admin',          rank: 3, can: ['accounts', 'content', 'cases', 'leads', 'music', 'film'] },
+  owner:    { label: 'Owner (master)', rank: 4, can: ['accounts', 'admins', 'content', 'cases', 'leads', 'music', 'film', 'live'] },
+  admin:    { label: 'Admin',          rank: 3, can: ['accounts', 'content', 'cases', 'leads', 'music', 'film', 'live'] },
   staff:    { label: 'Support staff',  rank: 2, can: ['cases', 'leads'] },
-  uploader: { label: 'Film uploader',  rank: 1, can: ['film'] }
+  uploader: { label: 'Film uploader / camera', rank: 1, can: ['film', 'live'] }
 };
 const can = (u, what) => !!(u && ROLES[u.role] && ROLES[u.role].can.includes(what));
 const pub = u => ({ id: u.id, email: u.email, name: u.name, role: u.role, roleLabel: (ROLES[u.role] || {}).label, can: (ROLES[u.role] || {}).can || [], createdAt: u.createdAt, createdBy: u.createdBy || null, disabled: !!u.disabled, lastLogin: u.lastLogin || null });

@@ -25,7 +25,7 @@ function cleanDevice(d) {
   d = d || {};
   return { id: cleanId(d.id) || 'd' + crypto.randomBytes(4).toString('hex'), name: L.clean(d.name, 60) || 'Device', icon: L.clean(d.icon, 4) || '💻' };
 }
-const limitFor = a => a.role === 'admin' ? 10 : (a.role === 'player' || a.role === 'scout') ? 2 : 3;
+const limitFor = a => a.role === 'admin' ? 10 : 3; // everyone: 3 devices signed in, 1 live stream at a time (api/live.js)
 
 async function userOf(a) {
   const [follows, owned, players, devices] = await Promise.all([
@@ -252,3 +252,4 @@ module.exports = async (req, res) => {
     return L.send(res, 500, { error: 'Server error — try again.' });
   }
 };
+module.exports.customer = customer; // used by api/live.js

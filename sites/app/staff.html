@@ -95,7 +95,7 @@ function authView(ready){
 
 /* ---------- the desk ---------- */
 const TABS = [
-  ['home', '🏠 Overview', null], ['cases', '🎧 Cases', 'cases'], ['customers', '🙋 Customers', 'cases'], ['leads', '📇 Demo leads', 'leads'],
+  ['home', '🏠 Overview', null], ['cases', '🎧 Cases', 'cases'], ['customers', '🙋 Customers', 'cases'], ['live', '🔴 Live', 'live'], ['chat', '💬 Live chat', 'cases'], ['leads', '📇 Demo leads', 'leads'],
   ['accounts', '👥 Accounts', 'accounts'], ['pages', '✏️ Site words', 'content'], ['looks', '🎨 Team looks', 'content'], ['music', '🎵 Music library', 'music'], ['film', '🎞️ Film uploads', 'film'], ['me', '⚙️ My account', null]
 ];
 function desk(){
@@ -111,7 +111,7 @@ function desk(){
   P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', '#' + tab); desk(); });
   $('#so').onclick = () => { GFNStaff.signOut(); document.getElementById('hdr').innerHTML = GFN.header('staff'); start(); };
   $('#rf').onclick = () => loadAll().then(desk);
-  ({ home, cases, customers, leads, accounts, pages, looks, music, film, me })[tab]();
+  ({ home, cases, customers, live, chat, leads, accounts, pages, looks, music, film, me })[tab]();
 }
 
 function loadAll(){
@@ -282,6 +282,54 @@ function customers(){
     B.querySelectorAll('[data-coff]').forEach(b => b.onclick = () => { const a = byId(b.dataset.coff); if (a.disabled || confirm('Switch off ' + a.name + '\'s account? They can\'t sign in until it\'s switched back on.')) set(a.id, { disabled: !a.disabled }); });
   }
   if (custRes) show(custRes);
+}
+/* ---------- live games: Go Live / End (camera operators, Admins, Owner) ---------- */
+function live(){
+  const B = $('#body');
+  B.innerHTML = `<p class="sd-help"><b>How a live works:</b> ① In OBS, stream to YouTube as <b>Unlisted</b>. ② Paste the YouTube live link below. ③ When the camera is rolling, press <b>Go Live</b> — buyers' screens switch from the promo to the game by themselves (within 15 seconds). ④ At the final whistle press <b>End</b>. Lives are never replayed; the edited recording goes on sale instead.</p><div id="lvL"><p style="color:var(--muted)">Loading…</p></div>`;
+  const draw = r => {
+    const st = r.games || {};
+    const games = Object.values(GFN.games).filter(g => g.status === 'upcoming' || g.status === 'live' || st[g.id]).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    $('#lvL').innerHTML = (r.ai ? '' : '') + games.map(g => { const s = st[g.id] || { state: 'pre' }, t = GFN.teams[g.home];
+      const tag = s.state === 'live' ? '<span class="status-tag st-live">● LIVE</span>' : s.state === 'ended' ? '<span class="status-tag st-proc">ENDED</span>' : '<span class="status-tag st-up">Promo playing</span>';
+      const link = s.source ? (s.source.type === 'youtube' ? 'https://youtu.be/' + s.source.id : s.source.url) : '';
+      return `<div class="sd-card" style="margin-bottom:.7rem"><div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center">
+          <div><b>${E(t.name)} ${E(t.squad)} vs ${E(g.awayName)}</b><div style="font-size:.82rem;color:var(--muted)">${E(g.date)} · ${E(g.time)} · ${E(g.venue)} · game ${E(g.id)}</div></div>${tag}</div>
+        ${s.state === 'ended' ? `<p style="font-size:.85rem;color:var(--muted);margin-top:.5rem">Ended ${new Date(s.endedAt).toLocaleString()} by ${E(s.endedBy || '')}. The link is cleared — no replays.</p>` : `
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem"><input data-lurl="${g.id}" value="${E(link)}" placeholder="YouTube live link (youtube.com/live/… or youtu.be/…)" style="flex:1;min-width:220px">
+          <button class="btn btn-ghost sd-sm" data-lsave="${g.id}">Save link</button>
+          ${s.state === 'live' ? `<button class="btn sd-sm" style="background:#e11d2e;color:#fff" data-lend="${g.id}">■ End live</button>` : `<button class="btn btn-primary sd-sm" data-lgo="${g.id}">● Go Live</button>`}</div>
+        <p style="font-size:.78rem;color:var(--muted);margin-top:.4rem">Opens for: stream / bundle buyers, ${E(t.name)} Team Pass${g.awayId ? ' and ' + E(GFN.teams[g.awayId].name) + ' Team Pass' : ''} holders, and the team's coaches. One stream per account.</p>`}</div>`; }).join('') || '<p>No upcoming games.</p>';
+    const set = (id, o) => { const g = GFN.games[id]; return GFNStaff.api('/live', { body: Object.assign({ action: 'set', game: id, team: g.home, away: g.awayId || '', title: GFN.teams[g.home].name + ' vs ' + g.awayName }, o) }).then(load, er => alert(er.message)); };
+    B.querySelectorAll('[data-lsave]').forEach(b => b.onclick = () => set(b.dataset.lsave, { url: B.querySelector(`[data-lurl="${b.dataset.lsave}"]`).value }));
+    B.querySelectorAll('[data-lgo]').forEach(b => b.onclick = () => { const id = b.dataset.lgo, url = B.querySelector(`[data-lurl="${id}"]`).value.trim();
+      if (!url) return alert('Paste the YouTube live link first.'); if (confirm('Go live now? Everyone with a ticket switches from the promo to the camera.')) set(id, { url, state: 'live' }); });
+    B.querySelectorAll('[data-lend]').forEach(b => b.onclick = () => { if (confirm('End this live? It can\'t be restarted or replayed. (Do this at the final whistle.)')) set(b.dataset.lend, { state: 'ended' }); });
+  };
+  const load = () => GFNStaff.api('/live?all=1').then(draw, er => $('#lvL').innerHTML = `<div class="sd-card">${E(er.message)}</div>`);
+  load();
+}
+
+/* ---------- live chat reports (AI checks first; anything it couldn't decide waits here) ---------- */
+function chat(){
+  const B = $('#body');
+  B.innerHTML = `<p class="sd-help">When a viewer taps <b>Report</b>, the AI checks the message at once: unkind ones come down and the sender gets a warning (4 warnings pauses their chat). Anything the AI couldn't decide is <b>Waiting</b> — you decide. You can also put back a message the AI removed.</p><div id="chL"><p style="color:var(--muted)">Loading…</p></div>`;
+  const draw = r => {
+    if (r.notReady) return $('#chL').innerHTML = '<div class="sd-card">Live chat needs customer accounts switched on (database in Vercel — docs/DATABASE-PLAN.md).</div>';
+    const lab = { open: '⏳ Waiting for you', removed: '🗑️ Removed', kept: '✅ Kept' };
+    $('#chL').innerHTML = (r.ai ? '' : '<div class="sd-card" style="margin-bottom:.7rem">🤖 The AI check is off (no ANTHROPIC_API_KEY on Vercel) — every report waits here.</div>') +
+      (r.reports.map(x => `<div class="sd-card" style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap"><b>${lab[x.status] || E(x.status)}</b><small style="color:var(--muted)">${new Date(x.at).toLocaleString()} · game ${E(x.game_id)}</small></div>
+        <p style="margin:.45rem 0;font-size:.95rem">“${E(x.text)}” <small style="color:var(--muted)">— ${E(x.name)} · ${x.warnings} warning${x.warnings == 1 ? '' : 's'}${x.muted_at ? ' · chat paused' : ''}</small></p>
+        ${x.ai_verdict ? `<p style="font-size:.8rem;color:var(--muted)">🤖 AI: ${x.ai_verdict === 'remove' ? 'remove' : 'OK'} — ${E(x.ai_reason || '')}</p>` : ''}${x.decided_by ? `<p style="font-size:.8rem;color:var(--muted)">Decided by ${E(x.decided_by)}</p>` : ''}
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem">${x.hidden_at ? `<button class="btn btn-ghost sd-sm" data-ck="${x.id}">Put it back (takes back the warning)</button>` : `<button class="btn btn-ghost sd-sm" data-crm="${x.id}">Remove + warn</button>${x.status === 'open' ? `<button class="btn btn-ghost sd-sm" data-ck="${x.id}">It's fine</button>` : ''}`}
+        ${x.muted_at ? `<button class="btn btn-ghost sd-sm" data-cun="${x.id}">Un-pause their chat</button>` : ''}</div></div>`).join('') || '<p>No reports yet. 🙌</p>');
+    const act = (id, o) => GFNStaff.api('/live', { body: Object.assign({ action: 'chat_decide', report: +id }, o) }).then(load, er => alert(er.message));
+    B.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => act(b.dataset.ck, { keep: true }));
+    B.querySelectorAll('[data-crm]').forEach(b => b.onclick = () => act(b.dataset.crm, {}));
+    B.querySelectorAll('[data-cun]').forEach(b => b.onclick = () => act(b.dataset.cun, { unmute: true }));
+  };
+  const load = () => GFNStaff.api('/live', { body: { action: 'chat_queue' } }).then(draw, er => $('#chL').innerHTML = `<div class="sd-card">${E(er.message)}</div>`);
+  load();
 }
 function genPw(){ const w = ['Eagle', 'Blitz', 'Huddle', 'Snap', 'Field', 'Rally', 'Rocket', 'Tiger', 'Hustle', 'Goal']; const a = new Uint32Array(3); crypto.getRandomValues(a); return w[a[0] % 10] + '-' + w[a[1] % 10] + '-' + (1000 + a[2] % 9000); }
 
