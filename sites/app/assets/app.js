@@ -416,6 +416,7 @@ const GFN = {
         ${A.coach?link('coach','coach.html','Coach'):''}
         ${A.coach?link('crm','crm.html','Fans'):''}
         ${A.scout?link('scout','scout.html','🔭 Scout Desk'):''}
+        ${A.league?link('league','league.html','League'):''}
         ${A.admin?link('admin','admin.html','Admin'):''}
         ${window.GFNStaff&&GFNStaff.user()||(localStorage.getItem('gfn_staff'))?link('staff','staff.html','🛡️ Staff Desk'):''}
       </nav>
@@ -481,10 +482,10 @@ const GFN = {
     if(A[kind]) return true;
     const page=document.getElementById('page')||document.querySelector('main .container')||document.querySelector('main');
     page.innerHTML=`<div class="card" style="max-width:540px;margin:3rem auto;text-align:center;padding:2.4rem 1.6rem">
-      <div class="success-check">🔒</div><h2 style="font-size:1.5rem">${what} is for ${kind==='admin'?'GameFilmNow staff':'coaches'}</h2>
-      <p style="margin:.6rem 0 1.4rem">${A.signedIn?'Your account doesn\'t have access to this page.':'Sign in with a '+(kind==='admin'?'staff':'coach')+' account to open it.'}</p>
+      <div class="success-check">🔒</div><h2 style="font-size:1.5rem">${what} is for ${kind==='admin'?'GameFilmNow staff':kind==='league'?'league directors':'coaches'}</h2>
+      <p style="margin:.6rem 0 1.4rem">${A.signedIn?'Your account doesn\'t have access to this page.':'Sign in with a '+(kind==='admin'?'staff':kind==='league'?'league':'coach')+' account to open it.'}</p>
       ${A.signedIn?'<a class="btn btn-primary btn-lg" href="index.html">Back to Games</a>':`<button class="btn btn-primary btn-lg" onclick="GFN.openAuth('Sign in to continue.',()=>location.reload(),'signin')">Sign In</button>`}
-      ${window.GFNDemo&&GFNDemo.on()?`<div class="gd-skip"><span>🚧 Demo — skip sign-in</span><button onclick="GFNDemo.here('${kind==='admin'?'admin':'coach'}')">Open as ${kind==='admin'?'🛠️ Admin':'📋 Coach Mike'}</button></div>`:''}</div>`;
+      ${window.GFNDemo&&GFNDemo.on()?`<div class="gd-skip"><span>🚧 Demo — skip sign-in</span><button onclick="GFNDemo.here('${kind==='admin'?'admin':kind==='league'?'league':'coach'}')">Open as ${kind==='admin'?'🛠️ Admin':kind==='league'?'🏟️ League Pat':'📋 Coach Mike'}</button></div>`:''}</div>`;
     return false;
   }
 };

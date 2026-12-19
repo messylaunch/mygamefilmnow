@@ -118,7 +118,7 @@ function course(c, lid){
     <div class="ac-nav">${i > 0 ? `<a class="btn btn-ghost" href="#${c.id}-${c.lessons[i - 1].id}">← ${E(c.lessons[i - 1].t)}</a>` : '<span></span>'}
     ${i < c.lessons.length - 1 ? `<a class="btn btn-primary" href="#${c.id}-${c.lessons[i + 1].id}">Next: ${E(c.lessons[i + 1].t)} →</a>` : `<a class="btn btn-primary" href="#${c.id}-quiz">Take the quiz → 🎓</a>`}</div></article>`;
   const tw = M.querySelector('[data-tiers]');
-  if (tw) tw.outerHTML = `<div class="ac-tiers">${AC.TIERS.map(t => `<div style="border-color:${t.color}"><small>${t.name}</small><b style="color:${t.color}">${t.rate}%</b><small>${t.from ? '$' + t.from.toLocaleString() + '+ in season sales' : 'from the first sale'}</small></div>`).join('')}</div>`;
+  if (tw) tw.outerHTML = `<div class="ac-tiers">${AC.TIERS.map(t => `<div style="border-color:${t.color}"><small>${t.name}</small><b style="color:${t.color}">${['🥉','🥈','🥇','🏆'][AC.TIERS.indexOf(t)]}</b><small>${t.from ? '$' + t.from.toLocaleString() + '+ in season sales' : 'from the first sale'}</small></div>`).join('')}</div>`;
   M.querySelectorAll('.ac-body a[href^="http"]').forEach(a => a.href = R(a.getAttribute('href')));
   window.scrollTo(0, 0);
 }

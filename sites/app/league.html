@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>League Dashboard — GameFilmNow</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .lg{max-width:1200px;margin:0 auto;padding:1.6rem 1.1rem 5rem}
+  .lg h1{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1}
+  .lg-sub{color:var(--muted);font-size:.92rem;margin:.4rem 0 1.1rem;max-width:46rem}
+  .lg-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.7rem;margin-bottom:1rem}
+  .lg-kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem .95rem}
+  .lg-kpi b{display:block;font-family:var(--display);font-size:1.7rem;line-height:1.1}.lg-kpi small{color:var(--muted);font-size:.78rem}
+  .lg-kpi.money b{color:var(--green)}
+  .lg-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1.1rem}
+  .lg-box h3{font-size:1rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}.lg-box h3 small{color:var(--muted);font-weight:600}
+  .lg-tb{display:flex;gap:3px;margin:.6rem 0 .35rem}.lg-tb div{flex:1;height:10px;border-radius:3px;background:var(--surface-2);position:relative;overflow:hidden}.lg-tb i{position:absolute;inset:0;right:auto}
+  .lg-tl{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);font-weight:700}
+  .lg-tabs{display:flex;gap:.3rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:1.2rem 0 1rem}
+  .lg-tabs button{all:unset;cursor:pointer;padding:.6rem .85rem;font-weight:800;font-size:.88rem;color:var(--muted);border-bottom:2px solid transparent}.lg-tabs button.on{color:var(--ink);border-color:var(--yellow)}
+  table.lg-t{width:100%;border-collapse:collapse;font-size:.86rem}
+  .lg-t th{text-align:left;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.5rem .55rem;border-bottom:1px solid var(--line)}
+  .lg-t td{padding:.55rem;border-bottom:1px solid var(--line);vertical-align:top}
+  .lg-t td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media(max-width:700px){table.lg-t thead{display:none}table.lg-t,table.lg-t tbody,table.lg-t tr,table.lg-t td{display:block;width:100%}
+    table.lg-t tr{border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem;margin-bottom:.5rem;background:var(--surface)}
+    table.lg-t td{border:0!important;padding:.12rem 0!important}table.lg-t td[data-l]::before{content:attr(data-l) ' ';color:var(--muted);font-size:.75rem}}
+  .lg-team{display:flex;align-items:center;gap:.55rem}.lg-team i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:.7rem;color:#fff;flex:none}
+  .lg-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.35rem}
+  .lg-note{color:var(--muted);font-size:.8rem;margin-top:.6rem}
+  .lg-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem}
+  .lg-row input,.lg-row select{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:.55rem .65rem;font:inherit;font-size:.88rem}
+  .tag{display:inline-block;font-size:.7rem;font-weight:800;padding:.12rem .45rem;border-radius:99px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+  .tag.g{background:rgba(46,224,111,.12);color:var(--green)}.tag.r{background:rgba(255,80,80,.14);color:#ff7a7a}.tag.y{background:rgba(255,210,0,.15);color:var(--yellow)}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="lg" id="page"></main>
+<script src="assets/forms.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/academy.js"></script>
+<script>
+document.getElementById('hdr').innerHTML = GFN.header('league');
+if (GFN.requireRole('league', 'The League Dashboard')) {
+const E = GFN.esc, money = n => '$' + Math.round(n).toLocaleString('en-US'), fmt = n => Math.round(n).toLocaleString('en-US');
+const me = GFNAcct.user() || {}, demo = !!(window.GFNDemo && GFNDemo.on());
+const TEAMS = (me.coachOf && me.coachOf.length ? me.coachOf : Object.keys(GFN.teams)).filter(t => GFN.teams[t]);
+const T = GFNAcademy.TIERS, page = document.getElementById('page');
+const games = Object.values(GFN.games).filter(g => TEAMS.includes(g.home) || TEAMS.includes(g.awayId));
+const when = d => new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const leagueName = (GFN.teams[TEAMS[0]] || {}).league || 'Your league';
+let tab = 'teams', data = null, q = '';
+
+/* ---- demo: steady made-up numbers from the real demo teams ---- */
+function seed(s) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; }
+function demoData() {
+  const DAY = 864e5, now = Date.now(), first = ['Maria', 'Dana', 'Chris', 'Tasha', 'Luis', 'Kim', 'Andre', 'Beth', 'Omar', 'Jen', 'Rob', 'Nia'];
+  const last = ['R.', 'P.', 'L.', 'W.', 'G.', 'T.', 'B.', 'M.', 'H.', 'S.', 'C.', 'O.'];
+  const purchases = [], changes = [];
+  TEAMS.forEach((t, ti) => {
+    const tm = GFN.teams[t], n = 6 + seed(t) % 7;
+    for (let i = 0; i < n; i++) {
+      const k = seed(t + i), kind = k % 3;
+      const kid = (tm.roster || [])[k % Math.max(1, (tm.roster || []).length)];
+      purchases.push({
+        at: new Date(now - (k % 40) * DAY - i * 3.7e6).toISOString(), name: first[(k + ti) % 12] + ' ' + last[k % 12],
+        product_key: kind === 0 ? 'pass_' + t : kind === 1 && kid ? 'playerpass_' + t + '_' + kid.name.toLowerCase().replace(/\s+/g, '-') : 'tpass_season_' + t,
+        amount_cents: kind === 0 ? Math.round(tm.teamPass * 100) : kind === 1 ? 2999 : 1999, source: 'stripe'
+      });
+    }
+    changes.push({ at: new Date(now - (seed(t) % 9) * DAY).toISOString(), action: 'roster-updated', who_name: 'Coach ' + (ti ? 'Dee' : 'Mike') + '.', target: t, detail: { added: 1 } });
+    changes.push({ at: new Date(now - (seed(t + 'x') % 20) * DAY).toISOString(), action: 'game-uploaded', who_name: 'Film uploader', target: t, detail: {} });
+    if (ti % 2 === 0) changes.push({ at: new Date(now - (seed(t + 'c') % 30) * DAY).toISOString(), action: 'team-colors', who_name: 'Coach Mike.', target: t, detail: {} });
+  });
+  changes.push({ at: new Date(now - 2 * DAY).toISOString(), action: 'granted', who_name: 'GameFilmNow staff', target: TEAMS[0], detail: { key: 'pass_' + TEAMS[0], team: TEAMS[0] } });
+  const tickets = games.filter(g => g.status !== 'upcoming').map(g => ({ product_key: 'rec_' + g.id, n: 8 + seed(g.id) % 25, cents: 0 }))
+    .map(x => Object.assign(x, { cents: Math.round(x.n * 799) }));
+  games.filter(g => g.stream).forEach(g => tickets.push({ product_key: 'stream_' + g.id, n: 5 + seed(g.id + 's') % 18, cents: (5 + seed(g.id + 's') % 18) * 999 }));
+  return { purchases: purchases.sort((a, b) => a.at < b.at ? 1 : -1), tickets, changes: changes.sort((a, b) => a.at < b.at ? 1 : -1) };
+}
+function coachEng(t) { // demo only until the team app reports usage to the server
+  const s = seed(t + 'eng');
+  return { films: 2 + s % 6, tagged: 20 + s % 70, practices: s % 5, seen: s % 4 === 0 ? '6 days ago' : s % 3 === 0 ? 'yesterday' : s % 3 + 1 + ' days ago', low: s % 4 === 0 };
+}
+
+const teamOf = k => { // which of our teams a product belongs to
+  let m = /^pass_(.+)$/.exec(k) || /^playerpass_(.+?)_/.exec(k) || /^tpass_.+_(.+)$/.exec(k);
+  if (m && TEAMS.includes(m[1])) return m[1];
+  m = /^(?:stream|rec|bundle)_(.+)$/.exec(k); const g = m && GFN.games[m[1]]; return g ? g.home : null;
+};
+const what = k => /^pass_/.test(k) ? 'Team Pass' : /^playerpass_/.test(k) ? 'Player Pass' : /^tpass_/.test(k) ? 'Tournament / season pass' : /^stream_/.test(k) ? 'Live stream' : /^rec_/.test(k) ? 'Game film' : /^bundle_/.test(k) ? 'Live + film' : k;
+const ACT = { 'roster-updated': 'Roster changed', 'game-uploaded': 'Game film added', 'team-colors': 'Team look changed', granted: 'Pass given free (staff)', revoked: 'Pass taken back (staff)', 'live-watch': 'Watched live', 'chat-removed': 'Chat message removed', 'profile-updated': 'Profile changed', consent: 'Parent set up player' };
+
+function totals() {
+  const by = {}; TEAMS.forEach(t => by[t] = { sales: 0, passes: 0, players: 0, tickets: 0 });
+  const fam = new Set();
+  data.purchases.filter(p => !p.refunded_at).forEach(p => { const t = teamOf(p.product_key); if (!by[t]) return; by[t].sales += p.amount_cents / 100; fam.add(p.name); if (/^playerpass_/.test(p.product_key)) by[t].players++; else by[t].passes++; });
+  (data.tickets || []).forEach(x => { const t = teamOf(x.product_key); if (!by[t]) return; by[t].sales += x.cents / 100; by[t].tickets += x.n; });
+  const sales = Object.values(by).reduce((s, x) => s + x.sales, 0);
+  return { by, sales, fam: fam.size, tickets: Object.values(by).reduce((s, x) => s + x.tickets, 0) };
+}
+
+function render() {
+  const t = totals(), tier = GFNAcademy.tierFor(t.sales), next = GFNAcademy.nextTier(t.sales);
+  const earn = t.sales * tier.rate / 100, ix = T.indexOf(tier);
+  page.innerHTML = `
+  <div class="lg-top"><h1>🏟️ ${E(leagueName)}</h1>
+    <p class="lg-sub">${TEAMS.length} teams on GameFilmNow. Sales, families and changes for your teams only. Buyers show as first name + last initial.${demo ? ' <b>Demo numbers.</b>' : ''}</p></div>
+  <div class="lg-kpis">
+    <div class="lg-kpi"><b>${money(t.sales)}</b><small>Season sales</small></div>
+    <div class="lg-kpi money"><b>${money(earn)}</b><small>Your league's share so far (estimate)</small></div>
+    <div class="lg-kpi"><b>${fmt(t.fam)}</b><small>Families who bought a pass</small></div>
+    <div class="lg-kpi"><b>${fmt(t.tickets)}</b><small>Game tickets sold</small></div>
+    <div class="lg-kpi"><b>${fmt(games.filter(g => g.status === 'recording').length)}</b><small>Games on sale</small></div>
+  </div>
+  <div class="lg-box"><h3>${['🥉', '🥈', '🥇', '🏆'][ix] || '🏅'} ${E(tier.name)} tier <small>${next ? money(next.from - t.sales) + ' more in sales to reach ' + E(next.name) : 'Top tier reached 🎉'}</small></h3>
+    <div class="lg-tb">${T.map((x, i) => { const end = T[i + 1] ? T[i + 1].from : x.from * 1.5 || 1; const f = Math.max(0, Math.min(1, (t.sales - x.from) / (end - x.from))); return `<div><i style="width:${f * 100}%;background:${x.color}"></i></div>`; }).join('')}</div>
+    <div class="lg-tl">${T.map(x => `<span>${E(x.name)} · ${money(x.from)}</span>`).join('')}</div>
+    <p class="lg-note">Your share grows with each tier. The exact deal is in your league agreement. Payouts go out monthly.</p></div>
+  <div class="lg-tabs">${[['teams', 'Teams'], ['sales', 'Purchases'], ['changes', 'Team changes'], ['coaches', 'Coach activity']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <div id="tabBody"></div>`;
+  page.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  const body = page.querySelector('#tabBody'), team = id => { const x = GFN.teams[id]; return x ? `<span class="lg-team"><i style="background:${x.c1}">${E(x.abbr)}</i><span><b>${E(x.name)}</b> ${E(x.squad)}<br><small style="color:var(--muted)">${E(x.city)}</small></span></span>` : E(id || '—'); };
+
+  if (tab === 'teams') body.innerHTML = `<table class="lg-t"><thead><tr><th>Team</th><th>Sales</th><th>Passes</th><th>Player Passes</th><th>Tickets</th><th>Games</th></tr></thead><tbody>
+    ${TEAMS.map(id => { const b = t.by[id], gs = games.filter(g => g.home === id); return `<tr><td>${team(id)}</td><td class="n" data-l="Sales">${money(b.sales)}</td><td class="n" data-l="Passes">${b.passes}</td><td class="n" data-l="Player Passes">${b.players}</td><td class="n" data-l="Tickets">${b.tickets}</td><td class="n" data-l="Games">${gs.length}</td></tr>`; }).join('')}</tbody></table>
+    <p class="lg-note">Ticket counts include live streams and game film. We don't show who bought single games.</p>`;
+
+  if (tab === 'sales') {
+    const rows = data.purchases.filter(p => !q || (p.name + ' ' + what(p.product_key) + ' ' + (GFN.teams[teamOf(p.product_key)] || {}).name).toLowerCase().includes(q));
+    body.innerHTML = `<div class="lg-row"><input id="q" type="search" placeholder="Search a name or pass…" value="${E(q)}" style="flex:1;min-width:200px"><button class="btn btn-ghost btn-sm" id="csv">⬇ Download CSV</button></div>
+    <table class="lg-t"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Team</th><th>Amount</th></tr></thead><tbody>
+    ${rows.slice(0, 150).map(p => `<tr><td class="n">${when(p.at)}</td><td data-l="Who"><b>${E(p.name)}</b></td><td data-l="What">${E(what(p.product_key))}${p.refunded_at ? ' <span class="tag r">refunded</span>' : ''}${p.source === 'staff_grant' ? ' <span class="tag y">free</span>' : ''}</td><td data-l="Team">${E(((GFN.teams[teamOf(p.product_key)] || {}).name || '') + ' ' + ((GFN.teams[teamOf(p.product_key)] || {}).squad || ''))}</td><td class="n" data-l="Amount">${money(p.amount_cents / 100)}</td></tr>`).join('') || '<tr><td colspan="5">No purchases yet.</td></tr>'}</tbody></table>`;
+    const qi = body.querySelector('#q'); qi.oninput = () => { q = qi.value.toLowerCase(); const pos = qi.selectionStart; render(); const n = page.querySelector('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+    body.querySelector('#csv').onclick = () => {
+      const lines = [['when', 'who', 'what', 'team', 'amount']].concat(rows.map(p => [p.at, p.name, what(p.product_key), teamOf(p.product_key), (p.amount_cents / 100).toFixed(2)]));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' })); a.download = 'league-purchases.csv'; a.click();
+    };
+  }
+
+  if (tab === 'changes') body.innerHTML = `<table class="lg-t"><thead><tr><th>When</th><th>What changed</th><th>Who</th><th>Team / game</th></tr></thead><tbody>
+    ${data.changes.slice(0, 150).map(c => { const g = GFN.games[c.target]; const tid = TEAMS.includes(c.target) ? c.target : g ? g.home : (c.detail && c.detail.team) || null; return `<tr><td class="n">${when(c.at)}</td><td data-l="What"><b>${E(ACT[c.action] || c.action)}</b></td><td data-l="Who">${E(c.who_name || 'system')}</td><td data-l="Team">${g ? E((GFN.teams[g.home] || {}).name + ' vs ' + g.awayName) : E(tid ? (GFN.teams[tid] || {}).name + ' ' + (GFN.teams[tid] || {}).squad : '—')}</td></tr>`; }).join('') || '<tr><td colspan="4">No changes logged yet.</td></tr>'}</tbody></table>
+    <p class="lg-note">Every roster change, free pass and film upload is logged. Ask GameFilmNow staff if something looks wrong.</p>`;
+
+  if (tab === 'coaches') body.innerHTML = demo ? `<table class="lg-t"><thead><tr><th>Team</th><th>Games uploaded</th><th>Plays tagged</th><th>Practice plans</th><th>Last in the app</th></tr></thead><tbody>
+    ${TEAMS.map(id => { const e = coachEng(id); return `<tr><td>${team(id)}</td><td class="n" data-l="Games">${e.films}</td><td class="n" data-l="Plays tagged">${e.tagged}</td><td class="n" data-l="Practice plans">${e.practices}</td><td data-l="Last seen">${e.low ? '<span class="tag r">' + e.seen + '</span>' : '<span class="tag g">' + e.seen + '</span>'}</td></tr>`; }).join('')}</tbody></table>
+    <p class="lg-note">Red means the coach hasn't opened the app in almost a week. A quick text helps — teams with active coaches sell about twice as many passes.</p>`
+    : `<div class="lg-box"><h3>Coach activity</h3><p class="lg-sub" style="margin:0">Coming soon: games uploaded, plays tagged and the last time each coach opened the team app.</p></div>`;
+}
+
+if (demo) { data = demoData(); render(); }
+else {
+  page.innerHTML = '<p class="lg-sub">Loading your league…</p>';
+  GFNAcct.server.api('/account', { action: 'league_report', games: games.map(g => g.id) }).then(j => {
+    if (j.error || j.ready === false || j.notReady) { page.innerHTML = `<div class="lg-box"><h3>Can't load the dashboard yet</h3><p class="lg-sub" style="margin:0">${E(j.error || 'The accounts database isn\'t connected yet. Ask GameFilmNow staff.')}</p></div>`; return; }
+    data = { purchases: j.purchases || [], tickets: j.tickets || [], changes: j.changes || [] }; render();
+  });
+}
+}
+</script>
+<script src="assets/links.js"></script>
+</body>
+</html>

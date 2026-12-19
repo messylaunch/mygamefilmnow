@@ -95,7 +95,7 @@ function authView(ready){
 
 /* ---------- the desk ---------- */
 const TABS = [
-  ['home', '🏠 Overview', null], ['cases', '🎧 Cases', 'cases'], ['customers', '🙋 Customers', 'cases'], ['live', '🔴 Live', 'live'], ['chat', '💬 Live chat', 'cases'], ['leads', '📇 Demo leads', 'leads'],
+  ['home', '🏠 Overview', null], ['cases', '🎧 Cases', 'cases'], ['customers', '🙋 Customers', 'cases'], ['live', '🔴 Live', 'live'], ['chat', '💬 Live chat', 'cases'], ['audit', '📜 Audit', 'cases'], ['leads', '📇 Demo leads', 'leads'],
   ['accounts', '👥 Accounts', 'accounts'], ['pages', '✏️ Site words', 'content'], ['looks', '🎨 Team looks', 'content'], ['music', '🎵 Music library', 'music'], ['film', '🎞️ Film uploads', 'film'], ['me', '⚙️ My account', null]
 ];
 function desk(){
@@ -111,7 +111,7 @@ function desk(){
   P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', '#' + tab); desk(); });
   $('#so').onclick = () => { GFNStaff.signOut(); document.getElementById('hdr').innerHTML = GFN.header('staff'); start(); };
   $('#rf').onclick = () => loadAll().then(desk);
-  ({ home, cases, customers, live, chat, leads, accounts, pages, looks, music, film, me })[tab]();
+  ({ home, cases, customers, live, chat, audit, leads, accounts, pages, looks, music, film, me })[tab]();
 }
 
 function loadAll(){
@@ -241,7 +241,7 @@ function accounts(){
 let custQ = '', custRes = null;
 function customers(){
   const me = GFNStaff.user(), B = $('#body'), admin = me.can.includes('accounts');
-  const RL = { fan: 'Fan', player: 'Player family', coach: 'Coach', scout: 'Scout', admin: 'Admin (customer)' };
+  const RL = { fan: 'Fan', player: 'Player family', coach: 'Coach', scout: 'Scout', league: 'League director', admin: 'Admin (customer)' };
   const card = a => `<div class="sd-card" style="margin-bottom:.7rem${a.disabled ? ';opacity:.55' : ''}">
       <div style="display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap"><div><b>${E(a.name)}</b> <small style="color:var(--muted)">${E(RL[a.role] || a.role)}${a.coachOf.length ? ' · coaches ' + E(a.coachOf.join(', ')) : ''}${a.disabled ? ' · switched off' : ''}${a.oldSite ? ' · from the old site (no new password yet)' : ''}</small>
         <div style="font-size:.85rem;color:var(--muted)">${E(a.email)}${a.phone ? ' · ' + E(a.phone) : ''}</div></div>
@@ -267,9 +267,9 @@ function customers(){
   const byId = id => custRes.accounts.find(a => a.id === id);
   function wire(){
     B.querySelectorAll('[data-crole]').forEach(s => s.onchange = () => { const a = byId(s.dataset.crole); let coachOf = a.coachOf, title;
-      if (s.value === 'coach') { const t = prompt('Which team(s) does ' + a.name + ' coach? Team IDs, comma-separated:\n' + Object.keys(GFN.teams).join(', '), a.coachOf.join(', '));
+      if (s.value === 'coach' || s.value === 'league') { const t = prompt('Which team(s) does ' + a.name + (s.value === 'league' ? ' run as league director' : ' coach') + '? Team IDs, comma-separated:\n' + Object.keys(GFN.teams).join(', '), a.coachOf.join(', '));
         if (t === null) { s.value = a.role; return; } coachOf = t.split(',').map(x => x.trim()).filter(Boolean);
-        const t0 = GFN.teams[coachOf[0]]; title = t0 ? 'Coach · ' + t0.name + ' ' + t0.squad : 'Coach'; }
+        const t0 = GFN.teams[coachOf[0]]; title = s.value === 'league' ? 'League director' + (t0 ? ' · ' + t0.league : '') : t0 ? 'Coach · ' + t0.name + ' ' + t0.squad : 'Coach'; }
       set(a.id, { role: s.value, coachOf, title }); });
     B.querySelectorAll('[data-cpw]').forEach(b => b.onclick = () => { const a = byId(b.dataset.cpw), pw = genPw();
       if (confirm(`Give ${a.name} this temporary password?\n\n${pw}\n\nThey sign in with it, then change it on their account page. (Copy it first.)`)) set(a.id, { password: pw }).then(r => r && alert('Done. Temporary password for ' + a.email + ':\n' + pw)); });
@@ -330,6 +330,28 @@ function chat(){
   };
   const load = () => GFNStaff.api('/live', { body: { action: 'chat_queue' } }).then(draw, er => $('#chL').innerHTML = `<div class="sd-card">${E(er.message)}</div>`);
   load();
+}
+/* ---------- audit: who bought what, who changed what ---------- */
+let audQ = '', audView = 'buys';
+function audit(){
+  const B = $('#body');
+  B.innerHTML = `<p class="sd-help">Every purchase (when, who, what) and every account or team change. Search by name, email, team ID or pass. Each league sees the same list for its own teams on its League Dashboard.</p>
+    <form id="af" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem;max-width:720px"><input id="aq" placeholder="Name, email, team ID or pass" value="${E(audQ)}" style="flex:1;min-width:200px">
+      <select id="av"><option value="buys"${audView === 'buys' ? ' selected' : ''}>🛒 Purchases</option><option value="log"${audView === 'log' ? ' selected' : ''}>📝 Changes</option></select><button class="btn btn-primary">Show</button></form>
+    <div id="aL"><p style="color:var(--muted)">Loading…</p></div>`;
+  const when = d => new Date(d).toLocaleString();
+  const th = 'text-align:left;font-size:.7rem;text-transform:uppercase;color:var(--muted);padding:.45rem;border-bottom:1px solid var(--line)', td = 'padding:.45rem;border-bottom:1px solid var(--line);vertical-align:top';
+  const table = (heads, rows) => `<div style="overflow:auto"><table style="width:100%;font-size:.86rem;border-collapse:collapse"><thead><tr>${heads.map(h => `<th style="${th}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="${td}">${c}</td>`).join('')}</tr>`).join('') || `<tr><td style="${td}" colspan="${heads.length}">Nothing yet.</td></tr>`}</tbody></table></div>`;
+  const draw = r => {
+    $('#aL').innerHTML = audView === 'buys'
+      ? table(['When', 'Who', 'What', 'How', 'Amount'], r.purchases.map(p => [when(p.at), `<b>${E(p.name)}</b><br><small style="color:var(--muted)">${E(p.email)}</small>`,
+          `<code>${E(p.product_key)}</code>${p.refunded_at ? ' · <b style="color:#ff7a7a">refunded</b>' : ''}`, E(p.source) + (p.created_by ? ' · ' + E(p.created_by) : ''), '$' + ((p.amount_cents || 0) / 100).toFixed(2)]))
+      : table(['When', 'Who did it', 'What', 'To', 'Details'], r.entries.map(x => [when(x.at), E(x.who_name || x.who || 'system') + (x.who_email ? `<br><small style="color:var(--muted)">${E(x.who_email)}</small>` : ''),
+          `<b>${E(x.action)}</b>`, E(x.target_name || x.target || ''), `<small style="color:var(--muted)">${E(x.detail ? JSON.stringify(x.detail).slice(0, 160) : '')}</small>`]));
+  };
+  $('#af').onsubmit = e => { e.preventDefault(); audQ = $('#aq').value.trim(); audView = $('#av').value; audit(); };
+  GFNStaff.api('/account', { body: { action: 'staff_audit', q: audQ } }).then(draw,
+    er => $('#aL').innerHTML = `<div class="sd-card">${E(er.status === 503 ? 'The audit list needs customer accounts switched on (database in Vercel — docs/DATABASE-PLAN.md).' : er.message)}</div>`);
 }
 function genPw(){ const w = ['Eagle', 'Blitz', 'Huddle', 'Snap', 'Field', 'Rally', 'Rocket', 'Tiger', 'Hustle', 'Goal']; const a = new Uint32Array(3); crypto.getRandomValues(a); return w[a[0] % 10] + '-' + w[a[1] % 10] + '-' + (1000 + a[2] % 9000); }
 

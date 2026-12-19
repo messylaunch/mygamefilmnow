@@ -105,13 +105,13 @@ function shell(){
     <div class="cr-kpi"><b>${buyers}</b><small>bought something this season</small></div>
     <div class="cr-kpi"><b>${sp}</b><small>Season Pass holders</small></div>
     <div class="cr-kpi"><b>${pre}</b><small>pre-ordered an upcoming game</small></div>
-    <div class="cr-kpi money"><b>${money(SALES * cur.rate / 100)}</b><small>your team's share so far (${cur.rate}%)</small></div>
+    <div class="cr-kpi money"><b>${money(SALES * cur.rate / 100)}</b><small>your team's share so far</small></div>
     <div class="cr-kpi"><b>${fmt(left())}</b><small>emails left this season</small></div>
   </div>
-  <div class="cr-tier"><h3>💸 Team earn-back · ${cur.name} tier — ${cur.rate}% <small>${money(SALES)} in season sales</small></h3>
-    <div class="cr-tb">${T.map((t, i) => { const end = T[i + 1] ? T[i + 1].from : 30000, f = Math.max(0, Math.min(1, (SALES - t.from) / (end - t.from))); return `<div title="${t.name}: ${t.rate}%"><i style="width:${f * 100}%;background:${t.color}"></i></div>`; }).join('')}</div>
-    <div class="cr-tl">${T.map(t => `<span>${t.name} ${t.rate}%${t.from ? ' · $' + fmt(t.from) + '+' : ''}</span>`).join('')}</div>
-    <p class="cr-note" style="margin-top:.5rem">${nxt ? `<b style="color:var(--ink)">${money(nxt.from - SALES)} more</b> in sales moves you to <b style="color:var(--ink)">${nxt.name}</b> — ${nxt.rate}% back on <b>every</b> sale this season (that's ${money(nxt.from * nxt.rate / 100)}+ instead of ${money(nxt.from * cur.rate / 100)}).` : 'Top tier — 40% back on every sale.'}</p></div>
+  <div class="cr-tier"><h3>💸 Team earn-back · ${cur.name} tier <small>${money(SALES)} in season sales</small></h3>
+    <div class="cr-tb">${T.map((t, i) => { const end = T[i + 1] ? T[i + 1].from : 30000, f = Math.max(0, Math.min(1, (SALES - t.from) / (end - t.from))); return `<div title="${t.name}"><i style="width:${f * 100}%;background:${t.color}"></i></div>`; }).join('')}</div>
+    <div class="cr-tl">${T.map(t => `<span>${t.name}${t.from ? ' · $' + fmt(t.from) + '+' : ''}</span>`).join('')}</div>
+    <p class="cr-note" style="margin-top:.5rem">${nxt ? `<b style="color:var(--ink)">${money(nxt.from - SALES)} more</b> in sales moves you to <b style="color:var(--ink)">${nxt.name}</b> — a bigger share of <b>every</b> sale this season (that's ${money(nxt.from * nxt.rate / 100)}+ instead of ${money(nxt.from * cur.rate / 100)}).` : 'Top tier — the biggest share on every sale.'}</p></div>
   <nav class="cr-tabs">${[['people', '👥 People'], ['games', '🎟️ By game'], ['auto', '⚙️ Automatic emails'], ['send', '✉️ Send an email'], ['credits', '📦 Email credits']].map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>
   <section id="tb"></section>`;
   if (window.GFNLinks && GFNLinks.hub) GFNLinks.hub();

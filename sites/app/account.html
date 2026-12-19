@@ -183,6 +183,7 @@ document.getElementById('acctAccess').innerHTML = `<div class="access-strip">
   <div class="ac on"><b>🎟️ Store</b><small>Buy &amp; watch games</small></div>
   <div class="ac ${A.filmRoom?'on':''}"><b>🎬 Film Room</b><small>${A.filmRoom?'<a href="https://team.mygamefilmnow.com/index.html">Open →</a>':'Unlocks with an active Player Pass'}</small></div>
   ${A.coach?'<div class="ac on"><b>📋 Coach Tools</b><small><a href="coach.html">Open →</a></small></div>':''}
+  ${A.league?'<div class="ac on"><b>🏟️ League</b><small><a href="league.html">Dashboard →</a></small></div>':''}
   ${A.admin?'<div class="ac on"><b>🛠️ Admin</b><small><a href="admin.html">Open →</a></small></div>':''}
   <div class="ac on"><b>📚 Guides</b><small><a href="academy.html">How-to &amp; FAQ →</a></small></div></div>`;
 

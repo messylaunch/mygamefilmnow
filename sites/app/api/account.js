@@ -11,7 +11,8 @@
    POST {action:'handoff'}                                   → { code }   one-time, 60 s: carries the sign-in to app./team./start.
    POST {action:'exchange', code}                            → { token, user }
    POST {action:'consent', slug, privacy, birthYear, name, signedName, terms}  parent signs → player active (needs the Player Pass)
-   Staff Desk (staff sign-in): staff_find {q} · staff_set {id, password?, role?, coachOf?, title?, disabled?, signOutAll?}
+   POST {action:'league_report'}       (league director / admin) → sales, families, purchases + changes for their teams
+   Staff Desk (staff sign-in): staff_audit {q?} → { entries, purchases } · staff_find {q} · staff_set {id, password?, role?, coachOf?, title?, disabled?, signOutAll?}
                                · staff_grant {id, key, note?, remove?}   (Owner/Admin; finding needs Support staff or up)
    device = { id, name, icon } from the browser. */
 const crypto = require('crypto');
@@ -155,6 +156,19 @@ module.exports = async (req, res) => {
         const u = await userOf(a);
         return Object.assign(u, { disabled: !!a.disabled_at, lastLogin: a.last_login_at, oldSite: a.pw_kind !== 'scrypt', title: a.title });
       };
+      if (act === 'staff_audit') { // who bought what, who changed what
+        const term = L.clean(b.q, 80).toLowerCase();
+        const like = '%' + term.replace(/[%_]/g, '') + '%';
+        const entries = await D.q(`SELECT l.at, l.who, l.action, l.target, l.detail, wa.name AS who_name, wa.email AS who_email, ta.name AS target_name
+            FROM audit_log l LEFT JOIN accounts wa ON wa.id = l.who LEFT JOIN accounts ta ON ta.id = l.target
+            WHERE l.action <> 'signin-fail' AND ($1 = '' OR lower(coalesce(l.who,'')) LIKE $2 OR lower(coalesce(l.target,'')) LIKE $2 OR lower(l.action) LIKE $2
+              OR lower(coalesce(wa.email,'')) LIKE $2 OR lower(coalesce(wa.name,'')) LIKE $2 OR lower(coalesce(ta.name,'')) LIKE $2)
+            ORDER BY l.at DESC LIMIT 200`, [term, like]);
+        const purchases = await D.q(`SELECT p.created_at AS at, p.product_key, p.amount_cents, p.source, p.created_by, p.refunded_at, a.name, a.email
+            FROM purchases p JOIN accounts a ON a.id = p.account_id
+            WHERE $1 = '' OR lower(a.email) LIKE $2 OR lower(a.name) LIKE $2 OR lower(p.product_key) LIKE $2 ORDER BY p.created_at DESC LIMIT 100`, [term, like]);
+        return L.send(res, 200, { entries, purchases });
+      }
       if (act === 'staff_find') {
         const term = '%' + L.clean(b.q, 80).toLowerCase().replace(/[%_]/g, '') + '%';
         const rows = await D.q(`SELECT id FROM accounts WHERE lower(email) LIKE $1 OR lower(name) LIKE $1 OR phone LIKE $1 ORDER BY created_at DESC LIMIT 25`, [term]);
@@ -173,7 +187,7 @@ module.exports = async (req, res) => {
           await log('password-set');
         }
         if (b.role !== undefined) {
-          if (!['fan', 'player', 'coach', 'scout', 'admin'].includes(b.role)) return L.send(res, 400, { error: 'Pick a role.' });
+          if (!['fan', 'player', 'coach', 'scout', 'league', 'admin'].includes(b.role)) return L.send(res, 400, { error: 'Pick a role.' });
           if (b.role === 'admin' && st.role !== 'owner') return L.send(res, 403, { error: 'Only the Owner can make a customer an Admin.' });
           const coachOf = Array.isArray(b.coachOf) ? b.coachOf.map(t => L.clean(t, 40).replace(/[^a-z0-9_-]/gi, '')).filter(Boolean).slice(0, 20) : a.coach_of;
           await D.q(`UPDATE accounts SET role=$2, coach_of=$3, title=$4 WHERE id=$1`, [a.id, b.role, coachOf, L.clean(b.title !== undefined ? b.title : a.title, 80)]);
@@ -195,7 +209,7 @@ module.exports = async (req, res) => {
         const key = L.clean(b.key, 80).replace(/[^a-z0-9_-]/gi, '');
         if (!key) return L.send(res, 400, { error: 'Which item? e.g. rec_g2 or pass_eagles12u' });
         if (b.remove) { await D.q(`UPDATE purchases SET refunded_at=now() WHERE account_id=$1 AND product_key=$2 AND refunded_at IS NULL`, [a.id, key]); await log('grant-removed', { key }); }
-        else { await D.q(`INSERT INTO purchases(id, account_id, product_key, source, note, created_by) VALUES($1,$2,$3,'staff_grant',$4,$5)`, [L.id('G'), a.id, key, L.clean(b.note, 200), st.name]); await log('granted', { key }); }
+        else { await D.q(`INSERT INTO purchases(id, account_id, product_key, source, note, created_by) VALUES($1,$2,$3,'staff_grant',$4,$5)`, [L.id('G'), a.id, key, L.clean(b.note, 200), st.name]); await log('granted', { key, team: (key.match(/^(?:pass|playerpass)_([a-z0-9-]+)/i) || [])[1] || null }); }
         return L.send(res, 200, { account: await row(a.id) });
       }
       return L.send(res, 400, { error: 'Unknown action.' });
@@ -214,6 +228,7 @@ module.exports = async (req, res) => {
       const name = b.name !== undefined ? L.clean(b.name, 80) : a.name, phone = b.phone !== undefined ? L.clean(b.phone, 30) : a.phone;
       if (!name) return L.send(res, 400, { error: 'Your name can\'t be empty.' });
       await D.q(`UPDATE accounts SET name=$2, phone=$3 WHERE id=$1`, [a.id, name, phone]);
+      if (name !== a.name || phone !== a.phone) await D.q(`INSERT INTO audit_log(who, action, target, detail) VALUES($1,'profile-updated',$1,$2)`, [a.id, { name: name !== a.name, phone: phone !== a.phone }]);
       if (Array.isArray(b.follows)) {
         const want = Array.from(new Set(b.follows.map(f => L.clean(f, 80).replace(/[^a-z0-9:_-]/gi, '')).filter(Boolean))).slice(0, 500);
         await D.q(`DELETE FROM follows WHERE account_id=$1 AND NOT (target = ANY($2::text[]))`, [a.id, want]);
@@ -261,6 +276,26 @@ module.exports = async (req, res) => {
       await D.q(`UPDATE accounts SET role = CASE WHEN role='fan' THEN 'player' ELSE role END, terms_version=$2, terms_at=now() WHERE id=$1`, [a.id, TERMS]);
       await D.q(`INSERT INTO audit_log(who, action, target, detail) VALUES($1,'consent-signed',$2,$3)`, [a.id, slug, { privacy, under13, terms: TERMS }]);
       return L.send(res, 200, { ok: true, user: await userOf(await D.one(`SELECT * FROM accounts WHERE id=$1`, [a.id])) });
+    }
+
+    if (act === 'league_report') {
+      if (!(a.role === 'league' || a.role === 'admin')) return L.send(res, 403, { error: 'This is for league directors.' });
+      const teams = (a.coach_of || []).filter(Boolean);
+      const games = (Array.isArray(b.games) ? b.games : []).map(g => cleanId(g)).filter(Boolean).slice(0, 300);
+      if (!teams.length) return L.send(res, 200, { teams: [], purchases: [], changes: [] });
+      /* team products: passes and Player Passes name the team. Game tickets are counted, never named. */
+      const named = await D.q(`SELECT p.created_at AS at, p.product_key, p.amount_cents, p.source, p.refunded_at, a.name
+          FROM purchases p JOIN accounts a ON a.id = p.account_id
+          WHERE p.product_key = ANY(SELECT 'pass_' || unnest($1::text[])) OR p.product_key LIKE ANY(SELECT 'playerpass\\_' || unnest($1::text[]) || '\\_%')
+             OR p.product_key LIKE ANY(SELECT 'tpass\\_%\\_' || unnest($1::text[]))
+          ORDER BY p.created_at DESC LIMIT 300`, [teams]);
+      const tickets = games.length ? await D.q(`SELECT product_key, count(*)::int AS n, sum(amount_cents)::int AS cents FROM purchases
+          WHERE refunded_at IS NULL AND product_key = ANY(SELECT k || g FROM unnest(ARRAY['stream_','rec_','bundle_']) k, unnest($1::text[]) g) GROUP BY product_key`, [games]) : [];
+      const changes = await D.q(`SELECT l.at, l.who, l.action, l.target, l.detail, wa.name AS who_name FROM audit_log l LEFT JOIN accounts wa ON wa.id = l.who
+          WHERE l.target = ANY($1::text[]) OR l.target = ANY($2::text[]) OR (l.detail->>'team') = ANY($1::text[]) ORDER BY l.at DESC LIMIT 200`, [teams, games]);
+      const first = n => { const p = String(n || '').trim().split(/\s+/); return p[0] + (p[1] ? ' ' + p[1][0] + '.' : ''); };
+      return L.send(res, 200, { teams, purchases: named.map(r => Object.assign(r, { name: first(r.name) })), tickets,
+        changes: changes.map(r => Object.assign(r, { who_name: r.who && r.who.startsWith('staff:') ? 'GameFilmNow staff' : first(r.who_name) || 'system', who: undefined })) });
     }
 
     if (act === 'handoff') {

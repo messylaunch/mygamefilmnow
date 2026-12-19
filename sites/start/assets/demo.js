@@ -21,6 +21,7 @@
     parent:  { icon: '👪', label: 'Parent',       sub: 'Maria — Zach\'s mom',         to: 'https://team.mygamefilmnow.com/parent.html' },
     coach:   { icon: '📋', label: 'Coach',        sub: 'Coach Mike — Eagles 12U',     to: 'https://team.mygamefilmnow.com/coach.html' },
     scout:   { icon: '🔭', label: 'Scout',        sub: 'T. Alvarez — verified',       to: 'https://app.mygamefilmnow.com/scout.html' },
+    league:  { icon: '🏟️', label: 'League',       sub: 'Pat — league director',       to: 'https://app.mygamefilmnow.com/league.html' },
     admin:   { icon: '🛠️', label: 'Admin',        sub: 'GameFilmNow staff',           to: 'https://app.mygamefilmnow.com/admin.html' }
   };
   var PAGES = [
@@ -32,6 +33,7 @@
       ['🏆 Tournament + bracket', 'https://app.mygamefilmnow.com/tournament.html'],
       ['📋 Coach Tools', 'https://app.mygamefilmnow.com/coach.html', 'coach'],
       ['🔭 Scout Desk', 'https://app.mygamefilmnow.com/scout.html', 'scout'],
+      ['🏟️ League dashboard', 'https://app.mygamefilmnow.com/league.html', 'league'],
       ['🛠️ Admin', 'https://app.mygamefilmnow.com/admin.html', 'admin']]],
     ['Film Room', [
       ['🏠 Player home', 'https://team.mygamefilmnow.com/index.html', 'player'],

@@ -97,11 +97,11 @@ function render(){
       <p>${b} ${b === 1 ? 'person is' : 'people are'} watching ${isParent ? E(kid) + '\'s' : 'your'} season. Every pass sends money back to the Eagles.</p>
       <div class="fd-link"><code>${E(LINK)}</code><button class="fd-btn pri" id="copyLink">📋 Copy my link</button>${navigator.share ? '<button class="fd-btn" id="shareLink">📤 Share</button>' : ''}</div></div>
   </section>`}
-  <section class="fd-team"><h3>🦅 Eagles 12U team fundraiser <small>$${sales.toLocaleString()} this season · ${cur.name} tier · ${cur.rate}% back to the team</small></h3>
+  <section class="fd-team"><h3>🦅 Eagles 12U team fundraiser <small>$${sales.toLocaleString()} this season · ${cur.name} tier</small></h3>
     <div class="fd-tiers">${T.map((t, i) => { const end = T[i + 1] ? T[i + 1].from : t.from * 1.5 || 30000; const f = Math.max(0, Math.min(1, (sales - t.from) / (end - t.from)));
-      return `<div title="${t.name}: ${t.rate}%"><i style="width:${f * 100}%;background:${t.color}"></i></div>`; }).join('')}</div>
-    <div class="fd-tl">${T.map(t => `<span>${t.name} ${t.rate}%</span>`).join('')}</div>
-    <p class="fd-note">${nxt ? `<b style="color:var(--ink)">$${(nxt.from - sales).toLocaleString()} to ${nxt.name}</b> — then the team gets ${nxt.rate}% back on <b>every</b> sale this season.` : '🏆 Top tier — the team gets 40% back on every sale!'}</p></section>
+      return `<div title="${t.name}"><i style="width:${f * 100}%;background:${t.color}"></i></div>`; }).join('')}</div>
+    <div class="fd-tl">${T.map(t => `<span>${t.name}</span>`).join('')}</div>
+    <p class="fd-note">${nxt ? `<b style="color:var(--ink)">$${(nxt.from - sales).toLocaleString()} to ${nxt.name}</b> — then the team gets a bigger share of <b>every</b> sale this season.` : '🏆 Top tier — the biggest share back on every sale!'}</p></section>
   <nav class="fd-tabs">${(isCoach ? [['team', '🏆 Team progress'], ['list', '📋 Example Top 20'], ['scripts', '💬 Scripts'], ['tips', '🎓 How to win']] : [['list', '📋 My Top 20'], ['scripts', '💬 What to say'], ['tips', '🎓 How to win']]).map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>
   <section id="tb"></section>`;
   if (window.GFNLinks && GFNLinks.hub) GFNLinks.hub();
