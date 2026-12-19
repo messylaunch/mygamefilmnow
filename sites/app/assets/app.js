@@ -214,7 +214,7 @@ const GFN = {
         <div class="demo-logins"><span>Demo: sign in as</span>
           <button type="button" data-demo="fan">🎟️ Fan</button><button type="button" data-demo="player">🏈 Player family</button><button type="button" data-demo="coach">📋 Coach</button><button type="button" data-demo="scout">🔭 Scout</button><button type="button" data-demo="admin">🛠️ Admin</button></div>
         <p class="stripe-note">🔒 One account for the store and the Film Room.</p>
-        <p class="stripe-note live-only" style="margin-top:.2rem">Coach or league trying us out? <a href="demo.html" style="color:#ffd200;font-weight:700">Open the demo →</a></p>
+        <div class="live-only" style="margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--line,#2a2d38);text-align:center"><small style="display:block;color:var(--muted,#9aa0ad);margin-bottom:.45rem">Just looking? No account needed.</small><a class="btn btn-ghost btn-block" href="demo.html">🎬 Just take the demo</a></div>
       </form></div>`;
     back.classList.add('open');
     back.querySelectorAll('.auth-tabs button').forEach(b=>b.onclick=()=>this.openAuth(reason,then,b.dataset.m));

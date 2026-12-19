@@ -48,12 +48,41 @@
     { id: 'parent', path: /\/parent\.html$/, steps: [
       ['#todo', 'What needs you', 'Scout messages, homework and the fundraiser — tap any card.'],
       ['.fr-mode', 'Switch views', 'See what your player sees, any time.'] ] },
+    { id: 'team-page', path: /\/team\.html$/, site: 'app', steps: [
+      ['#followBtn, .team-actions', 'Follow the team', 'Get a note when a new game is posted.'],
+      ['.sched-row', 'The season', 'Buy one game, or the whole season at once.'],
+      ['#sponsorUs, .sponsor', 'Local sponsors', 'Businesses can back the team right from here.'] ] },
+    { id: 'player-page', path: /\/player\.html$/, site: 'app', steps: [
+      ['.pp-hero', 'A player\'s page', 'Their best plays. Never a phone number or address.'],
+      ['#reelBox, .gp-playall', 'Their highlights', 'Press play to watch the top plays back to back.'],
+      ['#followBtn', 'Cheer them on', 'Follow to hear when new plays are tagged.'] ] },
+    { id: 'tourney', path: /\/tournament\.html$/, site: 'app', steps: [
+      ['#bracket', 'The bracket', 'Scores move winners forward on their own.'],
+      ['.product, .sched-row', 'Watch any game', 'One game, or the whole tournament.'] ] },
+    { id: 'scout-desk', path: /\/scout\.html$/, site: 'app', steps: [
+      ['#fq, #fpos', 'Search players', 'Filter by position, team or grade.'],
+      ['#grid', 'Player film', 'Open a player to see their tagged plays.'],
+      ['.to-parent, .rules', 'Parents first', 'Every message goes to a parent. Never to the kid.'] ] },
+    { id: 'league-desk', path: /\/league\.html$/, site: 'app', steps: [
+      ['.lg-kpis', 'Your league at a glance', 'Sales, teams and your tier, kept up to date.'],
+      ['.lg-tabs', 'Dig in', 'Teams, purchases, team changes and coach activity.'],
+      ['#csv', 'Take it with you', 'Download any list for your board meeting.'] ] },
+    { id: 'admin', path: /\/admin\.html$/, site: 'app', steps: [
+      ['.tabs', 'Every tool in one place', 'Schedule, film queue, crews, orders, teams and staff.'],
+      ['#schedGrid, .stat-cards', 'This week', 'Games, crews and what still needs film.'] ] },
+    { id: 'board', path: /\/board\.html$/, site: 'team', steps: [
+      ['#newBtn', 'Start a post', 'Ask a question or share a play with the team.'],
+      ['.sorts, .topics', 'Find what matters', 'Sort by new or top, or pick a topic.'] ] },
+    { id: 'start-home', path: /^\/(index\.html)?$|\/start\/(index\.html)?$/, site: 'start', demo: true, steps: [
+      ['#how', 'How it works', 'We film the game, tag every play, and your league gets paid.'],
+      ['#filmroom', 'The Film Room', 'Where players study film and build their reel.'],
+      ['#pricing', 'Pricing', 'What families pay, and $0 up front for leagues.'] ] },
     { id: 'booth', path: /\/team\/coach\.html$|^\/coach\.html$/, site: 'team', steps: [
       ['#hwOpen', 'Assign film homework', 'Pick a few plays and ask one question. 30 minutes a week is plenty.'],
       ['#btTabs', 'Questions & progress', 'Players\' questions land here; see who\'s done their homework.'] ] }
   ];
   function site() { var p = location.pathname; return /\/start\//.test(p) ? 'start' : /\/app\//.test(p) ? 'app' : /\/team\//.test(p) ? 'team' : (/^team\./.test(location.hostname) ? 'team' : /^app\.|gamefilmnow-app/.test(location.hostname) ? 'app' : /-team\./.test(location.hostname) ? 'team' : 'start'); }
-  function here() { var p = location.pathname, s = site(); return TIPS.filter(function (t) { return t.path.test(p) && (!t.site || t.site === s); })[0] || null; }
+  function here() { var p = location.pathname, s = site(); return TIPS.filter(function (t) { return t.path.test(p) && (!t.site || t.site === s) && (!t.demo || localStorage.getItem('gfn_demo_on') === '1'); })[0] || null; }
   function seen() { try { return JSON.parse(localStorage.getItem(SEEN) || '{}'); } catch (e) { return {}; } }
   function mark(id) { var s = seen(); s[id] = 1; try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch (e) {} }
   function el(sel) { var list = sel.split(',').map(function (x) { return x.trim(); }); for (var i = 0; i < list.length; i++) { var e = document.querySelector(list[i]); if (e) { var r = e.getBoundingClientRect(); if (r.width && r.height) return e; } } return null; }

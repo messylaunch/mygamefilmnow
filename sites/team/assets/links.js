@@ -26,6 +26,8 @@
     team:  'https://mygamefilmnow-team.vercel.app'
   };
 
+  /* demo only: the tour step + the visitor's answers ride along to the next site (storage is per site) */
+  function carry(u) { [['gfn_tour', 'gfntour'], ['gfn_demo_lead', 'gfnlead']].forEach(function (k) { var v = localStorage.getItem(k[0]); if (v) u.searchParams.set(k[1], v); }); }
   var host = location.hostname;
   var mode = /(^|\.)mygamefilmnow\.com$/.test(host) ? 'live'
            : /\.vercel\.app$/.test(host) ? 'demo'
@@ -64,7 +66,7 @@
     var liveDemo = function (h) { // demo mode lives in each subdomain's storage — carry the switch along
       try { var u = new URL(h, location.href);
         if (u.origin === location.origin || !/(^|\.)mygamefilmnow\.com$/.test(u.hostname) || localStorage.getItem('gfn_demo_on') !== '1') return h;
-        u.searchParams.set('gfndemo', '1'); if (window.GFNAcct) u.searchParams.set('gfn', GFNAcct.token()); return u.toString(); } catch (e) { return h; } };
+        u.searchParams.set('gfndemo', '1'); carry(u); if (window.GFNAcct) u.searchParams.set('gfn', GFNAcct.token()); return u.toString(); } catch (e) { return h; } };
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
       var h = a.getAttribute('href'), w = liveDemo(h); if (w !== h) a.setAttribute('href', w);
@@ -115,7 +117,7 @@
       if (u.origin === location.origin) return url;
       var sib = Object.keys(DEMO).some(function (k) { return new URL(DEMO[k]).origin === u.origin; });
       if (!sib) return url; // never hand the account to any other website
-      if (localStorage.getItem('gfn_demo_on') === '1') u.searchParams.set('gfndemo', '1'); // stay in demo mode on the next site
+      if (localStorage.getItem('gfn_demo_on') === '1') { u.searchParams.set('gfndemo', '1'); carry(u); } // stay in demo mode (and on the tour) on the next site
       if (window.GFNAcct && !realSession()) u.searchParams.set('gfn', GFNAcct.token()); // (a real sign-in goes by one-time code — see handOff)
       return u.toString();
     } catch (e) { return url; }

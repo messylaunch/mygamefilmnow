@@ -66,6 +66,7 @@
   }
   try {
     var q = new URLSearchParams(location.search), d = q.get('demo');
+    ['gfntour', 'gfnlead'].forEach(function (k) { var v = q.get(k); if (v) { try { JSON.parse(v); localStorage.setItem(k === 'gfntour' ? 'gfn_tour' : 'gfn_demo_lead', v); } catch (e) {} q.delete(k); if (!q.get('gfndemo')) history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } });
     if (q.get('gfndemo') === '1') { setOn(true); q.delete('gfndemo'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
     if (d === 'exit') { wipe(); q.delete('demo'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
     else if (d && ROLES[d]) {
@@ -135,7 +136,7 @@
     var now = current(), gfn = typeof GFN !== 'undefined';
     var p = document.createElement('div'); p.className = 'gd-panel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Demo controls');
     p.innerHTML = '<div class="gd-h"><b>🎬 Demo mode</b><button data-x aria-label="Close">✕</button></div>' +
-      (localStorage.getItem('gfn_staff') ? '' : '<div class="gd-links" style="margin:.2rem 0 .6rem"><button data-go="https://app.mygamefilmnow.com/demo.html#tour">🧭 Guided tour</button><button data-go="https://app.mygamefilmnow.com/demo.html#talk">📞 Talk to us</button></div>') +
+      (localStorage.getItem('gfn_staff') ? '' : '<div class="gd-links" style="margin:.2rem 0 .6rem"><button data-tour>🧭 Take the tour</button><button data-go="https://app.mygamefilmnow.com/demo.html#talk">📞 Talk to us</button></div>') +
       '<p class="gd-now">You are: <b>' + ROLES[now].icon + ' ' + ROLES[now].label + '</b>. Tap anyone to become them — no password, no card.</p>' +
       '<div class="gd-sec"><h4>Be someone</h4><div class="gd-roles">' + Object.keys(ROLES).map(function (k) { var r = ROLES[k];
         return '<button data-as="' + k + '" class="' + (k === now ? 'on' : '') + '"><i>' + r.icon + '</i><span><b>' + r.label + '</b><small>' + r.sub + '</small></span></button>'; }).join('') + '</div></div>' +
@@ -151,6 +152,7 @@
     document.body.appendChild(fab);
     fab.onclick = function () { p.classList.toggle('open'); };
     p.querySelector('[data-x]').onclick = function () { p.classList.remove('open'); };
+    var tb = p.querySelector('[data-tour]'); if (tb) tb.onclick = function () { p.classList.remove('open'); if (window.GFNTour) GFNTour.pick(); else go('https://app.mygamefilmnow.com/demo.html'); };
     p.querySelectorAll('[data-as]').forEach(function (b) { b.onclick = function () { GFNDemo.as(b.dataset.as); }; });
     p.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () {
       var who = b.dataset.who; // only switch person when the page needs one this person can't open
@@ -170,14 +172,14 @@
     b.innerHTML = '<span>🎬 <b>Demo</b><span class="hide-s"> — a sandbox, play with anything</span></span><button class="gh" data-t>🧭 Tour</button><button data-c>📞 Talk to us</button><button class="x" aria-label="Hide" data-x>✕</button>';
     document.body.appendChild(b);
     b.querySelector('[data-x]').onclick = function () { sessionStorage.setItem('gfn_bar_x', '1'); b.remove(); };
-    b.querySelector('[data-t]').onclick = function () { go('https://app.mygamefilmnow.com/demo.html#tour'); };
+    b.querySelector('[data-t]').onclick = function () { if (window.GFNTour) GFNTour.pick(); else go('https://app.mygamefilmnow.com/demo.html'); };
     b.querySelector('[data-c]').onclick = function () { go('https://app.mygamefilmnow.com/demo.html#talk'); };
   }
-  function load(f) { if (!BASE || document.querySelector('script[data-kit="' + f + '"]')) return; var s = document.createElement('script'); s.src = BASE + f + '?v=8'; s.defer = true; s.dataset.kit = f; document.head.appendChild(s); }
+  function load(f) { if (!BASE || document.querySelector('script[data-kit="' + f + '"]')) return; var s = document.createElement('script'); s.src = BASE + f + '?v=9'; s.defer = true; s.dataset.kit = f; document.head.appendChild(s); }
   function ui() {
     load('staff.js'); load('help.js'); load('tips.js');
     if (!isOn() || document.querySelector('.gd-fab')) return;
-    css(); panel(); bar();
+    css(); panel(); bar(); load('guide.js');
   }
   if (!isOn()) { var c0 = document.createElement('style'); document.head.appendChild(c0); c0.textContent = 'html.gfn-live .gd-skip,html.gfn-live .demo-skip,html.gfn-live .demo-only,html.gfn-live .demo-banner,html.gfn-live .demo-logins,html.gfn-live .demo-view,html.gfn-live .test-game{display:none!important}'; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
