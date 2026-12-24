@@ -271,15 +271,15 @@ def steady(values, hold=3):
 
 def board_story(rows):
     """Scoreboard states over time: [{t, q, down, dist, s1, s2}] — one entry per change."""
-    track = {}
-    for k in ("q", "down", "s1", "s2"):
-        seq = steady([r[0].get(k) for r in rows])
+    track, seqs = {}, {k: steady([r[0].get(k) for r in rows]) for k in ("q", "down", "s1", "s2")}
+    begins = min((seq[0][0] for seq in seqs.values() if seq), default=0)
+    for k, seq in seqs.items():
         if k in ("s1", "s2"):   # a score only ever goes up, by 1-8
             good = []
             for t, v in seq:
                 if not good or 0 < v - good[-1][1] <= 8:
                     good.append((t, v))
-            seq = good
+            seq = [(begins, good[0][1])] + good[1:] if good else []   # a score we could only read later on isn't a change
         for t, v in seq:
             track.setdefault(t, {})[k] = v
     out, now = [], {"q": None, "down": None, "s1": None, "s2": None}

@@ -52,6 +52,11 @@ def test_scoreboard_is_read(game):
     assert (story[-1]["s1"], story[-1]["s2"]) == (6, 7)
 
 
+def test_a_score_read_late_is_not_a_change():
+    rows = [({"q": "Q1", "down": (1, 10), "s1": None if i < 40 else 0, "s2": 0},) for i in range(80)]
+    assert len(detect.board_story(rows)) == 1
+
+
 def test_a_long_play_stays_long():
     n = 120 * HZ
     still, pan, loud = np.full(n, .5), np.zeros(n), np.full(n, .1)
