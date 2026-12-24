@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Browse Games — GameFilmNow</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="GameFilmNow">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="expect" href="#end" blocking="render"><!-- show the page once it's built, not piece by piece -->
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
 <style>.test-game{display:inline-flex;gap:.5rem;align-items:center;margin-top:1rem;font-size:.86rem;font-weight:700;color:var(--yellow);border:1px dashed rgba(255,210,0,.5);border-radius:999px;padding:.4rem .9rem;text-decoration:none}.test-game:hover{background:var(--yellow-dim)}.for-teams{display:flex;justify-content:space-between;align-items:center;gap:1.2rem;margin:3rem 0 0;padding:1.4rem 1.5rem;border-radius:16px;border:2px solid var(--yellow);color:var(--muted)}.for-teams[hidden]{display:none}.for-teams b{display:block;font:400 1.5rem/1.15 var(--display);text-transform:uppercase;color:var(--ink);margin-bottom:.25rem}@media(max-width:640px){.for-teams{flex-direction:column;align-items:stretch}}.foot-links{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem}.foot-links a{display:inline}</style>
@@ -11,11 +16,11 @@
 <body>
 <div id="hdr"></div>
 
-<section class="search-hero">
+<section class="search-hero" id="hero">
   <div class="container">
     <h1>Find your team. Watch your game.</h1>
     <div class="search-box">
-      <input id="q" type="search" placeholder="Search team, town, league, player, or tournament…" oninput="render()">
+      <input id="q" type="search" placeholder="Team, town or player" aria-label="Search for a team, town or player" oninput="render()">
       <button class="btn btn-primary">Search</button>
     </div>
     <div class="chip-row" id="chips">
@@ -48,9 +53,12 @@
 <script src="assets/account.js"></script>
 <script src="assets/demo.js"></script>
 <script src="assets/players.js"></script>
+<script src="assets/teamart.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/appbar.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
+document.getElementById('hero').insertAdjacentHTML('afterbegin',GFNArt.layer({c1:'#ffd200',c2:'#3b3a2c'},'page'));
 document.getElementById('forTeams').hidden = !!GFN.user(); // signed in = they're here for their games
 let filter='all';
 function setChip(el){ document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('active')); el.classList.add('active'); filter=el.dataset.f; render(); }
@@ -81,17 +89,13 @@ function render(){
   if(filter==='teams'||filter==='all'){
     const teams=Object.values(GFN.teams).filter(t=>!q||`${t.name} ${t.squad} ${t.city} ${t.league} ${t.roster.map(p=>p.name+' '+p.num).join(' ')}`.toLowerCase().includes(q));
     if(teams.length){
-      html+=`<h2 class="page-title" style="font-size:1.25rem">Teams on GameFilmNow</h2><p class="page-sub">These teams have film you can watch.</p><div class="card-grid" style="margin-bottom:2.4rem">`;
-      html+=teams.map(t=>`<a class="game-card" href="team.html?id=${t.id}">
-        <div class="gc-media" style="background:linear-gradient(120deg,${t.c1},${t.c2});display:grid;place-items:center">
-          <div style="width:84px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))">${GFX.logo(t)}</div></div>
-        <div class="gc-body"><b>${t.name} ${t.squad}</b><small>${t.league} · ${t.city}${t.record?` · Record ${t.record}`:''} · Team Pass $${t.teamPass}</small>
-        <div class="gc-foot"><span class="gc-price"></span><span class="btn btn-navy" style="padding:.4rem .9rem;font-size:.83rem">View Team →</span></div></div></a>`).join('');
+      html+=`<h2 class="page-title" style="font-size:1.35rem">Teams on GameFilmNow</h2><div class="card-grid" style="margin:.9rem 0 2.4rem">`;
+      html+=teams.map(t=>GFN.teamCard(t)).join('');
       html+=`</div>`;
     }
   }
   if(filter!=='teams'){
-    html+=`<h2 class="page-title" style="font-size:1.25rem">${filter==='recording'?'Game Recordings':filter==='live'?'Live & Upcoming':'Games'}</h2><p class="page-sub">${games.length} game${games.length===1?'':'s'}</p>`;
+    html+=`<h2 class="page-title" style="font-size:1.35rem;margin-bottom:.9rem">${filter==='recording'?'Ready to watch':filter==='live'?'Live and coming up':'Games'}</h2>`;
     html+= games.length? `<div class="card-grid">${games.map(g=>GFN.gameCard(g)).join('')}</div>`
       : `<div class="card" style="text-align:center;padding:3rem"><h3>No games match</h3><p>Try a different search, or <a href="contact.html">ask us to film your team</a></p></div>`;
   }
@@ -102,5 +106,6 @@ render();
 <script src="assets/motion.js"></script>
 <script src="assets/welcome.js"></script>
 <script src="assets/links.js"></script>
+<i id="end" hidden></i>
 </body>
 </html>

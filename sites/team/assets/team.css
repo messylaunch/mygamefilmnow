@@ -101,6 +101,8 @@ main{min-height:70vh;padding:1.6rem 0 4rem}
 .profile-hero{background:linear-gradient(160deg,#14532d,#0d1b2e);border-radius:18px;padding:2rem;display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap;border:1px solid var(--line)}
 .profile-pic{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#b45309);display:grid;place-items:center;font-size:2.4rem;flex:none;border:3px solid rgba(255,255,255,.35);position:relative}
 .profile-pic .vid-badge{position:absolute;bottom:-2px;right:-2px;background:var(--red);color:#fff;font-size:.55rem;font-weight:800;border-radius:99px;padding:.15rem .4rem}
+.profile-hero.art{position:relative;overflow:hidden;isolation:isolate;background:#0b0b0e}.profile-hero.art>:not(.ta){position:relative;z-index:1}
+@media(max-width:760px){.profile-hero.art{padding:1.2rem}.profile-hero.art .ta{height:250px;bottom:auto;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}}
 .profile-hero h1{font-size:clamp(1.4rem,4vw,2rem)}
 .profile-meta{color:#9fb5d1;font-size:.9rem;margin-top:.2rem}
 .stat-chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}

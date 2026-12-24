@@ -97,3 +97,10 @@ def test_the_sample_on_the_website_matches():
     ui = Path(play_cutter.__file__).parent / "ui"
     for name in ("app.js", "style.css", "anton.ttf"):
         assert (ui / name).read_bytes() == (ui.parent.parent / "sites/app/cutter/ui" / name).read_bytes(), name
+
+
+def test_the_download_on_the_website_matches():
+    """The zip on the site is built from this folder. After any change: python3 play-cutter/tests/make_download.py"""
+    sys.path.insert(0, str(Path(__file__).parent))
+    import make_download
+    assert make_download.same(make_download.OUT.read_bytes(), make_download.build())

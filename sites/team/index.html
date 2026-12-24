@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Home — GameFilmNow Film Room</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Film Room">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/team.css">
 <link rel="stylesheet" href="assets/shell.css">
@@ -15,6 +18,11 @@
   .hg-side>.sec:first-child{margin-top:0}
   .potw .frames{grid-template-columns:1fr}
 }
+/* the team's art runs across the top and fades into the page */
+.home-art{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;gap:.9rem;min-height:210px;margin:-18px -16px 1.1rem;padding:1rem 16px 1.1rem}
+.home-art>:not(.ta){position:relative;z-index:1}.ha-crest{flex:none;width:64px;height:64px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}.ha-crest svg{width:100%!important;height:100%!important}
+.home-art h1{font:400 clamp(1.6rem,6vw,2.6rem)/1.08 var(--display);text-transform:uppercase;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.7);text-wrap:balance}.home-art h1 span{color:var(--acc)}.ha-team{font-weight:700;font-size:.95rem;color:#d6dfeb;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+@media(min-width:940px){.home-art{min-height:250px;margin:-10px 0 1.4rem;padding:1.4rem;border-radius:20px}.ha-crest{width:88px;height:88px}}
 .ev-notes{font-size:.82rem;color:var(--ink);margin-top:.35rem;line-height:1.5;background:var(--surface-2);border-radius:8px;padding:.45rem .65rem}
 .ev-notes ul{margin:.2rem 0 .2rem 1.2rem;padding:0}
 </style>
@@ -22,8 +30,9 @@
 <body>
 
 <main class="fr-page wide">
-  <p class="eyeline">The film room</p>
-  <h1 style="font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,5vw,2.3rem);text-transform:uppercase;letter-spacing:.02em;margin:.25rem 0 1rem">Lights down, <span style="color:var(--acc)" id="firstName">Zach</span>. Film's up.</h1>
+  <header class="home-art" id="homeArt"><div class="ha-crest"></div><div>
+    <p class="ha-team"></p>
+    <h1>Lights down, <span id="firstName">Zach</span>. Film's up.</h1></div></header>
 
   <div class="home-grid"><div class="hg-main">
   <!-- UP NEXT — the one thing -->
@@ -91,12 +100,14 @@
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/scoutmsg.js"></script>
+<script src="assets/teamart.js"></script>
 <script src="assets/shell.js"></script>
 <script src="assets/plays.js"></script>
 <script>
 if(FRShell.mount('home')!==false){
 document.getElementById('firstName').textContent=FR.me.name.split(' ')[0];
 const team = FRShell.team();
+{ const a=document.getElementById('homeArt'); a.insertAdjacentHTML('afterbegin',GFNArt.layer(team,'page')); a.querySelector('.ha-crest').innerHTML=FRShell.crest(team,88); a.querySelector('.ha-team').textContent=team.name+' '+team.squad; }
 const GP=GFNPlays, E=GP.esc, slug=FR.me.slug||'zach-riddle';
 if(FR.me.coach) document.getElementById('coachDemo').remove();
 

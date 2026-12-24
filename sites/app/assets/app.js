@@ -292,20 +292,33 @@ const GFN = {
     const m=map[g.status]; return `<span class="status-tag ${m[0]}">${m[1]}</span>`;
   },
 
+  /* both teams of a game, home first */
+  sides(g){ return [this.teams[g.home], g.awayId?this.teams[g.awayId]:this.oppTeam(g.awayName)]; },
+  /* "Auburndale Rams 10U vs Lake Wales Hornets": wraps between the teams, never inside a name */
+  vsTitle(g){ const [a]=this.sides(g), E=this.esc, away=String(g.awayName).replace(new RegExp('\\s+'+a.squad+'$'),'');
+    return `<span class="vs-n">${E(a.name)}</span> <span class="vs-n"><i>vs</i> ${E(away)}</span> <em>${E(a.squad)}</em>`; },
+  when(g, long){ const d=new Date(g.date+'T12:00:00'), old=Math.abs(Date.now()-d)>200*864e5;
+    return d.toLocaleDateString('en-US',old?{month:long?'long':'short',day:'numeric',year:'numeric'}:{weekday:long?'long':'short',month:long?'long':'short',day:'numeric'}); },
+  score(g){ return g.score?String(g.score).replace(/^[WLT]\s*/,''):''; },
   gameCard(g, reason){
-    const t=this.teams[g.home];
+    const [t,o]=this.sides(g), E=this.esc, own=this.covers(g), mine=g.status==='recording'?own.rec:own.stream;
     const badge={live:'live',upcoming:'upcoming',processing:'processing',recording:'recording'}[g.status];
-    const badgeTxt={live:'● LIVE',upcoming:'UPCOMING',processing:'EDITING',recording:'RECORDING'}[g.status];
-    const price=g.status==='upcoming'?`$${g.stream}`:(g.status==='recording'?`$${g.recording}`:'—');
-    const d=new Date(g.date+"T12:00:00");
-    return `<a class="game-card" href="game.html?id=${g.id}">
-      <div class="gc-media"><span class="gc-badge ${badge}">${badgeTxt}</span>${this.matchupFor(g)}</div>
+    const badgeTxt={live:'● Live now',upcoming:'Coming up',processing:'Being edited',recording:'Ready to watch'}[g.status];
+    const price=mine?'Yours':g.status==='recording'?`$${g.recording}`:g.stream?`$${g.stream}`:'';
+    const go=mine||g.status==='recording'||g.status==='live'?'Watch':'View';
+    return `<a class="game-card" href="game.html?id=${g.id}" aria-label="${E(`${t.name} ${t.squad} vs ${g.awayName}, ${badgeTxt}`)}">
+      <div class="gc-media">${GFNArt.match(t,o)}<span class="gc-badge ${badge}">${badgeTxt}</span>
+        <span class="gc-mid">${g.score?`<small>Final</small>${E(this.score(g))}`:'vs'}</span>
+        <div class="gc-teams">${GFNArt.side(t,GFX.logo(t))}${GFNArt.side(o,GFX.logo(o),1)}</div></div>
       <div class="gc-body">${reason?`<span class="gc-reason">Because you follow ${reason}</span>`:''}
-        <b>${t.name} ${t.squad} vs ${g.awayName}</b>
-        <small>${g.event} · ${d.toLocaleDateString('en-US',Date.now()-d>200*864e5?{month:'short',day:'numeric',year:'numeric'}:{weekday:'short',month:'short',day:'numeric'})}${g.time?` · ${g.time}`:''}${g.score?` · Final ${g.score}`:''}</small>
-        <div class="gc-foot"><span class="gc-price">${price}</span><span class="btn btn-primary" style="padding:.4rem .9rem;font-size:.8rem">${g.status==='recording'?'Watch':'View'} →</span></div>
+        <span class="gc-when"><b>${this.when(g)}${g.time?`, ${E(g.time)}`:''}</b><small>${E(t.squad)} · ${E(g.event)}</small></span>
+        <span class="gc-price">${price}</span><span class="btn btn-primary">${go}</span>
       </div></a>`;
   },
+  /* a team: logo, name, and its art behind */
+  teamCard(t){ const n=GFNArt.name(t), E=this.esc, k=Object.values(this.games).filter(g=>g.home===t.id||g.awayId===t.id).length;
+    return `<a class="team-card" href="team.html?id=${E(t.id)}">${GFNArt.layer(t,'card')}<span class="tc-logo">${GFX.logo(t)}</span>
+      <span class="tc-name">${n.town?`<small>${E(n.town)}</small>`:''}<b>${E(n.nick)} <em>${E(t.squad)}</em></b><small>${k?`${k} game${k===1?'':'s'}`:E(t.city||t.league||'')}</small></span></a>`; },
 
   /* ---- checkout modal ---- */
   openCheckout(title, sub, price, key, onDone, opts){
@@ -515,3 +528,21 @@ if (window.GFNBrand) Object.keys(GFN.teams).forEach(k => { GFN.teams[k] = GFNBra
 
 /* demo mode: the demo live game (g8) shows as live right now */
 if (window.GFNDemo && GFNDemo.on()) Object.values(GFN.games).forEach(g => { if (g.demoLive) g.status = 'live'; });
+/* the sample games. Demo and previews: one that hasn't been played yet is always this coming week, so its countdown really counts.
+   Public site: once its day has passed it stops selling a live stream. */
+(function () {
+  const demo = window.GFNDemo && GFNDemo.on(), show = demo || !/(^|\.)mygamefilmnow\.com$/.test(location.hostname), WK = 6048e5;
+  const day = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`;
+  Object.values(GFN.games).forEach(g => {
+    if (g.status !== 'upcoming' || g.demoLive || !g.streamStart) return;
+    const start = new Date(g.streamStart), weeks = Math.ceil((Date.now() - start) / WK); if (weeks < 1) return;
+    if (!show) { g.status = 'processing'; return; }
+    const by = s => { const d = new Date(s); d.setDate(d.getDate() + weeks * 7); return day(d); };
+    g.date = by(g.streamStart); ['streamStart', 'streamEnd'].forEach(k => { if (g[k]) g[k] = by(g[k]) + g[k].slice(10); });
+  });
+})();
+
+/* a page change that can't be animated just happens */
+['pageswap', 'pagereveal'].forEach(k => addEventListener(k, e => { const v = e.viewTransition; if (v) [v.ready, v.finished, v.updateCallbackDone].forEach(p => p && p.catch(() => {})); }));
+/* the logo that was tapped is the one that flies (see "page changes" in app.css) */
+document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('a.team-card'); if (!c) return; document.querySelectorAll('.tc-logo').forEach(x => { x.style.viewTransitionName = c.contains(x) ? 'crest' : ''; }); });

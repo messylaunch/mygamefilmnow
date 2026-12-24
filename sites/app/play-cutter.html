@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Play Cutter | GameFilmNow</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="GameFilmNow">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .pc{max-width:720px;margin:0 auto;padding:2.2rem 1.2rem 6rem}.pc h1{font-size:clamp(2.1rem,7vw,3.2rem)}.pc>p{color:var(--muted);margin:.6rem 0 1.6rem;font-size:1.05rem}
+  .pc-s{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.2rem 1.2rem 1.3rem;margin-bottom:1rem}.pc-s h2{font-size:1.35rem;margin-bottom:.4rem}.pc-s p{color:var(--muted);line-height:1.55}.pc-s p b,.pc-s li b{color:var(--ink)}
+  .pc-s .btn{margin-top:.9rem}.pc-tabs{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:.7rem 0 .4rem}.pc-tabs button{all:unset;cursor:pointer;padding:.6rem 1.1rem;font-weight:700;color:var(--muted)}.pc-tabs button[aria-pressed=true]{background:var(--yellow);color:#0a0a0c}.pc-tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+  .pc-s ol{margin:.6rem 0 0;padding-left:1.3rem;display:grid;gap:.55rem;line-height:1.5}
+  .pc-row{display:flex;gap:.6rem;margin-top:.8rem;align-items:stretch}.pc-row input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem}.pc-row input:focus{outline:2px solid var(--yellow);outline-offset:-1px}.pc-row .btn{margin:0}
+  @media(max-width:560px){.pc-row{flex-direction:column}}.pc-err{color:#ff8080;font-weight:700;margin-top:.6rem}.pc-err:empty{display:none}.pc details{margin-top:.9rem}.pc summary{cursor:pointer;font-weight:700}.pc details p{margin-top:.5rem}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="pc">
+  <h1>Play Cutter</h1>
+  <p>Give it a full game. It finds every play and takes out the dead time. It runs on your own computer, so it needs no account and no password.</p>
+
+  <section class="pc-s">
+    <h2>First time: get it on your computer</h2>
+    <div class="pc-tabs" role="group" aria-label="Your computer"><button type="button" data-os="mac">Mac</button><button type="button" data-os="win">Windows</button></div>
+    <ol id="steps"></ol>
+    <a class="btn btn-primary" href="assets/play-cutter.zip" download="Play Cutter.zip" id="get">Download Play Cutter</a>
+    <p id="phone" hidden style="margin-top:.8rem"><b>You're on a phone.</b> Play Cutter needs a computer. Open this page there.</p>
+  </section>
+
+  <section class="pc-s">
+    <h2>Cut a game</h2>
+    <p>Start Play Cutter first and leave its black window open. Then paste the game's YouTube link.</p>
+    <form class="pc-row" id="f"><input id="link" inputmode="url" autocomplete="off" spellcheck="false" aria-label="YouTube link to the game" placeholder="https://youtu.be/…"><button class="btn btn-primary">Open in Play Cutter</button></form>
+    <p class="pc-err" id="err" role="alert"></p>
+    <details><summary>The page says it can't connect</summary><p>Play Cutter isn't running yet. Open the <b>Start</b> file in the Play Cutter folder, wait for its page to open by itself, and paste the link there.</p></details>
+    <details><summary>I have the video file, not a link</summary><p>Start Play Cutter and drop the file onto its page.</p></details>
+  </section>
+
+  <section class="pc-s">
+    <h2>Put the plays on GameFilmNow</h2>
+    <p>Press <b>Export plays</b> in Play Cutter. Then open the game on the <a href="film.html">Film page</a> and add the file called <b>playlist.json</b> from the export folder. That part needs a staff sign-in.</p>
+    <a class="btn btn-ghost" href="cutter/index.html">Try a sample first</a>
+  </section>
+</main>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/teamart.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/appbar.js"></script>
+<script>
+document.getElementById('hdr').innerHTML = GFN.header('film');
+const $ = id => document.getElementById(id), STEPS = {
+  mac: ['Download it, then open the file from your Downloads.', 'Open the <b>Play Cutter</b> folder and double-click <b>Start on Mac</b>.', 'If the Mac blocks it, open <b>System Settings, Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>. That happens once.', 'The first start takes a few minutes. Then its page opens by itself.'],
+  win: ['Download it, then right-click the file and choose <b>Extract All</b>.', 'Open the <b>Play Cutter</b> folder and double-click <b>Start on Windows</b>.', 'If a blue box says "Windows protected your PC", press <b>More info</b>, then <b>Run anyway</b>. That happens once.', 'The first start takes a few minutes. Then its page opens by itself.'] };
+const pick = os => { document.querySelectorAll('[data-os]').forEach(b => b.setAttribute('aria-pressed', b.dataset.os === os)); $('steps').innerHTML = STEPS[os].map(s => `<li>${s}</li>`).join(''); };
+document.querySelectorAll('[data-os]').forEach(b => b.onclick = () => pick(b.dataset.os)); pick(/Windows/.test(navigator.userAgent) ? 'win' : 'mac');
+$('phone').hidden = !/iPhone|iPad|Android/.test(navigator.userAgent);
+const given = (location.hash.match(/link=([^&]+)/) || [])[1]; if (given) { try { $('link').value = decodeURIComponent(given); } catch (e) {} }
+$('f').onsubmit = e => { e.preventDefault(); const v = $('link').value.trim(); $('err').textContent = '';
+  if (!/^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//.test(v)) { $('err').textContent = 'Paste the full YouTube link. It starts with https://'; return $('link').focus(); }
+  open('http://127.0.0.1:4141/?link=' + encodeURIComponent(v), '_blank', 'noopener'); };
+</script>
+<script src="assets/help.js"></script>
+</body>
+</html>

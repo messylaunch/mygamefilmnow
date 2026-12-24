@@ -33,6 +33,8 @@ async function route() {
   } catch (e) { location.hash = ''; home(e.message); }
 }
 addEventListener('hashchange', route);
+/* opened from the website with a game's link: it's filled in, and the person still presses the button */
+const handed = new URLSearchParams(location.search).get('link'); if (handed) { $('link').value = handed.slice(0, 300); history.replaceState(null, '', location.pathname + location.hash); }
 document.addEventListener('click', e => { if (e.target.closest('[data-home]')) location.hash = ''; if (e.target.closest('[data-close]')) e.target.closest('dialog').close(); });
 
 /* ---------------------------------------------------------------- home */

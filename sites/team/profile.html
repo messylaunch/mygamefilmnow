@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Player Profile — GameFilmNow</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Film Room">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/team.css">
 <link rel="stylesheet" href="assets/shell.css">
@@ -18,6 +21,7 @@
 <script src="assets/players.js"></script>
 <script src="assets/team.js"></script>
 <script src="assets/scoutmsg.js"></script>
+<script src="assets/teamart.js"></script>
 <script src="assets/shell.js"></script>
 <script src="assets/plays.js"></script>
 <script>
@@ -40,7 +44,7 @@ if(FRShell.mount('profile')!==false){
     const tg=GP.taggedGames(p.slug), tagN=GP.tagged(p.slug).length;
     const mates=GFNPlayers.team(p.team).filter(x=>x.slug!==p.slug && GFNPlayers.hasProfile(x));
     box.innerHTML=`
-    <div class="profile-hero" style="background:linear-gradient(160deg,${team[1]}55,#0d1b2e 75%)">
+    <div class="profile-hero art">${GFNArt.layer({id:p.team,name:team[0].replace(/ \d+U$/,''),c1:team[1],c2:team[2]},'card')}
       <div class="profile-pic" style="background:linear-gradient(135deg,${team[1]},${team[2]});overflow:hidden">
         ${p.photo?`<img src="${p.photo}" alt="${E(p.name)}" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%">`
                  :`<svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="66" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="44" fill="#ffd200">${p.num}</text></svg>`}

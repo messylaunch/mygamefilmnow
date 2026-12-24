@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Game — GameFilmNow</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="GameFilmNow">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="expect" href="#end" blocking="render"><!-- show the page once it's built, not piece by piece -->
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
 <link rel="stylesheet" href="assets/plays.css">
@@ -39,7 +44,9 @@
 <script src="assets/account.js"></script>
 <script src="assets/demo.js"></script>
 <script src="assets/players.js"></script>
+<script src="assets/teamart.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/appbar.js"></script>
 <script src="assets/plays.js"></script>
 <script src="assets/live.js"></script>
 <script>
@@ -60,36 +67,30 @@ const viaChip = cov.via ? `<span class="via-pass">✓ In your ${cov.via}</span>`
 const d = new Date(g.date+"T12:00:00");
 const dateStr = d.toLocaleDateString('en-US',Date.now()-d>200*864e5?{month:'long',day:'numeric',year:'numeric'}:{weekday:'long',month:'long',day:'numeric'});
 
-/* -------- video stage: what shows depends on game status + what you own -------- */
+/* -------- video stage: what shows depends on game status + what you own.
+   The names are right under the box, so the box only says what to do next. -------- */
+const [tA, tB] = GFN.sides(g);
+const crests = mid => `<div class="vs-crests"><span>${GFX.logo(tA)}</span><b style="font-weight:400">${mid}</b><span>${GFX.logo(tB)}</span></div>`;
 function countdown(){
   const ms = new Date(g.streamStart) - Date.now();
+  if (ms < -6*36e5) return '';
   if (ms <= 0) return `<div class="countdown"><div class="count-cell"><b>●</b><small>starting</small></div></div>`;
-  const d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4);
-  return `<div class="countdown"><div class="count-cell"><b>${d}</b><small>days</small></div><div class="count-cell"><b>${h}</b><small>hrs</small></div><div class="count-cell"><b>${m}</b><small>min</small></div></div>`;
+  const d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4), c=(n,w)=>`<div class="count-cell"><b>${n}</b><small>${w}${n===1?'':'s'}</small></div>`;
+  return `<div class="countdown">${c(d,'day')}${c(h,'hour')}${c(m,'min')}</div>`;
 }
+const cta = (kind,label) => `<button class="btn btn-primary btn-lg" onclick="buy('${kind}')">${label}</button>`;
 function stage(){
-  if (g.status==='upcoming') {
-    if (ownsStream) return `<div class="vs-inner"><div class="lock">🎟️</div><h2>You're set for the live stream!</h2>
-      <p>Come back ${dateStr} at ${g.time}. The stream starts automatically right here — and we'll text your reminder with this link.</p>
-      ${countdown()}</div>`;
-    return `<div class="vs-inner"><div class="lock">🔒</div><h2>${t.name} ${t.squad} vs ${g.awayName}</h2>
-      <p>Live ${dateStr} · ${g.time} · ${g.venue}. Buy the stream and watch right here — no redirects, no hunting for links.</p>
-      ${countdown()}</div>`;
-  }
-  if (g.status==='live') return `<div class="vs-inner"><div class="lock">🔴</div><h2>Live right now — ${t.name} ${t.squad} vs ${g.awayName}</h2>
-      <p>Grab the live stream or a Team Pass below and it starts playing right here the second you pay.</p></div>`;
-  if (g.status==='processing') return `<div class="vs-inner"><div class="lock">🎬</div><h2>${g.score?`Final ${g.score} — recording`:'Recording'} in the edit room</h2>
-    <p>Our editors are cutting this game now. Recordings go on sale within 72 hours of the final whistle${ownsRec?" — yours will unlock right here the moment it's ready.":" — follow "+t.name+" and we'll notify you the moment it drops."}</p></div>`;
-  if (g.status==='recording') {
-    if (ownsRec && pbp.length) return '';
-    if (ownsRec) return `<div class="playing"><div style="text-align:center"><div class="play-circle">▶</div>
-      <p style="margin-top:1rem;color:#c4d0e2">Full game recording · ${t.name} ${t.squad} vs ${g.awayName}${g.score?` · Final ${g.score}`:''}</p>
-      <p style="color:#7d92b3;font-size:.8rem">(Demo player — Phase 1 embeds the real video here, e.g. Bunny Stream)</p>
-      ${pbp.length?`<button class="gp-playall" id="pbpBtn" style="margin-top:.8rem">▶ Watch play-by-play · ${pbp.length} plays</button><p style="color:#7d92b3;font-size:.75rem;margin-top:.4rem">Every play as a clip, back to back. Pause and you stay on that play.</p>`:''}</div></div>`;
-    return `<div class="vs-inner"><div class="lock">🔒</div><h2>Full recording ready${g.score?` — Final ${g.score}`:''}</h2>
-      <p>Every play, multi-camera, professionally edited. Buy it below and it unlocks on this page instantly.</p>
-      ${pbp.length?`<button class="btn btn-ghost demo-only" id="skipPay" style="margin-top:1rem">🚧 Demo: skip the paywall</button>`:''}</div>`;
-  }
+  const box = s => `<div class="vs-inner">${s}</div>`, at = `${new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})} at ${g.time}`;
+  if (g.status==='upcoming') return box(crests('vs') + countdown() + (ownsStream
+    ? `<h2>You're all set for ${at}</h2><p>Come back to this page and it starts by itself. We'll text you a reminder.</p>`
+    : `<h2>Live ${at}</h2>${cta('stream',`Buy the live stream · $${g.stream}`)}<p>It plays right here.</p>`));
+  if (g.status==='live') return box(crests('Live') + `<h2>This game is on right now</h2>${cta('stream',`Watch live · $${g.stream}`)}<p>It starts right here as soon as you pay.</p>`);
+  const score = g.score ? `<small>Final</small>${GFN.esc(GFN.score(g))}` : 'vs';
+  if (g.status==='processing') return box(crests(score) + `<h2>We're editing this game now</h2><p>${ownsRec?"Yours opens right here as soon as it's ready.":'It goes on sale within 72 hours of the final whistle.'}</p>`);
+  if (ownsRec && pbp.length) return '';
+  if (ownsRec) return `<div class="playing"><div style="text-align:center"><div class="play-circle">▶</div><p style="margin-top:1rem;color:#d3d7df">Full game</p></div></div>`;
+  return box(crests(score) + `<h2>The full game is ready</h2>${cta('rec',`Buy and watch · $${g.recording}`)}<p>Every play. It opens right here.</p>
+      ${pbp.length?`<button class="btn btn-ghost demo-only" id="skipPay" style="padding:.5rem 1rem;font-size:.85rem">🚧 Demo: skip the paywall</button>`:''}`);
 }
 
 /* -------- products: stream auto-off after window, forwards to recording -------- */
@@ -105,7 +106,6 @@ function products(){
     if (g.bundle && !ownsStream) rows += `<div class="product featured"><div class="product-icon" style="background:var(--yellow-dim);border-color:rgba(255,210,0,.4)">⭐</div><div><b>Stream + Recording Bundle</b><small>Watch live now, keep the recording forever — best value</small></div>
         <div class="buy"><span class="price"><span class="was">$${(g.stream+g.recording).toFixed(2)}</span>$${g.bundle}</span><button class="btn btn-primary" onclick="buy('bundle')">Buy Bundle</button></div></div>`;
   } else {
-    rows += `<div class="product disabled"><div class="product-icon">📡</div><div><b>Live Stream</b><small>This game has ended — the stream is no longer for sale. The recording below has every play.</small></div><div class="buy"><span class="status-tag st-proc">ENDED</span></div></div>`;
     rows += g.status==='recording'
       ? (ownsRec
         ? `<div class="product"><div class="product-icon">🎬</div><div><b>Game Recording</b><small>Yours forever — also saved in My Games</small></div><div class="buy">${viaChip||'<span class="owned-chip">✓ PURCHASED</span>'}</div></div>`
@@ -135,10 +135,10 @@ document.getElementById('page').innerHTML = `
   <div class="layout" style="margin-top:0">
     <div>
       ${liveBox ? `<div id="liveBox"></div><p class="demo-skip demo-only">🚧 Demo: the feed is sample clips. On the live site this is the camera — it starts when staff press Go Live.</p>` : ownsRec && pbp.length && g.status==='recording' ? `<div id="fullGame"></div>${bypass?'<p class="demo-skip">🚧 Demo: paywall skipped for this visit. <a href="#" id="unskip">Put it back</a></p>':''}` : `<div class="video-stage ${ (g.status==='recording'&&ownsRec) ? '' : 'locked'}">
-        <div class="stage-bg">${GFN.matchupFor(g)}</div>${stage()}</div>`}
+        <div class="stage-bg">${GFNArt.match(tA,tB)}</div>${stage()}</div>`}
       <div style="margin-top:1rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;align-items:center">
-        <div><h2 style="font-size:1.3rem">${t.name} ${t.squad} vs ${g.awayName}</h2>
-        <p style="color:var(--muted);font-size:.9rem">${[dateStr,g.time,g.venue,g.score&&`<b>Final ${g.score}</b>`].filter(Boolean).join(' · ')}</p></div>
+        <div><h1 class="vs-title">${GFN.vsTitle(g)}</h1>
+        <p class="meta-line">${[[dateStr,g.time].filter(Boolean).join(', '),g.venue,g.score&&`<b>Final ${g.score}</b>`].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p></div>
         ${GFN.statusTag(g)}
       </div>
       ${ownsRec && pbp.length && g.status==='recording' ? `
@@ -211,5 +211,6 @@ if (pb) pb.onclick = () => GFNPlays.watch(pbp.map(x=>x.id), 0, { title:`${t.name
 </script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>
+<i id="end" hidden></i>
 </body>
 </html>

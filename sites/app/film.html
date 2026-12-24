@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Film — GameFilmNow</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="GameFilmNow">
+<meta name="theme-color" content="#0a0a0c">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
 <link rel="stylesheet" href="assets/film.css">
@@ -17,7 +21,9 @@
 <script src="assets/demo.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/plays.js"></script>
+<script src="assets/teamart.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/appbar.js"></script>
 <script src="assets/staff.js"></script>
 <script src="assets/filmflow.js"></script>
 <script src="assets/filmdesk.js"></script>
@@ -39,7 +45,7 @@ function board() {
   const card = (x, right, more) => `<a class="fd-card ${x.w.mine && !later(x) && x.s !== 'working' ? 'turn' : ''}" data-card href="#g=${E(x.g.id)}"><div class="fd-line">${D.pair(x.g, x.t)}<div><b>${name(x)}</b><small>${sub(x.g)}</small></div>${right}</div>${more || ''}</a>`;
   const who = x => x.w.who === 'crew' ? (x.g.crew.map(id => (S.crew.find(c => c.id === id) || {}).name).filter(Boolean).join(' and ') || 'the crew') : x.w.who === 'team' ? (x.s === 'film' ? 'the team' : (x.t.people.find(p => p.can.includes('review')) || {}).name || 'the team') : 'GameFilmNow';
   P.innerHTML = `${D.nav('film')}<div class="fd-top"><div><h1>${me.kind === 'team' && teams[0] && !many ? E(F.label(teams[0])) + ' film' : 'Film'}</h1></div>
-      <div class="fd-row">${me.kind === 'staff' && many ? `<select id="only" aria-label="Show one team" style="margin:0;width:auto">${['<option value="">All teams</option>'].concat(teams.map(t => `<option value="${E(t.id)}" ${only === t.id ? 'selected' : ''}>${E(F.label(t))}</option>`)).join('')}</select>` : ''}${me.kind !== 'crew' ? '<button class="btn btn-ghost" id="sch">Paste a schedule</button><button class="btn btn-ghost" id="add">Add a game</button>' : ''}</div></div>
+      <div class="fd-row">${me.kind === 'staff' ? '<a class="btn btn-ghost" href="play-cutter.html">Play Cutter</a>' : ''}${me.kind === 'staff' && many ? `<select id="only" aria-label="Show one team" style="margin:0;width:auto">${['<option value="">All teams</option>'].concat(teams.map(t => `<option value="${E(t.id)}" ${only === t.id ? 'selected' : ''}>${E(F.label(t))}</option>`)).join('')}</select>` : ''}${me.kind !== 'crew' ? '<button class="btn btn-ghost" id="sch">Paste a schedule</button><button class="btn btn-ghost" id="add">Add a game</button>' : ''}</div></div>
     ${sect(me.kind === 'staff' ? 'Check these' : 'Your turn', mine.map(x => { const n = x.g.plays.filter(p => !p.out).length, l = x.g.plays.filter(p => p.look && !p.out).length;
         return card(x, `<span class="btn btn-primary go">${E(x.w.do)}</span>`, x.g.fix && x.g.back ? `<div class="fd-note"><b>${E(x.g.back.by)} asked for a fix</b>${E(x.g.back.note)}</div>` : x.s === 'review' ? `<p class="fd-sub" style="margin-top:.6rem">${n} plays${l ? `, ${l} to look at` : ''}</p>` : ''); }),
       me.kind === 'staff' ? 'Nothing to check right now.' : 'Nothing needs you right now. We\'ll let you know.')}
@@ -118,8 +124,8 @@ function working(M, g, t, p, staff) {
   M.innerHTML = `<div data-card style="margin-top:1.2rem">${D.field(g, t, true)}<div class="fd-between"><b data-step style="font-size:1.1rem">${E(p.steps[p.at].name)}</b><span class="fd-sub" data-left>${p.late ? 'Running late' : D.left(p.left)}</span></div>
       <ol class="fd-steps">${p.steps.map((x, i) => `<li data-s class="${i < p.at ? 'ok' : i === p.at ? 'on' : ''}">${E(x.name)}</li>`).join('')}</ol>
       <p class="fd-hint" style="margin-top:1rem">${D.demo() && g.run ? 'Demo: the wait is sped up and the plays are samples. ' : `Film study by <b>${D.at(g.due.film)}</b>. Full recording by <b>${D.at(g.due.rec)}</b>. `}You can close this page. ${t.tell.check || t.tell.posted ? 'We\'ll send a message when it\'s ready.' : ''}</p></div>
-    ${staff && !(D.demo() && g.run) ? `<div class="fd-card" style="margin-top:1.2rem"><b>Cut this game</b><p class="fd-sub">Open Play Cutter on your computer, paste the link, fix anything it got wrong, and export. Then add <code>playlist.json</code> here.</p>
-      <div class="fd-row stack" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="cp">Copy the link</button><label class="btn btn-primary btn-sm" style="cursor:pointer">Add playlist.json<input type="file" id="pl" accept=".json,application/json" hidden></label><select id="st" aria-label="Where it's at" style="margin:0;width:auto">${p.steps.map((x, i) => `<option value="${i}" ${i === p.at ? 'selected' : ''}>${E(x.name)}</option>`).join('')}</select></div><p class="fd-err" id="ce" role="alert" hidden></p></div>` : ''}`;
+    ${staff && !(D.demo() && g.run) ? `<div class="fd-card" style="margin-top:1.2rem"><b>Cut this game</b><p class="fd-sub">On your computer: start Play Cutter, open the game in it, fix anything it got wrong, and export. Then add <code>playlist.json</code> here.</p>
+      <div class="fd-row stack" style="margin-top:.8rem;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="play-cutter.html${g.src.type === 'youtube' ? '#link=' + encodeURIComponent(g.src.url) : ''}" target="_blank">Open in Play Cutter</a><button class="btn btn-ghost btn-sm" id="cp">Copy the link</button><label class="btn btn-primary btn-sm" style="cursor:pointer">Add playlist.json<input type="file" id="pl" accept=".json,application/json" hidden></label><select id="st" aria-label="Where it's at" style="margin:0;width:auto">${p.steps.map((x, i) => `<option value="${i}" ${i === p.at ? 'selected' : ''}>${E(x.name)}</option>`).join('')}</select></div><p class="fd-err" id="ce" role="alert" hidden></p></div>` : ''}`;
   const er = M.querySelector('#ce'), cp = M.querySelector('#cp'), pl = M.querySelector('#pl'), st = M.querySelector('#st');
   if (cp) cp.onclick = () => navigator.clipboard.writeText(g.src.url).then(() => D.toast('Link copied.'), () => prompt('Copy this:', g.src.url));
   if (st) st.onchange = () => D.act({ act: 'film_step', game: g.id, step: +st.value }).then(route, e => D.toast(e.message));

@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coach Dashboard — GameFilmNow</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="GameFilmNow">
+<meta name="theme-color" content="#0a0a0c">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
 </head>
@@ -52,7 +56,7 @@
     <!-- TEAM PAGE EDITOR -->
     <section id="tab-page" style="display:none">
       <div class="panel" style="margin-bottom:1.2rem">
-        <div class="panel-head"><h3>🎨 Team look — your colors &amp; logo</h3><small style="color:var(--muted);font-size:.75rem">Your team page, game pages and Film Room</small></div>
+        <div class="panel-head"><h3>🎨 Team look</h3></div>
         <div class="panel-body" id="teamLook"></div>
       </div>
       <div class="layout" style="margin-top:0">
@@ -165,7 +169,9 @@
 <script src="assets/account.js"></script>
 <script src="assets/demo.js"></script>
 <script src="assets/players.js"></script>
+<script src="assets/teamart.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/appbar.js"></script>
 <script src="assets/teamlook.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('coach');

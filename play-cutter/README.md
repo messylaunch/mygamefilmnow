@@ -4,7 +4,7 @@ Give it a full game. It finds every play, drops the dead time, and opens an edit
 
 ## Start it
 
-1. On GitHub: green **Code** button → **Download ZIP** → unzip it → open the `play-cutter` folder.
+1. Get it from the website: **app.mygamefilmnow.com/play-cutter.html** → **Download Play Cutter** → open the zip → open the `Play Cutter` folder.
 2. **Mac:** double-click `Start on Mac.command`. If the Mac says it can't check the file: **System Settings → Privacy & Security → Open Anyway**.
    **Windows:** double-click `Start on Windows.bat`. If you see a blue "Windows protected your PC" box: **More info → Run anyway**.
 3. The first start takes a few minutes while it sets itself up. Your browser opens by itself.
@@ -34,5 +34,7 @@ YouTube blocks downloads now and then. YouTube Studio → **Content** → ⋮ ne
 Only pull games you own or have the rights to.
 
 ## For developers
+
+After changing anything here, run `python3 play-cutter/tests/make_download.py`. It rebuilds the zip people download from the website (a test checks it's up to date).
 
 `play_cutter.py` is the local web server and jobs, `media.py` is ffmpeg and YouTube, `detect.py` finds the plays, `ui/` is the editor. Nothing listens outside this computer. Games are saved in `GameFilmNow Play Cutter` in your home folder. Tests: see the first line of `tests/test_play_cutter.py`.

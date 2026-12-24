@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Team — GameFilmNow</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="GameFilmNow">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="expect" href="#end" blocking="render"><!-- show the page once it's built, not piece by piece -->
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
 </head>
@@ -16,7 +21,9 @@
 <script src="assets/account.js"></script>
 <script src="assets/demo.js"></script>
 <script src="assets/players.js"></script>
+<script src="assets/teamart.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/appbar.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
 const id = new URLSearchParams(location.search).get('id') || 'eagles12u';
@@ -37,29 +44,27 @@ function schedRow(g){
     <div class="sched-cta"><span class="price">${price}</span>${GFN.statusTag(g)}</div></a>`;
 }
 
+const TN = GFNArt.name(t);
 const teamPassOwned = GFN.owned('pass_'+id);
-function followTeam(b){ if(!GFN.user()) return GFN.openAuth('Follow teams and players to get game-day reminders.',()=>location.reload()); b.textContent=GFNAcct.toggleFollow('team:'+id)?'✓ Following':'⭐ Follow Team'; }
+function followTeam(b){ if(!GFN.user()) return GFN.openAuth('Follow teams and players to get game-day reminders.',()=>location.reload()); b.textContent=GFNAcct.toggleFollow('team:'+id)?'✓ Following':'Follow'; }
 document.title = `${t.name} ${t.squad} — GameFilmNow`;
 document.getElementById('page').innerHTML = `
-  <div class="team-hero" style="background:linear-gradient(120deg,${t.c1}40 0%,var(--surface-2) 70%)">
-    <div class="team-crest">${GFX.logo(t)}</div>
-    <div>
-      <span class="pill">${t.league}</span>
-      <h1>${t.name} <span style="color:var(--gold)">${t.squad}</span></h1>
-      <div class="team-meta">${t.city}${t.record?` · Record ${t.record}`:''} · ${games.length} ${games.length===1?'game':'games'} on film</div>
-    </div>
+  <section class="team-hero">${GFNArt.layer(t,'hero')}
+    <div class="th-id"><div class="team-crest">${GFX.logo(t)}</div>
+      <div><h1>${TN.town?`<small>${GFN.esc(TN.town)}</small>`:''}${GFN.esc(TN.nick)} <em>${t.squad}</em></h1>
+      <div class="team-meta">${t.league}${t.record?` · ${t.record} this season`:''}</div></div></div>
     <div class="team-actions">
-      <button class="btn btn-primary" id="followBtn" onclick="followTeam(this)">${GFNAcct.follows('team:'+id)?'✓ Following':'⭐ Follow Team'}</button>
       ${teamPassOwned
-        ? `<span class="owned-chip" style="align-self:center">✓ TEAM PASS ACTIVE</span>`
-        : `<button class="btn" style="background:var(--gold);color:var(--navy)" onclick="GFN.openCheckout('${t.name} ${t.squad} Team Pass','Every ${t.name} game this season',${t.teamPass},'pass_${id}',()=>location.reload())">Team Pass · $${t.teamPass}</button>`}
+        ? `<span class="owned-chip" style="align-self:center">✓ You have the Team Pass</span>`
+        : `<button class="btn btn-primary" onclick="GFN.openCheckout('${t.name} ${t.squad} Team Pass','Every ${t.name} game this season',${t.teamPass},'pass_${id}',()=>location.reload())">Every game · $${t.teamPass}</button>`}
+      <button class="btn btn-dark" id="followBtn" onclick="followTeam(this)">${GFNAcct.follows('team:'+id)?'✓ Following':'Follow'}</button>
     </div>
-  </div>
+  </section>
 
   <div class="layout">
     <div>
       <div class="panel">
-        <div class="panel-head"><h3>📅 Schedule &amp; Film</h3><a href="tournament.html">Winter Haven Classic →</a></div>
+        <div class="panel-head"><h3>📅 Schedule</h3><a href="tournament.html">Winter Haven Classic →</a></div>
         <div class="panel-body flush">
           ${Object.entries(events).map(([ev,gs])=>
             `<div class="sched-group">${ev}</div>${gs.map(schedRow).join('')}`).join('')}
@@ -119,5 +124,6 @@ if (sp) sp.onclick = e => { e.preventDefault(); const back = GFN.modal(), E = GF
 </script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>
+<i id="end" hidden></i>
 </body>
 </html>

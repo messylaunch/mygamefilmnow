@@ -45,6 +45,11 @@
       } else if (b.action === 'staff_grant') { const k = clean(b.key, 80); if (b.remove) a.owned = a.owned.filter(x => x !== k); else if (!a.owned.includes(k)) a.owned.push(k); log(b.remove ? 'grant-removed' : 'granted', { key: k }); }
       save(st); return wait({ account: a });
     }
+    if (p === '/brand') { // the demo keeps a team's look in this browser
+      const id = (path.match(/team=([\w-]+)/) || [])[1];
+      if (method === 'PUT') { if (/^video/.test(b.type)) return GFNArt.setVideo(id, b).then(() => ({ url: 'here' })); return new Promise(ok => { const r = new FileReader(); r.onload = () => ok({ url: r.result }); r.readAsDataURL(b); }); }
+      if (!b.brand || b.brand.video !== 'here') GFNArt.setVideo(b.team, null); GFNBrand.set(b.team, b.brand || null); return wait({ ok: true });
+    }
     return bad('This part isn\'t in the demo.', 404);
   } };
 })();
