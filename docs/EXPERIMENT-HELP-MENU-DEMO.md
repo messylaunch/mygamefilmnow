@@ -6,6 +6,8 @@ Started Dec 24, 2026. **This is a trial.** The version from before it is saved:
 
 To go back, ask Claude: "put the sites back to 8c1c656". Nothing after that point is lost; it stays in the history and can come back the same way. Only the look and the flow changed here. There are no database changes to undo.
 
+A later round (team art, shorter cards, app feel) is in [TEAM-ART-AND-APP-FEEL.md](TEAM-ART-AND-APP-FEEL.md).
+
 ## What changed
 
 | Before | Now |

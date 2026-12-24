@@ -3,7 +3,7 @@
 Try it: `app…/demo.html`. Answer the questions as a coach and the lessons follow one game from the camera to the families. **Behind the counter** on the same page opens the film board, team setup, requests and Play Cutter directly.
 
 1. **Send it in.** `crew.html`. The camera crew (or the team, if that's their plan) pastes a YouTube link on the game. Unlisted is fine, Private isn't. The team gets "we have your film".
-2. **Cut it.** A staff member opens `play-cutter/` on their computer, pastes the same link, fixes anything flagged, and exports. On the game's page in `film.html`, press **Add playlist.json**. There are no clips to upload: the site plays the YouTube video from each play's start to its end. The progress bar follows the promised time, and staff can set the step.
+2. **Cut it.** A staff member starts Play Cutter on their computer (get it at `app…/play-cutter.html`), opens the same link in it, fixes anything flagged, and exports. On the game's page in `film.html`, press **Add playlist.json**. There are no clips to upload: the site plays the YouTube video from each play's start to its end. The progress bar follows the promised time, and staff can set the step.
 3. **Check it.** `film.html`. Flagged plays come first. Take out bad ones, move a start or end, add player numbers.
 4. **Post it.** Depends on the team: GameFilmNow posts, the coach posts, or we check and then the coach posts.
 5. **Watch it.** `watch.html`. Families with a player or a pass on that team, until the date set in Team setup.

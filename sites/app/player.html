@@ -13,10 +13,9 @@
 <link rel="stylesheet" href="assets/plays.css">
 <style>
 .pp-hero{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface);margin-top:1.4rem}
-.pp-band{height:150px;position:relative;overflow:hidden}
-.pp-band::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 60px,rgba(255,255,255,.05) 60px 62px)}
-.pp-band .big-num{position:absolute;right:24px;bottom:-34px;font-family:var(--display);font-size:11rem;line-height:1;color:rgba(255,255,255,.13)}
-.pp-main{display:flex;gap:1.4rem;align-items:flex-end;padding:0 1.6rem 1.4rem;margin-top:-78px;position:relative;flex-wrap:wrap}
+.pp-band{height:190px;position:relative;overflow:hidden}
+.pp-band .big-num{z-index:2;position:absolute;right:24px;bottom:-34px;font-family:var(--display);font-size:11rem;line-height:1;color:rgba(255,255,255,.13)}
+.pp-main{display:flex;gap:1.4rem;align-items:flex-end;padding:0 1.6rem 1.4rem;margin-top:-104px;position:relative;flex-wrap:wrap}
 .pp-photo{width:156px;height:208px;border-radius:14px;overflow:hidden;border:3px solid var(--yellow);background:var(--surface-2);box-shadow:var(--shadow-lg);flex:none;display:grid;place-items:center}
 .pp-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 .pp-photo .ph-num{font-family:var(--display);font-size:4.4rem;color:#fff;line-height:1}
@@ -101,7 +100,7 @@ if (!p) {
     page.innerHTML = `
       <p style="margin-top:1.2rem;font-size:.9rem"><a href="team.html?id=${t.id}">← ${t.name} ${t.squad}</a></p>
       <div class="pp-hero">
-        <div class="pp-band" style="background:linear-gradient(120deg,${t.c1},${t.c2})"><span class="big-num">${p.num}</span></div>
+        <div class="pp-band">${GFNArt.layer(t,'half')}<span class="big-num">${p.num}</span></div>
         <div class="pp-main">
           <div class="pp-photo" style="${p.photo?'':`background:linear-gradient(135deg,${t.c1},${t.c2})`}">
             ${p.photo ? `<img src="${p.photo}" alt="${E(p.name)} in game action">` : `<div><div class="ph-num">${p.num}</div><div class="ph-note">Photo coming</div></div>`}

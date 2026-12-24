@@ -43,14 +43,10 @@ function schedRow(gid){
 function render(){
   const A=GFNAcct.access(), canEdit=A.admin||A.coach;
   document.getElementById('page').innerHTML = `
-  <div class="team-hero">
-    <div class="team-crest">${GFX.logo({name:T.name,abbr:'WHC',c1:'#b8860b',c2:'#6b4a08'})}</div>
-    <div>
-      <span class="pill">Tournament</span>
-      <h1>${T.name}</h1>
-      <div class="team-meta">${T.dates} · ${T.venue} · Scores, the bracket and what's next — updated as games finish</div>
-    </div>
-  </div>
+  <section class="team-hero short">${GFNArt.layer({name:T.name,c1:'#d9a400',c2:'#6b4a08'},'hero')}
+    <div class="th-id"><div class="team-crest">${GFX.logo({name:T.name,abbr:'WHC',c1:'#b8860b',c2:'#6b4a08'})}</div>
+      <div><h1><small>Tournament</small>${T.name}</h1><div class="team-meta">${T.dates} · ${T.venue}</div></div></div>
+  </section>
 
   <div class="layout">
     <div>
