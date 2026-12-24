@@ -15,6 +15,12 @@
 <style>
 .hb-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.2rem;align-items:start}
 @media(max-width:900px){.hb-top{grid-template-columns:minmax(0,1fr)}}
+/* picking is a glance and a tap: small pictures, no like and save buttons */
+.hb-pick .gp-play{width:30px;height:30px;font-size:.8rem}.hb-pick .gp-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem}.hb-pick :is(.gp-acts,.gp-chips){display:none}.hb-pick .gp-info{padding-bottom:.6rem}.hb-pick .panel-head{flex-wrap:wrap}
+@media(min-width:901px){.hb-pick{max-height:680px;overflow:auto}}
+#builderView .btn{max-width:100%;white-space:normal;text-align:center}
+.hb-more{margin-top:1.2rem}.hb-more summary{cursor:pointer;font-weight:800;padding:1rem 1.2rem;min-height:52px}.hb-more .versions{border:0;margin:0;padding:0}
+.trim [data-len]{flex:none;min-width:2.6rem;text-align:right;white-space:nowrap;overflow:visible!important}
 .tape{display:flex;flex-direction:column;gap:.5rem}
 .tape-row{display:grid;grid-template-columns:auto 92px minmax(0,1fr) auto;gap:.7rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .6rem}
 .tape-row.drag{opacity:.4}
@@ -26,7 +32,7 @@
 .tape-row .mid b{display:block;font-size:.86rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tape-row .mid small{font-size:.7rem;color:var(--muted)}
 .trim{display:flex;align-items:center;gap:.45rem;margin-top:.35rem;font-size:.7rem;color:var(--muted)}
-.trim .rng{position:relative;flex:1;height:22px;min-width:110px}
+.trim .rng{position:relative;flex:1;height:22px;min-width:0}
 .trim .rng::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--surface-2)}
 .trim .rng .fill{position:absolute;top:9px;height:4px;background:var(--acc);border-radius:2px}
 .trim input[type=range]{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
@@ -46,7 +52,7 @@
 .mtrack{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem;cursor:pointer;color:var(--ink);text-align:left;font:inherit;position:relative}
 .mtrack small{display:block;color:var(--muted);font-size:.72rem}
 .mtrack.on{border-color:var(--acc);background:rgba(94,225,255,.08)}
-.mtrack .pv{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.7rem}
+.mtrack .pv{display:grid;place-items:center;position:absolute;right:.5rem;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.7rem}
 .vol{display:grid;grid-template-columns:auto 1fr auto;gap:.7rem;align-items:center;font-size:.82rem;color:var(--muted);margin-top:.8rem}
 .vol input{width:100%;accent-color:var(--acc)}
 .spot-stage{position:relative;cursor:crosshair;border-radius:10px;overflow:hidden;background:#000}
@@ -63,7 +69,7 @@
 </style>
 </head>
 <body>
-<main class="fr-page">
+<main class="fr-page wide">
   <div class="container">
     <p class="eyeline">Your film, your cut</p>
     <h1 class="page-title" style="font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.5rem,4.5vw,2rem)">My Highlight Reel</h1>
@@ -97,28 +103,15 @@
               <button class="btn btn-ghost" id="zipBtn">⬇ Download all my plays (ZIP)</button>
             </div>
             <p id="pubNote" style="font-size:.78rem;color:var(--muted);margin-top:.6rem"></p>
-            <div class="versions"><div class="v-h"><b>🗂️ My versions</b><small id="verN"></small><span class="gp-sp"></span><button class="gp-btn pri" id="verSave">💾 Save as a version</button></div>
-              <div id="verList"></div>
-              <p class="v-tip">Keep up to 3 versions — e.g. "Offense", "Defense", "Full season". Load one to keep editing; the one you publish is what fans and scouts see.</p></div>
           </div>
         </div>
-        <div>
-          <div class="panel">
-            <div class="panel-head"><h3>🎵 Music &amp; sound</h3></div>
-            <div class="panel-body">
-              <div class="music-row" id="music"></div>
-              <div class="my-songs-h">🎧 My songs <small id="mySongsN">0 / 3</small></div>
-              <div class="music-row" id="mySongs"></div>
-              <label class="mtrack" id="upLabel" style="display:block;margin-top:.5rem;text-align:center">⬆ Upload my own song<small id="upName">MP3 / M4A · keep up to 3 · instrumentals work best</small><input type="file" accept="audio/*" id="upload" hidden></label>
-              <div class="vol"><span>🎵 Music</span><input type="range" min="0" max="1" step="0.05" id="mVol"><b id="mVolT"></b></div>
-              <div class="vol"><span>🏟️ Game sound</span><input type="range" min="0" max="1" step="0.05" id="gVol"><b id="gVolT"></b></div>
-            </div>
-          </div>
-          <div class="panel" style="margin-top:1.2rem">
-            <div class="panel-head"><h3>🎟️ What your pass covers</h3></div>
-            <div class="panel-body"><div class="pass-list" id="passList"></div>
-              <p style="font-size:.74rem;color:var(--muted);margin-top:.7rem">Your Player Pass covers the season (or tournament) it was bought for <b style="color:var(--ink)">plus every earlier season</b> you played on GameFilmNow. Next year's film needs next year's pass.</p></div>
-          </div>
+        <div class="panel hb-pick">
+        <div class="panel-head"><h3>＋ Add plays</h3><span style="font-size:.74rem;color:var(--muted)">tap a play to add / remove · max 20</span></div>
+        <div class="panel-body">
+          <div class="gp-tabs" id="srcTabs"></div>
+          <div class="gp-filters" id="seasonChips"></div>
+          <div id="pickArea"></div>
+        </div>
         </div>
       </div>
 
@@ -128,13 +121,25 @@
       </div>
 
       <div class="panel" style="margin-top:1.2rem">
-        <div class="panel-head"><h3>＋ Add plays</h3><span style="font-size:.74rem;color:var(--muted)">tap a play to add / remove · max 20</span></div>
-        <div class="panel-body">
-          <div class="gp-tabs" id="srcTabs"></div>
-          <div class="gp-filters" id="seasonChips"></div>
-          <div id="pickArea"></div>
-        </div>
+        <div class="panel-head"><h3>🎵 Music &amp; sound</h3></div>
+            <div class="panel-body">
+              <div class="music-row" id="music"></div>
+              <div class="my-songs-h">🎧 My songs <small id="mySongsN">0 / 3</small></div>
+              <div class="music-row" id="mySongs"></div>
+              <label class="mtrack" id="upLabel" style="display:block;margin-top:.5rem;text-align:center">⬆ Upload my own song<small id="upName">MP3 / M4A · keep up to 3 · instrumentals work best</small><input type="file" accept="audio/*" id="upload" hidden></label>
+              <div class="vol"><span>🎵 Music</span><input type="range" min="0" max="1" step="0.05" id="mVol"><b id="mVolT"></b></div>
+              <div class="vol"><span>🏟️ Game sound</span><input type="range" min="0" max="1" step="0.05" id="gVol"><b id="gVolT"></b></div>
+            </div>
       </div>
+
+      <details class="panel hb-more"><summary>🗂️ My versions</summary><div class="panel-body">
+            <div class="versions"><div class="v-h"><b>🗂️ My versions</b><small id="verN"></small><span class="gp-sp"></span><button class="gp-btn pri" id="verSave">💾 Save as a version</button></div>
+              <div id="verList"></div>
+              <p class="v-tip">Keep up to 3 versions — e.g. "Offense", "Defense", "Full season". Load one to keep editing; the one you publish is what fans and scouts see.</p></div>
+      </div></details>
+      <details class="panel hb-more"><summary>🎟️ What your pass covers</summary><div class="panel-body">
+        <div class="pass-list" id="passList"></div>
+              <p style="font-size:.74rem;color:var(--muted);margin-top:.7rem">Your Player Pass covers the season (or tournament) it was bought for <b style="color:var(--ink)">plus every earlier season</b> you played on GameFilmNow. Next year's film needs next year's pass.</p>      </div></details>
     </div>
   </div>
 </main>

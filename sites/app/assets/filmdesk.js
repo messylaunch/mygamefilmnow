@@ -27,7 +27,7 @@ window.GFNDesk = (function () {
     const cut = (id, hrsAgo) => F.apply(st, { act: 'film_plays', game: id, plays: samples(id) }, { kind: 'staff', name: 'Jess (GameFilmNow)' }, now - hrsAgo * H);
     G('d101', 'eagles12u', 'Auburndale Rams 12U', -1, '7:00 PM', '6:15 PM', 'Bryant Stadium', ['dre'], { notes: 'Homecoming. Get the halftime walk too.' });
     G('d102', 'eagles12u', 'Mulberry Panthers 12U', -2, '10:00 AM', '9:15 AM', 'Bryant Stadium', ['tasha']); { const g = sent('d102', 14); g.run = { from: now - 14 * H, ms: 26 * H }; }
-    G('d103', 'eagles12u', 'Plant City Raiders 12U', -4, '1:00 PM', '12:15 PM', 'Bryant Stadium', ['dre']); sent('d103', 40); cut('d103', 20);
+    G('d103', 'eagles12u', 'Lake Wales Hornets 12U', -4, '1:00 PM', '12:15 PM', 'Bryant Stadium', ['dre']); sent('d103', 40); cut('d103', 20);
     G('d104', 'eagles12u', 'Kathleen Chiefs 12U', -6, '9:00 AM', '8:15 AM', 'Bryant Stadium', ['dre', 'tasha']); sent('d104', 90); cut('d104', 70); F.apply(st, { act: 'film_ok', game: 'd104' }, { kind: 'staff', name: 'Jess (GameFilmNow)' }, now - 5 * H); st.games.find(g => g.id === 'd104').recReady = true;
     G('d105', 'storm12u', 'Bartow Bulldogs 12U', -1, '11:00 AM', '', 'Denison Stadium', []);
     G('d106', 'rams10u', 'Lake Wales Hornets 10U', -3, '2:00 PM', '', 'Denison Stadium', []); sent('d106', 30); cut('d106', 12);

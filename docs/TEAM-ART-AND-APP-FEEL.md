@@ -38,3 +38,19 @@ The store and the player app are two addresses, so today they'd be two icons. On
 ## Play Cutter
 
 `app/play-cutter.html` has the download, the steps, and a box that opens a YouTube link in Play Cutter. It's in Staff Desk and on the Film page. After changing Play Cutter, run `python3 play-cutter/tests/make_download.py`.
+
+## The walkthrough (grandma, a kid, two parents, a coach)
+
+Each one did their main job on a phone-size screen. What got fixed:
+
+- **Search** works the way people type: any order, "vs" ignored, "lumber jacks" and "Zack" found. Nothing found shows the closest teams.
+- **Buying:** the price and "live only, no replay" show before paying. The account form says what you're buying. "Start watching" starts the video. A game that's days away says when to come back.
+- **Player Pass** choices and prices open without an account. A tournament that's over is no longer offered.
+- **Share this game** button on every game page.
+- **Schedules** go: on now, next up, then finished. Ready games have a Watch button on the team page.
+- **My Games** comes first in the account and lists every game a pass covers.
+- **Film Room** opens on the plays the player is in, with a switch to all plays. The highlight builder goes watch, add, arrange, music.
+- **Coach page on a phone:** each game is a card, and a new team picture slides into view with Save under it.
+- **Demo page:** only the current one-minute video. The older `walk-*.mp4` files show the old menu and team name; they're kept but off the page until they're recorded again. "Behind the counter" is folded.
+
+`sites/start` still has the earlier copies of `help.js` and `forms.js`, because the homepage wasn't to be touched. Copy them over from `sites/app/assets` the next time it's opened for changes.

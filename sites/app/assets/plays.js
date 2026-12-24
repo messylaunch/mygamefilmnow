@@ -156,15 +156,17 @@ window.GFNPlays = (function () {
     { id:'st', name:'Kick return team', cat:'Special teams', members:['isaiah-grant','zach-riddle','mason-hill'] },
     { id:'cap', name:'Captains', cat:'Custom', members:['antoine-carter','tommy-vega'] }
   ];
+  /* sample due dates are always the coming week */
+  const soon=dow=>{ const d=new Date(); d.setDate(d.getDate()+((dow-d.getDay()+7)%7||7)); return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',',''); };
   const DEFAULT_HW = [
     { id:'hw1', plays:['g2-14'], q:'What hole should we hit on this look?', type:'choice', options:['1 hole','2 hole','4 hole','Bounce it outside'], answer:'2 hole',
-      group:'rb', due:'Tue Jul 7 · 6:30 PM', by:'Coach Mike', posted:'3h ago',
+      group:'rb', due:soon(2)+' · 6:30 PM', by:'Coach Mike', posted:'3h ago',
       answers:{ 'isaiah-grant':{a:'2 hole', ok:true}, 'eli-carter':{a:'4 hole'} } },
     { id:'hw2', plays:['g2-21','g2-18'], q:'Watch both stops. Who set the edge, and what did the linebacker read?', type:'text',
-      group:'def', due:'Thu Jul 9', by:'Coach Mike', posted:'1d ago',
+      group:'def', due:soon(4), by:'Coach Mike', posted:'1d ago',
       answers:{ 'tommy-vega':{a:'Caleb set the edge, I read the guard pulling'}, 'caleb-owens':{a:'me! I squeezed it'} } },
     { id:'hw3', plays:['g2-22','g2-16'], q:'Kick return: count the blockers who held their man. Just watch both before Friday.', type:'watch',
-      group:'st', due:'Fri Jul 10', by:'Coach Mike', posted:'1d ago', answers:{ 'isaiah-grant':{a:'watched'} } }
+      group:'st', due:soon(5), by:'Coach Mike', posted:'1d ago', answers:{ 'isaiah-grant':{a:'watched'} } }
   ];
   function load(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); if(v) return v; }catch(e){} return JSON.parse(JSON.stringify(d)); }
 
@@ -419,7 +421,7 @@ window.GFNPlays = (function () {
     tvButtons(cls){
       cls=cls?` class="${cls}"`:'';
       const air=!!window.WebKitPlaybackTargetAvailabilityEvent, cast=!air && typeof HTMLMediaElement!=='undefined' && 'remote' in HTMLMediaElement.prototype;
-      return `${air?`<button${cls} data-tv="air" aria-label="AirPlay to a TV" title="AirPlay to your TV">📺 AirPlay</button>`:''}${cast?`<button${cls} data-tv="cast" aria-label="Cast to a TV" title="Cast to your TV">📡 Cast</button>`:''}<button${cls} data-tv="fs" aria-label="Full screen" title="Full screen">⛶</button>`;
+      return `${air?`<button${cls} data-tv="air" aria-label="AirPlay to a TV" title="AirPlay to your TV">📺<span class="tvl"> AirPlay</span></button>`:''}${cast?`<button${cls} data-tv="cast" aria-label="Cast to a TV" title="Cast to your TV">📡<span class="tvl"> Cast</span></button>`:''}<button${cls} data-tv="fs" aria-label="Full screen" title="Full screen">⛶</button>`;
     },
     wireTV(scope, getV, fsEl){
       if(!scope) return;
@@ -463,11 +465,11 @@ window.GFNPlays = (function () {
       v.volume=reel.gameVol??.35;
       let i=0, playing=false, spotted=false, frozen=false, muted=false;
       function clock(){ const c=items[i]; if(!c) return; const before=items.slice(0,i).reduce((t,x)=>t+dur(x),0);
-        nEl.textContent=`Play ${i+1} / ${items.length}`; tEl.textContent=`${fmt(before+Math.max(0,v.currentTime-(c.tin||0)))} / ${fmt(total)}`; }
+        nEl.innerHTML=`<span class="tvl">Play </span>${i+1} / ${items.length}`; tEl.textContent=`${fmt(before+Math.max(0,v.currentTime-(c.tin||0)))} / ${fmt(total)}`; }
       function load(k,at){ i=k; const c=items[i]; if(!c) return; spotted=false; v.src=CLIPS[PLAYS[c.id].clip].src; v.currentTime=(c.tin||0)+(at||0)*dur(c); const p=PLAYS[c.id];
         cap.innerHTML=`<b>Play ${p.n} · ${API.esc(p.label)}</b> · ${API.esc(GAMES[p.g].label)}`; bars.forEach((b,j)=>b.style.width=j<i?'100%':'0'); clock(); if(opts.onPlay) opts.onPlay(i,p); }
       function stop(done){ playing=false; v.pause(); audio.pause(); big.hidden=false; big.textContent=done?'↺':'▶'; pp.textContent='▶'; root.classList.remove('rolling'); if(done&&opts.onEnd) opts.onEnd(); }
-      function go(){ playing=true; big.hidden=true; pp.textContent='❚❚'; root.classList.add('rolling'); v.play().catch(()=>{}); if(!muted&&hasMusic) audio.play().catch(()=>{}); }
+      function go(){ playing=true; big.hidden=true; pp.textContent='❚❚'; root.classList.add('rolling'); v.play().catch(e=>{ if(e&&e.name==='NotAllowedError'&&playing) stop(false); }); if(!muted&&hasMusic) audio.play().catch(()=>{}); }
       function next(){ if(i<items.length-1){ load(i+1); if(playing) v.play().catch(()=>{}); } else { bars.forEach(b=>b.style.width='100%'); stop(true); } }
       function jump(k,at){ if(k<0||k>=items.length) return; frozen=false; spot.hidden=true; load(k,at); if(playing) v.play().catch(()=>{}); }
       v.addEventListener('timeupdate',()=>{

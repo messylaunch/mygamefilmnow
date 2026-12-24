@@ -67,17 +67,18 @@
 <script>
 if(FRShell.mount('plays')!==false){
 const P=GFNPlays, E=P.esc, slug=FR.me.slug||'zach-riddle';
-let tab=(location.hash||'#likes').slice(1), likeScope='all', likeTag='all', listSel=null, newEmoji='📁';
+const FIRST=P.tagged(slug).length?'tagged':'likes';
+let tab=location.hash.slice(1)||FIRST, likeScope='all', likeTag='all', listSel=null, newEmoji='📁';
 const body=document.getElementById('body');
 const myTeam=g=>!g.league;
 
 function stats(){
   const s=P.st(slug), hw=P.hwFor(slug), open=hw.filter(h=>!P.hwAnswer(h,slug)).length;
-  const T=[['likes','❤ Likes',s.likes.length],['tagged','🏷️ Tagged me',P.tagged(slug).length],['lists','📁 My Lists',s.lists.length],['study','📚 Study',Object.keys(s.study).length],['homework','📝 Homework',open||'']];
+  const T=[['tagged','🏷️ Tagged me',P.tagged(slug).length],['likes','❤ Likes',s.likes.length],['lists','📁 My Lists',s.lists.length],['study','📚 Study',Object.keys(s.study).length],['homework','📝 Homework',open||'']];
   document.getElementById('tabs').innerHTML=T.map(([k,l,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}${n!==''?`<span class="n">${n}</span>`:''}</button>`).join('');
 }
 document.getElementById('tabs').onclick=e=>{ const b=e.target.closest('[data-tab]'); if(b){ tab=b.dataset.tab; history.replaceState(null,'','#'+tab); render(); } };
-addEventListener('hashchange',()=>{ tab=location.hash.slice(1)||'likes'; render(); });
+addEventListener('hashchange',()=>{ tab=location.hash.slice(1)||FIRST; render(); });
 
 let view=localStorage.getItem('gp_view')||'grid';
 function grid(plays,opts){ const s=P.st(slug); return plays.length?`<div class="gp-grid ${view==='list'?'as-list':''}">${plays.map(p=>P.card(p,slug,Object.assign({state:s},opts||{}))).join('')}</div>`:''; }

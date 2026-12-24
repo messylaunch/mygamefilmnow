@@ -20,13 +20,6 @@
     <nav data-coachhub="sched"></nav>
     <div data-filmstatus data-link="film.html#g={id}" data-watch="watch.html?g={id}"></div>
 
-    <div class="stat-cards">
-      <div class="stat-card"><small>Team revenue this season</small><b>$2,315</b><span class="delta">▲ $410 this week · streams + recordings + passes</span></div>
-      <div class="stat-card"><small>Tickets sold this season</small><b>203</b><span class="delta">Fri vs Storm: 31 pre-sold already</span></div>
-      <div class="stat-card"><small>Player passes</small><b>18 / 22</b><span class="delta">4 players not signed up — send reminder</span></div>
-      <div class="stat-card"><small>Email blasts left</small><b id="emLeftTop">8,240 / 10,000</b><span class="delta">this season · automatic game emails are free</span><div class="quota-bar"><i id="emBarTop" style="width:82%"></i></div></div>
-    </div>
-
     <div class="tabs">
       <button class="tab active" onclick="tab(this,'sched')">📅 My Schedule</button>
       <button class="tab" onclick="tab(this,'page')">🎨 Team Look, Page &amp; Roster</button>
@@ -35,13 +28,20 @@
 
     <!-- MY SCHEDULE (scoped grid) -->
     <section id="tab-sched">
+    <div class="stat-cards">
+      <div class="stat-card"><small>Team revenue this season</small><b>$2,315</b><span class="delta">▲ $410 this week · streams + recordings + passes</span></div>
+      <div class="stat-card"><small>Tickets sold this season</small><b>203</b><span class="delta">Fri vs Storm: 31 pre-sold already</span></div>
+      <div class="stat-card"><small>Player passes</small><b>18 / 22</b><a class="delta" href="#roster" style="text-decoration:underline">4 players not signed up. See who</a></div>
+      <div class="stat-card"><small>Email blasts left</small><b id="emLeftTop">8,240 / 10,000</b><span class="delta">this season · automatic game emails are free</span><div class="quota-bar"><i id="emBarTop" style="width:82%"></i></div></div>
+    </div>
+
       <div class="toolbar">
-        <span style="font-size:.85rem;color:var(--muted)">Same grid as GFN admin — scoped to Lumberjacks 12U. Edit times, prices, stream windows; scores post automatically to your page.</span>
+        <span style="font-size:.85rem;color:var(--muted)">Change a time or a price and your team page updates. Scores post by themselves.</span>
         <div class="spacer"></div>
         <button class="btn btn-primary" onclick="alert('Demo: coaches add games too — GFN admin just approves crew assignment.')">＋ Add Game</button>
       </div>
       <div class="grid-wrap">
-        <table class="grid">
+        <table class="grid as-cards">
           <thead><tr><th>Event</th><th>Date</th><th>Time</th><th>Opponent</th><th>📡</th><th>Stream window</th><th>Stream $</th><th>Rec $</th><th>Score</th><th>Sold</th></tr></thead>
           <tbody>
             <tr><td>Fall Season 2026</td><td><input type="date" value="2026-07-10"></td><td><input type="time" value="19:00"></td><td><input type="text" class="cell-opp" value="Winter Haven Storm 12U"></td><td><input type="checkbox" checked></td><td><input type="text" value="18:50–21:30" style="max-width:95px"></td><td><input type="number" value="9.99" style="max-width:70px"></td><td><input type="number" value="7.99" style="max-width:70px"></td><td><input type="text" placeholder="—" style="max-width:80px"></td><td><b>31</b> 🎟</td></tr>
@@ -214,6 +214,8 @@ document.getElementById('sendBtn').onclick=()=>{ const n=+document.getElementByI
 drawQuota(); updSend();
 
 // search-as-you-type on opponent cells (same combobox as admin, division filters + create)
+/* on a phone each game is a card, so every box needs its name */
+document.querySelectorAll('table.as-cards').forEach(tb=>{ const h=[...tb.querySelectorAll('th')].map(x=>x.textContent); tb.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.l=h[i]==='📡'?'Live stream':h[i])); });
 document.querySelectorAll('.cell-opp').forEach(inp=>GFN.combo(inp, ()=>GFN.squadOptions(), {allowCreate:true}));
 
 // generated sponsor/merch art (replaces emoji placeholders)
@@ -221,7 +223,7 @@ const monos=[['PP','#c2410c','#7c2d12'],['LA','#334155','#0f172a']];
 document.querySelectorAll('#tab-page .sponsor-logo').forEach((el,i)=>{const m=monos[i]||['SP','#444','#222'];el.innerHTML=GFX.mono(m[0],m[1],m[2]);});
 document.querySelectorAll('#tab-page .merch-img').forEach(el=>{el.innerHTML=GFX.mono('HD','#c08a00','#141414');el.style.overflow='hidden';el.style.borderRadius='10px';});
 if(window.GFNTeamLook) GFNTeamLook.editor(document.getElementById('teamLook'), GFN.teams.eagles12u, { onSave: drawRoster });
-const lookTab=()=>{ if(location.hash==='#look'){ tab(document.querySelectorAll('.tab')[1],'page'); document.getElementById('teamLook').scrollIntoView({behavior:'smooth',block:'start'}); } }; lookTab(); window.addEventListener('hashchange',lookTab);
+const lookTab=()=>{ const to={'#look':'teamLook','#roster':'addPlayer'}[location.hash]; if(to){ tab(document.querySelectorAll('.tab')[1],'page'); document.getElementById(to).closest('.panel').scrollIntoView({behavior:'smooth',block:'start'}); } }; lookTab(); window.addEventListener('hashchange',lookTab);
 }
 </script>
 <script src="assets/filmflow.js"></script>

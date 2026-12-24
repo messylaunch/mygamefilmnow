@@ -63,42 +63,54 @@ document.getElementById('forTeams').hidden = !!GFN.user(); // signed in = they'r
 let filter='all';
 function setChip(el){ document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('active')); el.classList.add('active'); filter=el.dataset.f; render(); }
 
+/* search the way people type: any order, "vs" ignored, "lumber jacks" and "Zack" still found */
+const words=q=>q.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w&&!/^(vs?|versus|the|and|at|a|game|games|team|football)$/.test(w));
+const near=(a,b)=>{ if(Math.abs(a.length-b.length)>1) return false; let i=0; while(i<a.length&&a[i]===b[i]) i++; const x=a.length>=b.length?i+1:i, y=b.length>=a.length?i+1:i; return a.slice(x)===b.slice(y); };
+let loose=false; // typos only count when nothing matches as typed ("Rams" is not "Ramos")
+function hits(W,hay){ const hw=words(hay), flat=hw.join('');
+  return W.filter(w=>/^\d+$/.test(w)?hw.some(x=>x===w||x===w+'u'):flat.includes(w)||(loose&&w.length>3&&hw.some(x=>near(w,x)))).length; }
+const who=t=>t.roster.map(p=>p.name+' '+p.num).join(' ');
+const teamHay=t=>`${t.name} ${t.squad} ${t.city||''} ${t.league||''}`;
+const gameHay=g=>{ const [t,o]=GFN.sides(g); return `${teamHay(t)} ${o.name} ${o.squad||''} ${g.awayName} ${g.event} ${who(t)}`; };
+const best=(list,W,hay)=>{ const s=list.map(x=>[hits(W,hay(x)),x]), top=Math.max(0,...s.map(x=>x[0])); return top?s.filter(x=>x[0]===top).map(x=>x[1]):[]; };
+
 function render(){
-  const q=(document.getElementById('q').value||'').toLowerCase();
-  const games=Object.values(GFN.games).filter(g=>{
-    const t=GFN.teams[g.home];
-    const roster=t.roster.map(p=>p.name+' '+p.num).join(' ');
-    const hay=`${t.name} ${t.squad} ${t.city} ${t.league} ${g.awayName} ${g.event} ${roster}`.toLowerCase();
-    if(q && !hay.includes(q)) return false;
+  const q=document.getElementById('q').value||'', W=words(q);
+  const all=Object.values(GFN.teams);
+  const inTab=Object.values(GFN.games).filter(g=>{
     if(filter==='live') return g.status==='upcoming'||g.status==='live';
     if(filter==='recording') return g.status==='recording';
     if(filter==='tournament') return g.event.toLowerCase().includes('classic')||g.event.toLowerCase().includes('tournament');
     return true;
-  }).sort((a,b)=>b.date.localeCompare(a.date));
+  }).sort(GFN.order);
+  let games, teams, ps;
+  for(loose of [false,true]){
+    games=inTab.filter(g=>hits(W,gameHay(g))===W.length); teams=all.filter(t=>hits(W,teamHay(t)+' '+who(t))===W.length);
+    ps=W.length&&filter==='all'?Object.values(GFNPlayers.all).filter(p=>hits(W,p.name+' '+p.num)&&hits(W,`${p.name} ${p.num} ${teamHay(GFN.teams[p.team])}`)===W.length):[];
+    if(games.length||teams.length||ps.length) break;
+  }
+  /* nothing has every word: show the closest instead of a dead end */
+  let note='';
+  if(W.length && !games.length && !teams.length && !ps.length){
+    const names=W.filter(w=>!/^\d+u?$/.test(w)), N=names.length?names:W;
+    games=best(inTab,N,gameHay); teams=best(all,N,teamHay);
+    note=games.length||teams.length?`Nothing matches all of “${GFN.esc(q)}”. This is the closest.`:`We don't have “${GFN.esc(q)}” yet. These are the teams we film. <a href="contact.html">Ask us to film yours</a>`;
+    if(!games.length&&!teams.length) teams=all;
+  }
 
   let html='';
-  if(q && filter==='all'){ // search finds players too — the ones with profiles link straight to them
-    const ps=Object.values(GFNPlayers.all).filter(p=>`${p.name} ${p.num} #${p.num}`.toLowerCase().includes(q.replace(/^#/,'')));
-    if(ps.length){
-      html+=`<h2 class="page-title" style="font-size:1.25rem">Players</h2><div class="player-results">`+ps.map(p=>{ const t=GFN.teams[p.team], has=GFNPlayers.hasProfile(p);
-        return `<${has?`a href="player.html?p=${p.slug}"`:'div'} class="player-result ${has?'':'no-profile'}">${GFNPlayers.avatar(p,46,has?[t.c1,t.c2]:['#2a2b33','#1d1e24'])}
-          <span><b>${p.name} <span style="color:var(--yellow)">#${p.num}</span></b><small>${p.pos} · ${t.name} ${t.squad}</small></span>
-          <em>${has?'View profile →':'No profile yet'}</em></${has?'a':'div'}>`; }).join('')+`</div>`;
-    }
+  if(note) html+=`<p class="page-sub" style="margin:0 0 1.2rem">${note}</p>`;
+  if(ps.length){ // search finds players too — the ones with profiles link straight to them
+    html+=`<h2 class="page-title" style="font-size:1.25rem">Players</h2><div class="player-results">`+ps.map(p=>{ const t=GFN.teams[p.team], has=GFNPlayers.hasProfile(p);
+      return `<${has?`a href="player.html?p=${p.slug}"`:'div'} class="player-result ${has?'':'no-profile'}">${GFNPlayers.avatar(p,46,has?[t.c1,t.c2]:['#2a2b33','#1d1e24'])}
+        <span><b>${p.name} <span style="color:var(--yellow)">#${p.num}</span></b><small>${p.pos} · ${t.name} ${t.squad}</small></span>
+        <em>${has?'View profile →':'No profile yet'}</em></${has?'a':'div'}>`; }).join('')+`</div>`;
   }
-  if(filter==='teams'||filter==='all'){
-    const teams=Object.values(GFN.teams).filter(t=>!q||`${t.name} ${t.squad} ${t.city} ${t.league} ${t.roster.map(p=>p.name+' '+p.num).join(' ')}`.toLowerCase().includes(q));
-    if(teams.length){
-      html+=`<h2 class="page-title" style="font-size:1.35rem">Teams on GameFilmNow</h2><div class="card-grid" style="margin:.9rem 0 2.4rem">`;
-      html+=teams.map(t=>GFN.teamCard(t)).join('');
-      html+=`</div>`;
-    }
-  }
-  if(filter!=='teams'){
-    html+=`<h2 class="page-title" style="font-size:1.35rem;margin-bottom:.9rem">${filter==='recording'?'Ready to watch':filter==='live'?'Live and coming up':'Games'}</h2>`;
-    html+= games.length? `<div class="card-grid">${games.map(g=>GFN.gameCard(g)).join('')}</div>`
-      : `<div class="card" style="text-align:center;padding:3rem"><h3>No games match</h3><p>Try a different search, or <a href="contact.html">ask us to film your team</a></p></div>`;
-  }
+  if((filter==='teams'||filter==='all')&&teams.length)
+    html+=`<h2 class="page-title" style="font-size:1.35rem">Teams on GameFilmNow</h2><div class="card-grid" style="margin:.9rem 0 2.4rem">${teams.map(t=>GFN.teamCard(t)).join('')}</div>`;
+  if(filter!=='teams'&&(games.length||!note))
+    html+=`<h2 class="page-title" style="font-size:1.35rem;margin-bottom:.9rem">${filter==='recording'?'Ready to watch':filter==='live'?'Live and coming up':'Games'}</h2>`+(games.length?`<div class="card-grid">${games.map(g=>GFN.gameCard(g)).join('')}</div>`
+      : `<div class="card" style="text-align:center;padding:2rem 1.2rem"><h3>No games here yet</h3><p>Try another tab, or <a href="contact.html">ask us to film your team</a></p></div>`);
   document.getElementById('results').innerHTML=html;
 }
 render();

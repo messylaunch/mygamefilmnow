@@ -60,7 +60,7 @@
         <div id="hwSlot"></div>
 
         <div class="panel" style="margin-top:1.2rem">
-          <div class="panel-head"><h3>🎞️ All plays</h3><span style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><span style="font-size:.78rem;color:var(--muted)">tap to jump · gold = coach question</span><button class="gp-playall" id="wholeGame">▶ Watch the whole game</button></span></div>
+          <div class="panel-head" style="flex-wrap:wrap;row-gap:.6rem"><h3 style="white-space:nowrap">🎞️ Plays</h3><span style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><span class="gp-filters" id="scope" style="margin:0"></span><button class="gp-playall" id="wholeGame">▶ Watch the whole game</button></span></div>
           <div class="play-strip" id="strip"></div>
         </div>
       </div>
@@ -96,7 +96,11 @@ const teamGames=Object.values(P.GAMES).filter(g=>!g.league && (team==='allstars'
 const qs=new URLSearchParams(location.search);
 const game=P.game(qs.get('g')) || P.game(team==='allstars'?'a1':'g2');
 const plays=P.forGame(game.id);
-let current=Math.max(0, plays.findIndex(p=>p.id===qs.get('p'))); if(!qs.get('p') && game.id==='g2') current=2;
+/* a player opens on the plays they're in; everyone else (and "All plays") gets the whole game */
+const mine=()=>plays.map((p,i)=>i).filter(i=>P.isTagged(plays[i],slug));
+let scope=FR.me.coach||!mine().length||(qs.get('p')&&!mine().some(i=>plays[i].id===qs.get('p')))?'all':'mine';
+const shown=()=>{ const m=scope==='mine'?mine():[]; return m.length?m:plays.map((p,i)=>i); };
+let current=plays.findIndex(p=>p.id===qs.get('p')); if(current<0) current=shown()[0]||0;
 
 document.getElementById('crumb').textContent=`· ${game.label} · ${game.score} · ${P.SEASONS[game.season].label}`;
 document.title=`Film Room — ${game.label} — GameFilmNow`;
@@ -115,7 +119,8 @@ function hwForPlay(p){ return P.hwFor(slug).find(h=>h.plays.includes(p.id)); }
 
 function renderStrip(){
   const s=P.st(slug);
-  document.getElementById('strip').innerHTML=plays.map((p,i)=>`
+  const m=mine().length; document.getElementById('scope').innerHTML=m&&!FR.me.coach?[['mine','My plays',m],['all','All plays',plays.length]].map(([k,l,n])=>`<button data-scope="${k}" class="${scope===k?'on':''}" aria-pressed="${scope===k}">${l} ${n}</button>`).join(''):'';
+  document.getElementById('strip').innerHTML=shown().map(i=>[plays[i],i]).map(([p,i])=>`
     <div class="play-thumb ${i===current?'active':''}" onclick="jump(${i})">
       <div class="pt-vid" style="background:url(${P.clip(p).poster}) center/cover">PLAY ${p.n}${p.coachQ||hwForPlay(p)?'<span class="q">? COACH</span>':''}</div>
       <div class="pt-meta"><span>❤ ${P.likeCount(p,slug)}</span><span>💬 ${p.comments+comments(p).length}</span>${P.isTagged(p,slug,s)?'<span style="color:var(--gold)">🏷️ you</span>':''}${s.study[p.id]?`<span>${P.STUDY[s.study[p.id].s].icon}</span>`:''}</div>
@@ -170,11 +175,11 @@ function drawAuto(){ autoBtn.classList.toggle('on',auto); autoBtn.textContent=au
 autoBtn.onclick=()=>{ auto=!auto; localStorage.setItem('gp_autoplay',auto?'1':'0'); drawAuto(); P.toast(auto?'⟳ Auto-play on — plays roll one into the next':'Study mode — each play repeats until you hit Next'); };
 drawAuto();
 vid.addEventListener('ended',()=>{
-  if(auto && current<plays.length-1){ const box=vid.parentNode; box.classList.add('swap'); setTimeout(()=>{ jump(current+1); setTimeout(()=>box.classList.remove('swap'),60); },180); }
+  if(auto && after(1)!==undefined){ const box=vid.parentNode; box.classList.add('swap'); setTimeout(()=>{ step(1); setTimeout(()=>box.classList.remove('swap'),60); },180); }
   else if(!auto){ vid.currentTime=0; vid.play().catch(()=>{}); }
-  else P.toast('🏁 End of the game film. Pick another game up top.');
+  else P.toast(scope==='mine'?'🏁 That\'s all your plays. Tap All plays to see the whole game.':'🏁 End of the game film. Pick another game up top.');
 });
-document.getElementById('wholeGame').onclick=()=>{ auto=true; localStorage.setItem('gp_autoplay','1'); drawAuto(); jump(0); window.scrollTo({top:0,behavior:'smooth'}); P.toast('▶ Playing the whole game, play by play — pause any time and you stay on that play.'); };
+document.getElementById('wholeGame').onclick=()=>{ auto=true; scope='all'; localStorage.setItem('gp_autoplay','1'); drawAuto(); jump(0); window.scrollTo({top:0,behavior:'smooth'}); P.toast('▶ Playing the whole game, play by play — pause any time and you stay on that play.'); };
 window.jump=function(i){
   current=i; const p=plays[i];
   if(vid.dataset.src!==P.clip(p).src){ vid.src=P.clip(p).src; vid.dataset.src=P.clip(p).src; vid.poster=P.clip(p).poster; } else vid.currentTime=0;
@@ -184,7 +189,9 @@ window.jump=function(i){
   history.replaceState(null,'',`film-room.html?g=${game.id}&p=${p.id}`);
   renderActions(p); renderThread(p); renderHw(p); renderStrip();
 };
-window.step=d=>jump(Math.min(plays.length-1, Math.max(0, current+d)));
+function after(d){ const L=shown(), k=L.indexOf(current); return k>=0?L[k+d]:d>0?L.find(i=>i>current):L.filter(i=>i<current).pop(); }
+window.step=d=>{ const n=after(d); if(n!==undefined) jump(n); };
+document.getElementById('scope').onclick=e=>{ const b=e.target.closest('[data-scope]'); if(!b) return; scope=b.dataset.scope; if(shown().includes(current)) renderStrip(); else jump(shown()[0]); document.getElementById('strip').scrollLeft=0; };
 const cur=()=>plays[current];
 const refresh=()=>{ renderActions(cur()); renderStrip(); renderThread(cur()); };
 document.getElementById('likeBtn').onclick=()=>{ const on=P.toggleLike(cur().id,slug); P.toast(on?'❤ Liked — find it in My Plays → Likes':'Unliked'); refresh(); };

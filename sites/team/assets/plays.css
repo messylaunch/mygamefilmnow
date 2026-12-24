@@ -186,3 +186,10 @@
 .gp-reel:-webkit-full-screen video,.gp-pl-stage:-webkit-full-screen video{width:100%;height:100%;object-fit:contain}
 .gp-tv{display:inline-flex;gap:.35rem}
 .gp-reel-row [data-tv]{white-space:nowrap}
+
+.gp-playall[hidden]{display:none}
+.gp-reel-n,.gp-reel-t{white-space:nowrap}.gp-reel{container-type:inline-size}.gp-reel-t{padding-left:.6rem}@container (max-width:330px){.gp-reel-t{display:none}.gp-reel-n{margin-right:auto}}
+.gp-reel-title{left:0;right:0;top:0;padding:12px 14px 34px;background:linear-gradient(180deg,rgba(0,0,0,.75),transparent);line-height:1.2;pointer-events:none}
+@container (max-width:560px){.gp-reel-row .tvl{display:none}}.gp-reel-row :is([data-tv=cast],[data-tv=air]){width:auto;padding:0 .4rem}
+@media(max-width:560px){.gp-reel-row{gap:.1rem}.gp-reel-row button{width:34px;height:36px;padding:0;flex:none}.gp-reel-title{font-size:.98rem}.gp-reel-big{width:64px;height:64px}}
+html:has(.gp-modal-back.on) :is(.gh-fab,.gd-fab){visibility:hidden}

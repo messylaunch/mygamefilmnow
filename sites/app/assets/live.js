@@ -18,7 +18,7 @@
     '.lv video,.lv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;background:#000}',
     '.lv-shield{position:absolute;inset:0;z-index:2}',
     '.lv-top{position:absolute;left:.7rem;right:.7rem;top:.6rem;display:flex;gap:.5rem;align-items:center;z-index:4;pointer-events:none}',
-    '.lv-badge{background:#e11d2e;color:#fff;font:800 .72rem/1 var(--font,system-ui);letter-spacing:.08em;padding:.35rem .55rem;border-radius:6px;display:inline-flex;gap:.35rem;align-items:center}',
+    '.lv-badge{white-space:nowrap;flex:none;background:#e11d2e;color:#fff;font:800 .72rem/1 var(--font,system-ui);letter-spacing:.08em;padding:.35rem .55rem;border-radius:6px;display:inline-flex;gap:.35rem;align-items:center}',
     '.lv-badge i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.2s infinite}',
     '@keyframes lvp{50%{opacity:.25}}',
     '.lv-badge.soon{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25)}',
@@ -71,11 +71,11 @@
     function promo() {
       if (cur === 'promo') return; cur = 'promo'; stopBeat();
       var src = PROMOS[Math.floor(Math.random() * PROMOS.length)];
-      var t = o.startsAt ? new Date(o.startsAt) : null;
-      box.innerHTML = '<video autoplay muted loop playsinline preload="auto" poster="' + src.replace('.mp4', '.jpg') + '" src="' + src + '"></video>' + top('<span class="lv-badge soon">⏳ STARTING SOON</span>') +
+      var t = o.startsAt ? new Date(o.startsAt) : null, later = t && t - Date.now() > 3 * 36e5; // hours or days away: nobody should sit and wait
+      box.innerHTML = '<video autoplay muted loop playsinline preload="auto" poster="' + src.replace('.mp4', '.jpg') + '" src="' + src + '"></video>' + top('<span class="lv-badge soon">' + (later ? 'COMING UP' : 'STARTING SOON') + '</span>') +
         '<div class="lv-promo-cap"><div><b>' + (o.owns ? 'You\'re in! The game starts right here.' : 'Live soon') + '</b><small>' +
-        (t ? 'Kickoff ' + t.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' · ' : '') +
-        'Stay on this page — when the camera goes live, it switches on by itself.</small></div><button class="lv-unmute" type="button">🔊 Sound on</button></div>';
+        (t ? 'Kickoff is ' + t.toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit' }) + '. ' : '') +
+        (later ? 'Come back to this page then and it starts by itself.' : 'Stay on this page. It switches on by itself when the camera goes live.') + '</small></div><button class="lv-unmute" type="button">🔊 Sound on</button></div>';
       var v = box.querySelector('video');
       v.onerror = function () { v.remove(); }; // no promo file → the dark card still says what's coming
       box.querySelector('.lv-unmute').onclick = function () { v.muted = !v.muted; this.textContent = v.muted ? '🔊 Sound on' : '🔇 Sound off'; };

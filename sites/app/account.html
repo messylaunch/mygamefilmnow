@@ -24,19 +24,17 @@
   <div class="container">
     <h1 class="page-title" style="font-size:1.6rem" id="hello">Hey there 👋</h1>
     <p class="page-sub" id="acctSub"></p>
-    <div id="acctAccess"></div>
     <div data-filmstatus data-watch="watch.html?g={id}"></div>
     <p id="allFilm" style="display:none;margin:-.2rem 0 1.2rem"><a href="watch.html" style="color:var(--yellow);font-weight:700">All your team's film</a></p>
 
     <div class="layout account-layout" style="margin-top:0">
       <aside class="side-nav">
-        <a href="#players" onclick="show('players',this);return false">🏈 My Players</a>
         <a class="active" href="#mygames" onclick="show('mygames',this);return false">🎬 My Games</a>
+        <a href="#players" onclick="show('players',this);return false">🏈 My Players</a>
         <a href="#feed" onclick="show('feed',this);return false">⭐ My Feed</a>
         <a href="#family" onclick="show('family',this);return false">👨‍👩‍👧 Family List</a>
         <a href="#notifications" onclick="show('notifications',this);return false">🔔 Notifications</a>
         <a href="#devices" onclick="show('devices',this);return false">📱 Devices</a>
-        <a href="#" onclick="alert('Demo: profile settings — name, phone, email, password, payment methods.');return false">⚙️ Settings</a>
         <a href="#" onclick="GFN.signOut();return false">↩ Sign out</a>
         <div class="demo-switch demo-only"><small>Demo: switch account</small>
           <button onclick="GFNAcct.signInDemo('fan');location.reload()">🎟️ Fan</button><button onclick="GFNAcct.signInDemo('player');location.reload()">🏈 Player family</button><button onclick="GFNAcct.signInDemo('coach');location.reload()">📋 Coach</button><button onclick="GFNAcct.signInDemo('scout');location.reload()">🔭 Scout</button><button onclick="GFNAcct.signInDemo('admin');location.reload()">🛠️ Admin</button></div>
@@ -54,7 +52,7 @@
         <!-- MY GAMES -->
         <section id="sec-mygames">
           <div class="panel">
-            <div class="panel-head"><h3>🎬 My Games — everything you've bought, forever</h3></div>
+            <div class="panel-head"><h3>🎬 My Games</h3></div>
             <div class="panel-body flush" id="ownedListEl"></div>
           </div>
         </section>
@@ -116,6 +114,7 @@
             </div>
           </div>
         </section>
+        <div id="acctAccess" style="margin-top:1.4rem"></div>
         <p class="ghl-note demo-only" style="margin-top:1.2rem;display:none"><b>GHL (builder note, not shown to fans in the real app):</b> this account carries tags <code>player-1000</code> (Zach Riddle) + <code>team-500</code> (Lumberjacks 12U); reminders/receipts fire off those tags. Map: <code>docs/GHL-INTEGRATION.md</code>.</p>
       </div>
     </div>
@@ -214,14 +213,14 @@ document.getElementById('followEl').innerHTML = me.follows.map(f=>{
   return `<a class="follow-row" href="player.html?p=${p.slug}" style="color:var(--ink)">${GFNPlayers.avatar(p,44,[t.c1,t.c2])}<div><b style="font-size:.92rem">${E(p.name)}</b><br><small style="color:var(--muted)">#${p.num} ${p.pos} · ${t.name} ${t.squad}</small></div><span class="btn btn-ghost">Following ✓</span></a>`;
 }).join('');
 
-const startSec = (location.hash||'').slice(1) || (myPlayers.length?'players':'mygames');
+const startSec = (location.hash||'').slice(1) || (myPlayers.some(p=>p.status!=='active')?'players':'mygames');
 if(['players','mygames','feed','family','notifications'].includes(startSec)) show(startSec, document.querySelector(`.side-nav a[href="#${startSec}"]`));
 
 /* My Games — from demo purchases */
 const owned = GFN.ownedList();
-const rows = owned.map(key=>{
+const rowFor = key=>{
   const [kind, id, extra] = key.split('_');
-  if(kind==='pass'){ const t=GFN.teams[id]; return t?`<div class="sched-row"><div class="sched-date"><b>🎫</b></div><div class="sched-info"><b>${t.name} ${t.squad} Team Pass</b><small>Every game this season</small></div><div class="sched-cta"><span class="status-tag st-owned">ACTIVE</span></div></div>`:''; }
+  if(kind==='pass'){ const t=GFN.teams[id]; return t?`<a class="sched-row" href="team.html?id=${t.id}"><div class="sched-date"><b>🎫</b></div><div class="sched-info"><b>${t.name} ${t.squad} Team Pass</b><small>Every game this season</small></div><div class="sched-cta"><span class="btn btn-ghost">See all games</span></div></a>`:''; }
   if(kind==='tpass'){ const tm=GFN.teams[key.split('_').pop()]; return `<div class="sched-row"><div class="sched-date"><b>🏆</b></div><div class="sched-info"><b>Tournament Pass${tm?' — '+tm.name+' '+tm.squad:''}</b><small>${GFN.tournament.name}</small></div><div class="sched-cta"><span class="status-tag st-owned">ACTIVE</span></div></div>`; }
   if(kind==='playerpass'){ const slug=key.split('_').pop(), p=GFNPlayers.get(slug), x=(me.players||[]).find(y=>y.slug===slug);
     return `<div class="sched-row"><div class="sched-date"><b>🎓</b></div><div class="sched-info"><b>Player Pass${p?' — '+E(p.name):''}</b><small>${x?E(x.via):'Film Room access'}</small></div><div class="sched-cta"><span class="status-tag ${x&&x.status==='active'?'st-owned':'st-up'}">${x&&x.status==='active'?'ACTIVE':'CONSENT PENDING'}</span></div></div>`; }
@@ -230,19 +229,21 @@ const rows = owned.map(key=>{
   const label={stream:'Live Stream',rec:'Recording',bundle:'Stream + Recording'}[kind]||'Purchase';
   return `<a class="sched-row" href="game.html?id=${g.id}">
     <div class="sched-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-US',{month:'short'})}</small></div>
-    <div class="sched-info"><b>${t.name} ${t.squad} vs ${g.awayName}</b><small>${label}${g.score?` · Final ${g.score}`:''}</small></div>
-    <div class="sched-cta"><span class="status-tag st-owned">▶ WATCH</span></div></a>`;
-}).join('');
+    <div class="sched-info"><b>${t.name} ${t.squad} vs ${g.awayName}</b><small>${g.status==='recording'?label:{live:'On now',upcoming:`Coming up, ${g.time}`,processing:'Being edited'}[g.status]}${g.score?` · Final ${g.score}`:''}</small></div>
+    <div class="sched-cta"><span class="btn btn-primary">${g.status==='recording'||g.status==='live'?'Watch':'View'}</span></div></a>`; };
+/* games your passes cover, ready ones first, so nobody has to go looking for them */
+const viaPass = Object.values(GFN.games).filter(g=>{ const c=GFN.covers(g); return c.via && !owned.some(k=>k.split('_')[1]===g.id); }).sort((a,b)=>{ const r=g=>['live','recording','upcoming','processing'].indexOf(g.status); return r(a)-r(b)||GFN.order(a,b); });
+const rows = viaPass.map(g=>rowFor('rec_'+g.id)).join('') + owned.map(rowFor).join('');
 document.getElementById('ownedListEl').innerHTML = rows || `<p style="padding:2rem;text-align:center;color:var(--muted)">Nothing yet — <a href="index.html">find your team</a> and buy a game. It'll live here forever.<br><small>(Demo tip: buy anything with the fake checkout and it appears here.)</small></p>`;
 
 /* Feed — followed team's games with "because you follow" */
 document.getElementById('feedEl').innerHTML =
-  Object.values(GFN.games).map(g=>{
+  Object.values(GFN.games).sort(GFN.order).map(g=>{
       const t=GFN.teams[g.home];
       const viaP=me.follows.map(f=>GFNPlayers.get(f)).find(p=>p&&p.team===g.home);
       const viaT=me.follows.includes('team:'+g.home);
       return (viaP||viaT)?[g, viaP?viaP.name:`${t.name} ${t.squad}`]:null; }).filter(Boolean)
-    .sort((a,b)=>b[0].date.localeCompare(a[0].date)).map(([g,why])=>GFN.gameCard(g,why)).join('')
+    .map(([g,why])=>GFN.gameCard(g,why)).join('')
   || '<p style="color:var(--muted)">Follow a player or team and their games show up here.</p>';
 }
 </script>

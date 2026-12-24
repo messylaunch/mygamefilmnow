@@ -161,7 +161,7 @@ const GFN = {
   },
 
   tournament: {
-    id:"whc2026", name:"Winter Haven Classic 2026", dates:"Jun 27–29, 2026", venue:"Chain O' Lakes Complex",
+    id:"whc2026", name:"Winter Haven Classic 2026", dates:"Jun 27–29, 2026", ends:"2026-06-29", venue:"Chain O' Lakes Complex",
     rounds:[ {label:"Round 1 · Sat Jun 27", games:["g7"]}, {label:"Round 2 · Sun Jun 28", games:["g3"]}, {label:"Championship · Mon Jun 29", games:[]} ],
     passes:[ {team:"eagles12u", price:19.99}, {team:"storm12u", price:19.99} ]
   },
@@ -201,7 +201,7 @@ const GFN = {
     return back;
   },
 
-  openAuth(reason, then, mode){
+  openAuth(reason, then, mode, what){ // what = {t, s, p}: the thing being bought, kept in view while they sign up
     mode = mode || 'signup';
     const back=this.modal(), E=this.esc;
     back.innerHTML=`<div class="modal auth-modal">
@@ -209,6 +209,7 @@ const GFN = {
         <button class="modal-x" aria-label="Close" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
       <div class="auth-tabs"><button class="${mode==='signup'?'on':''}" data-m="signup">Create account</button><button class="${mode==='signin'?'on':''}" data-m="signin">Sign in</button></div>
       <form class="modal-body" id="authForm" novalidate>
+        ${what?`<div class="auth-what"><span><b>${what.t}</b><small>${what.s}</small></span><b>$${what.p.toFixed(2)}</b></div>`:''}
         ${mode==='signup'?`<div class="field"><label for="auName">Full name</label><input id="auName" autocomplete="name" required data-msg="Your name — it goes on your receipts"></div>`:''}
         <div class="field"><label for="auEmail">Email</label><input id="auEmail" type="email" autocomplete="email" required></div>
         ${mode==='signup'?`<div class="field"><label for="auPhone">Mobile</label><input id="auPhone" type="tel" autocomplete="tel" required data-msg="Mobile — we text your watch links here"><div class="hint">We text your watch links and game-day reminders. Never shared.</div></div>`:''}
@@ -222,7 +223,7 @@ const GFN = {
         <div class="live-only" style="margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--line,#2a2d38);text-align:center"><small style="display:block;color:var(--muted,#9aa0ad);margin-bottom:.45rem">Just looking? No account needed.</small><a class="btn btn-ghost btn-block" href="demo.html">🎬 Just take the demo</a></div>
       </form></div>`;
     back.classList.add('open');
-    back.querySelectorAll('.auth-tabs button').forEach(b=>b.onclick=()=>this.openAuth(reason,then,b.dataset.m));
+    back.querySelectorAll('.auth-tabs button').forEach(b=>b.onclick=()=>this.openAuth(reason,then,b.dataset.m,what));
     const form=back.querySelector('#authForm');
     const done=()=>{ this.refreshHeader(); if(then) then(); else { back.classList.remove('open'); location.reload(); } };
     back.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{ GFNAcct.signInDemo(b.dataset.demo); done(); });
@@ -243,7 +244,7 @@ const GFN = {
         btn.disabled=false; btn.innerHTML=btnTxt;
         if(r.user) return 'ok';
         if(r.notReady) return 'local';
-        if(r.exists){ this.openAuth(reason,then,'signin'); const m=document.getElementById('gfnModal'); m.querySelector('#auEmail').value=email; m.querySelector('#auErr').style.display=''; m.querySelector('#auErr').textContent=r.error; m.querySelector('#auPass').focus(); return 'shown'; }
+        if(r.exists){ this.openAuth(reason,then,'signin',what); const m=document.getElementById('gfnModal'); m.querySelector('#auEmail').value=email; m.querySelector('#auErr').style.display=''; m.querySelector('#auErr').textContent=r.error; m.querySelector('#auPass').focus(); return 'shown'; }
         if(r.full){ // device limit: pick one to sign out
           const ago=t=>{ const m=Math.round((Date.now()-t)/6e4); return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'; };
           showErr(`<b>${E(r.error)}</b><div style="margin-top:.6rem;display:grid;gap:.4rem">${r.devices.map(d=>`<button type="button" class="auth-dev" data-rep="${E(d.id)}"><span>${d.icon||'💻'}</span><span><b>${E(d.name)}</b><small>Last used ${ago(d.at)} · tap to sign it out &amp; use this one</small></span></button>`).join('')}</div>`);
@@ -299,6 +300,15 @@ const GFN = {
     return `<span class="vs-n">${E(a.name)}</span> <span class="vs-n"><i>vs</i> ${E(away)}</span> <em>${E(a.squad)}</em>`; },
   when(g, long){ const d=new Date(g.date+'T12:00:00'), old=Math.abs(Date.now()-d)>200*864e5;
     return d.toLocaleDateString('en-US',old?{month:long?'long':'short',day:'numeric',year:'numeric'}:{weekday:long?'long':'short',month:long?'long':'short',day:'numeric'}); },
+  /* what's on now, then the next game up, then finished games newest first */
+  order(a,b){ const r=g=>g.status==='live'?0:g.status==='upcoming'?1:2; return r(a)-r(b) || (r(a)===1?a.date.localeCompare(b.date):b.date.localeCompare(a.date)); },
+  /* the phone's own share sheet; on a computer it copies the link */
+  share(btn, title, path){
+    const url=location.origin+location.pathname.replace(/[^/]*$/,'')+path;
+    if(navigator.share && matchMedia('(pointer:coarse)').matches) return navigator.share({title, url}).catch(()=>{});
+    const was=btn.textContent, say=t=>{ btn.textContent=t; setTimeout(()=>{ btn.textContent=was; },2200); };
+    (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>say('Link copied'), ()=>prompt('Copy this link:', url));
+  },
   score(g){ return g.score?String(g.score).replace(/^[WLT]\s*/,''):''; },
   gameCard(g, reason){
     const [t,o]=this.sides(g), E=this.esc, own=this.covers(g), mine=g.status==='recording'?own.rec:own.stream;
@@ -307,11 +317,11 @@ const GFN = {
     const price=mine?'Yours':g.status==='recording'?`$${g.recording}`:g.stream?`$${g.stream}`:'';
     const go=mine||g.status==='recording'||g.status==='live'?'Watch':'View';
     return `<a class="game-card" href="game.html?id=${g.id}" aria-label="${E(`${t.name} ${t.squad} vs ${g.awayName}, ${badgeTxt}`)}">
-      <div class="gc-media">${GFNArt.match(t,o)}<span class="gc-badge ${badge}">${badgeTxt}</span>
+      <div class="gc-media">${GFNArt.match(t,o)}<span class="gc-badge ${badge}">${badgeTxt}</span><b class="gc-lvl">${E(t.squad)}</b>
         <span class="gc-mid">${g.score?`<small>Final</small>${E(this.score(g))}`:'vs'}</span>
         <div class="gc-teams">${GFNArt.side(t,GFX.logo(t))}${GFNArt.side(o,GFX.logo(o),1)}</div></div>
       <div class="gc-body">${reason?`<span class="gc-reason">Because you follow ${reason}</span>`:''}
-        <span class="gc-when"><b>${this.when(g)}${g.time?`, ${E(g.time)}`:''}</b><small>${E(t.squad)} · ${E(g.event)}</small></span>
+        <span class="gc-when"><b>${this.when(g)}${g.time?`, ${E(g.time)}`:''}</b><small>${E(g.event)}</small></span>
         <span class="gc-price">${price}</span><span class="btn btn-primary">${go}</span>
       </div></a>`;
   },
@@ -323,7 +333,7 @@ const GFN = {
   /* ---- checkout modal ---- */
   openCheckout(title, sub, price, key, onDone, opts){
     opts=opts||{};
-    if(!this.user()) return this.openAuth('One quick step before checkout — your account keeps this purchase, your receipt, and your watch link.', ()=>this.openCheckout(title,sub,price,key,onDone,opts));
+    if(!this.user()) return this.openAuth('One quick step, then you pay and watch. Your games stay saved on your account.', ()=>this.openCheckout(title,sub,price,key,onDone,opts), 'signup', {t:title, s:sub, p:price});
     const back=this.modal();
     if(this.owned(key)){
       back.innerHTML=`<div class="modal"><div class="modal-body" style="text-align:center;padding:2rem 1.4rem">
@@ -342,7 +352,7 @@ const GFN = {
         ${demo?`<div class="field" style="margin-top:1rem"><label>Card number</label><input value="4242 4242 4242 4242" inputmode="numeric"></div>
         <div class="field-row"><div class="field"><label>Expiry</label><input value="12 / 29"></div><div class="field"><label>CVC</label><input value="123"></div></div>
         <p class="stripe-note" style="margin:-.3rem 0 .8rem;color:#ffd200">🎬 Demo: card already filled in — just tap Pay. Nothing is charged.</p>
-        <button class="btn btn-primary btn-block btn-lg" id="gfnPay">Pay $${price.toFixed(2)} &amp; Watch Now</button>
+        <button class="btn btn-primary btn-block btn-lg" id="gfnPay">Pay $${price.toFixed(2)}${opts.now?' and watch now':''}</button>
         <p class="stripe-note">🔒 Demo checkout — a sandbox, nothing is charged.</p>`
         :`<p style="margin:1rem 0 .8rem;font-size:.92rem;color:var(--muted)">Online checkout is opening for this team very soon. Tap below and we'll email <b>${this.esc(u.email)}</b> your secure pay-and-watch link the moment it's ready — you'll be first in.</p>
         <button class="btn btn-primary btn-block btn-lg" id="gfnWait">Save my spot — email me the link</button>
@@ -361,8 +371,8 @@ const GFN = {
       if(opts.noSuccess){ if(onDone) onDone(); return; }
       back.querySelector('.modal-body').innerHTML=`<div style="text-align:center;padding:1rem 0">
         <div class="success-check">✓</div><h3>You're in!</h3>
-        <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">Your video is unlocked on this page, saved in <b>My Games</b>, and we texted you the link so you can't lose it.</p>
-        <button class="btn btn-primary btn-block" id="gfnDone">Start Watching ▶</button></div>`;
+        <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">${opts.done||'It\'s open on this page now, and it stays in <b>My Games</b>.'}</p>
+        <button class="btn btn-primary btn-block" id="gfnDone">${opts.now?'Start watching ▶':'OK'}</button></div>`;
       back.querySelector('#gfnDone').onclick=()=>{ back.classList.remove('open'); if(onDone) onDone(); };
     };
   },
@@ -446,12 +456,11 @@ const GFN = {
   playerPassOptions(teamId){
     const opts=[{kind:'season', label:'Fall Season 2026', sub:'Every game this season, play-by-play in 24h', price:75}];
     const T=this.tournament;
-    if(T.passes.some(p=>p.team===teamId)) opts.push({kind:'tournament', label:T.name, sub:T.dates+' · every '+this.teams[teamId].name+' game in the tournament', price:25});
+    if(T.passes.some(p=>p.team===teamId) && new Date(T.ends+'T23:59:59')>Date.now()) opts.push({kind:'tournament', label:T.name, sub:T.dates+' · every '+this.teams[teamId].name+' game in the tournament', price:25});
     return opts;
   },
   openPlayerPass(teamId, preSlug){
-    if(!this.user()) return this.openAuth('Player Passes are bought by a parent or guardian — sign in or create your account first.', ()=>this.openPlayerPass(teamId, preSlug));
-    const t=this.teams[teamId], back=this.modal(), E=this.esc, u=this.user();
+    const t=this.teams[teamId], back=this.modal(), E=this.esc, u=this.user()||{}; // anyone can see what it costs; the account comes at checkout
     const mine=(u.players||[]).map(p=>p.slug);
     const roster=GFNPlayers.team(teamId);
     const opts=this.playerPassOptions(teamId);
@@ -489,7 +498,7 @@ const GFN = {
       <div class="success-check">✍️</div><h3>Paid — one step left</h3>
       <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1rem">Set up <b style="color:var(--ink)">${E(p.name)}</b>'s profile and give your OK as the parent (about 2 minutes). Then the Film Room opens on this same account.</p>
       <a class="btn btn-primary btn-block btn-lg" href="consent.html?p=${p.slug}">Set up ${E(p.name.split(' ')[0])} now</a>
-      <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="account.html#players">I'll do it later (we email you the link)</a></div></div>`;
+      <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="account.html#players">I'll do it later</a></div></div>`;
     back.classList.add('open');
   },
 

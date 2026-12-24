@@ -27,9 +27,9 @@
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
 const id = new URLSearchParams(location.search).get('id') || 'eagles12u';
-const t = GFN.teams[id];
+const t = GFN.teams[id]; if(!t) location.replace('index.html'); // an old or mistyped link
 if (window.GFNBrand) GFNBrand.paint(id, 'store');
-const games = Object.values(GFN.games).filter(g=>g.home===id||g.awayId===id).sort((a,b)=>b.date.localeCompare(a.date));
+const games = Object.values(GFN.games).filter(g=>g.home===id||g.awayId===id).sort(GFN.order);
 
 // Group games by event — season + tournaments together on one page, clearly labeled
 const events = {};
@@ -41,7 +41,7 @@ function schedRow(g){
   return `<a class="sched-row" href="game.html?id=${g.id}">
     <div class="sched-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-US',{month:'short'})}</small></div>
     <div class="sched-info"><b>vs ${g.home===id?g.awayName:`${GFN.teams[g.home].name} ${GFN.teams[g.home].squad}`}</b><small>${[g.time,g.venue,g.score&&`Final ${g.score}`,g.event.includes('—')&&g.event.split('—')[1].trim()].filter(Boolean).join(' · ')||'Film on the way'}</small></div>
-    <div class="sched-cta"><span class="price">${price}</span>${GFN.statusTag(g)}</div></a>`;
+    <div class="sched-cta">${g.status==='recording'?`<span class="btn btn-primary">${GFN.covers(g).rec?'Watch':'Watch · '+price}</span>`:(price?`<span class="price">${price}</span>`:'')+GFN.statusTag(g)}</div></a>`;
 }
 
 const TN = GFNArt.name(t);
@@ -75,7 +75,7 @@ document.getElementById('page').innerHTML = `
         <div class="panel-body" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
           <p style="flex:1;min-width:220px;color:var(--muted);font-size:.93rem">Unlock the ${t.name} film room for your player — for the whole season or just one tournament: every game play-by-play in 24 hours, coach questions, self-tagging, and a public player profile.<br>
           <span style="color:var(--yellow);font-size:.85rem">🛡️ Parent consent required: right after checkout we text + email the consent form. The pass activates only when it's signed — and if you decide not to sign, you're refunded in full, automatically.</span></p>
-          <button class="btn btn-navy btn-lg" onclick="GFN.openPlayerPass('${id}')">Player Pass · from $${GFN.playerPassOptions(id).map(o=>o.price).sort((a,b)=>a-b)[0]}</button>
+          <button class="btn btn-navy btn-lg" onclick="GFN.openPlayerPass('${id}')">Player Pass · ${(o=>(o.length>1?'from ':'')+'$'+Math.min(...o.map(x=>x.price)))(GFN.playerPassOptions(id))}</button>
         </div>
       </div>
     </div>
@@ -98,7 +98,7 @@ document.getElementById('page').innerHTML = `
       ${t.merch.length?`<div class="panel" style="margin-top:1.2rem">
         <div class="panel-head"><h3>🛍️ Team Store</h3></div>
         <div class="panel-body flush">
-          ${t.merch.map(m=>`<div class="merch"><div class="merch-img">${GFX.mono(m.m,t.c1,t.c2)}</div><div><b>${m.n}</b><small>$${m.p}</small></div><button class="btn btn-ghost" onclick="alert('Demo: merch checkout ships in Phase 3.')">Buy</button></div>`).join('')}
+          ${t.merch.map(m=>`<div class="merch"><div class="merch-img">${GFX.mono(m.m,t.c1,t.c2)}</div><div><b>${m.n}</b><small>$${m.p}</small></div><button class="btn btn-ghost" onclick="this.disabled=true;this.textContent='Coming soon'">Buy</button></div>`).join('')}
         </div>
       </div>`:''}
     </aside>

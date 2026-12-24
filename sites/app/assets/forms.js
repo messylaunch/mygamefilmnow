@@ -93,8 +93,8 @@
       document.body.appendChild(t);
     }
     t.querySelector('small').textContent = count === 1
-      ? '1 thing still needed — it’s highlighted below.'
-      : count + ' things still needed — they’re highlighted below.';
+      ? '1 thing still needed. It’s marked in red.'
+      : count + ' things still needed. They’re marked in red.';
     t.classList.toggle('low', !!document.querySelector('.modal-back.open')); // don't cover a popup's title
     t.classList.remove('show'); void t.offsetWidth;
     t.classList.add('show');
@@ -117,7 +117,7 @@
       if (!any && first) bad.push(first);
     });
     if (bad.length) {
-      flag(bad.length);
+      if (!root.closest('.modal-back')) flag(bad.length);
       if (btn) { btn.classList.remove('btn-nope'); void btn.offsetWidth; btn.classList.add('btn-nope'); }
       bad[0].focus({ preventScroll: true });
       bad[0].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });

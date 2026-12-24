@@ -52,7 +52,7 @@
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
 const id = new URLSearchParams(location.search).get('id') || 'g1';
-const g = GFN.games[id];
+const g = GFN.games[id]; if(!g) location.replace('index.html'); // an old or mistyped link
 const t = GFN.teams[g.home];
 if (window.GFNBrand) GFNBrand.paint(g.home, 'store');
 document.title = `${t.name} ${t.squad} vs ${g.awayName} — GameFilmNow`;
@@ -83,7 +83,7 @@ function stage(){
   const box = s => `<div class="vs-inner">${s}</div>`, at = `${new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})} at ${g.time}`;
   if (g.status==='upcoming') return box(crests('vs') + countdown() + (ownsStream
     ? `<h2>You're all set for ${at}</h2><p>Come back to this page and it starts by itself. We'll text you a reminder.</p>`
-    : `<h2>Live ${at}</h2>${cta('stream',`Buy the live stream · $${g.stream}`)}<p>It plays right here.</p>`));
+    : `<h2>Live ${at}</h2>${cta('stream',`Buy the live stream · $${g.stream}`)}<p>It plays right here, live only, with no replay.${g.bundle?` To keep the game too, <a href="#" onclick="buy('bundle');return false">get both for $${g.bundle}</a>.`:''}</p>`));
   if (g.status==='live') return box(crests('Live') + `<h2>This game is on right now</h2>${cta('stream',`Watch live · $${g.stream}`)}<p>It starts right here as soon as you pay.</p>`);
   const score = g.score ? `<small>Final</small>${GFN.esc(GFN.score(g))}` : 'vs';
   if (g.status==='processing') return box(crests(score) + `<h2>We're editing this game now</h2><p>${ownsRec?"Yours opens right here as soon as it's ready.":'It goes on sale within 72 hours of the final whistle.'}</p>`);
@@ -99,7 +99,7 @@ function products(){
   if (g.status==='upcoming' || g.status==='live') {
     rows += ownsStream
       ? `<div class="product"><div class="product-icon">📡</div><div><b>Live Stream</b><small>${g.status==='live'?'On now':'Starts '+g.time} · one screen at a time · no replay after the final whistle</small></div><div class="buy">${viaChip||'<span class="owned-chip">✓ PURCHASED</span>'}</div></div>`
-      : `<div class="product"><div class="product-icon">📡</div><div><b>Live Stream</b><small>Watch live from anywhere · comes off sale automatically when the game ends</small></div>
+      : `<div class="product"><div class="product-icon">📡</div><div><b>Live Stream</b><small>Live only, with no replay after the game. One screen at a time.</small></div>
           <div class="buy"><span class="price">$${g.stream}</span><button class="btn btn-primary" onclick="buy('stream')">Buy Stream</button></div></div>`;
     rows += `<div class="product"><div class="product-icon">🎬</div><div><b>Game Recording</b><small>Full edited game, ready within 72 hours after the final whistle</small></div>
         <div class="buy">${ownsRec?(viaChip||'<span class="owned-chip">✓ PRE-ORDERED</span>'):`<span class="price">$${g.recording}</span><button class="btn btn-ghost" onclick="buy('rec')">Pre-order</button>`}</div></div>`;
@@ -126,7 +126,10 @@ function buy(kind){
     bundle:[`Stream + Recording Bundle`,`vs ${g.awayName} · best value`,g.bundle,'bundle_'+id],
     pass:[`${t.name} ${t.squad} Team Pass`,`Every game this season`,t.teamPass,'pass_'+g.home]
   }[kind];
-  GFN.openCheckout(map[0],map[1],map[2],map[3],()=>location.reload());
+  const at=`${new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} at ${g.time}`;
+  const now=kind==='rec'?g.status==='recording':(kind==='stream'||kind==='bundle')&&g.status==='live';
+  const done=now?'':kind==='pass'?'Every game this season opens by itself now. Nothing else to buy.':kind==='rec'?'It opens on this page as soon as it\'s ready, and it stays in <b>My Games</b>.':`You're set for <b>${at}</b>. Come back to this page then and it starts by itself. It's in <b>My Games</b> too.`;
+  GFN.openCheckout(map[0],map[1],map[2],map[3],()=>{ if(now) sessionStorage.setItem('gfn_play',id); location.reload(); },{now,done});
 }
 
 document.getElementById('page').innerHTML = `
@@ -139,7 +142,7 @@ document.getElementById('page').innerHTML = `
       <div style="margin-top:1rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;align-items:center">
         <div><h1 class="vs-title">${GFN.vsTitle(g)}</h1>
         <p class="meta-line">${[[dateStr,g.time].filter(Boolean).join(', '),g.venue,g.score&&`<b>Final ${g.score}</b>`].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p></div>
-        ${GFN.statusTag(g)}
+        <span style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">${GFN.statusTag(g)}<button class="btn btn-ghost" type="button" style="padding:.55rem 1rem" onclick="GFN.share(this,document.title,'game.html?id=${id}')">Share this game</button></span>
       </div>
       ${ownsRec && pbp.length && g.status==='recording' ? `
       <div class="panel" style="margin-top:1.2rem">
@@ -164,7 +167,7 @@ document.getElementById('page').innerHTML = `
       </div>
       <div class="panel" style="margin-top:1.2rem">
         <div class="panel-body" style="font-size:.85rem;color:var(--muted)">
-          <b style="color:var(--ink)">How it works:</b> pay in the popup, video unlocks right here. It's saved in <a href="account.html">My Games</a> and we text you this link. Need a refund for a cancelled game? One tap from support — no forms.
+          <b style="color:var(--ink)">How it works:</b> pay in the popup, video unlocks right here. It's saved in <a href="account.html">My Games</a> and it stays there. Need a refund for a cancelled game? One tap from support — no forms.
         </div>
       </div>
     </aside>
@@ -184,7 +187,10 @@ if (FG) {
     onPlay:(i,p)=>{ cur=i; list.querySelectorAll('.fg-row').forEach((r,j)=>r.classList.toggle('on',j===i)); const r=list.children[i]; if(r&&list.scrollHeight>list.clientHeight) list.scrollTop=r.offsetTop-list.clientHeight/2;
       const at=document.getElementById('cmAt'); if(at) at.textContent=`Your comment will be pinned to Play ${p.n} · ${p.label}`; } });
   list.onclick=e=>{ const lb=e.target.closest('[data-like]'); if(lb){ const k=lb.dataset.like; liked.has(k)?liked.delete(k):liked.add(k); localStorage.setItem(LK,JSON.stringify([...liked])); drawList(); list.children[cur]&&list.children[cur].classList.add('on'); return; }
-    const r=e.target.closest('.fg-row'); if(r) pl.jump(+r.dataset.i); };
+    const r=e.target.closest('.fg-row'); if(r){ pl.jump(+r.dataset.i); see(); } };
+  /* a tapped play must be on screen: on a phone the list sits well below the video */
+  function see(){ const b=FG.getBoundingClientRect(); if(b.top<60||b.bottom>innerHeight) FG.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'}); }
+  if(sessionStorage.getItem('gfn_play')===id){ sessionStorage.removeItem('gfn_play'); pl.jump(0); see(); } // straight from "Start watching"
   /* comments */
   const CK='gfn_gc_'+id, seed=[{n:'Lisa M.',w:'Lumberjacks mom',t:'Defense came to play tonight 🔥',p:6,at:'2d'},{n:'Coach Mike',w:'Lumberjacks · coach',t:'Proud of the way we finished. Film Tuesday, boys.',p:43,at:'2d',coach:1},{n:'Dan R.',w:'Rams family',t:'Great game both sides. That 4th down stop was huge.',p:21,at:'2d'}];
   const BAD=/\b(stupid|trash|sucks?|idiot|loser|terrible|worst|garbage)\b/i;

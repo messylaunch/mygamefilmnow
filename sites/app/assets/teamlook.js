@@ -72,7 +72,7 @@ window.GFNTeamLook = (function () {
         (st.logo ? ' <button class="btn btn-ghost" type="button" data-nolog>Use the original</button>' : '') +
         '<div class="sm" style="font-size:.78rem;color:var(--muted);margin-top:.35rem">PNG with a clear background looks best.</div></div></div></div>' +
         (window.GFNArt ? '<div class="tl-sec"><h4>Team picture</h4><div class="tl-pic"><label class="btn btn-ghost">Add a picture<input type="file" accept="image/*" hidden data-pic></label><label class="btn btn-ghost">Add a video<input type="file" accept="video/*" hidden data-vid></label>' +
-          (st.photo || st.video ? '<button class="btn btn-ghost" type="button" data-nopic>Use the original</button>' : '') + '</div><p class="tl-hint">It goes behind your team card and the top of your team page. From a video we use the first 4 seconds, without sound. If kids are in it, ask their parents first.</p></div>' : '') +
+          (st.photo || st.video ? '<button class="btn btn-ghost" type="button" data-nopic>Use the original</button>' : '') + '</div><div class="tl-msg" data-pmsg role="status"></div><p class="tl-hint">It goes behind your team card and the top of your team page. From a video we use the first 4 seconds, without sound. If kids are in it, ask their parents first.</p></div>' : '') +
         '<div class="tl-sec"><h4>Team colors</h4><div class="tl-cols"><label>Main<input type="color" value="' + st.c1 + '" data-c="c1"></label><label>Second<input type="color" value="' + st.c2 + '" data-c="c2"></label></div>' +
         '<div class="tl-pre">' + PRESETS.map(function (p, i) { return '<button type="button" title="Use these colors" data-p="' + i + '" style="background:linear-gradient(135deg,' + p[0] + ' 50%,' + p[1] + ' 50%)"></button>'; }).join('') + '</div></div>' +
         '<div class="tl-sec tl-on"><h4>Show our colors on</h4>' +
@@ -89,14 +89,15 @@ window.GFNTeamLook = (function () {
       el.querySelectorAll('[data-on]').forEach(function (c) { c.onchange = function () { var w = c.dataset.on; st.on = st.on.filter(function (x) { return x !== w; }); if (c.checked) st.on.push(w); }; });
       var f = el.querySelector('[data-f]'); f.onchange = function () { var file = f.files[0]; if (!file) return; shrink(file, function (d) { if (!d) return msg('That image could not be read — try a PNG or JPG.', 1); st.logo = d; draw(); }); };
       var nl = el.querySelector('[data-nolog]'); if (nl) nl.onclick = function () { st.logo = ''; draw(); };
-      var pf = el.querySelector('[data-pic]'); if (pf) pf.onchange = function () { var file = pf.files[0]; if (!file) return; shrink(file, function (d) { if (!d) return msg('That picture could not be read. Try a JPG or PNG.', 1); st.photo = d; st.video = ''; st.clip = null; draw(); msg('Looks good? Save it.'); }, 1280, .74); };
+      var pf = el.querySelector('[data-pic]'); if (pf) pf.onchange = function () { var file = pf.files[0]; if (!file) return; shrink(file, function (d) { if (!d) return msg('That picture could not be read. Try a JPG or PNG.', 1); st.photo = d; st.video = ''; st.clip = null; draw(); look(); }, 1280, .74); };
       var vf = el.querySelector('[data-vid]'); if (vf) vf.onchange = function () { var file = vf.files[0]; if (!file) return; msg('Making your clip…');
-        clip(file, function (p) { msg('Making your clip… ' + Math.min(99, p) + '%'); }).then(function (r) { st.clip = { blob: r.blob, url: URL.createObjectURL(r.blob) }; st.photo = r.still; st.video = 'here'; draw(); msg('Looks good? Save it.'); }, function (e) { msg(esc(e.message), 1); }); };
+        clip(file, function (p) { msg('Making your clip… ' + Math.min(99, p) + '%'); }).then(function (r) { st.clip = { blob: r.blob, url: URL.createObjectURL(r.blob) }; st.photo = r.still; st.video = 'here'; draw(); look(); }, function (e) { msg(esc(e.message), 1); }); };
       var np = el.querySelector('[data-nopic]'); if (np) np.onclick = function () { st.photo = ''; st.video = ''; st.clip = null; draw(); };
       el.querySelector('[data-save]').onclick = function (e) { var b = e.currentTarget; if (b.disabled) return; b.disabled = true; Promise.resolve(save()).then(function () { b.disabled = false; }, function () { b.disabled = false; }); };
       var rs = el.querySelector('[data-reset]'); if (rs) rs.onclick = reset;
     }
-    function msg(t, bad) { var m = el.querySelector('[data-msg]'); if (m) { m.innerHTML = t; m.style.color = bad ? 'var(--red,#ff5d5d)' : 'var(--green,#2ee06f)'; } }
+    function look() { msg('Looks good? Save it.'); var p = el.querySelector('.tl-prev'); if (p) p.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+    function msg(t, bad) { el.querySelectorAll('[data-msg],[data-pmsg]').forEach(function (m) { m.innerHTML = t; m.style.color = bad ? 'var(--red,#ff5d5d)' : 'var(--green,#2ee06f)'; }); }
     function brand() { return { c1: st.own ? st.c1 : undefined, c2: st.own ? st.c2 : undefined, logo: st.logo || undefined, photo: st.photo || undefined, video: st.video || undefined, on: st.on }; }
     /* staff: the files go up first, then the look points at them */
     function put(blob) { return GFNStaff.api('/brand?team=' + encodeURIComponent(team.id), { method: 'PUT', body: blob, raw: true, headers: { 'Content-Type': blob.type } }).then(function (r) { return r.url; }); }
