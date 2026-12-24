@@ -34,14 +34,14 @@ async function userOf(a) {
   const [follows, owned, players, devices] = await Promise.all([
     D.q(`SELECT target FROM follows WHERE account_id=$1 ORDER BY created_at`, [a.id]),
     D.q(`SELECT DISTINCT product_key FROM purchases WHERE account_id=$1 AND refunded_at IS NULL`, [a.id]),
-    D.q(`SELECT slug, team_id, status, via, pass_key, privacy FROM players WHERE parent_account_id=$1 ORDER BY created_at`, [a.id]),
+    D.q(`SELECT slug, team_id, status, via, pass_key, privacy, display_name FROM players WHERE parent_account_id=$1 ORDER BY created_at`, [a.id]),
     D.q(`SELECT id, name, icon, last_seen_at FROM devices WHERE account_id=$1 AND removed_at IS NULL ORDER BY created_at`, [a.id])
   ]);
   return {
     id: a.id, name: a.name, email: a.email, phone: a.phone, role: a.role, title: a.title || undefined,
     coachOf: a.coach_of || [], since: a.created_at,
     follows: follows.map(r => r.target), owned: owned.map(r => r.product_key),
-    players: players.map(p => ({ slug: p.slug, team: p.team_id, status: STATUS[p.status] || p.status, via: p.via, key: p.pass_key, privacy: p.privacy })),
+    players: players.map(p => ({ slug: p.slug, name: p.display_name || undefined, team: p.team_id, status: STATUS[p.status] || p.status, via: p.via, key: p.pass_key, privacy: p.privacy })),
     devices: devices.map(d => ({ id: d.id, name: d.name, icon: d.icon, at: +new Date(d.last_seen_at) })),
     deviceLimit: limitFor(a), server: true
   };
@@ -180,6 +180,25 @@ module.exports = async (req, res) => {
       if (!a) return L.send(res, 404, { error: 'No such account.' });
       const log = (what, detail) => D.q(`INSERT INTO audit_log(who, action, target, detail) VALUES($1,$2,$3,$4)`, ['staff:' + st.name, what, a.id, detail || null]);
       if (act === 'staff_set') {
+        if (b.email !== undefined) { // a mistyped email: it's also how they sign in
+          const to = L.clean(b.email, 120).toLowerCase();
+          if (!L.emailOk(to)) return L.send(res, 400, { error: 'That email doesn\'t look right.' });
+          if (to !== a.email) {
+            if (a.role === 'admin' && st.role !== 'owner') return L.send(res, 403, { error: 'Only the Owner can change an Admin\'s email.' });
+            if (await D.one(`SELECT id FROM accounts WHERE email=$1`, [to])) return L.send(res, 409, { error: 'Another account already uses that email.' });
+            await D.q(`UPDATE accounts SET email=$2, email_verified_at=NULL WHERE id=$1`, [a.id, to]);
+            await log('email-changed', { from: a.email, to });
+          }
+        }
+        if (b.name !== undefined || b.phone !== undefined) {
+          const name = b.name !== undefined ? L.clean(b.name, 80) : a.name, phone = b.phone !== undefined ? L.clean(b.phone, 30) : a.phone;
+          if (!name) return L.send(res, 400, { error: 'Enter a name.' });
+          if (name !== a.name || phone !== a.phone) { await D.q(`UPDATE accounts SET name=$2, phone=$3 WHERE id=$1`, [a.id, name, phone]); await log('profile-updated', { name: name !== a.name, phone: phone !== a.phone }); }
+        }
+        if (b.player && b.player.slug) {
+          const nm = L.clean(b.player.name, 60); if (!nm) return L.send(res, 400, { error: 'Enter the player\'s name.' });
+          await D.q(`UPDATE players SET display_name=$3 WHERE parent_account_id=$1 AND slug=$2`, [a.id, L.clean(b.player.slug, 80), nm]); await log('player-renamed', { slug: L.clean(b.player.slug, 80) });
+        }
         if (b.password !== undefined) {
           if (String(b.password).length < 8) return L.send(res, 400, { error: 'Use a temporary password of at least 8 characters.' });
           const pw = L.hashPw(b.password);
@@ -310,4 +329,5 @@ module.exports = async (req, res) => {
     return L.send(res, 500, { error: 'Server error — try again.' });
   }
 };
+module.exports.userOf = userOf; // api/film.js: which teams and passes they have
 module.exports.customer = customer; // used by api/live.js

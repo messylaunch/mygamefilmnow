@@ -111,11 +111,12 @@ const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, '
 const cleanText = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n || 4000);
 const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
-/* optional: forward new cases / leads to GoHighLevel (or any webhook) — set GHL_WEBHOOK_URL on Vercel */
+/* optional: forward new cases / leads / film updates to GoHighLevel (or any webhook) — set GHL_WEBHOOK_URL on Vercel.
+   Says what happened ('sent' | 'failed' | 'off') so staff can see whether it really went. */
 async function forward(kind, data) {
   const url = process.env.GHL_WEBHOOK_URL;
-  if (!url) return;
-  try { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, ...data }) }); } catch (e) {}
+  if (!url) return 'off';
+  try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, ...data }), signal: AbortSignal.timeout(8000) }); return r.ok ? 'sent' : 'failed'; } catch (e) { return 'failed'; }
 }
 
 module.exports = { cors, send, body, rawBody, readDoc, writeDoc, hashPw, checkPw, sign, verify, ROLES, can, pub, caller, id, clean, cleanText, emailOk, forward, put, get, del, list };

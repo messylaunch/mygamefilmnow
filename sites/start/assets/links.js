@@ -27,7 +27,7 @@
   };
 
   /* demo only: the tour step + the visitor's answers ride along to the next site (storage is per site) */
-  function carry(u) { [['gfn_tour', 'gfntour'], ['gfn_demo_lead', 'gfnlead']].forEach(function (k) { var v = localStorage.getItem(k[0]); if (v) u.searchParams.set(k[1], v); }); }
+  function carry(u) { [['gfn_tour', 'gfntour'], ['gfn_demo_lead', 'gfnlead'], ['gfn_film_status', 'gfnfilm']].forEach(function (k) { var v = localStorage.getItem(k[0]); if (v) u.searchParams.set(k[1], v); }); }
   var host = location.hostname;
   var mode = /(^|\.)mygamefilmnow\.com$/.test(host) ? 'live'
            : /\.vercel\.app$/.test(host) ? 'demo'
@@ -50,6 +50,7 @@
   /* a coach's tools live on two sites — one row of links ties them together.
      Any page can drop in <nav data-coachhub="sched|look|fans|booth|fund|guide"></nav>. */
   var HUB = [['sched', '📅 Schedule & games', 'https://app.mygamefilmnow.com/coach.html'], ['look', '🎨 Team look', 'https://app.mygamefilmnow.com/coach.html#look'],
+    ['film', '✅ Film: check + post', 'https://app.mygamefilmnow.com/film.html'], ['setup', '⚙️ Team setup', 'https://app.mygamefilmnow.com/team-setup.html'],
     ['fans', '📇 Fans & emails', 'https://app.mygamefilmnow.com/crm.html'], ['booth', '🎬 Film Booth', 'https://team.mygamefilmnow.com/coach.html'],
     ['fund', '💸 Fundraiser', 'https://team.mygamefilmnow.com/fundraiser.html'], ['guide', '📚 Coach guide', 'https://app.mygamefilmnow.com/academy.html#coach']];
   function hub() {

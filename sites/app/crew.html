@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>My games — GameFilmNow crew</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/film.css">
+<style>
+  .cr-next{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .cr-call{background:var(--yellow);color:#14130a;padding:1rem 1.2rem;display:flex;justify-content:space-between;gap:.4rem 1.5rem;flex-wrap:wrap;align-items:baseline}
+  .cr-call b{font:400 clamp(1.7rem,7vw,2.5rem)/1.05 var(--display);text-transform:uppercase}.cr-call span{font-weight:700}
+  .cr-in{padding:1.1rem 1.2rem}
+  .cr-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.7rem}
+  .cr-how video,.cr-how iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-bottom:.7rem;background:#000}
+  .cr-how b{display:block;margin-bottom:.25rem}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="fd" id="page"></main>
+<script src="assets/links.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/plays.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/staff.js"></script>
+<script src="assets/filmflow.js"></script>
+<script src="assets/filmdesk.js"></script>
+<script>
+const D = GFNDesk, F = D.F, E = D.E, P = document.getElementById('page');
+document.getElementById('hdr').innerHTML = GFN.header('crew');
+const LIST = ['Camera charged, spare battery packed', 'Phone or hotspot charged for the stream', 'Tripod set on the 50, up high', 'Both teams in the picture, test recording looks clear', 'YouTube set to Unlisted'];
+const ticks = id => { try { return JSON.parse(localStorage.getItem('gfn_crewlist_' + id)) || []; } catch (e) { return []; } };
+
+function draw() {
+  const me = D.me, S = D.state, now = Date.now(), staff = me.kind === 'staff', G = S.games.filter(g => S.teams[g.team] && (staff ? g.crew.length : true)).map(g => ({ g, t: S.teams[g.team], s: F.stage(g, now) }));
+  const by = (a, b) => (F.kickoff(a.g) - F.kickoff(b.g)), owe = G.filter(x => x.s === 'film' && (staff || F.can('upload', x.g, x.t, me))).sort(by), next = G.filter(x => x.s === 'scheduled').sort(by), busy = G.filter(x => x.s === 'working').sort((a, b) => b.g.src.at - a.g.src.at), sent = G.filter(x => ['review', 'posted'].includes(x.s)).sort((a, b) => by(b, a)), hero = next[0];
+  const card = x => { const p = F.progress(x.g, x.t, now); return `<div class="fd-card" data-card><div class="fd-line" style="flex-wrap:nowrap">${D.pair(x.g, x.t)}<div><b>${vs(x)}</b><small>${E(D.nice(x.g.date))}</small></div><span class="fd-tag ${x.s === 'posted' ? 'g' : x.s === 'review' ? 'b' : 'y'}">${x.s === 'review' ? 'Being checked' : F.STAGES[x.s]}</span></div>${x.s === 'working' ? `${D.field(x.g, x.t)}<div class="fd-between fd-sub"><span data-step>${E(p.steps[p.at].name)}</span><span data-left>${D.left(p.left)}</span></div>` : ''}</div>`; };
+  const vs = x => `${E(F.label(x.t))} vs ${E(x.g.opp)}`, others = x => x.g.crew.filter(id => id !== me.id).map(id => S.crew.find(c => c.id === id)).filter(Boolean), boxes = [];
+  P.innerHTML = `${D.nav('film')}<h1>${staff ? 'What the crew sees' : 'Hey, ' + E((me.name || '').split(' ')[0])}</h1>
+    ${owe.length ? `<h2>Send in your film</h2><div class="fd-list">${owe.map(x => { const b = D.sendBox(x.g, x.t, r => draw()); boxes.push(b); return `<div class="fd-card turn"><div class="fd-line" style="margin-bottom:1rem">${D.pair(x.g, x.t)}<div><b>${vs(x)}</b><small>${E(D.nice(x.g.date))} · ${E(x.g.place)}</small></div></div>${x.g.back ? `<div class="fd-note"><b>${E(x.g.back.by)} said</b>${E(x.g.back.note)}</div>` : ''}${b.html}</div>`; }).join('')}</div>` : ''}
+    ${busy.length ? `<h2>Film you sent</h2><div class="fd-list">${busy.map(card).join('')}</div>` : ''}
+    <h2>Next game</h2>${hero ? heroCard(hero, vs(hero), others(hero)) : '<p class="fd-none">You\'re not on any games yet. When we add you to one, it shows up here with the time, the field and what to bring.</p>'}
+    ${next.length > 1 ? `<h2>After that</h2><div class="fd-list">${next.slice(1).map(x => `<details class="fd-card" style="border:1px solid var(--line);padding:1rem 1.1rem"><summary>${E(D.nice(x.g.date))} · ${vs(x)}</summary>${facts(x, others(x))}</details>`).join('')}</div>` : ''}
+    <h2>How-to</h2><div class="cr-how">${S.howto.map(h => { const y = (F.source(h.url) || {}).id; return `<div class="fd-card">${y ? `<iframe loading="lazy" allowfullscreen title="${E(h.title)}" src="https://www.youtube-nocookie.com/embed/${E(y)}"></iframe>` : ''}<b>${E(h.title)}</b><p class="fd-sub">${E(h.text)}</p>${!y && staff ? '<p class="fd-hint">No video yet. Add one on the Crew page.</p>' : ''}</div>`; }).join('') || '<p class="fd-none">Nothing here yet.</p>'}</div>
+    ${sent.length ? `<h2>${busy.length ? 'Earlier film' : 'Film you sent'}</h2><div class="fd-list">${sent.map(card).join('')}</div>` : ''}`;
+  boxes.forEach(b => b.wire(P));
+  P.querySelectorAll('[data-tick]').forEach(c => { c.onchange = () => { const [id, i] = c.dataset.tick.split('|'), t = ticks(id); t[i] = c.checked; localStorage.setItem('gfn_crewlist_' + id, JSON.stringify(t)); }; });
+}
+function facts(x, mates) {
+  const g = x.g, pl = (x.t.places || []).find(p => p.name === g.place), boss = (x.t.people || [])[0];
+  return `<dl class="fd-facts">${[['Kickoff', E(g.time)], ['Field', `<a href="${D.map(g)}" target="_blank" rel="noopener">${E(g.place || 'Not set yet')}</a>${g.address ? `<br><span class="fd-sub">${E(g.address)}</span>` : ''}`], ['At this field', pl && E(pl.notes)], ['For this game', E(g.notes)], ['With you', mates.map(c => E(c.name) + (c.phone ? ` · <a href="tel:${E(c.phone)}">${E(c.phone)}</a>` : '')).join('<br>')], ['Team contact', boss && E(boss.name) + (boss.job ? ', ' + E(boss.job) : '') + (boss.phone ? ` · <a href="tel:${E(boss.phone)}">${E(boss.phone)}</a>` : '')]].filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`;
+}
+function heroCard(x, vs, mates) {
+  const g = x.g, t = ticks(g.id);
+  return `<div class="cr-next"><div class="cr-call"><b>Be there ${E(g.call || g.time)}</b><span>${E(D.days(g))} · ${E(D.nice(g.date, { weekday: 'long', month: 'long', day: 'numeric' }))}</span></div>
+    <div class="cr-in"><div class="fd-line" style="flex-wrap:nowrap">${D.pair(g, x.t)}<div><b>${vs}</b><small>${E(g.event || '')}</small></div></div>${facts(x, mates)}
+      <a class="btn btn-ghost" href="${D.map(g)}" target="_blank" rel="noopener">Get directions</a>
+      <details style="margin-top:1rem"><summary>Before kickoff checklist</summary><div class="fd-form" style="gap:.6rem">${LIST.map((l, i) => `<label class="fd-check"><input type="checkbox" data-tick="${E(g.id)}|${i}" ${t[i] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></details></div></div>`;
+}
+P.innerHTML = '<p class="fd-sub">Loading…</p>';
+D.load().then(() => { if (!D.me || D.me.kind === 'team') return D.door(P, 'crew'); draw(); D.ticking(draw); }, e => { D.door(P, 'crew'); });
+</script>
+</body>
+</html>

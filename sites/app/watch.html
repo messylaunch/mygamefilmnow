@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Watch film — GameFilmNow</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/film.css">
+<style>
+  .wt-chips{display:flex;gap:.4rem;padding:.7rem .85rem;border-bottom:1px solid var(--line);overflow-x:auto;flex:none;scrollbar-width:none}
+  .wt-chips button{all:unset;cursor:pointer;flex:none;border:1px solid #3a3c46;border-radius:7px;padding:.35rem .65rem;font-weight:700;font-size:.86rem}.wt-chips button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#14130a}.wt-chips button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+  .wt-now{margin-top:.9rem}.wt-now b{display:block;font:400 1.5rem/1.15 var(--display);text-transform:uppercase;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="fd" id="page"></main>
+<script src="assets/links.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/plays.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/staff.js"></script>
+<script src="assets/filmflow.js"></script>
+<script src="assets/filmdesk.js"></script>
+<script src="assets/filmreview.js"></script>
+<script>
+const D = GFNDesk, F = D.F, E = D.E, P = document.getElementById('page'), id = new URLSearchParams(location.search).get('g');
+document.getElementById('hdr').innerHTML = GFN.header('watch');
+const badge = f => D.badge({ name: f.teamName, c1: f.c1, c2: f.c2, logo: f.logo });
+
+function show(f) {
+  let only = '', i = 0, slow = false; const nums = [...new Set(f.plays.flatMap(p => p.who))].sort((a, b) => a - b), L = () => f.plays.filter(p => !only || p.who.includes(only)), name = p => p.label || (p.kind && GFNReview.KINDS[p.kind]) || p.down || 'Play ' + (f.plays.indexOf(p) + 1);
+  document.title = f.title + ' — GameFilmNow';
+  P.innerHTML = `<a class="fd-back" href="watch.html">← All film</a><div class="fd-line one" style="flex-wrap:nowrap"><span class="fd-pair">${badge(f)}${D.badge({ name: f.opp })}</span><div><h1 style="font-size:clamp(1.3rem,4vw,2rem)">${E(f.name)} vs ${E(f.opp)}</h1><p class="fd-sub">${E([D.nice(f.date), f.place, f.plays.length + ' plays'].filter(Boolean).join(' · '))}</p></div></div>
+    <div class="rv"><div><div class="rv-screen"><span class="rv-tag"></span></div><div class="rv-map" role="group" aria-label="Every play in order"></div>
+      <div class="rv-deck"><button class="btn btn-ghost btn-sm" data-k="prev">← Last</button><button class="btn btn-primary btn-sm" data-k="toggle">Play</button><button class="btn btn-ghost btn-sm" data-k="next">Next →</button><span style="flex:1"></span><button class="btn btn-ghost btn-sm" data-k="slow" aria-pressed="false">Slow-mo</button></div>
+      <div class="wt-now"><b></b><p class="fd-sub"></p></div><p class="fd-err" data-err role="alert" hidden></p></div>
+      <div class="rv-list">${nums.length ? `<div class="wt-chips" role="group" aria-label="Show one player"><button data-who="" aria-pressed="true">Everyone</button>${nums.map(n => `<button data-who="${E(n)}" aria-pressed="false">#${E(n)}</button>`).join('')}</div>` : ''}<div class="rv-rows"></div></div></div>`;
+  const q = s => P.querySelector(s), S = GFNReview.screen(q('.rv-screen'), f, { time() { q('[data-k=toggle]').textContent = S.playing() ? 'Pause' : 'Play'; }, end() { if (i < L().length - 1) go(i + 1, true); else q('[data-k=toggle]').textContent = 'Play again'; }, fail(m) { q('[data-err]').textContent = m; q('[data-err]').hidden = false; } });
+  function go(n, play) { const A = L(); if (!A[n]) return; i = n; S.show(A[n], play); if (slow) setTimeout(() => S.rate(.5), 60); draw(); const r = q('.rv-play.on'); if (r && innerWidth > 860) r.scrollIntoView({ block: 'nearest' }); }
+  function draw() { const A = L(), c = A[i], no = p => f.plays.indexOf(p) + 1; q('.rv-tag').textContent = `Play ${no(c)}`; q('.wt-now b').textContent = name(c); q('.wt-now p').textContent = [c.q, c.down, c.who.length ? '#' + c.who.join(' #') : ''].filter(Boolean).join(' · ');
+    q('.rv-map').innerHTML = f.plays.map(p => `<button data-n="${A.indexOf(p)}" ${A.includes(p) ? '' : 'disabled style="opacity:.15"'} class="${p === c ? 'on' : ''}" aria-label="Play ${no(p)}">${f.plays.length > 40 ? '' : no(p)}</button>`).join('');
+    q('.rv-rows').innerHTML = A.map((p, n) => `<div class="rv-play ${n === i ? 'on' : ''}"><button data-n="${n}"><i>${no(p)}</i><span><b>${E(name(p))}</b><small>${E([p.q, p.label && p.down, p.who.length ? '#' + p.who.join(' #') : ''].filter(Boolean).join(' · '))}</small></span><small>${Math.round(p.e - p.s)}s</small></button></div>`).join(''); }
+  const K = { prev: () => go(Math.max(0, i - 1), true), next: () => go(Math.min(L().length - 1, i + 1), true), toggle() { if (S.playing()) S.pause(); else { if (S.time() >= L()[i].e - .2) S.seek(L()[i].s); S.play(); } }, slow(b) { slow = !slow; S.rate(slow ? .5 : 1); b.setAttribute('aria-pressed', slow); b.classList.toggle('btn-primary', slow); b.classList.toggle('btn-ghost', !slow); } };
+  P.onclick = e => { const k = e.target.closest('[data-k]'), n = e.target.closest('[data-n]'), w = e.target.closest('[data-who]'); if (k) K[k.dataset.k](k); else if (n && +n.dataset.n >= 0) go(+n.dataset.n, true); else if (w) { only = w.dataset.who; P.querySelectorAll('[data-who]').forEach(b => b.setAttribute('aria-pressed', b === w)); go(0, false); } };
+  document.onkeydown = e => { if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) && e.key === ' ') return; const k = { ArrowLeft: 'prev', ArrowRight: 'next', ' ': 'toggle' }[e.key]; if (k) { e.preventDefault(); K[k](); } };
+  go(0, false);
+}
+async function list() {
+  const u = GFNAcct.user(), mine = u ? (u.players || []).map(p => p.team).concat(u.coachOf || [], (u.owned || []).map(k => (k.match(/^pass_([\w-]+)$/) || [])[1]).filter(Boolean)) : [];
+  const G = (await D.status(u && u.role === 'admin' ? null : mine)).filter(g => g.posted.film).sort((a, b) => b.date.localeCompare(a.date));
+  P.innerHTML = `<h1>Film</h1><div class="fd-list" style="margin-top:1.2rem">${G.map(g => { const t = GFN.teams[g.team] || { name: g.name }; return `<a class="fd-card" href="watch.html?g=${E(g.id)}"><div class="fd-line"><span class="fd-pair">${D.badge({ name: t.name, c1: t.c1, c2: t.c2, logo: t.logoFile })}${D.badge({ name: g.opp })}</span><div><b>${E(g.name)} vs ${E(g.opp)}</b><small>${E(D.nice(g.date))}</small></div><span class="btn btn-primary go">Watch</span></div></a>`; }).join('') || '<p class="fd-none">No film is up for your team yet. When a game posts, it shows up here.</p>'}</div>`;
+}
+P.innerHTML = '<p class="fd-sub">Loading…</p>';
+(id ? D.watch(id).then(f => { if (!f.plays.length) throw new Error('There are no plays in this film yet.'); show(f); }) : list()).catch(e => { P.innerHTML = `<div class="fd-door"><h1>Watch film</h1><p>${E(e.message)}</p>${e.status === 401 ? '<button class="btn btn-primary" id="si">Sign in</button>' : '<a class="btn btn-ghost" href="watch.html">See your film</a>'}</div>`; const b = P.querySelector('#si'); if (b) b.onclick = () => GFN.openAuth('Sign in to watch your film.', () => location.reload()); });
+</script>
+</body>
+</html>

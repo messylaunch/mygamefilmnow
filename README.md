@@ -23,7 +23,7 @@ The sites are **live by default** (no demo banners, no skip buttons, checkout is
 | Support staff | help cases + demo leads |
 | Film uploader | film uploads only |
 
-**Staff Desk** (`app…/staff.html`): help cases (from the 💬 Help bubble on every page — includes the page link the customer was stuck on), demo leads (CSV export), accounts, site words, instrumental music library, film uploads.
+**Staff Desk** (`app…/staff.html`): requests (help, wrong purchases, new teams, team changes; late ones on top), customer fixes (email, phone, player name, purchases), demo leads (CSV export), accounts, site words, instrumental music library, film uploads.
 
 **Edit the site's words:** sign in to the Staff Desk as owner/admin, then on any page click **✏️ Edit page** (or Alt+Shift+E), click text, change it, **Save for everyone**. Everyone else only ever gets a sandbox.
 
@@ -41,6 +41,7 @@ The sites are **live by default** (no demo banners, no skip buttons, checkout is
 | [`sites/start/`](sites/start/) | Landing funnel template → **start.mygamefilmnow.com** |
 | [`sites/app/`](sites/app/) | Store template (buy & watch, admin grid, coach tools) → **app.mygamefilmnow.com** |
 | [`sites/team/`](sites/team/) | Film room template (play-by-play, highlights, coach/scout) → **team.mygamefilmnow.com** |
+| [`docs/FILM-WORKFLOW.md`](docs/FILM-WORKFLOW.md) | **How film moves** — crew sends a link → plays get cut → checked → posted → families watch. Who does what, per team |
 | [`play-cutter/`](play-cutter/) | **Play Cutter** — runs on your own computer: full game in (YouTube link or file), every play out. Double-click to start, see its README |
 | [`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-CHECKLIST.md) | **What to install + moving over from the old WordPress site** |
 | [`docs/DATABASE-PLAN.md`](docs/DATABASE-PLAN.md) | **Customer database** — plan, tables, sign-in across sites, old-site import; **section 9: how to switch on Phase 1 (customer accounts)** |

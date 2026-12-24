@@ -7,6 +7,7 @@
 <title>Staff Desk — GameFilmNow</title>
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/film.css">
 <style>
   .sd{max-width:1180px;margin:0 auto;padding:1.6rem 1.1rem 5rem}
   .sd-auth{max-width:430px;margin:3rem auto}
@@ -20,6 +21,7 @@
   .sd-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
   .sd-top h1{font-size:1.5rem}.sd-top small{color:var(--muted)}
   .sd-tabs{display:flex;gap:.35rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:1.2rem}
+  @media(max-width:760px){.sd-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}.sd-tabs button{white-space:nowrap}#rf{display:none}}
   .sd-tabs button{all:unset;cursor:pointer;padding:.6rem .85rem;font-weight:800;font-size:.88rem;color:var(--muted);border-bottom:2px solid transparent}
   .sd-tabs button.on{color:var(--ink);border-color:var(--yellow)}
   .sd-tabs .ct{display:inline-block;min-width:1.3em;padding:0 .35em;margin-left:.3rem;border-radius:99px;background:var(--red);color:#fff;font-size:.7rem;text-align:center}
@@ -41,7 +43,7 @@
   .sd-case .msg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.7rem;white-space:pre-wrap;font-size:.9rem}
   .sd-case .tr{margin-top:.7rem;font-size:.8rem;color:var(--muted)}.sd-case .tr div{padding:.2rem 0}
   .sd-case .note{border-left:3px solid var(--yellow);padding:.35rem .6rem;margin:.4rem 0;font-size:.85rem;background:var(--surface-2);border-radius:0 8px 8px 0}
-  .sd-case textarea{width:100%;min-height:70px}
+  .sd-case textarea{display:block;width:100%;min-height:80px;margin-top:.35rem;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:.6rem .7rem;font:400 .92rem/1.45 var(--font)}.sd-case .fd-check input{accent-color:var(--yellow)}
   .sd-empty{color:var(--muted);text-align:center;padding:2rem 1rem;border:1px dashed var(--line);border-radius:12px}
   .sd-help{color:var(--muted);font-size:.82rem;margin:.2rem 0 1rem}
   .sd-roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem;margin:1rem 0}
@@ -49,6 +51,7 @@
   .sd-pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.55rem}
   .sd-pages a{display:flex;justify-content:space-between;gap:.6rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:.65rem .8rem;font-size:.86rem;font-weight:700}
   .sd-pages a:hover{border-color:var(--yellow)}.sd-pages small{color:var(--muted);font-weight:600}
+  .rq{all:unset;display:block;box-sizing:border-box;width:100%;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem}.rq:hover{border-color:#4a4c58}.rq.turn{border-color:var(--yellow)}.rq:focus-visible{outline:2px solid var(--yellow)}.rq small{color:var(--muted);font-size:.8rem}.rq-m{display:block;font-size:.9rem;margin-top:.3rem}
   .mono{font-family:ui-monospace,Menlo,monospace;font-size:.82rem}
 </style>
 </head>
@@ -61,13 +64,14 @@
 <script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/staff.js"></script>
+<script src="assets/demodesk.js"></script>
 <script src="assets/teamlook.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('staff');
 const E = GFN.esc, $ = s => document.querySelector(s), P = document.getElementById('page');
 const when = t => t ? new Date(t).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : '—';
 const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
-let tab = (location.hash || '#home').slice(1), data = { cases: [], leads: [], users: [], pages: {}, music: [] };
+let tab = (location.hash || '#home').slice(1).split('/')[0], data = { cases: [], leads: [], users: [], pages: {}, music: [] };
 
 /* ---------- sign in / first-time setup ---------- */
 function authView(ready){
@@ -95,23 +99,23 @@ function authView(ready){
 
 /* ---------- the desk ---------- */
 const TABS = [
-  ['home', '🏠 Overview', null], ['cases', '🎧 Cases', 'cases'], ['customers', '🙋 Customers', 'cases'], ['live', '🔴 Live', 'live'], ['chat', '💬 Live chat', 'cases'], ['audit', '📜 Audit', 'cases'], ['leads', '📇 Demo leads', 'leads'],
-  ['accounts', '👥 Accounts', 'accounts'], ['pages', '✏️ Site words', 'content'], ['looks', '🎨 Team looks', 'content'], ['music', '🎵 Music library', 'music'], ['film', '🎞️ Film uploads', 'film'], ['me', '⚙️ My account', null]
+  ['home', '🏠 Overview', null], ['cases', '📥 Requests', 'cases'], ['film', '🎞️ Film', 'film'], ['teams', '⚙️ Teams', 'cases'], ['customers', '🙋 Customers', 'cases'], ['live', '🔴 Live', 'live'], ['chat', '💬 Live chat', 'cases'], ['audit', '📜 Audit', 'cases'], ['leads', '📇 Demo leads', 'leads'],
+  ['accounts', '👥 Accounts', 'accounts'], ['pages', '✏️ Site words', 'content'], ['looks', '🎨 Team looks', 'content'], ['music', '🎵 Music library', 'music'], ['me', '⚙️ My account', null]
 ];
 function desk(){
   const u = GFNStaff.user();
   if (!u) return start();
-  const tabs = TABS.filter(t => !t[2] || u.can.includes(t[2]));
+  const box = GFNStaff.demo && GFNStaff.demo(), tabs = TABS.filter(t => (!t[2] || u.can.includes(t[2])) && !(box && ['live', 'chat', 'me'].includes(t[0])));
   if (!tabs.some(t => t[0] === tab)) tab = 'home';
   const open = data.cases.filter(c => c.status !== 'resolved').length;
   P.innerHTML = `<div class="sd-top"><div><h1>🛡️ Staff Desk</h1><small>Signed in as <b>${E(u.name)}</b> · ${E(u.roleLabel)}</small></div>
-      <div style="display:flex;gap:.5rem"><button class="btn btn-ghost" id="rf">↻ Refresh</button><button class="btn btn-ghost" id="so">Sign out</button></div></div>
+      <div style="display:flex;gap:.5rem"><button class="btn btn-ghost" id="rf">↻ Refresh</button>${box ? '' : '<button class="btn btn-ghost" id="so">Sign out</button>'}</div></div>
     <nav class="sd-tabs">${tabs.map(t => `<button data-t="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}${t[0] === 'cases' && open ? `<span class="ct">${open}</span>` : ''}</button>`).join('')}</nav>
     <section id="body"></section>`;
-  P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', '#' + tab); desk(); });
-  $('#so').onclick = () => { GFNStaff.signOut(); document.getElementById('hdr').innerHTML = GFN.header('staff'); start(); };
+  P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === 'film' || b.dataset.t === 'teams') return location.href = b.dataset.t === 'film' ? 'film.html' : 'team-setup.html'; tab = b.dataset.t; history.replaceState(null, '', '#' + tab); desk(); });
+  if ($('#so')) $('#so').onclick = () => { GFNStaff.signOut(); document.getElementById('hdr').innerHTML = GFN.header('staff'); start(); };
   $('#rf').onclick = () => loadAll().then(desk);
-  ({ home, cases, customers, live, chat, audit, leads, accounts, pages, looks, music, film, me })[tab]();
+  ({ home, cases, customers, live, chat, audit, leads, accounts, pages, looks, music, me })[tab]();
 }
 
 function loadAll(){
@@ -129,58 +133,67 @@ function home(){
   const nc = data.cases.filter(c => c.status === 'new').length, oc = data.cases.filter(c => c.status !== 'resolved').length;
   const week = Date.now() - 7 * 864e5, nl = data.leads.filter(l => l.createdAt > week).length, calls = data.leads.filter(l => (l.notes || []).some(n => n.by === 'them') && l.status !== 'done').length;
   B.innerHTML = `<div class="sd-kpis">
-      ${u.can.includes('cases') ? `<div class="sd-kpi"><b>${nc}</b><small>new cases</small></div><div class="sd-kpi"><b>${oc}</b><small>cases still open</small></div>` : ''}
+      ${u.can.includes('cases') ? `<div class="sd-kpi"><b>${nc}</b><small>new requests</small></div><div class="sd-kpi"><b>${oc}</b><small>requests still open</small></div>` : ''}
       ${u.can.includes('leads') ? `<div class="sd-kpi"><b>${nl}</b><small>demo leads this week</small></div><div class="sd-kpi"><b>${calls}</b><small>asked us to reach out</small></div>` : ''}
       ${u.can.includes('accounts') ? `<div class="sd-kpi"><b>${data.users.length}</b><small>staff accounts</small></div>` : ''}
       ${u.can.includes('content') ? `<div class="sd-kpi"><b>${Object.values(data.pages).reduce((a, b) => a + b, 0)}</b><small>words changed on the site</small></div>` : ''}
     </div>
     <div class="sd-card"><h3 style="margin-bottom:.4rem">What you can do here</h3>
       <ul style="color:var(--muted);font-size:.9rem;padding-left:1.1rem;display:grid;gap:.3rem">
-        ${u.can.includes('cases') ? '<li><b style="color:var(--ink)">Cases</b> — help requests from the 💬 Help chat on every page. Each one includes the page the person was on.</li>' : ''}
+        ${u.can.includes('cases') ? '<li><b style="color:var(--ink)">Requests</b> — help, wrong purchases, new teams and team changes, all in one list. Anything older than a day without an answer turns red.</li>' : ''}
         ${u.can.includes('leads') ? '<li><b style="color:var(--ink)">Demo leads</b> — everyone who opened the demo, joined a checkout waitlist, or asked us to reach out.</li>' : ''}
         ${u.can.includes('accounts') ? '<li><b style="color:var(--ink)">Accounts</b> — add staff, film uploaders and (Owner only) Admins. Reset passwords. Switch people off.</li>' : ''}
         ${u.can.includes('content') ? '<li><b style="color:var(--ink)">Site words</b> — open any page with the <b>✏️ Edit page</b> button, click the words, Save. Everyone sees it.</li>' : ''}
         ${u.can.includes('music') ? '<li><b style="color:var(--ink)">Music library</b> — upload instrumentals players can put behind their highlight tapes.</li>' : ''}
-        ${u.can.includes('film') ? '<li><b style="color:var(--ink)">Film uploads</b> — the game grid: what\'s waiting for film, uploading, being tagged, and live.</li>' : ''}
+        ${u.can.includes('film') ? '<li><b style="color:var(--ink)">Film</b> — every game from "needs film" to "posted".</li>' : ''}
         <li><b style="color:var(--ink)">Demo mode</b> — to show the product to someone, <a href="demo.html" style="color:var(--yellow)">open the demo</a> (it's a sandbox; your staff sign-in stays).</li>
       </ul></div>`;
 }
 
-/* ---------- cases ---------- */
-let caseSel = null, caseFilter = 'active';
+/* ---------- requests: everything people ask us for, in one place ---------- */
+let caseSel = (location.hash.match(/^#cases\/([\w-]+)/) || [])[1] || null, caseFilter = 'active', caseKind = '';
+const KIND = { help: 'Help', buy: 'Purchase', team: 'New team', change: 'Team change' }, DAYMS = 864e5;
+const answered = c => !!c.answeredAt || c.status === 'resolved' || c.status === 'waiting', late = c => !answered(c) && Date.now() - c.createdAt > DAYMS;
 function cases(){
-  const B = $('#body');
-  const list = data.cases.filter(c => caseFilter === 'all' || (caseFilter === 'active' ? c.status !== 'resolved' : c.status === caseFilter));
-  const sel = data.cases.find(c => c.id === caseSel);
-  B.innerHTML = `<p class="sd-help">Help requests from the 💬 Help chat (and the "I'm stuck here" link: <span class="mono">app.mygamefilmnow.com/help.html</span>). Reply to the person by email or phone, then log what you did here.</p>
-    <div class="sd-row"><select id="cf">${[['active', 'Open (new, open, waiting)'], ['new', 'New'], ['open', 'Open'], ['waiting', 'Waiting on them'], ['resolved', 'Resolved'], ['all', 'All']].map(o => `<option value="${o[0]}"${o[0] === caseFilter ? ' selected' : ''}>${o[1]}</option>`).join('')}</select><small style="color:var(--muted)">${list.length} case${list.length === 1 ? '' : 's'}</small></div>
-    <div class="sd-split"><div>${list.length ? `<table class="sd-t"><thead><tr><th>Case</th><th>Who</th><th>Status</th><th>When</th></tr></thead><tbody>
-      ${list.map(c => `<tr class="click" data-c="${c.id}"><td><b>${c.id}</b><div style="color:var(--muted);font-size:.8rem">${E(c.message.slice(0, 70))}${c.message.length > 70 ? '…' : ''}</div></td><td>${E(c.name || '—')}<div style="color:var(--muted);font-size:.78rem">${E(c.who || '')}</div></td><td><span class="sd-pill st-${c.status}">${c.status}</span>${c.assignee ? `<div style="font-size:.74rem;color:var(--muted);margin-top:.2rem">${E(c.assignee)}</div>` : ''}</td><td style="white-space:nowrap">${ago(c.createdAt)}</td></tr>`).join('')}
-      </tbody></table>` : '<div class="sd-empty">No cases here. 🎉</div>'}</div>
-    <div>${sel ? caseView(sel) : '<div class="sd-empty">Pick a case to see it.</div>'}</div></div>`;
-  $('#cf').onchange = e => { caseFilter = e.target.value; cases(); };
-  B.querySelectorAll('[data-c]').forEach(r => r.onclick = () => { caseSel = r.dataset.c; cases(); });
+  const B = $('#body'), kindOf = c => c.kind || 'help';
+  const list = data.cases.filter(c => (!caseKind || kindOf(c) === caseKind) && (caseFilter === 'all' || (caseFilter === 'active' ? c.status !== 'resolved' : c.status === caseFilter))).sort((a, b) => late(b) - late(a) || b.createdAt - a.createdAt);
+  const sel = data.cases.find(c => c.id === caseSel), overdue = data.cases.filter(late).length;
+  B.innerHTML = `<div class="sd-row"><select id="cf" aria-label="Status">${[['active', 'Still open'], ['new', 'New'], ['open', 'Working on it'], ['waiting', 'Waiting on them'], ['resolved', 'Done'], ['all', 'Everything']].map(o => `<option value="${o[0]}"${o[0] === caseFilter ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>
+      <select id="ck" aria-label="Kind"><option value="">All kinds</option>${Object.entries(KIND).map(k => `<option value="${k[0]}"${k[0] === caseKind ? ' selected' : ''}>${k[1]}</option>`).join('')}</select>
+      <button class="btn btn-ghost sd-sm" data-cl="help.html">Copy the help link</button><button class="btn btn-ghost sd-sm" data-cl="onboard.html">Copy the new team link</button></div>
+    ${overdue ? `<div class="fd-note" style="border-color:#ff4d4d"><b>${overdue} waiting more than a day</b>Answer ${overdue === 1 ? 'this one' : 'these'} first.</div>` : ''}
+    <div class="sd-split"><div class="fd-list">${list.map(c => `<button class="fd-card rq ${c.id === caseSel ? 'turn' : ''}" data-c="${c.id}"><span class="fd-between"><b>${E(c.name || c.email)}</b><span class="fd-tag ${late(c) ? 'r' : c.status === 'new' ? 'y' : c.status === 'resolved' ? 'g' : ''}">${late(c) ? 'Late' : { new: 'New', open: 'Working on it', waiting: 'Waiting on them', resolved: 'Done' }[c.status]}</span></span>
+        <small>${E(KIND[kindOf(c)])}${c.topic && c.topic !== KIND[kindOf(c)] ? ' · ' + E(c.topic) : ''} · ${ago(c.createdAt)}${c.assignee ? ' · ' + E(c.assignee) : ''}</small><span class="rq-m">${E(c.message.slice(0, 110))}${c.message.length > 110 ? '…' : ''}</span></button>`).join('') || '<div class="sd-empty">Nothing here. You\'re caught up.</div>'}</div>
+    <div id="cv">${sel ? caseView(sel) : '<div class="sd-empty">Pick a request to open it.</div>'}</div></div>`;
+  $('#cf').onchange = e => { caseFilter = e.target.value; cases(); }; $('#ck').onchange = e => { caseKind = e.target.value; cases(); };
+  B.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { const u = new URL(b.dataset.cl, location.href).href; navigator.clipboard.writeText(u).then(() => { b.textContent = 'Copied'; setTimeout(cases, 1200); }, () => prompt('Copy this link:', u)); });
+  B.querySelectorAll('[data-c]').forEach(r => r.onclick = () => { caseSel = r.dataset.c; history.replaceState(null, '', '#cases/' + caseSel); cases(); if (innerWidth < 900) $('#cv').scrollIntoView(); });
   if (sel) wireCase(sel);
 }
 function caseView(c){
-  const me = GFNStaff.user();
-  return `<div class="sd-card sd-case"><h3>${c.id} · ${E(c.name || 'No name')}</h3>
-    <div class="meta">${when(c.createdAt)} · <a href="mailto:${E(c.email)}?subject=${encodeURIComponent('GameFilmNow help · ' + c.id)}" style="color:var(--yellow)">${E(c.email)}</a>${c.phone ? ` · <a href="tel:${E(c.phone)}" style="color:var(--yellow)">${E(c.phone)}</a>` : ''}${c.who ? ' · ' + E(c.who) : ''}</div>
-    ${c.page ? `<div style="font-size:.8rem;margin-bottom:.6rem">📎 Page: <a href="${E(c.page)}" target="_blank" rel="noopener" style="color:var(--yellow);word-break:break-all">${E(c.page)}</a></div>` : ''}
+  const subj = encodeURIComponent('GameFilmNow · ' + c.id), k = c.kind || 'help';
+  const next = k === 'team' && c.form ? `<a class="btn btn-primary sd-sm" href="team-setup.html#from=${c.id}">Set up this team</a>` : k === 'change' ? `<a class="btn btn-ghost sd-sm" href="${E(/#t=([\w-]+)/.test(c.page) ? 'team-setup.html#' + c.page.split('#')[1] : 'team-setup.html')}">Open team setup</a>` : '';
+  return `<div class="sd-card sd-case"><div class="fd-between"><h3>${E(c.name || 'No name')}</h3><small style="color:var(--muted)">${c.id}</small></div>
+    <div class="meta">${when(c.createdAt)}${c.who ? ' · ' + E(c.who) : ''}</div>
     <div class="msg">${E(c.message)}</div>
+    ${c.form ? `<details class="tr" open><summary>Their answers</summary><dl class="fd-facts">${[['Coach', c.form.coach], ['Films', c.form.films === 'gfn' ? 'GameFilmNow' : 'The team' + (c.form.filmer ? ': ' + c.form.filmer : '')], ['Tag players', c.form.tags === 'no' ? 'No' : 'Yes'], ['Who posts', { gfn: 'GameFilmNow', team: 'The team', both: 'We check, then the team' }[c.form.check]], ['Schedule', c.form.schedule], ['Field', c.form.places], ['Players', c.form.players], ['Also', c.form.more]].filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd style="white-space:pre-wrap;color:var(--ink)">${E(r[1])}</dd>`).join('')}</dl></details>` : ''}
+    ${c.page && k !== 'team' ? `<div style="font-size:.8rem;margin-top:.6rem">They were on: <a href="${E(/^https?:/.test(c.page) ? c.page : '#')}" target="_blank" rel="noopener" style="color:var(--yellow);word-break:break-all">${E(c.page)}</a></div>` : ''}
     ${c.transcript && c.transcript.length ? `<details class="tr"><summary>Chat before they asked for a person (${c.transcript.length})</summary>${c.transcript.map(m => `<div><b>${E(m.by)}:</b> ${E(m.text)}</div>`).join('')}</details>` : ''}
-    <div class="sd-row" style="margin:1rem 0 .5rem"><select id="cs">${['new', 'open', 'waiting', 'resolved'].map(s => `<option${s === c.status ? ' selected' : ''}>${s}</option>`).join('')}</select>
-      <input id="ca" placeholder="Assigned to" value="${E(c.assignee || '')}"><button class="btn btn-ghost" id="mine">Take it</button></div>
-    ${(c.notes || []).map(n => `<div class="note"><b>${E(n.by)}</b> · <small>${when(n.at)}</small><br>${E(n.text)}</div>`).join('')}
-    <textarea id="cn" placeholder="What did you do / tell them? (only staff see this)" style="margin-top:.4rem"></textarea>
-    <div style="display:flex;gap:.5rem;margin-top:.5rem"><button class="btn btn-primary" id="csave">Save</button><span class="sd-err" id="cerr"></span></div></div>`;
+    <div class="sd-row" style="margin:1rem 0 .4rem">${next}<a class="btn btn-ghost sd-sm" href="mailto:${E(c.email)}?subject=${subj}">Email</a>${c.phone ? `<a class="btn btn-ghost sd-sm" href="tel:${E(c.phone)}">Call</a><a class="btn btn-ghost sd-sm" href="sms:${E(c.phone)}">Text</a>` : ''}<button class="btn btn-ghost sd-sm" id="cust">Open their account</button></div>
+    <p class="sd-help" style="margin:0 0 .8rem">${E(c.email)}${c.phone ? ' · ' + E(c.phone) : ''}<br>${{ sent: 'Also sent to GoHighLevel.', failed: 'GoHighLevel didn\'t take this one. Answer it from here.', off: 'GoHighLevel isn\'t connected, so this only lives here.' }[c.ghl] || ''}</p>
+    ${(c.notes || []).map(n => `<div class="note"><b>${E(n.by)}</b> · <small>${n.told ? 'told them · ' : ''}${when(n.at)}</small><br>${E(n.text)}</div>`).join('')}
+    <label style="font-weight:700;font-size:.88rem">What did you tell them?<textarea id="cn" placeholder="Fixed your email. You should have the film link now."></textarea></label>
+    <label class="fd-check" style="margin:.5rem 0"><input type="checkbox" id="ct" checked><span>I answered them<small>Turn off if this is just a note for staff</small></span></label>
+    <div class="sd-row" style="margin-bottom:.6rem"><label style="font-size:.85rem;font-weight:700">Status <select id="cs">${[['new', 'New'], ['open', 'Working on it'], ['waiting', 'Waiting on them'], ['resolved', 'Done']].map(x => `<option value="${x[0]}"${x[0] === c.status ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></label><label style="font-size:.85rem;font-weight:700">Who has it <input id="ca" value="${E(c.assignee || '')}" placeholder="Nobody yet" style="width:150px"></label></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn btn-primary" id="cdone">${c.status === 'resolved' ? 'Save' : 'Save and mark done'}</button>${c.status === 'resolved' ? '' : '<button class="btn btn-ghost" id="csave">Just save</button>'}</div><p class="sd-err" id="cerr" role="alert"></p></div>`;
 }
 function wireCase(c){
-  $('#mine').onclick = () => { $('#ca').value = GFNStaff.user().name; if ($('#cs').value === 'new') $('#cs').value = 'open'; };
-  $('#csave').onclick = () => {
-    GFNStaff.api('/cases', { method: 'PATCH', body: { id: c.id, status: $('#cs').value, assignee: $('#ca').value, note: $('#cn').value.trim() } })
-      .then(r => { Object.assign(c, r.case); cases(); }, e => $('#cerr').textContent = e.message);
-  };
+  const save = (b, done) => { const note = $('#cn').value.trim(), st = done ? 'resolved' : $('#cs').value !== c.status ? $('#cs').value : c.status === 'new' ? 'open' : c.status;
+    if (done && c.status !== 'resolved' && !note && !c.answeredAt) { $('#cerr').textContent = 'Write down what you told them first, so the next person knows.'; $('#cn').focus(); return; }
+    b.disabled = true; GFNStaff.api('/cases', { method: 'PATCH', body: { id: c.id, status: st, assignee: $('#ca').value || GFNStaff.user().name, note, told: !!note && $('#ct').checked } })
+      .then(r => { Object.assign(c, r.case); desk(); }, e => { b.disabled = false; $('#cerr').textContent = e.message; }); };
+  $('#cdone').onclick = e => save(e.target, true); if ($('#csave')) $('#csave').onclick = e => save(e.target, false);
+  $('#cust').onclick = () => { custQ = c.email; custRes = null; tab = 'customers'; history.replaceState(null, '', '#customers'); desk(); $('#cf').requestSubmit(); };
 }
 
 /* ---------- leads ---------- */
@@ -247,11 +260,11 @@ function customers(){
         <div style="font-size:.85rem;color:var(--muted)">${E(a.email)}${a.phone ? ' · ' + E(a.phone) : ''}</div></div>
         <div style="font-size:.8rem;color:var(--muted);text-align:right">Joined ${new Date(a.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}<br>Last sign-in ${a.lastLogin ? ago(+new Date(a.lastLogin)) : 'never'}</div></div>
       <div style="font-size:.85rem;margin:.55rem 0;display:flex;gap:1rem;flex-wrap:wrap"><span>📱 ${a.devices.length} of ${a.deviceLimit} devices${a.devices.length ? ': ' + a.devices.map(d => E(d.name)).join(', ') : ''}</span>
-        <span>🎟️ ${a.owned.length ? a.owned.map(E).join(', ') : 'nothing bought yet'}</span>${a.players.length ? `<span>🏈 ${a.players.map(p => E(p.slug) + ' (' + E(p.status) + ')').join(', ')}</span>` : ''}</div>
+        <span>🎟️ ${a.owned.length ? a.owned.map(k => E(itemName(k))).join(', ') : 'nothing bought yet'}</span>${a.players.length ? `<span>🏈 ${a.players.map(p => E(p.name || p.slug) + ' (' + E(p.status) + ')').join(', ')}</span>` : ''}</div>
       ${admin ? `<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-primary sd-sm" data-cfix="${a.id}">Fix their info</button><button class="btn btn-ghost sd-sm" data-cbuy="${a.id}">Purchases</button>
         <select data-crole="${a.id}" aria-label="Role">${Object.keys(RL).filter(r => r !== 'admin' || me.role === 'owner' || a.role === 'admin').map(r => `<option value="${r}"${r === a.role ? ' selected' : ''}>${RL[r]}</option>`).join('')}</select>
         <button class="btn btn-ghost sd-sm" data-cpw="${a.id}">New password</button>
-        <button class="btn btn-ghost sd-sm" data-cgrant="${a.id}">Give a game or pass</button>
         <button class="btn btn-ghost sd-sm" data-cout="${a.id}">Sign out all devices</button>
         <button class="btn btn-ghost sd-sm" data-coff="${a.id}">${a.disabled ? 'Switch on' : 'Switch off'}</button></div>` : ''}</div>`;
   B.innerHTML = `<p style="color:var(--muted);font-size:.9rem;margin-bottom:.8rem">Everyone with a store account. Find someone by name, email or mobile — for a forgotten password, a coach who needs Coach Tools, or a comped game.${admin ? '' : ' (Owners and Admins can change accounts; you can look them up.)'}</p>
@@ -273,15 +286,35 @@ function customers(){
       set(a.id, { role: s.value, coachOf, title }); });
     B.querySelectorAll('[data-cpw]').forEach(b => b.onclick = () => { const a = byId(b.dataset.cpw), pw = genPw();
       if (confirm(`Give ${a.name} this temporary password?\n\n${pw}\n\nThey sign in with it, then change it on their account page. (Copy it first.)`)) set(a.id, { password: pw }).then(r => r && alert('Done. Temporary password for ' + a.email + ':\n' + pw)); });
-    B.querySelectorAll('[data-cgrant]').forEach(b => b.onclick = () => { const a = byId(b.dataset.cgrant);
-      const key = prompt('Give ' + a.name + ' which game or pass? (e.g. rec_g2, pass_eagles12u)\nStart with - to take one back (e.g. -rec_g2).'); if (!key) return;
-      const note = key[0] === '-' ? '' : (prompt('Why? (shows in the history)', 'Comped by support') || '');
-      GFNStaff.api('/account', { body: { action: 'staff_grant', id: a.id, key: key.replace(/^-/, '').trim(), remove: key[0] === '-', note } })
-        .then(r => { custRes.accounts = custRes.accounts.map(x => x.id === a.id ? r.account : x); show(custRes); }, er => alert(er.message)); });
+    B.querySelectorAll('[data-cfix]').forEach(b => b.onclick = () => fixInfo(byId(b.dataset.cfix), set));
+    B.querySelectorAll('[data-cbuy]').forEach(b => b.onclick = () => purchases(byId(b.dataset.cbuy), a => { custRes.accounts = custRes.accounts.map(x => x.id === a.id ? a : x); show(custRes); }));
     B.querySelectorAll('[data-cout]').forEach(b => b.onclick = () => { const a = byId(b.dataset.cout); if (confirm('Sign ' + a.name + ' out on every device? They sign in again with their password.')) set(a.id, { signOutAll: true }); });
     B.querySelectorAll('[data-coff]').forEach(b => b.onclick = () => { const a = byId(b.dataset.coff); if (a.disabled || confirm('Switch off ' + a.name + '\'s account? They can\'t sign in until it\'s switched back on.')) set(a.id, { disabled: !a.disabled }); });
   }
   if (custRes) show(custRes);
+}
+/* what a purchase is called, in words */
+function itemName(k){
+  const team = id => { const t = GFN.teams[id]; return t ? t.name + ' ' + t.squad : id; }, game = id => { const g = GFN.games[id]; return g ? team(g.home) + ' vs ' + g.awayName : id; }, m = k.match(/^(rec|stream|bundle|pass|playerpass|tpass)_(.+)$/); if (!m) return k;
+  return m[1] === 'rec' ? 'Recording: ' + game(m[2]) : m[1] === 'stream' ? 'Live stream: ' + game(m[2]) : m[1] === 'bundle' ? 'Stream and recording: ' + game(m[2]) : m[1] === 'pass' ? 'Team Pass: ' + team(m[2]) : m[1] === 'tpass' ? 'Tournament Pass: ' + team(m[2].split('_').pop()) : 'Player Pass: ' + (m[2].split('_')[1] || '').split('-').map(w => w[0] ? w[0].toUpperCase() + w.slice(1) : '').join(' ') + ' (' + team(m[2].split('_')[0]) + ')';
+}
+function pop(html, wire){ let d = $('#sdPop'); if (!d) { d = document.createElement('dialog'); d.id = 'sdPop'; d.className = 'fd-dialog'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); } d.innerHTML = html; d.showModal(); wire(d); }
+function fixInfo(a){
+  const send = o => GFNStaff.api('/account', { body: Object.assign({ action: 'staff_set', id: a.id }, o) });
+  pop(`<h2>Fix their info</h2><form class="fd-form"><label>Name<input name="name" value="${E(a.name)}" required></label><label>Email<input name="email" type="email" value="${E(a.email)}" required></label><p class="fd-hint" style="margin:-.5rem 0 0">This is also what they sign in with. Their password stays the same.</p><label>Phone<input name="phone" type="tel" value="${E(a.phone)}"></label>
+    ${a.players.map((p, i) => `<label>Player on this account<input name="p${i}" value="${E(p.name || p.slug.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' '))}"></label>`).join('')}<p class="fd-err" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>`, d => {
+    const f = d.querySelector('form'), er = d.querySelector('.fd-err'); f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('.btn-primary'); b.disabled = true; er.hidden = true;
+      try { let r = await send({ name: f.name.value, email: f.email.value, phone: f.phone.value }); for (let i = 0; i < a.players.length; i++) { const p = a.players[i], v = f['p' + i].value.trim(); if (v && f['p' + i].defaultValue !== v) r = await send({ player: { slug: p.slug, name: v } }); }
+        custRes.accounts = custRes.accounts.map(x => x.id === a.id ? r.account : x); d.close(); customers(); } catch (x) { er.textContent = x.message; er.hidden = false; b.disabled = false; } }; });
+}
+function purchases(a, done){
+  const G = Object.values(GFN.games), T = Object.values(GFN.teams), opts = [['Recordings', G.filter(g => g.status !== 'upcoming').map(g => 'rec_' + g.id)], ['Live streams', G.filter(g => g.status === 'upcoming' || g.status === 'live').map(g => 'stream_' + g.id)], ['Team Passes', T.map(t => 'pass_' + t.id)]];
+  const send = (key, remove, note) => GFNStaff.api('/account', { body: { action: 'staff_grant', id: a.id, key, remove, note } }).then(r => { a = r.account; done(a); draw(); });
+  const draw = () => pop(`<h2>Purchases</h2><p>${E(a.name)}</p><div class="fd-list">${a.owned.map(k => `<div class="fd-card fd-between"><span>${E(itemName(k))}</span><button class="btn btn-ghost btn-sm" data-rm="${E(k)}">Take back</button></div>`).join('') || '<p class="fd-none">Nothing yet.</p>'}</div>
+    <form class="fd-form" style="margin-top:1.2rem"><label>Give them<select name="key">${opts.map(o => `<optgroup label="${o[0]}">${o[1].filter(k => !a.owned.includes(k)).map(k => `<option value="${E(k)}">${E(itemName(k).replace(/^[^:]+: /, ''))}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Why<input name="why" placeholder="Bought the wrong game" required></label><p class="fd-hint" style="margin:0">This changes what they can watch. It doesn't charge or refund a card.</p><p class="fd-err" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Done</button><button class="btn btn-primary">Give it</button></div></form>`, d => {
+    const er = d.querySelector('.fd-err'), fail = x => { er.textContent = x.message; er.hidden = false; }; d.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => { if (confirm('Take back ' + itemName(b.dataset.rm) + '? They won\'t be able to watch it.')) send(b.dataset.rm, true, '').catch(fail); }; });
+    const f = d.querySelector('form'); f.onsubmit = e => { e.preventDefault(); send(f.key.value, false, f.why.value).catch(fail); }; });
+  draw();
 }
 /* ---------- live games: Go Live / End (camera operators, Admins, Owner) ---------- */
 function live(){
@@ -404,12 +437,6 @@ function music(){
     GFNStaff.api('/music?' + q, { method: 'PUT', body: f, raw: true, headers: { 'Content-Type': f.type || 'audio/mpeg' } })
       .then(() => GFNStaff.api('/music').then(r => { data.music = r.tracks; music(); }), x => { b.disabled = false; b.textContent = '⬆ Upload'; er.textContent = x.message; }); };
   B.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirm('Remove this track? Players who already used it keep their saved tapes.')) GFNStaff.api('/music?id=' + b.dataset.del, { method: 'DELETE' }).then(() => { data.music = data.music.filter(t => t.id !== b.dataset.del); music(); }, x => alert(x.message)); });
-}
-
-function film(){
-  $('#body').innerHTML = `<div class="sd-card"><h3>🎞️ Film uploads</h3><p style="color:var(--muted);font-size:.9rem;margin:.4rem 0 1rem">The game grid shows every game and where its film is: waiting for film, uploading, tagging plays, or live. Hover any status icon (or read the key at the top) to see what it means.</p>
-    <a class="btn btn-primary" href="admin.html">Open the film grid →</a>
-    <p class="sd-help" style="margin-top:1rem">Film uploaders: upload the full game, then tag plays. Families who pre-ordered get the "your film is ready" email automatically when it goes live.</p></div>`;
 }
 
 function me(){

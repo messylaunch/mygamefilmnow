@@ -21,6 +21,8 @@
     <h1 class="page-title" style="font-size:1.6rem" id="hello">Hey there 👋</h1>
     <p class="page-sub" id="acctSub"></p>
     <div id="acctAccess"></div>
+    <div data-filmstatus data-watch="watch.html?g={id}"></div>
+    <p id="allFilm" style="display:none;margin:-.2rem 0 1.2rem"><a href="watch.html" style="color:var(--yellow);font-weight:700">All your team's film</a></p>
 
     <div class="layout account-layout" style="margin-top:0">
       <aside class="side-nav">
@@ -125,6 +127,7 @@
 (function(){
   document.getElementById('hdr').innerHTML = GFN.header('account');
   const u=GFN.user();
+  if(u && ((u.players||[]).length || (u.coachOf||[]).length || (u.owned||[]).some(k=>/^pass_/.test(k)))) document.getElementById('allFilm').style.display='';
   /* the Film Room sends people here to sign in: ?signin=1&return=<film room page> */
   const q=new URLSearchParams(location.search), ret=q.get('return');
   const back=()=>{ if(ret && /^[\w./?=&-]+$/.test(ret)) GFNLinks.go('https://team.mygamefilmnow.com/'+ret); else location.reload(); };
@@ -237,6 +240,9 @@ document.getElementById('feedEl').innerHTML =
   || '<p style="color:var(--muted)">Follow a player or team and their games show up here.</p>';
 }
 </script>
+<script src="assets/filmflow.js"></script>
+<script src="assets/filmdesk.js"></script>
+<script src="assets/filmstatus.js"></script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>
 </body>

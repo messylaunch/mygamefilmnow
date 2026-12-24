@@ -402,23 +402,30 @@ const GFN = {
     this._active=active;
     const u=this.user(), A=GFNAcct.access(u), owned=this.ownedList().length;
     const link=(k,href,label)=>`<a href="${href}" class="${active===k?'active':''}">${label}</a>`;
+    const staff=(window.GFNStaff&&GFNStaff.user())||localStorage.getItem('gfn_staff')||A.admin;
+    /* the everyday pages stay in the bar; when an account opens a lot of pages, the rest sit under More */
+    let main=[link('browse','index.html','Games'),
+      u&&!A.admin&&!A.crew?link('account','account.html',`My Games${owned?` (${owned})`:''}`):'',
+      A.crew?link('crew','crew.html','Crew'):'',
+      A.film?link('film','film.html','Film'):'',
+      A.coach?link('coach','coach.html','Coach'):'',
+      A.filmRoom?`<a href="https://team.mygamefilmnow.com/index.html" class="nav-fr">🎬 Film Room</a>`:'',
+      A.league?link('league','league.html','League'):'',
+      staff?link('staff','staff.html','🛡️ Staff Desk'):''],
+    more=[link('tournaments','tournament.html','Tournaments'),link('academy','academy.html','Academy'),
+      A.coach?link('crm','crm.html','Fans'):'',
+      A.scout?link('scout','scout.html','🔭 Scout Desk'):'',
+      A.admin?link('admin','admin.html','Schedule grid'):'',
+      u&&(A.admin||A.crew)?link('account','account.html','My account'):'',
+      link('help','help.html','Help')];
+    main=main.filter(Boolean); more=more.filter(Boolean);
+    if(main.length+more.length<=6){ main=main.concat(more); more=[]; }
     return `<div class="demo-banner">🚧 DEMO — sample data &amp; demo checkout. One account works on every GameFilmNow site; the menu shows what <b>your</b> account can open${u?` (signed in as ${this.esc(GFNAcct.roleLabel(u))})`:''}.</div>
     <header class="site-header app-nav"><div class="container nav">
       <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
       <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
       <nav class="nav-links">
-        ${link('browse','index.html','Games')}
-        ${link('tournaments','tournament.html','Tournaments')}
-        ${u?link('account','account.html',`My Games${owned?` (${owned})`:''}`):''}
-        ${A.filmRoom?`<a href="https://team.mygamefilmnow.com/index.html" class="nav-fr">🎬 Film Room</a>`:''}
-        ${link('academy','academy.html','Academy')}
-        ${link('help','help.html','Help')}
-        ${A.coach?link('coach','coach.html','Coach'):''}
-        ${A.coach?link('crm','crm.html','Fans'):''}
-        ${A.scout?link('scout','scout.html','🔭 Scout Desk'):''}
-        ${A.league?link('league','league.html','League'):''}
-        ${A.admin?link('admin','admin.html','Admin'):''}
-        ${window.GFNStaff&&GFNStaff.user()||(localStorage.getItem('gfn_staff'))?link('staff','staff.html','🛡️ Staff Desk'):''}
+        ${main.join('')}${more.length?`<div class="nav-more"${more.some(l=>/class="active"/.test(l))?' data-on':''}><button type="button" aria-expanded="false" onclick="const o=this.parentNode.classList.toggle('open');this.setAttribute('aria-expanded',o);event.stopPropagation();if(o)document.addEventListener('click',()=>{this.parentNode.classList.remove('open');this.setAttribute('aria-expanded',false)},{once:true})">More</button><div>${more.join('')}</div></div>`:''}
       </nav>
       ${this.accountChip()}
     </div></header>`;
@@ -489,6 +496,19 @@ const GFN = {
     return false;
   }
 };
+
+/* teams added in Team setup get a team page without anyone touching this file.
+   Demo: from the sandbox. Live: from /api/film, remembered in this browser so the next page has them right away. */
+GFN.addTeams = list => (list || []).forEach(t => {
+  const s = (v, n) => String(v || '').replace(/['’]/g, '’').replace(/[<>"&`\\]/g, '').slice(0, n || 60), hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d, id = String(t.id || '').replace(/[^\w-]/g, '');
+  if (!id || GFN.teams[id]) return;
+  const x = GFN.teams[id] = { id, name: s(t.name), abbr: s(t.name).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase(), c1: hex(t.c1, '#4b5563'), c2: hex(t.c2, '#1f2937'), squad: s(t.squad, 20), league: s(t.league, 80), city: s(t.city), record: '0–0', sponsors: [], merch: [], teamPass: 49.99, added: true };
+  if (/^data:image\/(png|webp|jpeg);base64,[a-z0-9+/=]+$/i.test(t.logo || '') || /^assets\/logos\/[\w.-]+$/.test(t.logo || '')) x.logoFile = t.logo;
+});
+(function () {
+  const demo = window.GFNDemo && GFNDemo.on(); try { GFN.addTeams(demo ? Object.values((JSON.parse(localStorage.getItem('gfn_film')) || {}).teams || {}).filter(t => t.on) : JSON.parse(localStorage.getItem('gfn_teams_more'))); } catch (e) {}
+  if (!demo && window.fetch) addEventListener('load', () => fetch((window.GFNApi ? GFNApi.base : '/api') + '/film?status=1').then(r => r.ok ? r.json() : null).then(j => { if (j && j.teams) localStorage.setItem('gfn_teams_more', JSON.stringify(j.teams)); }, () => {}));
+})();
 
 /* every roster comes from the one player directory (assets/players.js) */
 Object.values(GFN.teams).forEach(t=>Object.defineProperty(t,'roster',{get(){ return GFNPlayers.team(t.id); }}));

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>How film moves — GameFilmNow</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/film.css">
+<style>
+  .hf{list-style:none;margin:1.8rem 0 0;padding:0;border-left:4px solid var(--yellow)}
+  .hf li{position:relative;padding:0 0 1.9rem 1.7rem}.hf li:last-child{padding-bottom:0}
+  .hf li:before{content:"";position:absolute;left:-11px;top:.35rem;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--yellow);box-sizing:border-box}
+  .hf h2{margin:0;font-size:1.5rem}.hf p{color:var(--muted);margin:.25rem 0 .8rem;max-width:60ch}.hf .fd-row{flex-wrap:wrap;margin:0}
+  .hf-more{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem}.hf-more a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;color:var(--ink)}.hf-more a:hover,.hf-more a:focus-visible{border-color:var(--yellow)}.hf-more small{display:block;color:var(--muted);font-size:.9rem;margin-top:.15rem}
+  @media(max-width:620px){.hf-more{grid-template-columns:1fr}.hf .btn{width:100%}}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="fd" id="page">
+  <h1>How film moves</h1>
+  <p class="fd-lead">Follow one game from the camera to the families. Tap a button to be that person. It's a demo, so press anything.</p>
+  <ol class="hf">
+    <li><h2>The crew sends it in</h2><p>Dre filmed last night's game. Paste a YouTube link on the game and hit Send it in. The coach gets told the film is getting ready.</p><div class="fd-row"><a class="btn btn-primary" href="crew.html?demo=crew">Be the camera crew</a></div></li>
+    <li><h2>The plays get cut</h2><p>Play Cutter finds every play and drops the dead time. Anything it isn't sure about gets flagged, not thrown out. Here you can drag the start and end of any play.</p><div class="fd-row"><a class="btn btn-primary" href="cutter/index.html#sample">Try the editor</a></div></li>
+    <li><h2>GameFilmNow checks it</h2><p>Go through the flagged plays, fix what's off, and send it to the team. For teams that want us to handle it, we post it from here.</p><div class="fd-row"><a class="btn btn-primary" href="film.html?demo=admin">Be GameFilmNow staff</a></div></li>
+    <li><h2>The coach posts it</h2><p>Coach Mike looks it over and hits Post, or asks for a fix.</p><div class="fd-row"><a class="btn btn-primary" href="film.html?demo=coach">Be the coach</a></div></li>
+    <li><h2>Families watch</h2><p>Parents see "getting ready" while it's being cut, then every play back to back, or just their player's.</p><div class="fd-row"><a class="btn btn-primary" href="account.html?demo=parent">Be a parent</a><a class="btn btn-ghost" href="watch.html?demo=parent">Go right to the film</a></div></li>
+  </ol>
+  <h2>Behind the counter</h2>
+  <div class="hf-more">
+    <a href="team-setup.html?demo=admin"><b>Team setup</b><small>Who films, who sends it in, who posts, who gets messages, and how long they can watch</small></a>
+    <a href="staff.html?demo=admin#cases"><b>Requests</b><small>Everything people ask for, with late ones on top</small></a>
+    <a href="staff.html?demo=admin#customers"><b>Customers</b><small>Fix an email, a player's name or a purchase</small></a>
+    <a href="team-setup.html?demo=admin#crew"><b>Crew and how-to videos</b><small>Who films for you and what they need to know</small></a>
+    <a href="onboard.html?demo=guest"><b>New team questions</b><small>What you send a coach who wants to sign up</small></a>
+    <a href="film.html?demo=admin" id="again"><b>Start the demo over</b><small>Puts every sample game back the way it was</small></a>
+  </div>
+</main>
+<script src="assets/links.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('hdr').innerHTML = GFN.header('film');
+document.getElementById('again').onclick = e => { e.preventDefault(); ['gfn_film', 'gfn_film_status', 'gfn_demo_desk', 'gfn_onboard', 'play_cutter_sample'].forEach(k => localStorage.removeItem(k)); e.currentTarget.querySelector('small').textContent = 'Done. Everything is back to the start.'; };
+</script>
+</body>
+</html>

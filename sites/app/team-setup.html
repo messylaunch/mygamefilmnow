@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Team setup — GameFilmNow</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/film.css">
+<style>
+  .ts{display:grid;grid-template-columns:230px minmax(0,1fr);gap:1.8rem;align-items:start}
+  .ts-side{position:sticky;top:1rem;display:grid;gap:.25rem}
+  .ts-side a{display:flex;gap:.65rem;align-items:center;padding:.5rem .6rem;border-radius:9px;color:var(--ink);font-weight:700;font-size:.94rem;line-height:1.25}
+  .ts-side a:hover{background:var(--surface)}.ts-side a.on{background:var(--surface);box-shadow:inset 3px 0 var(--yellow)}.ts-side .fd-badge{width:30px;height:30px}
+  .ts-pick{display:none}
+  .ts-sum{font-size:1.12rem;line-height:1.5;background:var(--surface);border-left:4px solid var(--yellow);border-radius:0 10px 10px 0;padding:.9rem 1.1rem;margin:1.1rem 0 0}
+  .ts section{border-top:1px solid var(--line);padding:1.6rem 0}.ts section h2{margin:0 0 .3rem}.ts section>.fd-hint{margin:0 0 1rem}
+  .ts-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+  .ts-plans label{cursor:pointer;border:1px solid #3a3c46;border-radius:11px;padding:.9rem;display:block;font-weight:400;color:var(--muted)}.ts-plans b{display:block;color:var(--ink);font-size:1rem;margin-bottom:.2rem}
+  .ts-plans input{position:absolute;opacity:0}.ts-plans label:has(:checked){border-color:var(--yellow);box-shadow:inset 0 0 0 1px var(--yellow)}.ts-plans label:has(:focus-visible){outline:2px solid var(--yellow);outline-offset:2px}.ts-plans label:has(:disabled){cursor:default;opacity:.6}.ts-plans label:has(:checked:disabled){opacity:1}
+  .ts-q{padding:.75rem 0}.ts-q>b{font-size:.98rem}
+  .ts-item{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:1rem;margin-bottom:.7rem;display:grid;gap:.8rem}
+  .ts-can{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;align-items:center}.ts-can .x{margin-left:auto}
+  .ts-save{position:sticky;bottom:0;z-index:20;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;background:rgba(10,10,12,.96);border-top:1px solid var(--line);padding:.8rem 0 max(.8rem,env(safe-area-inset-bottom))}.ts-save p{flex:1 1 200px}.ts-save.idle{position:static;background:none}
+  .ts-color{display:flex;gap:1.2rem}.ts-color input{display:block;width:62px;height:40px;border:1px solid #3a3c46;border-radius:8px;background:none;margin-top:.25rem;padding:3px}
+  .ts-logo{display:flex;gap:1rem;align-items:center}.ts-logo .fd-badge{width:70px;height:70px}
+  .ts-num{width:92px!important;display:inline-block!important;margin:0 .4rem!important}
+  @media(max-width:820px){.ts{grid-template-columns:minmax(0,1fr);gap:1rem}.ts-side{display:none}.ts-pick{display:block;margin-bottom:1.2rem}.ts-plans{grid-template-columns:1fr}html.gfn-demo .ts-save{padding-bottom:4.2rem}}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="fd" id="page"></main>
+<script src="assets/links.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/plays.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/staff.js"></script>
+<script src="assets/demodesk.js"></script>
+<script src="assets/filmflow.js"></script>
+<script src="assets/filmdesk.js"></script>
+<script>
+const D = GFNDesk, F = D.F, E = D.E, P = document.getElementById('page');
+document.getElementById('hdr').innerHTML = GFN.header('teams');
+let T = null, was = '', creating = false, fromReq = null;
+const staff = () => D.me.kind === 'staff', dirty = () => T && JSON.stringify(T) !== was;
+
+/* ---------- pages inside the page ---------- */
+function shell(on, body) {
+  const teams = Object.values(D.state.teams).sort((a, b) => F.label(a).localeCompare(F.label(b)));
+  if (!staff()) { P.innerHTML = `<div class="ts-team">${body}</div>`; return; }
+  const links = teams.map(t => [`#t=${t.id}`, t.id, `${D.badge(t)}<span>${E(F.label(t))}${t.on ? '' : '<br><small class="fd-sub">Paused</small>'}</span>`]);
+  P.innerHTML = `${D.nav(on === 'crew' ? 'crew' : 'teams')}${on === 'crew' ? body : `<div class="ts"><nav class="ts-side" aria-label="Teams"><a href="#new" class="${on === 'new' ? 'on' : ''}">+ New team</a>${links.map(l => `<a href="${E(l[0])}" class="${on === l[1] ? 'on' : ''}">${l[2]}</a>`).join('')}</nav>
+    <div><select class="ts-pick" aria-label="Team" id="tp">${teams.map(t => `<option value="#t=${E(t.id)}" ${on === t.id ? 'selected' : ''}>${E(F.label(t))}</option>`).join('')}<option value="#new" ${on === 'new' ? 'selected' : ''}>+ New team</option></select>${body}</div></div>`}`;
+  const p = P.querySelector('#tp'); if (p) p.onchange = () => { location.hash = p.value; };
+}
+
+const seg = (k, dis) => `<div class="ts-q"><b>${F.WHO[k].ask}</b><div class="fd-seg">${F.WHO[k].opts.map(o => `<label><input type="radio" name="${k}" data-who="${k}" value="${o[0]}" ${T[k] === o[0] ? 'checked' : ''} ${dis}><span>${o[1]}</span></label>`).join('')}</div></div>`;
+const accessLine = () => { const a = F.access(T); return T.access.after === 'keep' ? 'Families can keep watching for good.' : a.until ? `Families can watch until <b>${new Date(a.until).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</b>${a.open ? '.' : '. That\'s already passed, so film is locked for this team.'}` : 'No end date yet, so families can keep watching.'; };
+
+function form() {
+  const me = D.me, dis = staff() ? '' : 'disabled', C = D.state.crew.filter(c => !c.off || T.crew.includes(c.id));
+  shell(creating ? 'new' : T.id, `
+    <div class="fd-line" style="flex-wrap:nowrap" id="ttop">${D.badge(T, 'fd-badge')}<div><h1 style="font-size:clamp(1.6rem,4.5vw,2.3rem)">${creating ? 'New team' : E(F.label(T))}</h1></div></div>
+    ${fromReq ? `<div class="fd-note"><b>Filled in from ${E(fromReq.id)}, sent by ${E(fromReq.name || fromReq.email)}</b>Look it over, pick the plan, then save. Nothing is live until you do.</div>` : ''}
+    <p class="ts-sum" id="sum">${E(F.summary(T))}</p>
+    ${staff() ? '' : '<p class="fd-hint">Your plan: <b style="color:var(--ink)">' + F.PLANS[T.plan].name + '</b>. You can change your people and your fields here. <button class="fd-link" id="ask">Ask us to change something</button></p>'}
+    ${staff() ? `<section><h2>The team</h2><div class="fd-form"><div class="fd-two"><label>Team name<input data-k="name" value="${E(T.name)}" placeholder="Lakeland Eagles"></label><label>Squad<input data-k="squad" value="${E(T.squad)}" placeholder="12U"></label></div><div class="fd-two"><label>City<input data-k="city" value="${E(T.city)}" placeholder="Lakeland, FL"></label><label>League<input data-k="league" value="${E(T.league)}"></label></div>
+      <div class="fd-between"><div class="ts-logo"><span id="lg">${D.badge(T)}</span><label class="btn btn-ghost btn-sm" style="cursor:pointer">${T.logo || GFX.logoFor(T.name) ? 'Change logo' : 'Add logo'}<input type="file" id="lf" accept="image/*" hidden></label></div><div class="ts-color"><label>Main color<input type="color" data-k="c1" value="${E(T.c1)}"></label><label>Second color<input type="color" data-k="c2" value="${E(T.c2)}"></label></div></div></div></section>` : ''}
+    ${staff() ? `<section><h2>Plan</h2><p class="fd-hint">Picking a plan sets the answers below. You can still change any of them for this team.</p>
+      <div class="ts-plans">${Object.entries(F.PLANS).map(p => `<label><input type="radio" name="plan" value="${p[0]}" ${T.plan === p[0] ? 'checked' : ''} ${dis}><b>${p[1].name}</b>${p[1].line}</label>`).join('')}</div>
+      <div style="margin-top:.8rem">${['films', 'uploads', 'tags', 'reviews'].map(k => seg(k, dis)).join('')}</div></section>` : ''}
+    <section><h2>People on the team</h2><p class="fd-hint">Turn on what each person is in charge of. Each person gets their own private sign-in link, so there's no password to forget.</p><div id="ppl"></div><button class="btn btn-ghost btn-sm" id="addp">Add a person</button></section>
+    ${staff() ? `<section><h2>Camera crew</h2><p class="fd-hint">New games for this team start with these people. You can change it on any single game.</p><div class="fd-seg">${C.map(c => `<label><input type="checkbox" data-crew="${E(c.id)}" ${T.crew.includes(c.id) ? 'checked' : ''}><span>${E(c.name)}${c.city ? ', ' + E(c.city) : ''}</span></label>`).join('') || '<span class="fd-hint">Nobody on the crew yet. Add people on the Crew page.</span>'}</div></section>` : ''}
+    <section><h2>Fields</h2><p class="fd-hint">Save a field once and every game there gets the address and the notes.</p><div id="plc"></div><button class="btn btn-ghost btn-sm" id="addf">Add a field</button></section>
+    ${staff() ? `<section><h2>Messages</h2><p class="fd-hint">Who hears from us: everyone above with "Get updates" on.</p><div class="fd-form">${Object.entries(F.TELL).map(k => `<label class="fd-check"><input type="checkbox" data-tell="${k[0]}" ${T.tell[k[0]] ? 'checked' : ''}><span>${k[1]}</span></label>`).join('')}<label class="fd-check"><input type="checkbox" id="fam" ${T.families ? 'checked' : ''}><span>Tell players and families when film is posted</span></label></div>
+      <p style="margin-top:1.2rem"><b>How long we take.</b> Film study in <input class="ts-num" type="number" min="1" max="240" data-hr="film" value="${T.hours.film}" aria-label="Hours for film study"> hours, the full recording in <input class="ts-num" type="number" min="1" max="480" data-hr="rec" value="${T.hours.rec}" aria-label="Hours for the full recording"> hours.</p></section>
+    <section><h2>After the season</h2><p class="fd-hint" id="acc">${accessLine()}</p><div class="fd-form"><div class="fd-two"><label>Last day of the season<input type="date" data-acc="ends" value="${E(T.access.ends)}"></label><label>Extra days after that<input type="number" min="0" max="730" data-acc="extra" value="${T.access.extra}" ${T.access.after === 'keep' ? 'disabled' : ''}></label></div>
+      <div class="fd-row" style="flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-more="30" ${T.access.after === 'keep' ? 'disabled' : ''}>Give 30 more days</button><button class="btn btn-ghost btn-sm" data-more="90" ${T.access.after === 'keep' ? 'disabled' : ''}>Give 90 more days</button></div><label class="fd-check"><input type="checkbox" id="keep" ${T.access.after === 'keep' ? 'checked' : ''}><span>Let them keep watching for good</span></label></div></section>
+    <section><h2>Notes</h2><p class="fd-hint">Only GameFilmNow staff see this.</p><textarea data-k="note" aria-label="Notes">${E(T.note)}</textarea>${creating ? '' : `<label class="fd-check" style="margin-top:1rem"><input type="checkbox" id="on" ${T.on ? 'checked' : ''}><span>This team is active<small>Turn off to pause a team without losing anything</small></span></label>`}</section>` : ''}
+    <div class="ts-save"><p><b id="ds"></b><span class="fd-err" id="er" role="alert" style="display:block;margin:0" hidden></span></p><button class="btn btn-ghost" id="un">Undo changes</button><button class="btn btn-primary" id="sv">${creating ? 'Create team' : 'Save'}</button></div>`);
+  people(); fields(); mark(); wire();
+}
+const saved = id => (D.state.teams[T.id] || { people: [] }).people.some(p => p.id === id);
+async function signInLink(b) {
+  if (D.demo()) return D.toast('Live, this copies a private link for this person. They tap it and they\'re in, no password.');
+  D.press(b, async () => { const r = await D.act({ act: 'person_link', team: T.id, person: b.dataset.pl }); try { await navigator.clipboard.writeText(r.url); D.toast('Copied. Send it only to them. Anyone with this link can open their film page.'); } catch (e) { prompt('Copy this link and send it only to them:', r.url); } });
+}
+function people() {
+  P.querySelector('#ppl').innerHTML = T.people.map((p, i) => `<div class="ts-item"><div class="fd-two"><label>Name<input data-p="${i},name" value="${E(p.name)}"></label><label>What they do<input data-p="${i},job" value="${E(p.job)}" placeholder="Head coach"></label></div><div class="fd-two"><label>Email<input type="email" data-p="${i},email" value="${E(p.email)}"></label><label>Phone<input type="tel" data-p="${i},phone" value="${E(p.phone)}"></label></div>
+      <div class="ts-can">${Object.entries(F.CAN).map(c => `<label class="fd-check"><input type="checkbox" data-can="${i},${c[0]}" ${p.can.includes(c[0]) ? 'checked' : ''}><span>${c[1]}</span></label>`).join('')}<span class="x" style="display:flex;gap:1rem">${staff() && !creating && p.id && saved(p.id) ? `<button class="fd-link" data-pl="${E(p.id)}">Copy sign-in link</button>` : ''}<button class="fd-link" data-px="${i}">Remove</button></span></div></div>`).join('') || '<p class="fd-none" style="margin-bottom:.8rem">No one yet. Add at least the head coach.</p>';
+}
+function fields() {
+  P.querySelector('#plc').innerHTML = T.places.map((p, i) => `<div class="ts-item"><div class="fd-two"><label>Field<input data-f="${i},name" value="${E(p.name)}" placeholder="Bryant Stadium"></label><label>Address<input data-f="${i},address" value="${E(p.address)}"></label></div><label>What the crew should know<input data-f="${i},notes" value="${E(p.notes)}" placeholder="Which gate, where the power is"></label><div class="ts-can"><button class="fd-link x" data-fx="${i}">Remove</button></div></div>`).join('') || '<p class="fd-none" style="margin-bottom:.8rem">No fields saved yet.</p>';
+}
+function mark() { const d = dirty(); P.querySelector('#ds').textContent = creating ? '' : d ? 'You have changes to save' : 'Everything is saved'; P.querySelector('#un').hidden = creating || !d; P.querySelector('.ts-save').classList.toggle('idle', !creating && !d); P.querySelector('#sv').disabled = !creating && !d; P.querySelector('#sum').textContent = F.summary(T); }
+function wire() {
+  const box = P;
+  box.oninput = e => { const s = e.target.dataset, v = e.target.value; if (!T) return;
+    if (s.k) { T[s.k] = v; if (['name', 'c1', 'c2'].includes(s.k)) box.querySelectorAll('#lg').forEach(x => { x.innerHTML = D.badge(T); }); }
+    else if (s.p) { const [i, k] = s.p.split(','); T.people[i][k] = v; } else if (s.f) { const [i, k] = s.f.split(','); T.places[i][k] = v; } else if (s.hr) T.hours[s.hr] = +v; else if (s.acc) { T.access[s.acc] = s.acc === 'extra' ? +v : v; box.querySelector('#acc').innerHTML = accessLine(); } else return; mark(); };
+  box.onchange = e => { const x = e.target, s = x.dataset; if (!T) return;
+    if (x.name === 'plan') { const p = F.PLANS[x.value]; T.plan = x.value; ['films', 'uploads', 'tags', 'reviews'].forEach(k => { T[k] = p[k]; }); T.hours = { film: p.film, rec: p.rec }; const y = scrollY; form(); scrollTo(0, y); P.querySelector(`[name=plan][value=${T.plan}]`).focus({ preventScroll: true }); return; }
+    if (s.who) T[s.who] = x.value; else if (s.can) { const [i, k] = s.can.split(','), c = T.people[i].can; if (x.checked) c.push(k); else c.splice(c.indexOf(k), 1); }
+    else if (s.crew) { if (x.checked) T.crew.push(s.crew); else T.crew.splice(T.crew.indexOf(s.crew), 1); } else if (s.tell) T.tell[s.tell] = x.checked; else if (x.id === 'fam') T.families = x.checked; else if (x.id === 'on') T.on = x.checked;
+    else if (x.id === 'keep') { T.access.after = x.checked ? 'keep' : 'off'; box.querySelectorAll('[data-more],[data-acc=extra]').forEach(b => { b.disabled = x.checked; }); box.querySelector('#acc').innerHTML = accessLine(); }
+    else if (x.id === 'lf') { if (x.files[0]) logo(x.files[0]); return; } else return; mark(); };
+  box.onclick = e => { const b = e.target.closest('button'); if (!b || !T) return; const s = b.dataset;
+    if (b.id === 'addp') { T.people.push({ id: 'p' + Math.random().toString(36).slice(2, 8), name: '', job: '', email: '', phone: '', can: ['news'] }); people(); P.querySelector(`[data-p="${T.people.length - 1},name"]`).focus(); }
+    else if (b.id === 'addf') { T.places.push({ name: '', address: '', notes: '' }); fields(); P.querySelector(`[data-f="${T.places.length - 1},name"]`).focus(); }
+    else if (s.pl) return signInLink(b); else if (s.px != null) { T.people.splice(+s.px, 1); people(); } else if (s.fx != null) { T.places.splice(+s.fx, 1); fields(); }
+    else if (s.more) { T.access.extra = (T.access.extra || 0) + +s.more; P.querySelector('[data-acc=extra]').value = T.access.extra; P.querySelector('#acc').innerHTML = accessLine(); }
+    else if (b.id === 'un') { T = JSON.parse(was); const y = scrollY; form(); scrollTo(0, y); return; } else if (b.id === 'sv') return save(b); else if (b.id === 'ask') return ask(); else return; mark(); };
+}
+function logo(file) { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 256 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); let d = c.toDataURL('image/webp', .9); if (!/^data:image\/webp/.test(d) || d.length > 12e4) d = c.toDataURL('image/jpeg', .8); T.logo = d; P.querySelector('#lg').innerHTML = D.badge(T); mark(); }; im.onerror = () => D.toast('That file isn\'t a picture we can read. Try a PNG or JPG.'); im.src = r.result; }; r.readAsDataURL(file); }
+function save(b) {
+  const er = P.querySelector('#er'); er.hidden = true; const bad = T.people.find(p => p.email && !F.emailOk(p.email)); if (bad) { er.textContent = `Check ${bad.name || 'this person'}'s email: "${bad.email}" doesn't look right.`; er.hidden = false; return; }
+  D.press(b, async () => { const mk = creating, r = await D.act({ act: 'team_save', create: mk, team: mk ? undefined : T.id, data: T });
+    if (mk && fromReq) { try { await GFNStaff.api('/cases', { method: 'PATCH', body: { id: fromReq.id, status: 'resolved', note: 'Team created: ' + F.label(T) } }); } catch (e) {} }
+    const sch = mk && fromReq && fromReq.form.schedule; T = null; if (sch) { sessionStorage.setItem('gfn_sched', JSON.stringify({ team: r.id, text: sch })); location.href = 'film.html#sched'; return; } D.toast(mk ? 'Team created.' : 'Saved.'); if (mk) { creating = false; fromReq = null; location.hash = 't=' + r.id; } else { const y = scrollY; load(r.id); scrollTo(0, y); } }, er).then(() => { if (T) mark(); });
+}
+function ask() { D.dialog(`<h2>Ask us to change something</h2><div class="fd-form"><label>What would you like changed?<textarea id="aq" placeholder="We'd like to post our own film from now on"></textarea></label></div><p class="fd-err" role="alert" hidden></p><div class="fd-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="go">Send</button></div>`, d => { d.querySelector('#go').onclick = e => D.press(e.target, async () => { const m = d.querySelector('#aq').value.trim(); if (!m) throw new Error('Tell us what to change.'); await GFNStaff.api('/cases', { body: { name: D.me.name, email: D.me.email, who: 'coach', kind: 'change', topic: F.label(T), page: location.href.split('#')[0] + '#t=' + T.id, message: m } }); d.close(); D.toast('Sent. We\'ll get back to you.'); }, d.querySelector('.fd-err')); }); }
+function load(id) { const t = D.state.teams[id]; if (!t) return false; creating = false; fromReq = null; T = JSON.parse(JSON.stringify(t)); T.note = T.note || ''; was = JSON.stringify(T); form(); return true; }
+function fresh(seed) { creating = true; T = F.team(Object.assign({ name: '', plan: 'full' }, seed || {})); T.id = ''; T.crew = T.crew || []; was = ''; form(); }
+
+/* a team's own answers → a filled-in setup */
+async function fromAnswers(id) {
+  const r = await GFNStaff.api('/cases'), c = (r.cases || []).find(x => x.id === id); if (!c || !c.form) { D.toast('Those answers aren\'t here any more.'); location.hash = 'new'; return; }
+  const a = c.form, ppl = [{ name: a.coach || c.name, job: 'Head coach', email: a.coachEmail || c.email, phone: a.coachPhone || c.phone, can: ['review', 'news'].concat(a.films === 'team' && !a.filmer ? ['upload'] : []) }];
+  if (a.filmer) ppl.push({ name: a.filmer, job: 'Films the games', email: a.filmerEmail, phone: '', can: ['upload'] });
+  fromReq = c; const plan = a.films === 'gfn' ? 'full' : a.tags === 'no' ? 'self' : 'cut'; fresh({ name: a.name, squad: a.squad, city: a.city, league: a.league, c1: a.c1, c2: a.c2, logo: a.logo, plan, reviews: a.check === 'team' ? 'team' : a.check === 'both' ? 'both' : 'gfn', people: ppl, places: (a.places || '').split('\n').filter(Boolean).map(x => ({ name: x.split(',')[0].trim(), address: x.split(',').slice(1).join(',').trim() })), access: { ends: a.ends, extra: 60 }, note: [a.players && 'Players: ' + a.players, a.stream && 'Live stream: ' + a.stream, a.more].filter(Boolean).join('\n\n') });
+}
+
+/* ---------- crew + how-to ---------- */
+function crew() {
+  T = null; const S = D.state, n = id => S.games.filter(g => g.crew.includes(id) && F.stage(g) === 'scheduled').length;
+  shell('crew', `<div class="fd-top"><h1>Crew</h1><div class="fd-row"><a class="btn btn-ghost" href="crew.html">See what they see</a><button class="btn btn-primary" id="ac">Add someone</button></div></div>
+    <div class="fd-list" style="margin-top:1.2rem">${S.crew.map(c => `<div class="fd-card" style="${c.off ? 'opacity:.6' : ''}"><div class="fd-line"><div><b>${E(c.name)}</b><small>${E([c.city, c.phone, c.email].filter(Boolean).join(' · '))}</small></div><span class="fd-tag">${c.off ? 'Off' : n(c.id) + (n(c.id) === 1 ? ' game' : ' games') + ' coming up'}</span><button class="btn btn-ghost btn-sm" data-ec="${E(c.id)}">Edit</button></div></div>`).join('') || '<p class="fd-none">Nobody yet. Add the people who film games for you.</p>'}</div>
+    <h2>How-to videos</h2><p class="fd-hint" style="margin:-.4rem 0 1rem">The crew sees these under their next game. Record one on your phone, put it on YouTube as Unlisted, and paste the link.</p><form id="hw">${S.howto.map((h, i) => `<div class="ts-item"><div class="fd-two"><label>Title<input name="t${i}" value="${E(h.title)}"></label><label>YouTube link<input name="u${i}" value="${E(h.url)}" placeholder="https://youtu.be/…"></label></div><label>What to do<textarea name="x${i}">${E(h.text)}</textarea></label></div>`).join('')}
+      <div class="fd-row" style="flex-wrap:wrap"><button type="button" class="btn btn-ghost" id="ah">Add another</button><button class="btn btn-primary">Save how-tos</button></div><p class="fd-err" role="alert" hidden></p></form>`);
+  P.oninput = P.onchange = null; const f = P.querySelector('#hw'), read = () => S.howto.map((h, i) => ({ title: f['t' + i].value, url: f['u' + i].value, text: f['x' + i].value }));
+  P.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'ac') person(); if (b.dataset.ec) person(S.crew.find(c => c.id === b.dataset.ec)); if (b.id === 'ah') { S.howto = read().concat([{ title: '', url: '', text: '' }]); crew(); } };
+  f.onsubmit = e => { e.preventDefault(); const L = read(), bad = L.find(h => h.url && !F.source(h.url)), er = f.querySelector('.fd-err'); er.hidden = true; if (bad) { er.textContent = `The link for "${bad.title}" isn't a video link.`; er.hidden = false; return; } D.press(f.querySelector('.btn-primary'), async () => { await D.act({ act: 'howto_save', data: L }); D.toast('Saved. The crew sees it now.'); crew(); }, er); };
+}
+function person(c) {
+  const v = c || {}; D.dialog(`<h2>${c ? E(c.name) : 'Add someone'}</h2><form class="fd-form"><label>Name<input name="name" value="${E(v.name)}" required></label><div class="fd-two"><label>Email<input name="email" type="email" value="${E(v.email)}" required></label><label>Phone<input name="phone" type="tel" value="${E(v.phone)}"></label></div><label>Where they're based<input name="city" value="${E(v.city)}"></label>${c ? `<label class="fd-check"><input type="checkbox" name="off" ${v.off ? 'checked' : ''}><span>Not filming right now<small>They stay on past games and stop showing up for new ones</small></span></label>` : D.demo() ? '' : '<p class="fd-hint" style="margin:0">Also give them a sign-in: Staff Desk → Accounts → Film uploader, with the same email.</p>'}<p class="fd-err" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>`, d => {
+    const f = d.querySelector('form'); f.onsubmit = e => { e.preventDefault(); D.press(f.querySelector('.btn-primary'), async () => { await D.act({ act: 'crew_save', data: { id: v.id, name: f.name.value, email: f.email.value, phone: f.phone.value, city: f.city.value, off: f.off && f.off.checked } }); d.close(); D.toast('Saved.'); crew(); }, f.querySelector('.fd-err')); }; });
+}
+
+let last = '';
+function route() {
+  if (!D.me || D.me.kind === 'crew') return D.door(P); const h = location.hash.slice(1);
+  if (dirty() && !creating && h !== last && !confirm('Leave without saving your changes?')) { history.replaceState(null, '', '#' + last); return; }
+  last = h; scrollTo(0, 0); const id = (h.match(/^t=([\w-]+)/) || [])[1], rq = (h.match(/^from=([\w-]+)/) || [])[1], ids = Object.keys(D.state.teams);
+  if (staff() && h === 'crew') return crew(); if (staff() && rq) return fromAnswers(rq).catch(e => D.toast(e.message)); if (staff() && h === 'new') { fromReq = null; return fresh(); }
+  if (id && load(id)) return; if (ids.length) return load(ids[0]); if (staff()) return fresh(); P.innerHTML = '<p class="fd-none">Your team isn\'t set up yet. <a href="onboard.html">Answer a few questions</a> and we\'ll get you going.</p>';
+}
+addEventListener('hashchange', route); addEventListener('beforeunload', e => { if (dirty() && !creating) e.preventDefault(); });
+P.innerHTML = '<p class="fd-sub">Loading…</p>'; D.load().then(route, e => D.door(P));
+</script>
+</body>
+</html>

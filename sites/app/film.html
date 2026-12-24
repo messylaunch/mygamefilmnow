@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Film — GameFilmNow</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/film.css">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="fd" id="page"></main>
+<script src="assets/links.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/plays.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/staff.js"></script>
+<script src="assets/filmflow.js"></script>
+<script src="assets/filmdesk.js"></script>
+<script src="assets/filmreview.js"></script>
+<script>
+const D = GFNDesk, F = D.F, E = D.E, P = document.getElementById('page');
+document.getElementById('hdr').innerHTML = GFN.header('film');
+let review = null, only = '';
+const sub = g => [D.nice(g.date), g.time, g.place].filter(Boolean).map(E).join(' · ');
+const hash = () => (location.hash.match(/g=([\w-]+)/) || [])[1];
+
+/* ---------- the list ---------- */
+function board() {
+  const me = D.me, S = D.state, now = Date.now(), T = S.teams, G = S.games.filter(g => T[g.team] && (!only || g.team === only)), info = g => ({ g, t: T[g.team], s: F.stage(g, now), w: F.turn(g, T[g.team], me, now) });
+  const all = G.map(info), by = (a, b) => (a.g.date + a.g.id).localeCompare(b.g.date + b.g.id), old = (a, b) => by(b, a);
+  const later = x => x.s === 'posted';
+  const mine = all.filter(x => x.w.mine && !later(x) && x.s !== 'working').sort(by), work = all.filter(x => x.s === 'working').sort(by), wait = all.filter(x => !x.w.mine && (x.s === 'film' || x.s === 'review')).sort(by), next = all.filter(x => x.s === 'scheduled').sort(by), done = all.filter(later).sort(old);
+  const teams = Object.values(T), many = teams.length > 1, name = x => many || me.kind === 'staff' ? `${E(F.label(x.t))} vs ${E(x.g.opp)}` : `vs ${E(x.g.opp)}`;
+  const card = (x, right, more) => `<a class="fd-card ${x.w.mine && !later(x) && x.s !== 'working' ? 'turn' : ''}" data-card href="#g=${E(x.g.id)}"><div class="fd-line">${D.pair(x.g, x.t)}<div><b>${name(x)}</b><small>${sub(x.g)}</small></div>${right}</div>${more || ''}</a>`;
+  const who = x => x.w.who === 'crew' ? (x.g.crew.map(id => (S.crew.find(c => c.id === id) || {}).name).filter(Boolean).join(' and ') || 'the crew') : x.w.who === 'team' ? (x.s === 'film' ? 'the team' : (x.t.people.find(p => p.can.includes('review')) || {}).name || 'the team') : 'GameFilmNow';
+  P.innerHTML = `${D.nav('film')}<div class="fd-top"><div><h1>${me.kind === 'team' && teams[0] && !many ? E(F.label(teams[0])) + ' film' : 'Film'}</h1></div>
+      <div class="fd-row">${me.kind === 'staff' && many ? `<select id="only" aria-label="Show one team" style="margin:0;width:auto">${['<option value="">All teams</option>'].concat(teams.map(t => `<option value="${E(t.id)}" ${only === t.id ? 'selected' : ''}>${E(F.label(t))}</option>`)).join('')}</select>` : ''}${me.kind !== 'crew' ? '<button class="btn btn-ghost" id="sch">Paste a schedule</button><button class="btn btn-ghost" id="add">Add a game</button>' : ''}</div></div>
+    ${sect(me.kind === 'staff' ? 'Check these' : 'Your turn', mine.map(x => { const n = x.g.plays.filter(p => !p.out).length, l = x.g.plays.filter(p => p.look && !p.out).length;
+        return card(x, `<span class="btn btn-primary go">${E(x.w.do)}</span>`, x.g.fix && x.g.back ? `<div class="fd-note"><b>${E(x.g.back.by)} asked for a fix</b>${E(x.g.back.note)}</div>` : x.s === 'review' ? `<p class="fd-sub" style="margin-top:.6rem">${n} plays${l ? `, ${l} to look at` : ''}</p>` : ''); }),
+      me.kind === 'staff' ? 'Nothing to check right now.' : 'Nothing needs you right now. We\'ll let you know.')}
+    ${work.length ? sect('Getting ready', work.map(x => { const p = F.progress(x.g, x.t, now); return card(x, '', `${D.field(x.g, x.t)}<div class="fd-between fd-sub"><span data-step>${E(p.steps[p.at].name)}</span><span data-left>${p.late ? 'Running late' : D.left(p.left)}</span></div>`); })) : ''}
+    ${wait.length ? sect('Waiting', wait.map(x => card(x, `<span class="fd-tag">${E(x.s === 'film' ? 'Needs film' : 'Being checked')}</span>`, `<p class="fd-sub" style="margin-top:.5rem">${x.s === 'film' ? `Waiting on ${E(who(x))} to send in the film.` : `Waiting on ${E(who(x))}${x.w.who === 'team' ? ' to post it' : ' to check it'}.`}</p>`))) : ''}
+    ${sect('Coming up', next.map(x => card(x, `<span class="fd-tag">${E(D.days(x.g))}</span>`, me.kind === 'staff' && x.t.films === 'gfn' && !x.g.crew.length ? '<p class="fd-sub" style="margin-top:.5rem;color:#ff9a9a">No camera crew yet</p>' : '')), 'No games on the schedule.')}
+    ${sect('Posted', done.slice(0, 12).map(x => card(x, `<span class="fd-tag g">${x.g.posted.rec ? 'Film and recording' : 'Film'}</span>`, x.w.mine ? `<p class="fd-sub" style="margin-top:.5rem">${E(x.w.do)}</p>` : '')), 'Nothing posted yet.')}`;
+  const o = P.querySelector('#only'), a = P.querySelector('#add'), sc = P.querySelector('#sch'); if (sc) sc.onclick = () => pasteSchedule(only); if (o) o.onchange = () => { only = o.value; board(); }; if (a) a.onclick = () => gameForm();
+}
+const sect = (h, items, none) => items.length || none ? `<h2>${h}</h2><div class="fd-list">${items.join('') || `<p class="fd-none">${none}</p>`}</div>` : '';
+
+/* ---------- add or change a game ---------- */
+function gameForm(g) {
+  const S = D.state, me = D.me, teams = Object.values(S.teams), t0 = S.teams[(g || {}).team || only] || teams[0]; if (!t0) return D.toast('Set up a team first.');
+  const v = g || { date: D.day(7), time: '10:00 AM', crew: t0.crew };
+  D.dialog(`<h2>${g ? 'Change the game' : 'Add a game'}</h2><form class="fd-form" id="gf">
+    ${g || teams.length < 2 ? '' : `<label>Team<select name="team">${teams.map(t => `<option value="${E(t.id)}" ${t === t0 ? 'selected' : ''}>${E(F.label(t))}</option>`).join('')}</select></label>`}
+    <label>Playing against<input name="opp" value="${E(v.opp || '')}" required placeholder="Auburndale Rams 12U"></label>
+    <div class="fd-three"><label>Date<input name="date" type="date" value="${E(v.date)}" required></label><label>Kickoff<input name="time" value="${E(v.time)}" placeholder="7:00 PM"></label><label>Crew there by<input name="call" value="${E(v.call || '')}" placeholder="6:15 PM"></label></div>
+    <label>Field<input name="place" list="gfPlaces" value="${E(v.place || '')}" placeholder="Bryant Stadium"><datalist id="gfPlaces">${t0.places.map(p => `<option value="${E(p.name)}">`).join('')}</datalist></label><label>Address<input name="address" value="${E(v.address || '')}" placeholder="Fills in by itself for saved fields"></label>
+    ${me.kind === 'staff' ? `<div><label>Camera crew</label><div class="fd-seg">${S.crew.filter(c => !c.off).map(c => `<label><input type="checkbox" name="crew" value="${E(c.id)}" ${(v.crew || []).includes(c.id) ? 'checked' : ''}><span>${E(c.name)}</span></label>`).join('') || '<span class="fd-hint">Add people on the Crew page first.</span>'}</div></div>` : ''}
+    <label>Instructions for the crew<textarea name="notes" placeholder="Anything they need to know for this one">${E(v.notes || '')}</textarea></label>
+    <p class="fd-err" role="alert" hidden></p><div class="fd-end">${g && me.kind === 'staff' ? '<button type="button" class="btn btn-ghost" id="drop" style="margin-right:auto">Remove game</button>' : ''}<button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">${g ? 'Save changes' : 'Add game'}</button></div></form>`, d => {
+    const f = d.querySelector('#gf'), er = f.querySelector('.fd-err');
+    f.onsubmit = e => { e.preventDefault(); const b = new FormData(f), t = S.teams[b.get('team')] || t0, o = { act: g ? 'game_edit' : 'game_new', game: g && g.id, team: t.id, crew: b.getAll('crew') }; ['opp', 'date', 'time', 'call', 'place', 'address', 'notes'].forEach(k => { o[k] = b.get(k); });
+      D.press(f.querySelector('.btn-primary'), async () => { await D.act(o); d.close(); D.toast(g ? 'Saved.' : 'Game added.'); route(); }, er); };
+    const x = d.querySelector('#drop'); if (x) x.onclick = () => { if (confirm('Remove this game? The crew won\'t see it any more.')) D.press(x, async () => { await D.act({ act: 'game_drop', game: g.id }); d.close(); location.hash = ''; }, er); };
+  });
+}
+
+/* ---------- a whole schedule at once ---------- */
+function pasteSchedule(teamId, text) {
+  const S = D.state, teams = Object.values(S.teams), t0 = S.teams[teamId] || teams[0]; if (!t0) return D.toast('Set up a team first.');
+  D.dialog(`<h2>Paste a schedule</h2><form class="fd-form">${teams.length < 2 ? '' : `<label>Team<select name="team">${teams.map(t => `<option value="${E(t.id)}" ${t === t0 ? 'selected' : ''}>${E(F.label(t))}</option>`).join('')}</select></label>`}
+    <label>One game per line<textarea name="txt" style="min-height:130px" placeholder="Sat Sep 12, 10:00 AM vs Auburndale Rams, Bryant Stadium">${E(text || '')}</textarea></label><div id="read" class="fd-list"></div><p class="fd-err" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" disabled>Add games</button></div></form>`, d => {
+    const f = d.querySelector('form'), out = d.querySelector('#read'), b = f.querySelector('.btn-primary'), er = f.querySelector('.fd-err'); let L = [];
+    const team = () => S.teams[f.team ? f.team.value : t0.id], have = g => S.games.some(x => x.team === team().id && x.date === g.date && x.opp.toLowerCase() === g.opp.toLowerCase());
+    const read = () => { L = F.schedule(f.txt.value); const good = L.filter(g => !g.why && !have(g)).length; out.innerHTML = L.map(g => g.why ? `<div class="fd-card fd-between"><span class="fd-sub">${E(g.line)}</span><span class="fd-tag r">${E(g.why)}</span></div>` : `<div class="fd-card fd-between"><span><b>${g.away ? 'at' : 'vs'} ${E(g.opp)}</b><br><span class="fd-sub">${E([D.nice(g.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }), g.time || 'no time yet', g.place || (g.away ? '' : (team().places[0] || {}).name)].filter(Boolean).join(' · '))}</span></span>${have(g) ? '<span class="fd-tag">Already added</span>' : ''}</div>`).join(''); b.disabled = !good; b.textContent = good ? `Add ${good} ${good === 1 ? 'game' : 'games'}` : 'Add games'; };
+    f.txt.oninput = read; if (f.team) f.team.onchange = read; read();
+    f.onsubmit = e => { e.preventDefault(); D.press(b, async () => { const t = team(); let n = 0; for (const g of L.filter(g => !g.why && !have(g))) { await D.act({ act: 'game_new', team: t.id, opp: g.opp, date: g.date, time: g.time, place: g.place || (g.away ? '' : (t.places[0] || {}).name || ''), crew: t.crew }); n++; } d.close(); D.toast(`${n} ${n === 1 ? 'game' : 'games'} added.`); history.replaceState(null, '', location.pathname); only = Object.keys(D.state.teams).length > 1 ? t.id : ''; board(); }, er); };
+  });
+}
+
+/* ---------- one game ---------- */
+function one(g) {
+  const me = D.me, S = D.state, t = S.teams[g.team], now = Date.now(), s = F.stage(g, now), w = F.turn(g, t, me, now), staff = me.kind === 'staff', p = F.progress(g, t, now), chk = F.can('review', g, t, me), up = F.can('upload', g, t, me);
+  const crew = g.crew.map(id => (S.crew.find(c => c.id === id) || {}).name).filter(Boolean).join(', ');
+  const send = (s === 'film' || s === 'scheduled') && up ? D.sendBox(g, t, () => route()) : null;
+  const tag = { scheduled: '', film: 'y', working: 'y', review: 'b', posted: 'g' }[s];
+  P.innerHTML = `<a class="fd-back" href="#">← All film</a>
+    <div class="fd-line one" style="flex-wrap:nowrap">${D.pair(g, t)}<div><h1 style="font-size:clamp(1.3rem,4vw,2rem)">${E(F.label(t))} vs ${E(g.opp)}</h1><p class="fd-sub">${sub(g)}</p></div><span class="fd-tag ${tag}">${F.STAGES[s]}</span></div>
+    ${g.back && s !== 'posted' ? `<div class="fd-note"><b>${E(g.back.by)} said</b>${E(g.back.note)}</div>` : ''}
+    <div id="mainbit"></div>
+    <div style="margin-top:1.6rem">
+      ${s === 'posted' || (staff && s === 'review') ? recBox(g, t, chk, staff) : ''}
+      <details ${s === 'scheduled' || s === 'film' ? 'open' : ''}><summary>Game details</summary><dl class="fd-facts">${[['Kickoff', g.time], ['Crew there by', g.call], ['Field', g.place && `<a href="${D.map(g)}" target="_blank" rel="noopener">${E(g.place)}</a>${g.address ? '<br><small class="fd-sub">' + E(g.address) + '</small>' : ''}`], ['Camera crew', t.films === 'gfn' ? E(crew || 'Nobody yet') : 'The team films this one'], ['Instructions', E(g.notes)], ['Film', g.src && `<a href="${E(g.src.url)}" target="_blank" rel="noopener">${E(g.src.url)}</a><br><small class="fd-sub">Sent in by ${E(g.src.by)}, ${D.ago(g.src.at)}</small>${g.said ? '<br>' + E(g.said) : ''}`]].filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${r[0] === 'Kickoff' || r[0] === 'Crew there by' ? E(r[1]) : r[1]}</dd>`).join('')}</dl>${staff || F.can('games', g, t, me) ? '<button class="btn btn-ghost btn-sm" id="ed">Change the game</button>' : ''}</details>
+      ${(g.mail || []).length ? `<details><summary>${staff ? 'What people were told' : 'Messages to you'}</summary>${g.mail.slice().reverse().map(m => `<div class="fd-card"><b>${E(m.subject)}</b><p class="fd-sub">${m.to ? 'To ' + E(m.to.map(p => p.name || p.email).join(', ')) + ' · ' : ''}${D.ago(m.at)}</p><p style="margin-top:.4rem;font-size:.94rem">${E(m.body)}</p></div>`).join('')}</details>` : ''}
+      <details><summary>History</summary><ul class="fd-log">${(g.log || []).slice().reverse().map(l => `<li><b>${E(l.what)}</b> · ${E(l.by)} · ${D.ago(l.at)}</li>`).join('')}</ul></details>
+    </div>`;
+  const M = P.querySelector('#mainbit'), ed = P.querySelector('#ed'); if (ed) ed.onclick = () => gameForm(g);
+  if (send) { M.innerHTML = `<div class="fd-card turn" style="margin-top:1.1rem">${s === 'scheduled' ? '<p class="fd-sub" style="margin-bottom:.8rem">This game hasn\'t been played yet. After it ends, send the film here.</p>' : ''}${send.html}</div>`; send.wire(M); }
+  else if (s === 'film') M.innerHTML = `<p class="fd-none" style="margin-top:1.1rem">Waiting for the film. ${t.uploads === 'gfn' ? 'Our crew sends it in after the game.' : 'The team sends it in after the game.'}</p>`;
+  if (s === 'film' && staff && w.who !== 'gfn') { M.insertAdjacentHTML('beforeend', `<p style="margin-top:.8rem"><button class="btn btn-ghost btn-sm" id="nudge">Remind ${w.who === 'crew' ? E(crew || 'the crew') : 'the team'}</button></p>`); wireNudge(M, g); }
+  if (s === 'working') working(M, g, t, p, staff);
+  if (s === 'review' && chk) review = GFNReview.open(M, g, t, { done: (b, look, n) => finish(b, D.state.games.find(x => x.id === g.id), t, look, n), back: () => back(g, t) });
+  else if (s === 'review') { M.innerHTML = `<div class="fd-none" style="margin-top:1.1rem">${g.plays.length} plays are cut. ${w.who === 'gfn' ? 'GameFilmNow is checking them now.' : 'The team is checking them now.'}</div>`; }
+  if (s === 'review' && staff && t.reviews !== 'gfn' && (t.reviews === 'team' || g.okGfn) && !g.fix) { M.insertAdjacentHTML('afterbegin', `<div class="fd-none" style="margin-top:1.1rem"><div class="fd-between"><span>Waiting on ${E((t.people.find(x => x.can.includes('review')) || {}).name || 'the team')} to post this. You can still step in.</span><button class="btn btn-ghost btn-sm" id="nudge">Remind them</button></div></div>`); wireNudge(M, g); }
+  if (s === 'posted') M.innerHTML = `<div class="fd-card" style="margin-top:1.1rem"><div class="fd-between"><div><b>Posted ${D.ago(g.posted.film)}</b><p class="fd-sub">${g.plays.filter(x => !x.out).length} plays${g.posted.by ? ' · by ' + E(g.posted.by) : ''}</p></div><div class="fd-row" style="margin:0"><a class="btn btn-primary" href="watch.html?g=${E(g.id)}">Watch it</a>${chk || staff ? '<button class="btn btn-ghost" id="down">Take it down</button>' : ''}</div></div></div>`;
+  const dn = P.querySelector('#down'); if (dn) dn.onclick = () => { if (confirm('Take this film down? Players and families won\'t see it until it\'s posted again.')) D.press(dn, async () => { await D.act({ act: 'film_down', game: g.id }); D.toast('Taken down.'); route(); }); };
+  wireRec(g, t);
+  scrollTo(0, 0);
+}
+function wireNudge(M, g) { const b = M.querySelector('#nudge'); if (b) b.onclick = () => D.press(b, async () => { const r = await D.act({ act: 'film_nudge', game: g.id }); D.toast('Reminder sent.' + D.told(r)); }); }
+
+function working(M, g, t, p, staff) {
+  M.innerHTML = `<div data-card style="margin-top:1.2rem">${D.field(g, t, true)}<div class="fd-between"><b data-step style="font-size:1.1rem">${E(p.steps[p.at].name)}</b><span class="fd-sub" data-left>${p.late ? 'Running late' : D.left(p.left)}</span></div>
+      <ol class="fd-steps">${p.steps.map((x, i) => `<li data-s class="${i < p.at ? 'ok' : i === p.at ? 'on' : ''}">${E(x.name)}</li>`).join('')}</ol>
+      <p class="fd-hint" style="margin-top:1rem">${D.demo() ? 'Demo: the wait is sped up and the plays are samples. ' : `Film study by <b>${D.at(g.due.film)}</b>. Full recording by <b>${D.at(g.due.rec)}</b>. `}You can close this page. ${t.tell.check || t.tell.posted ? 'We\'ll send a message when it\'s ready.' : ''}</p></div>
+    ${staff && !D.demo() ? `<div class="fd-card" style="margin-top:1.2rem"><b>Cut this game</b><p class="fd-sub">Open Play Cutter on your computer, paste the link, fix anything it got wrong, and export. Then add <code>playlist.json</code> here.</p>
+      <div class="fd-row stack" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="cp">Copy the link</button><label class="btn btn-primary btn-sm" style="cursor:pointer">Add playlist.json<input type="file" id="pl" accept=".json,application/json" hidden></label><select id="st" aria-label="Where it's at" style="margin:0;width:auto">${p.steps.map((x, i) => `<option value="${i}" ${i === p.at ? 'selected' : ''}>${E(x.name)}</option>`).join('')}</select></div><p class="fd-err" id="ce" role="alert" hidden></p></div>` : ''}`;
+  const er = M.querySelector('#ce'), cp = M.querySelector('#cp'), pl = M.querySelector('#pl'), st = M.querySelector('#st');
+  if (cp) cp.onclick = () => navigator.clipboard.writeText(g.src.url).then(() => D.toast('Link copied.'), () => prompt('Copy this:', g.src.url));
+  if (st) st.onchange = () => D.act({ act: 'film_step', game: g.id, step: +st.value }).then(route, e => D.toast(e.message));
+  if (pl) pl.onchange = async () => { const f = pl.files[0]; if (!f) return; er.hidden = true; try { let j; try { j = JSON.parse(await f.text()); } catch (e) { throw new Error('That isn\'t playlist.json. It\'s in the export folder from Play Cutter.'); }
+      if (j.game && j.game.youtube && g.src.type === 'youtube' && j.game.youtube !== g.src.id && !confirm('These plays were cut from a different video than the one on this game. Use them anyway?')) return;
+      await D.act({ act: 'film_plays', game: g.id, plays: j.plays }); D.toast('Plays added. Give them a look.'); route(); } catch (e) { er.textContent = e.message; er.hidden = false; } pl.value = ''; };
+}
+
+/* ---------- the full recording (a second thing to post) ---------- */
+function recBox(g, t, chk, staff) {
+  const st = g.posted.rec ? 'Posted ' + D.ago(g.posted.rec) : g.recReady ? 'Ready to post' : `Being edited. Due ${g.due.rec ? D.at(g.due.rec) : 'soon'}`;
+  return `<div class="fd-card" style="margin-bottom:1rem"><div class="fd-between"><div><b>Full game recording</b><p class="fd-sub">${st}</p></div>${!g.posted.rec && staff && !g.recReady ? '<button class="btn btn-ghost btn-sm" id="rr">Mark it ready</button>' : ''}${!g.posted.rec && g.recReady && chk && g.stage === 'posted' ? '<button class="btn btn-primary btn-sm" id="rp">Post the recording</button>' : ''}</div></div>`;
+}
+function wireRec(g) { const a = P.querySelector('#rr'), b = P.querySelector('#rp');
+  if (a) a.onclick = () => D.press(a, async () => { await D.act({ act: 'film_rec', game: g.id }); D.toast('The recording is ready to post.'); route(); });
+  if (b) b.onclick = () => D.press(b, async () => { const r = await D.act({ act: 'film_post', game: g.id, rec: true }); D.toast('Recording posted.' + D.told(r)); route(); }); }
+
+/* ---------- done checking ---------- */
+function finish(btn, g, t, look, n) {
+  const staff = D.me.kind === 'staff', handoff = staff && t.reviews === 'both' && !g.okGfn, news = t.people.filter(p => p.can.includes('news')).map(p => p.name), boss = t.people.filter(p => p.can.includes('review')).map(p => p.name).join(' or ');
+  const warn = look ? `<div class="fd-note">${look} play${look === 1 ? ' is' : 's are'} still marked "check these". ${look === 1 ? 'It' : 'They'} will be included.</div>` : '';
+  if (handoff) return D.dialog(`<h2>Send it to the team</h2>${warn}<p>${E(boss)} gets a message that ${n} plays are ready to post.</p><p class="fd-err" role="alert" hidden></p><div class="fd-end"><button class="btn btn-ghost" id="skip" style="margin-right:auto">Post it for them</button><button class="btn btn-ghost" data-close>Not yet</button><button class="btn btn-primary" id="go">Send to the team</button></div>`, d => {
+    const er = d.querySelector('.fd-err'); d.querySelector('#go').onclick = e => D.press(e.target, async () => { const r = await D.act({ act: 'film_ok', game: g.id }); d.close(); D.toast('Sent.' + D.told(r)); location.hash = ''; }, er); d.querySelector('#skip').onclick = () => { d.close(); postBox(g, t, warn, n, news); }; });
+  postBox(g, t, warn, n, news);
+}
+function postBox(g, t, warn, n, news) {
+  D.dialog(`<h2>Post it</h2>${warn}<div class="fd-form"><label class="fd-check"><input type="checkbox" id="pf" checked><span>Film study<small>${n} plays, on the team\'s film page</small></span></label>
+      <label class="fd-check" ${g.recReady ? '' : 'style="opacity:.6"'}><input type="checkbox" id="pr" ${g.recReady ? 'checked' : 'disabled'}><span>Full game recording<small>${g.recReady ? 'Ready to watch and buy' : 'Still being edited. You can post it later.'}</small></span></label></div>
+    <p class="fd-hint" style="margin:1rem 0 0">${t.tell.posted && news.length ? E(news.join(' and ')) + ' will get a message.' : 'Nobody is set to get a message.'}${t.families ? ' Players and families see it in the app right away.' : ''}</p><p class="fd-err" role="alert" hidden></p>
+    <div class="fd-end"><button class="btn btn-ghost" data-close>Not yet</button><button class="btn btn-primary" id="go">Post</button></div>`, d => {
+    d.querySelector('#go').onclick = e => D.press(e.target, async () => { const r = await D.act({ act: 'film_post', game: g.id, film: d.querySelector('#pf').checked, rec: d.querySelector('#pr').checked }); d.close(); D.toast('Posted.' + D.told(r)); route(); }, d.querySelector('.fd-err')); });
+}
+function back(g, t) {
+  const staff = D.me.kind === 'staff';
+  D.dialog(`<h2>${staff ? 'What\'s wrong?' : 'Ask for a fix'}</h2><div class="fd-form"><label>${staff ? 'Say what needs fixing' : 'Tell us what to fix'}<textarea id="bn" placeholder="${staff ? 'The second half is missing' : 'Play 12 is the wrong down, and the last drive is missing'}"></textarea></label>${staff ? `<label class="fd-check"><input type="checkbox" id="bf"><span>We need the film sent in again<small>The game goes back to "Needs film" and ${E((g.src || {}).by || 'the sender')} gets a message</small></span></label>` : ''}</div><p class="fd-err" role="alert" hidden></p><div class="fd-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="go">${staff ? 'Save' : 'Send'}</button></div>`, d => {
+    d.querySelector('#go').onclick = e => D.press(e.target, async () => { const f = d.querySelector('#bf'), r = await D.act({ act: 'film_back', game: g.id, note: d.querySelector('#bn').value, what: f && f.checked ? 'film' : '' }); d.close(); D.toast(staff ? 'Saved.' + D.told(r) : 'Sent. We\'ll fix it and let you know.'); location.hash = ''; route(); }, d.querySelector('.fd-err')); });
+}
+
+function route() {
+  if (review) { review.close(); review = null; } if (!D.me) return D.door(P); const id = hash(), g = id && D.state.games.find(x => x.id === id);
+  if (id && !g) { location.hash = ''; return; } if (g) one(g); else board();
+}
+addEventListener('hashchange', route);
+P.innerHTML = '<p class="fd-sub">Loading…</p>';
+D.load().then(() => { route();
+  if (location.hash === '#sched' && D.me) { let s = {}; try { s = JSON.parse(sessionStorage.getItem('gfn_sched')) || {}; } catch (e) {} sessionStorage.removeItem('gfn_sched'); D.toast('Team created. Now add their games.'); pasteSchedule(s.team, s.text); }
+  D.ticking(() => { const id = hash(), g = id && D.state.games.find(x => x.id === id); if (!id || g && g.stage === 'review' && !review) { D.toast(id ? 'It\'s ready to check.' : 'A film just finished.'); route(); } }); }, e => { P.innerHTML = `<div class="fd-none">${E(e.message)}</div>`; if (e.status === 401 || e.status === 403) D.door(P); });
+</script>
+</body>
+</html>

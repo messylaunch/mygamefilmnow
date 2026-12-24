@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Set up your team — GameFilmNow</title>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/film.css">
+<style>
+  .ob{max-width:660px}.ob form{margin-top:1.6rem}.ob fieldset{border:0;display:grid;gap:1.1rem}.ob legend{font:400 1.7rem/1.1 var(--display);text-transform:uppercase;margin-bottom:1rem;padding:0}
+  .ob .fd-field{height:16px;margin:1.2rem 0 .4rem}.ob-q>b{display:block;font-size:.98rem}.ob-end{display:flex;gap:.7rem;margin-top:1.8rem}.ob-end .btn-primary{flex:1}
+  .ob dl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:.5rem 1.2rem}.ob dt{color:var(--muted)}.ob dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ob-color{display:flex;gap:1.2rem;align-items:flex-end;flex-wrap:wrap}.ob-color input[type=color]{display:block;width:62px;height:42px;border:1px solid #3a3c46;border-radius:8px;background:none;padding:3px;margin-top:.25rem}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="fd ob" id="page"></main>
+<script src="assets/links.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/plays.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/staff.js"></script>
+<script src="assets/demodesk.js"></script>
+<script src="assets/filmflow.js"></script>
+<script src="assets/filmdesk.js"></script>
+<script>
+const D = GFNDesk, E = D.E, P = document.getElementById('page'), KEY = 'gfn_onboard';
+document.getElementById('hdr').innerHTML = GFN.header('onboard');
+let A = { c1: '#1e8a3c', c2: '#0b3d1a', films: 'gfn', tags: 'yes', check: 'gfn', stream: 'yes' }, step = 0;
+try { A = Object.assign(A, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} };
+const inp = (k, l, o) => { o = o || {}; return `<label>${l}<input data-k="${k}" type="${o.type || 'text'}" value="${E(A[k])}" placeholder="${E(o.ph || '')}" ${o.req ? `data-req="${E(o.req)}"` : ''} ${o.ac ? `autocomplete="${o.ac}"` : ''} ${o.mode ? `inputmode="${o.mode}"` : ''}></label>`; };
+const pick = (k, q, opts, hint) => `<div class="ob-q"><b>${q}</b><div class="fd-seg">${opts.map(o => `<label><input type="radio" name="${k}" data-k="${k}" value="${o[0]}" ${A[k] === o[0] ? 'checked' : ''}><span>${o[1]}</span></label>`).join('')}</div>${hint ? `<p class="fd-hint">${hint}</p>` : ''}</div>`;
+const area = (k, l, ph, h) => `<label>${l}<textarea data-k="${k}" placeholder="${E(ph)}">${E(A[k])}</textarea>${h ? `<span class="fd-hint" style="display:block;font-weight:400">${h}</span>` : ''}</label>`;
+
+const STEPS = [
+  { t: 'Your team', b: () => `<div class="fd-two">${inp('name', 'Team name', { ph: 'Lakeland Eagles', req: 'What\'s your team called?' })}${inp('squad', 'Age group or squad', { ph: '12U' })}</div><div class="fd-two">${inp('city', 'City', { ph: 'Lakeland, FL', req: 'What city are you in?' })}${inp('league', 'League', { ph: 'Mid-Florida Youth League' })}</div>
+      <div class="ob-color"><label>Main color<input type="color" data-k="c1" value="${E(A.c1)}"></label><label>Second color<input type="color" data-k="c2" value="${E(A.c2)}"></label><span id="lg" style="width:64px">${D.badge({ name: A.name || 'Your Team', c1: A.c1, c2: A.c2, logo: A.logo })}</span><label class="btn btn-ghost btn-sm" style="cursor:pointer">${A.logo ? 'Change logo' : 'Add your logo'}<input type="file" id="lf" accept="image/*" hidden></label></div>` },
+  { t: 'Who\'s in charge', b: () => `${inp('coach', 'Head coach', { req: 'Who\'s the head coach?', ac: 'name' })}<div class="fd-two">${inp('coachEmail', 'Email', { type: 'email', req: 'We need an email to send film updates to.', ac: 'email' })}${inp('coachPhone', 'Phone', { type: 'tel', ac: 'tel' })}</div>${area('more', 'Anyone else we should know?', 'Dana Reyes, team mom, dana@email.com. She handles the parents.', 'Name, what they do, and an email or phone.')}` },
+  { t: 'Filming', b: () => `${pick('films', 'Who films your games?', [['gfn', 'GameFilmNow'], ['team', 'We film them ourselves']])}${A.films === 'team' ? `<div class="fd-two">${inp('filmer', 'Who films?', { ph: 'Leave blank if it\'s the coach' })}${inp('filmerEmail', 'Their email', { type: 'email' })}</div>` : pick('stream', 'Want games streamed live too?', [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure yet']])}
+      ${pick('tags', 'Should we tag players on every play?', [['yes', 'Yes, tag them'], ['no', 'No, just cut the plays']], 'Tagging is what lets a player open the app and see only their own plays.')}${pick('check', 'Who should OK the film before players see it?', [['gfn', 'GameFilmNow'], ['team', 'Our coach'], ['both', 'You check, then our coach posts it']])}` },
+  { t: 'Games', b: () => `${area('schedule', 'Paste your schedule', 'Sat Sep 12, 10:00 AM vs Auburndale Rams, Bryant Stadium\nSat Sep 19, 1:00 PM at Plant City Raiders', 'One game per line is easiest. Don\'t have it yet? Leave it blank and send it later.')}${area('places', 'Your home field', 'Bryant Stadium, 1125 N Florida Ave, Lakeland FL', 'Field name, then the address.')}<div class="fd-two">${inp('ends', 'Last day of the season', { type: 'date' })}${inp('players', 'About how many players?', { mode: 'numeric', ph: '22' })}</div>` },
+  { t: 'Look it over', b: () => { const W = { gfn: 'GameFilmNow', team: 'The team', yes: 'Yes', no: 'No', unsure: 'Not sure yet', both: 'GameFilmNow, then the coach' }; return `<dl>${[['Team', [A.name, A.squad].filter(Boolean).join(' ')], ['City', A.city], ['League', A.league], ['Head coach', [A.coach, A.coachEmail, A.coachPhone].filter(Boolean).join('\n')], ['Also', A.more], ['Films', W[A.films] + (A.films === 'team' && A.filmer ? ': ' + A.filmer : '')], ['Live stream', A.films === 'gfn' && W[A.stream]], ['Tag players', W[A.tags]], ['Checks the film', W[A.check]], ['Schedule', A.schedule || 'Sending it later'], ['Home field', A.places], ['Season ends', A.ends && D.nice(A.ends, { month: 'long', day: 'numeric', year: 'numeric' })], ['Players', A.players]].filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${E(r[1])}</dd>`).join('')}</dl><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">`; } }
+];
+function draw() {
+  const s = STEPS[step], last = step === STEPS.length - 1;
+  P.innerHTML = `${step ? '' : '<h1>Set up your team</h1><p class="fd-lead">About five minutes. We build your team page, your schedule and your Film Room from this. You can stop and come back on this phone or computer.</p>'}
+    <div class="fd-field" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS.length}" aria-valuenow="${step + 1}" aria-label="Step"><i style="width:${(step + 1) / STEPS.length * 100}%"></i></div><p class="fd-sub">${step + 1} of ${STEPS.length}</p>
+    <form novalidate><fieldset><legend>${s.t}</legend>${s.b()}</fieldset><p class="fd-err" role="alert" hidden></p><div class="ob-end">${step ? '<button type="button" class="btn btn-ghost" id="bk">Back</button>' : ''}<button class="btn btn-primary">${last ? 'Send it to GameFilmNow' : 'Next'}</button></div></form>`;
+  const f = P.querySelector('form'), er = f.querySelector('.fd-err');
+  f.oninput = e => { const k = e.target.dataset.k; if (!k) return; A[k] = e.target.value; keep(); if (['c1', 'c2', 'name'].includes(k)) { const l = P.querySelector('#lg'); if (l) l.innerHTML = D.badge({ name: A.name || 'Your Team', c1: A.c1, c2: A.c2, logo: A.logo }); } if (k === 'films') draw(); };
+  const lf = P.querySelector('#lf'); if (lf) lf.onchange = () => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 200 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); let d = c.toDataURL('image/webp', .85); if (!/^data:image\/webp/.test(d) || d.length > 6e4) d = c.toDataURL('image/jpeg', .75); A.logo = d; keep(); draw(); }; im.onerror = () => { er.textContent = 'That file isn\'t a picture we can read. Try a PNG or JPG.'; er.hidden = false; }; im.src = r.result; }; if (lf.files[0]) r.readAsDataURL(lf.files[0]); };
+  const bk = P.querySelector('#bk'); if (bk) bk.onclick = () => { step--; draw(); scrollTo(0, 0); };
+  f.onsubmit = e => { e.preventDefault(); er.hidden = true;
+    const miss = [...f.querySelectorAll('[data-req]')].find(i => !i.value.trim()), mail = [...f.querySelectorAll('input[type=email]')].find(i => i.value.trim() && !D.F.emailOk(i.value.trim()));
+    if (miss || mail) { er.textContent = miss ? miss.dataset.req : `"${mail.value}" doesn't look like an email. Check it?`; er.hidden = false; (miss || mail).focus(); return; }
+    if (!last) { step++; draw(); scrollTo(0, 0); return; }
+    D.press(f.querySelector('.btn-primary'), async () => { const r = await GFNApi.call('/cases', { body: { kind: 'team', name: A.coach, email: A.coachEmail, phone: A.coachPhone, who: 'new team', topic: 'New team', page: location.href.split('#')[0], website: f.website.value, message: `New team: ${[A.name, A.squad].filter(Boolean).join(' ')}, ${A.city}`, form: A } }); localStorage.removeItem(KEY);
+      P.innerHTML = `<div class="fd-door"><h1>Got it, ${E(A.coach.split(' ')[0])}</h1><p>Your answers are in. Your number is <b style="color:var(--ink)">${E(r.id)}</b>. We'll set up ${E(A.name)} and email ${E(A.coachEmail)} when your page is ready.${A.schedule ? '' : ' Reply to that email with your schedule whenever you have it.'}</p>${D.demo() ? `<a class="btn btn-primary" href="team-setup.html#from=${E(r.id)}" id="dm">Demo: see it as GameFilmNow</a>` : ''}</div>`; const dm = P.querySelector('#dm'); if (dm) dm.onclick = e => { e.preventDefault(); GFNAcct.signInDemo('admin'); location.href = dm.getAttribute('href'); }; scrollTo(0, 0); }, er); };
+}
+draw();
+</script>
+</body>
+</html>

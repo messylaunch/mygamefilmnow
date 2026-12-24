@@ -14,6 +14,7 @@
     <h1 class="page-title" style="font-size:1.6rem">🦅 Eagles 12U — Coach Dashboard</h1>
     <p class="page-sub">Logged in as Coach Mike · you can edit everything about your squad, and only your squad.</p>
     <nav data-coachhub="sched"></nav>
+    <div data-filmstatus data-link="film.html#g={id}" data-watch="watch.html?g={id}"></div>
 
     <div class="stat-cards">
       <div class="stat-card"><small>Team revenue this season</small><b>$2,315</b><span class="delta">▲ $410 this week · streams + recordings + passes</span></div>
@@ -217,6 +218,9 @@ if(window.GFNTeamLook) GFNTeamLook.editor(document.getElementById('teamLook'), G
 const lookTab=()=>{ if(location.hash==='#look'){ tab(document.querySelectorAll('.tab')[1],'page'); document.getElementById('teamLook').scrollIntoView({behavior:'smooth',block:'start'}); } }; lookTab(); window.addEventListener('hashchange',lookTab);
 }
 </script>
+<script src="assets/filmflow.js"></script>
+<script src="assets/filmdesk.js"></script>
+<script src="assets/filmstatus.js"></script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>
 </body>

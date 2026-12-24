@@ -1,6 +1,7 @@
 """uv run --with pytest --with numpy --with imageio-ffmpeg --with rapidocr-onnxruntime pytest tests   (about a minute)
 The practice game is stitched from the sample clips, so we know when every snap happens and where every play ends."""
 import csv
+import json
 import sys
 import tempfile
 import threading
@@ -72,14 +73,22 @@ def test_other_links_are_refused():
 
 def test_export_lists(tmp_path):
     g = {"id": "g", "title": "A vs B", "yt": None}
-    plays = [{"start": 10.0, "end": 52.5, "q": "Q1", "down": "1st & 10", "gain": -3, "label": "=HYPERLINK(1)", "players": "7, #22"}, {"start": 80.0, "end": 90.0}]
+    plays = [{"start": 10.0, "end": 52.5, "q": "Q1", "down": "1st & 10", "gain": -3, "label": "=HYPERLINK(1)", "players": "7, #22"}, {"look": True, "start": 80.0, "end": 90.0}]
     play_cutter.write_playlist(g, plays, tmp_path)
     rows = list(csv.reader(open(tmp_path / "plays.csv", encoding="utf-8-sig")))
     assert rows[1] == ["1", "Q1", "", "1st & 10", "", "'=HYPERLINK(1)", "#7 #22", "-3", "", "42.5", "0:10"]   # a cell can't turn into a formula
     assert rows[2] == ["2", "", "", "", "", "", "", "", "", "10.0", "1:20"]
+    assert [p["look"] for p in json.loads((tmp_path / "playlist.json").read_text(encoding="utf-8"))["plays"]] == [False, True]   # "needs a look" carries over to the Film page
     assert "0:42 Play 2" in (tmp_path / "youtube-description.txt").read_text(encoding="utf-8")
 
 
 def test_saved_plays_are_kept_sane():
     p, = play_cutter.tidy([{"id": "x" * 50, "start": -5, "end": 999, "evil": 1}], 100)
     assert (p["start"], p["end"], len(p["id"]), "evil" in p) == (0, 100, 20, False)
+
+
+def test_the_sample_on_the_website_matches():
+    """sites/app/cutter/ui is a copy of ui/. After changing the editor, copy app.js, style.css and anton.ttf over."""
+    ui = Path(play_cutter.__file__).parent / "ui"
+    for name in ("app.js", "style.css", "anton.ttf"):
+        assert (ui / name).read_bytes() == (ui.parent.parent / "sites/app/cutter/ui" / name).read_bytes(), name

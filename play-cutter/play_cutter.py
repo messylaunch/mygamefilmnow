@@ -166,7 +166,7 @@ def write_playlist(g, plays, out):
         length = round(p["end"] - p["start"], 2)
         rows.append({"id": f"{g['id']}-{n}", "n": n, "q": p.get("q") or "", "down": p.get("down") or "", "kind": p.get("kind") or "",
                      "label": p.get("label") or "", "players": [x for x in re.split(r"[\s,#]+", p.get("players") or "") if x],
-                     "clock": p.get("clock") or "", "gain": p.get("gain"), "points": p.get("pts"),
+                     "clock": p.get("clock") or "", "gain": p.get("gain"), "points": p.get("pts"), "look": bool(p.get("look")),
                      "clip": f"clips/play-{n:03d}.mp4", "poster": f"clips/play-{n:03d}.jpg", "len": length,
                      "start": p["start"], "end": p["end"], "movieStart": round(at, 2)})
         at += length

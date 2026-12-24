@@ -41,8 +41,11 @@
     history.replaceState(null, '', location.pathname + location.search + (h === '#' ? '' : h));
   })();
 
+  /* demo mode, nobody signed in as staff, and the page brought the sandbox (demodesk.js)? play with that instead of the server */
+  function sandbox() { return window.GFNDemoApi && localStorage.getItem('gfn_demo_on') === '1' && !read() ? window.GFNDemoApi : null; }
   function api(path, opts) {
     opts = opts || {};
+    if (sandbox()) return sandbox().call(path, opts);
     var s = read(), h = Object.assign({}, opts.headers || {});
     if (s && s.token) h.Authorization = 'Bearer ' + s.token;
     var init = { method: opts.method || (opts.body !== undefined ? 'POST' : 'GET'), headers: h };
@@ -61,13 +64,14 @@
   window.GFNApi = { base: BASE, call: api, pageKey: pageKey, site: site };
 
   window.GFNStaff = {
-    user: function () { var s = read(); return s && s.user || null; },
+    user: function () { var s = read(), d = sandbox(); return s && s.user || d && d.user || null; },
+    demo: function () { return !!sandbox(); },
     token: function () { var s = read(); return s && s.token || null; },
     can: function (what) { var u = this.user(); return !!(u && u.can && u.can.indexOf(what) >= 0); },
     status: function () { return api('/auth'); },
     login: function (email, password) { return api('/auth', { body: { action: 'login', email: email, password: password } }).then(function (r) { write({ token: r.token, user: r.user }); return r.user; }); },
     setup: function (o) { o.action = 'setup'; return api('/auth', { body: o }).then(function (r) { write({ token: r.token, user: r.user }); return r.user; }); },
-    refresh: function () { if (!read()) return Promise.resolve(null); return api('/auth', { body: { action: 'me' } }).then(function (r) { var s = read(); s.user = r.user; write(s); return r.user; }, function (e) { if (e.status === 401) write(null); return null; }); },
+    refresh: function () { if (sandbox()) return Promise.resolve(sandbox().user); if (!read()) return Promise.resolve(null); return api('/auth', { body: { action: 'me' } }).then(function (r) { var s = read(); s.user = r.user; write(s); return r.user; }, function (e) { if (e.status === 401) write(null); return null; }); },
     signOut: function () { write(null); },
     /* a link to another site that keeps this staff sign-in */
     link: function (url) { var s = read(); if (!s) return url; var t = btoa(unescape(encodeURIComponent(JSON.stringify(s)))); return url.split('#')[0] + '#gfnst=' + t; },

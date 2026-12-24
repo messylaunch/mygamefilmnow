@@ -8,12 +8,14 @@ const time = (t, tenth) => { t = Math.max(0, t); const h = Math.floor(t / 3600),
 const KINDS = { '': '', run: 'Run', pass: 'Pass', def: 'Defense', sweep: 'Sweep', deep: 'Deep ball', kick: 'Kick' };
 async function api(path, method = 'GET', body) {
   let r;
-  try { r = await fetch('/games' + path, { method, headers: { 'X-Play-Cutter': '1' }, body: body && JSON.stringify(body) }); }
+  try { r = await ask('/games' + path, { method, headers: { 'X-Play-Cutter': '1' }, body: body && JSON.stringify(body) }); }
   catch { throw Error('Play Cutter isn\'t running. Open it again with the Start file, then reload this page.'); }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Error(d.error || 'That didn\'t work. Try again.');
   return d;
 }
+/* the sample on the website has no Play Cutter behind it, so it answers these two itself (sites/app/cutter/sample.js) */
+const ask = window.PlayCutterSample ? PlayCutterSample.ask : (url, o) => fetch(url, o), file = window.PlayCutterSample ? PlayCutterSample.file : (id, what) => `/games/${id}/${what}`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let G = null, P = [], turn = 0;   // the open game, its plays, and a counter so old screens stop refreshing
 
@@ -44,7 +46,7 @@ async function home(problem) {
       const busy = g.job && !g.job.done;
       const line = busy ? `${esc(g.job.words)} · ${Math.round(g.job.part * 100)}%` : g.status !== 'ready' ? '<em class="err">Didn\'t finish. Open it to try again.</em>'
         : `${g.count} plays${g.look ? ` · <em>${g.look} need a look</em>` : ''}${g.exported ? ' · Exported' : ''}`;
-      return `<button class="card" data-open="${esc(g.id)}">${g.thumb != null ? `<img alt="" src="/games/${esc(g.id)}/thumb?t=${g.thumb}">` : '<span class="ph"></span>'}<span><b>${esc(g.title)}</b><small>${line}</small></span></button>`;
+      return `<button class="card" data-open="${esc(g.id)}">${g.thumb != null ? `<img alt="" src="${file(esc(g.id), 'thumb?t=' + g.thumb)}">` : '<span class="ph"></span>'}<span><b>${esc(g.title)}</b><small>${line}</small></span></button>`;
     }).join('');
     if ($('games').dataset.was !== html) { $('games').innerHTML = html; $('games').dataset.was = html; }
     if (!list.some(g => g.job && !g.job.done)) return;
@@ -107,7 +109,7 @@ const at = t => live().find(p => t >= p.start - .02 && t < p.end);
 function openGame(g) {
   screen('edit'); G = g; P = g.plays; G.clear = g.clear || []; undo = []; redo = []; dirty = false; free = false;
   $('title').value = g.title; $('lead').value = g.lead; $('tail').value = g.tail; $('saved').textContent = ''; $('keyBoard').hidden = !g.found.sawBoard;
-  v.src = '/games/' + g.id + '/video'; strips = [];
+  v.src = file(g.id, 'video'); strips = [];
   view = { a: 0, span: Math.min(150, len()) }; mode = 'plays'; tab = 'in'; setMode('plays');
   order(); sel = null; const first = live()[0]; if (first) pick(first.id, false);
   render(); buttons();
@@ -170,7 +172,7 @@ const number = p => live().indexOf(p) + 1;
 function headHtml(p) {
   const name = p.label || [p.down, KINDS[p.kind]].filter(Boolean).join(' · ') || 'Play';
   const sub = [p.label && p.down, p.q, p.clock, p.gain ? (p.gain > 0 ? '+' : '') + p.gain + ' yds' : '', p.pts ? '+' + p.pts + ' pts' : '', p.players && '#' + p.players.replace(/#/g, '').trim().split(/[\s,]+/).join(' #')].filter(Boolean).join(' · ');
-  return `<div class="n">${p.out ? '–' : number(p)}</div><img loading="lazy" alt="" src="/games/${G.id}/thumb?t=${(p.snap ?? p.start + 1).toFixed(1)}"><span><b>${esc(name)}</b><small>${esc(sub || time(p.start))}</small></span><div class="len">${(p.end - p.start).toFixed(1)}s</div>`;
+  return `<div class="n">${p.out ? '–' : number(p)}</div><img loading="lazy" alt="" src="${file(G.id, 'thumb?t=' + (p.snap ?? p.start + 1).toFixed(1))}"><span><b>${esc(name)}</b><small>${esc(sub || time(p.start))}</small></span><div class="len">${(p.end - p.start).toFixed(1)}s</div>`;
 }
 function row(p) {
   const on = p.id === sel; const F = (k, label, extra = '') => `<label ${extra}>${label}<input data-f="${k}" value="${esc(p[k])}"></label>`;
@@ -206,7 +208,7 @@ function pick(id, play) {
   if (p.out ? tab !== 'out' : tab === 'out' || (tab === 'look' && !p.look)) tab = p.out ? 'out' : 'in';
   seek(p.start); follow(p.start); render(); showRow(); if (play) v.play().catch(() => {}); 
 }
-function showRow() { const r = $('rows').querySelector('.row.on'); if (r) r.scrollIntoView({ block: 'nearest' }); }
+function showRow() { const r = $('rows').querySelector('.row.on'); if (r && innerWidth > 900) r.scrollIntoView({ block: 'nearest' }); }   // on a phone the video stays put
 let want = null;
 function seek(t) { t = clamp(t, 0, len() - .05); want = t; if (!v.seeking) { v.currentTime = t; } draw(); }
 v.addEventListener('seeked', () => { if (want != null && Math.abs(v.currentTime - want) > .04) v.currentTime = want; else want = null; draw(); });
@@ -301,7 +303,7 @@ function zoom(f, x = X(now())) { const w = line.clientWidth, k = clamp(x / w, 0,
 function follow(t, center) { if (drag) return; if (center || t < view.a || t > view.a + view.span) setView(t - view.span * .15, view.span); }
 function draw() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; paint(); }); } }
 function fit(c) { const r = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); } const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h]; }
-function strip(n) { if (!strips[n]) { const i = strips[n] = new Image(); i.onload = draw; i.src = `/games/${G.id}/strip/${n + 1}`; } return strips[n]; }
+function strip(n) { if (!strips[n]) { const i = strips[n] = new Image(); i.onload = draw; i.src = file(G.id, 'strip/' + (n + 1)); } return strips[n]; }
 function paint() {
   if ($('edit').hidden || !G) return;
   const t = now(), L = live(), here = at(t), cur = byId(sel);

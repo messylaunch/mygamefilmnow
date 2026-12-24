@@ -42,6 +42,7 @@ window.GFNAcct = (function () {
               org:'Kathleen HS', verified:true, scoutPlan:'once', players:[], follows:[], owned:[] },
     league: { name:'Pat Morgan',   email:'league@demo.gfn', phone:'(863) 555-0177', role:'league', title:'League Director · Mid-Florida Youth League',
               coachOf:['eagles12u','eagles10u','storm12u','rams10u'], players:[], follows:[], owned:[] },
+    crew:   { name:'Dre Wallace',  email:'crew@demo.gfn', phone:'(863) 555-0166', role:'crew', title:'Camera crew · Lakeland', players:[], follows:[], owned:[] },
     admin:  { name:'GFN Admin',    email:'admin@demo.gfn', phone:'', role:'admin', players:[], follows:[], owned:[] }
   };
 
@@ -193,6 +194,8 @@ window.GFNAcct = (function () {
         filmRoom: !!u && (r === 'coach' || r === 'admin' || (u.players || []).some(function (p) { return p.status === 'active'; })),
         coach: r === 'coach' || r === 'admin',
         admin: r === 'admin',
+        crew: r === 'crew', // films games for us (demo — live crew use their staff sign-in)
+        film: r === 'coach' || r === 'league' || r === 'admin', // film.html: check + post
         league: r === 'league' || r === 'admin', // league director: dashboard for their own teams
         /* scouts: a paid Scout subscription opens all public film; contact always goes to the parent */
         scout: r === 'scout' || r === 'admin',
@@ -201,7 +204,7 @@ window.GFNAcct = (function () {
     },
     roleLabel: function (u) {
       if (!u) return 'Guest';
-      return { fan:'Fan', player:'Player family', coach:'Coach', scout:'Scout', league:'League director', admin:'Admin' }[u.role] || 'Fan';
+      return { fan:'Fan', player:'Player family', coach:'Coach', scout:'Scout', league:'League director', admin:'Admin', crew:'Camera crew' }[u.role] || 'Fan';
     },
     owned: function (key) { var u = api.user(); return !!u && u.owned.indexOf(key) >= 0; },
     ownedList: function () { var u = api.user(); return u ? u.owned : []; },

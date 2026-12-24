@@ -22,6 +22,7 @@
     coach:   { icon: '📋', label: 'Coach',        sub: 'Coach Mike — Eagles 12U',     to: 'https://team.mygamefilmnow.com/coach.html' },
     scout:   { icon: '🔭', label: 'Scout',        sub: 'T. Alvarez — verified',       to: 'https://app.mygamefilmnow.com/scout.html' },
     league:  { icon: '🏟️', label: 'League',       sub: 'Pat — league director',       to: 'https://app.mygamefilmnow.com/league.html' },
+    crew:    { icon: '🎥', label: 'Camera crew',  sub: 'Dre — films games',           to: 'https://app.mygamefilmnow.com/crew.html' },
     admin:   { icon: '🛠️', label: 'Admin',        sub: 'GameFilmNow staff',           to: 'https://app.mygamefilmnow.com/admin.html' }
   };
   var PAGES = [
@@ -35,6 +36,14 @@
       ['🔭 Scout Desk', 'https://app.mygamefilmnow.com/scout.html', 'scout'],
       ['🏟️ League dashboard', 'https://app.mygamefilmnow.com/league.html', 'league'],
       ['🛠️ Admin', 'https://app.mygamefilmnow.com/admin.html', 'admin']]],
+    ['Behind the scenes', [
+      ['🎞️ How film moves', 'https://app.mygamefilmnow.com/how-film-moves.html'],
+      ['🎥 Crew: my games', 'https://app.mygamefilmnow.com/crew.html', 'crew'],
+      ['✅ Check + post film', 'https://app.mygamefilmnow.com/film.html', 'admin'],
+      ['⚙️ Team setup', 'https://app.mygamefilmnow.com/team-setup.html', 'admin'],
+      ['📝 New team questions', 'https://app.mygamefilmnow.com/onboard.html'],
+      ['🛡️ Staff Desk', 'https://app.mygamefilmnow.com/staff.html', 'admin'],
+      ['✂️ Play Cutter sample', 'https://app.mygamefilmnow.com/cutter/index.html']]],
     ['Film Room', [
       ['🏠 Player home', 'https://team.mygamefilmnow.com/index.html', 'player'],
       ['🎞️ Film + comments', 'https://team.mygamefilmnow.com/film-room.html', 'player'],
@@ -66,7 +75,7 @@
   }
   try {
     var q = new URLSearchParams(location.search), d = q.get('demo');
-    ['gfntour', 'gfnlead'].forEach(function (k) { var v = q.get(k); if (v) { try { JSON.parse(v); localStorage.setItem(k === 'gfntour' ? 'gfn_tour' : 'gfn_demo_lead', v); } catch (e) {} q.delete(k); if (!q.get('gfndemo')) history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } });
+    ['gfntour', 'gfnlead', 'gfnfilm'].forEach(function (k) { var v = q.get(k); if (v) { try { JSON.parse(v); localStorage.setItem({ gfntour: 'gfn_tour', gfnlead: 'gfn_demo_lead', gfnfilm: 'gfn_film_status' }[k], v); } catch (e) {} q.delete(k); if (!q.get('gfndemo')) history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } });
     if (q.get('gfndemo') === '1') { setOn(true); q.delete('gfndemo'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
     if (d === 'exit') { wipe(); q.delete('demo'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
     else if (d && ROLES[d]) {
