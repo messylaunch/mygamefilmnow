@@ -26,8 +26,10 @@
     team:  'https://mygamefilmnow-team.vercel.app'
   };
 
-  /* demo only: the tour step + the visitor's answers ride along to the next site (storage is per site) */
-  function carry(u) { [['gfn_tour', 'gfntour'], ['gfn_demo_lead', 'gfnlead'], ['gfn_film_status', 'gfnfilm']].forEach(function (k) { var v = localStorage.getItem(k[0]); if (v) u.searchParams.set(k[1], v); }); }
+  /* demo only: the course step + the visitor's answers ride along to the next site (storage is per site) */
+  function carry(u) { [['gfn_course', 'gfncourse'], ['gfn_demo_lead', 'gfnlead'], ['gfn_film_status', 'gfnfilm']].forEach(function (k) { var v = localStorage.getItem(k[0]); if (!v) return;
+      if (k[1] === 'gfnlead') try { var L = JSON.parse(v); v = JSON.stringify({ who: L.who, org: L.org, color: L.color, want: L.want }); } catch (e) { return; } // never a name, email or phone in a link
+      u.searchParams.set(k[1], v); }); }
   var host = location.hostname;
   var mode = /(^|\.)mygamefilmnow\.com$/.test(host) ? 'live'
            : /\.vercel\.app$/.test(host) ? 'demo'

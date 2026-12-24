@@ -3,175 +3,173 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Try the demo — GameFilmNow</title>
-<meta name="description" content="Take a 5-minute guided tour of GameFilmNow: game film, the Film Room, and the fundraiser that pays your league back.">
+<title>Take the demo · GameFilmNow</title>
+<meta name="description" content="Three quick questions, then try GameFilmNow with your own team's name on it: how games get filmed, cut, watched and sold.">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/film.css">
 <style>
-  .dm-wrap{max-width:1040px;margin:0 auto;padding:2.2rem 1.2rem 5rem}
-  .dm-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:2.2rem;align-items:start}
-  @media(max-width:860px){.dm-hero{grid-template-columns:1fr}}
-  .dm-kick{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--yellow);border:1px solid rgba(255,210,0,.4);border-radius:999px;padding:.3rem .7rem;margin-bottom:1rem}
-  .dm-hero h1{font-family:var(--display);font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;text-transform:uppercase;letter-spacing:.01em}
-  .dm-hero h1 em{font-style:normal;color:var(--yellow)}
-  .dm-lede{color:var(--muted);font-size:1.08rem;margin:1rem 0 1.4rem;max-width:34rem}
-  .dm-proof{display:grid;gap:.75rem;margin-top:1.2rem}
-  .dm-proof div{display:flex;gap:.8rem;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem .95rem}
-  .dm-proof b{display:block;font-size:.95rem}.dm-proof small{color:var(--muted);font-size:.84rem}
-  .dm-proof i{font-style:normal;font-size:1.4rem;line-height:1}
-  .dm-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.4rem;box-shadow:var(--shadow-lg)}
-  .dm-card h2{font-size:1.25rem;margin-bottom:.25rem}.dm-card>p{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
-  .dm-card .field{margin-bottom:.7rem}
-  .dm-who{display:flex;flex-wrap:wrap;gap:.35rem}.dm-who label{cursor:pointer;position:relative}.dm-who input{position:absolute;opacity:0;pointer-events:none}
-  .dm-who span{display:inline-block;padding:.4rem .7rem;border-radius:999px;border:1px solid var(--line);font-size:.82rem;font-weight:700}
-  .dm-who input:checked+span{border-color:var(--yellow);background:var(--yellow-dim);color:var(--yellow)}
-  .dm-small{font-size:.75rem;color:var(--muted);margin-top:.7rem}
-  .dm-login{margin-top:1rem;border-top:1px solid var(--line);padding-top:.9rem}
-  .dm-login summary{cursor:pointer;font-size:.85rem;font-weight:700;color:var(--muted)}
-  .dm-login .row{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap}.dm-login input{flex:1;min-width:130px}
-  .dm-err{color:var(--red);font-size:.82rem;min-height:1em;margin-top:.3rem}
-  /* hub */
-  .dm-hub h1{font-family:var(--display);font-size:clamp(2rem,4.4vw,3rem);text-transform:uppercase;line-height:1.02}
-  .dm-hub .dm-lede{margin-bottom:1rem}
-  .dm-prog{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:.4rem 0 1.4rem;max-width:420px}.dm-prog i{display:block;height:100%;background:var(--yellow);border-radius:99px;transition:width .4s}
-  .dm-stops{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
-  .dm-stop{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.15rem 1.15rem 1.05rem;display:flex;flex-direction:column;gap:.45rem}
-  .dm-stop.done{border-color:rgba(46,224,111,.5)}
-  .dm-stop .n{position:absolute;top:1rem;right:1rem;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.8rem;background:var(--surface-2);color:var(--muted)}
-  .dm-stop.done .n{background:var(--green);color:#04140a}
-  .dm-stop .ic{font-size:1.6rem}.dm-stop h3{font-size:1.05rem;padding-right:2rem}.dm-stop p{color:var(--muted);font-size:.88rem;flex:1}
-  .dm-stop .try{font-size:.8rem;color:var(--ink);background:var(--surface-2);border-radius:10px;padding:.5rem .65rem}
-  .dm-stop .try b{color:var(--yellow)}
-  .dm-stop .btn{margin-top:.3rem}
-  .dm-vids{margin-top:2.6rem}
-  .dm-vids h2{font-size:1.3rem;margin-bottom:.3rem}.dm-vids>p{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
-  .dm-vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
-  .dm-vgrid figure{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-  .dm-vgrid video{width:100%;aspect-ratio:16/9;background:#000}
-  .dm-vgrid figcaption{padding:.7rem .85rem;font-size:.88rem}.dm-vgrid figcaption small{display:block;color:var(--muted);font-size:.78rem}
-  .dm-tracks{display:grid;gap:.45rem}.dm-tracks button{all:unset;cursor:pointer;display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.dm-tracks button:hover,.dm-tracks button:focus-visible{border-color:var(--yellow)}.dm-tracks i{font-style:normal;font-size:1.4rem}.dm-tracks span{flex:1}.dm-tracks b{display:block}.dm-tracks small{display:block;color:var(--muted);font-size:.78rem}.dm-tracks em{font-style:normal;color:var(--yellow);font-weight:800}
-  .dm-talk{margin-top:2.6rem;display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;align-items:center;background:linear-gradient(135deg,rgba(255,210,0,.12),rgba(255,210,0,.02));border:1px solid rgba(255,210,0,.35);border-radius:18px;padding:1.6rem}
-  @media(max-width:760px){.dm-talk{grid-template-columns:1fr}}
-  .dm-talk h2{font-family:var(--display);text-transform:uppercase;font-size:1.9rem;line-height:1.05}
-  .dm-talk p{color:var(--muted);font-size:.92rem;margin-top:.5rem}
-  .dm-talk .ok{font-weight:700;color:var(--green)}
+  .dm{max-width:1080px;margin:0 auto;padding:2.4rem 1.2rem 5rem}.dm section{scroll-margin-top:84px}.dm .btn{padding:.8rem 1.4rem;font-size:1rem}
+  .dm-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:3rem;align-items:start}
+  .dm-top h1,.dm-h{font-size:clamp(2.3rem,6.4vw,4rem);line-height:1.02}.dm-lead{color:var(--muted);font-size:1.1rem;margin:1rem 0 0;max-width:36em}
+  .dm-watch{all:unset;cursor:pointer;display:inline-block;margin-top:1.2rem;font-weight:700;color:var(--yellow);padding:.4rem 0}.dm-watch:hover,.dm-watch:focus-visible{text-decoration:underline;text-underline-offset:4px}
+  /* the questions */
+  .dm-q{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.5rem}.dm-q h2{font-size:1.7rem;margin:0 0 1rem;display:block}
+  .dm-pick{display:grid;gap:.5rem}.dm-pick button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:700;font-size:1.05rem}
+  .dm-pick button:after{content:"";flex:none;width:9px;height:9px;border:solid var(--yellow);border-width:3px 3px 0 0;transform:rotate(45deg)}.dm-pick button:hover,.dm-pick button:focus-visible{border-color:var(--yellow)}
+  .dm-pick.many button:after{width:20px;height:20px;border:2px solid var(--muted);border-radius:6px;transform:none;display:grid;place-items:center;font:900 .8rem/1 system-ui;color:#0a0a0c}.dm-pick.many button[aria-pressed=true]{border-color:var(--yellow)}.dm-pick.many button[aria-pressed=true]:after{content:"✓";background:var(--yellow);border-color:var(--yellow)}
+  .dm-pick small{display:block;font-weight:400;color:var(--muted);font-size:.94rem}
+  .dm-q form{display:grid;gap:1.1rem}.dm label{display:grid;gap:.35rem;font-weight:700;font-size:1rem}.dm input[type=text],.dm input[type=email],.dm input[type=tel],.dm input[type=password]{font:inherit;font-size:16px;font-weight:400;padding:.85rem .95rem;border-radius:10px;width:100%;color:var(--ink);background:var(--bg);border:1px solid #3a3c45}.dm input:focus{outline:2px solid var(--yellow);outline-offset:-1px}
+  .dm-sw{display:flex;flex-wrap:wrap;gap:.55rem}.dm-sw label{display:block;position:relative;cursor:pointer}.dm-sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.dm-sw i{display:block;width:40px;height:40px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.22)}.dm-sw input:checked+i{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--yellow)}.dm-sw input:focus-visible+i{outline:3px solid #fff;outline-offset:6px}
+  .dm-bug{display:grid;grid-template-columns:1fr auto;align-items:center;background:#08080a;border-radius:12px;overflow:hidden;border:1px solid var(--line)}.dm-bug div{display:flex;align-items:center;gap:.7rem;padding:.65rem .8rem;min-width:0;border-left:8px solid var(--c)}.dm-bug div+b{border-bottom:1px solid var(--line)}.dm-bug img{width:38px;height:38px;object-fit:contain;flex:none}.dm-bug span{font:400 1.25rem/1.1 var(--display);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-bug b{font:400 1.7rem/1 var(--display);padding:0 1.1rem}
+  .dm-foot{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin-top:1.1rem}.dm-link{all:unset;cursor:pointer;color:var(--muted);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:.4rem 0}.dm-link:hover,.dm-link:focus-visible{color:var(--ink)}
+  /* the course */
+  .dm-you{display:flex;gap:1.1rem;align-items:center}.dm-you img{width:clamp(64px,12vw,92px);flex:none}
+  .dm-go{display:flex;flex-wrap:wrap;gap:1rem 1.4rem;align-items:center;margin:1.4rem 0 1.8rem}.dm .fd-field.big{height:52px;margin:1.6rem 0 0}
+  .dm-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.dm-list button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:.9rem;align-items:center;padding:1rem .2rem;border-bottom:1px solid var(--line)}
+  .dm-list i{font:400 1.7rem/1 var(--display);color:var(--muted);text-align:center;font-style:normal}.dm-list b{display:block;font-size:1.1rem}.dm-list small{display:block;color:var(--muted);font-size:.96rem}.dm-list em{font-style:normal;font-weight:700;color:var(--muted);white-space:nowrap}
+  .dm-list button:hover b,.dm-list button:focus-visible b{color:var(--yellow)}.dm-list .done i{color:var(--green)}.dm-list .now{background:var(--surface);border-radius:12px;border-color:transparent;padding-left:.5rem;padding-right:.9rem}.dm-list .now i,.dm-list .now em{color:var(--yellow)}
+  /* the call */
+  .dm-book{margin-top:3.2rem;border:2px solid var(--yellow);border-radius:18px;padding:1.8rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2.4rem;align-items:start}.dm-book h2{font-size:clamp(1.9rem,4.4vw,2.7rem);display:block;margin:0}.dm-book p{color:var(--muted);margin-top:.7rem}.dm-book form{display:grid;gap:1.1rem}
+  .dm-days{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;border:0;padding:0;margin:0}.dm-days.three{grid-template-columns:repeat(3,1fr)}.dm-days legend{font-weight:700;padding:0 0 .4rem}.dm-days label{position:relative;display:block;cursor:pointer}.dm-days input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}.dm-days span{display:block;text-align:center;padding:.6rem .2rem;border:1px solid #3a3c45;border-radius:10px;font-weight:700;line-height:1.25}.dm-days small{display:block;font-weight:400;color:var(--muted)}.dm-days input:checked+span{background:var(--yellow);border-color:var(--yellow);color:#0a0a0c}.dm-days input:checked+span small{color:#3d3500}.dm-days input:focus-visible+span{outline:3px solid #fff}
+  .dm-two{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}.dm-err{color:#ff8080!important;font-weight:700;margin:0!important}.dm-err:empty{display:none}
+  /* behind the counter + videos */
+  .dm-sec{margin-top:4rem}.dm-sec>h2{font-size:clamp(1.8rem,4.4vw,2.5rem);display:block;margin:0}.dm-sec>p{color:var(--muted);margin:.5rem 0 1.4rem;max-width:44em}
+  .dm-doors{display:grid;grid-template-columns:repeat(2,1fr);gap:0 2rem;border-top:1px solid var(--line)}.dm-doors a,.dm-doors button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:block;padding:1rem 0;border-bottom:1px solid var(--line)}.dm-doors b{display:block;font-size:1.08rem}.dm-doors small{display:block;color:var(--muted);font-size:.96rem}.dm-doors a:hover b,.dm-doors a:focus-visible b,.dm-doors button:hover b,.dm-doors button:focus-visible b{color:var(--yellow)}
+  .dm-vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.2rem}.dm-vids figure{margin:0}.dm-vids video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}.dm-vids figcaption{padding:.5rem 0;font-weight:700}.dm-vids small{color:var(--muted);font-weight:400}
+  .dm-login{margin-top:3rem;border-top:1px solid var(--line);padding-top:1rem}.dm-login summary{cursor:pointer;color:var(--muted);font-weight:700}.dm-login form{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem;max-width:620px}.dm-login input{flex:1;min-width:180px}
+  @media(max-width:820px){.dm{padding-top:1.6rem}.dm-top,.dm-book{grid-template-columns:minmax(0,1fr);gap:1.6rem}.dm-doors{grid-template-columns:1fr}.dm-q{padding:1.15rem}.dm-book{padding:1.2rem}.dm-list button{grid-template-columns:34px minmax(0,1fr) auto;gap:.6rem}}
+  @media(max-width:420px){.dm-two{grid-template-columns:1fr}.dm-list em{display:none}}
 </style>
 </head>
 <body>
 <div id="hdr"></div>
-<main class="dm-wrap" id="page"></main>
-<script src="assets/forms.js"></script>
+<main class="dm" id="page"></main>
 <script src="assets/account.js"></script>
 <script src="assets/demo.js"></script>
 <script src="assets/players.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/staff.js"></script>
 <script src="assets/guide.js"></script>
 <script>
+/* The demo: questions → the course (guide.js runs the lessons on the real pages) → book the call.
+   Behind the counter and the videos are always here too, for anyone who'd rather look around. */
 document.getElementById('hdr').innerHTML = GFN.header('demo');
-const E = GFN.esc;
-const LEAD = 'gfn_demo_lead', SEEN = 'gfn_demo_seen';
-const lead = () => { try { return JSON.parse(localStorage.getItem(LEAD)) || null; } catch (e) { return null; } };
-const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN)) || []; } catch (e) { return []; } };
+const E = GFN.esc, $ = s => document.querySelector(s), LEAD = 'gfn_demo_lead';
+const lead = () => { try { return JSON.parse(localStorage.getItem(LEAD)) || {}; } catch (e) { return {}; } };
+const keep = o => { const L = Object.assign(lead(), o); localStorage.setItem(LEAD, JSON.stringify(L)); return L; };
+const WHO = [['coach', 'I coach a team'], ['league', 'I run a league or club'], ['parent', 'My kid plays'], ['player', 'I play'], ['fan', 'I\'m a fan or family']];
+const WANT = [['film', 'Game film', 'Filmed, cut into plays, and up fast'], ['kids', 'Getting players better', 'Film study, homework, and being seen by scouts'], ['money', 'Raising money', 'Sales, fundraising, and emails to your fans']];
+const COLORS = ['#c8102e', '#7f1d1d', '#ea580c', '#ca8a04', '#15803d', '#0e7490', '#1d4ed8', '#6d28d9', '#4b5563'];
+const VIDS = [['basics', 'The basics', '1 min'], ['walk-buy', 'Buy and watch a game', '40 sec'], ['walk-tv', 'Watch on your TV', '30 sec'], ['walk-film', 'The player app and highlights', '45 sec'], ['walk-fund', 'The Top 20 fundraiser', '35 sec'], ['walk-coach', 'Coach: add a game, email your fans', '45 sec'], ['walk-parent', 'The parent account', '30 sec']];
+const track = () => GFNCourse.plan[lead().who] || null;
 
-/* short screen recordings of the real site (assets/walk/) */
-const VIDS = [
-  ['walk-buy', 'How to buy & watch a game', 'Fans · 40 sec'],
-  ['walk-tv', 'Watch on your TV (AirPlay, Cast, full screen)', 'Fans · 30 sec'],
-  ['walk-film', 'A player\'s Film Room & highlight reel', 'Players · 45 sec'],
-  ['walk-fund', 'The Top 20 fundraiser', 'Players & parents · 35 sec'],
-  ['walk-coach', 'Coach: add a game, email your fans', 'Coaches · 45 sec'],
-  ['walk-parent', 'The free parent account', 'Parents · 30 sec']
-];
+/* ---------- 1. the questions ---------- */
+let step = 0;
+function ask() {
+  const L = lead(), box = $('#q'); let h = '';
+  if (step === 0) h = `<h2>Who's it for?</h2><div class="dm-pick">${WHO.map(w => `<button type="button" data-who="${w[0]}">${w[1]}</button>`).join('')}</div>`;
+  if (step === 1) h = `<h2>${L.who === 'league' ? 'What\'s your league called?' : 'What\'s your team called?'}</h2><form novalidate>
+      <label>Your first name<input type="text" name="name" autocomplete="given-name" maxlength="30" value="${E(L.name || '')}"></label>
+      <label>${L.who === 'league' ? 'League or club' : 'Team'}<input type="text" name="org" autocomplete="organization" maxlength="40" value="${E(L.org || '')}" placeholder="${L.who === 'league' ? 'Bay Area Youth Football' : 'Brandon Bears 12U'}"></label>
+      ${L.who === 'league' ? '' : `<div role="radiogroup" aria-label="Team color"><b style="display:block;margin-bottom:.5rem">Team color</b><div class="dm-sw">${COLORS.map(c => `<label style="--c:${c}"><input type="radio" name="color" value="${c}" aria-label="${c}" ${L.color === c ? 'checked' : ''}><i></i></label>`).join('')}</div></div>
+      <div class="dm-bug" id="bug" aria-hidden="true"></div>`}
+      <div class="dm-foot"><button type="button" class="dm-link" data-back>Back</button><button class="btn btn-primary">${GFNCourse.plan[L.who].call ? 'Next' : 'Make my demo'}</button></div></form>`;
+  if (step === 2) h = `<h2>What matters most right now?</h2><div class="dm-pick many">${WANT.map(w => `<button type="button" aria-pressed="${(L.want || []).includes(w[0])}" data-want="${w[0]}"><span>${w[1]}<small>${w[2]}</small></span></button>`).join('')}</div>
+      <div class="dm-foot"><button type="button" class="dm-link" data-back>Back</button><button class="btn btn-primary" data-make>Make my demo</button></div>`;
+  box.innerHTML = h;
+  box.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { keep({ who: b.dataset.who }); step = 1; ask(); box.querySelector('input').focus({ preventScroll: true }); });
+  box.querySelectorAll('[data-want]').forEach(b => b.onclick = () => { const w = new Set(lead().want || []); w.has(b.dataset.want) ? w.delete(b.dataset.want) : w.add(b.dataset.want); keep({ want: [...w] }); b.setAttribute('aria-pressed', w.has(b.dataset.want)); });
+  const bk = box.querySelector('[data-back]'); if (bk) bk.onclick = () => { step--; ask(); };
+  const mk = box.querySelector('[data-make]'); if (mk) mk.onclick = make;
+  const f = box.querySelector('form'); if (!f) return;
+  const grab = () => keep({ name: f.name.value.trim(), org: f.org.value.trim(), color: (f.color && f.color.value) || '' });
+  const bug = () => { const b = $('#bug'); if (!b) return; const L = lead(), t = (L.org || 'Your team').replace(/\s+(\d{1,2}\s?U|Varsity|JV|Freshman)$/i, ''), c = L.color || '#c08a00';
+    b.innerHTML = `<div style="--c:${c}"><img src="${GFNDemo.crest({ full: t, c1: c })}" alt=""><span>${E(t)}</span></div><b>21</b><div style="--c:#4b5563"><img src="${GFNDemo.crest({ full: 'Auburndale Rams', c1: '#4b5563' })}" alt=""><span>Rams</span></div><b>14</b>`; };
+  f.oninput = () => { grab(); bug(); }; bug();
+  f.onsubmit = e => { e.preventDefault(); grab(); if (GFNCourse.plan[lead().who].call) { step = 2; ask(); } else make(); };
+}
+function make() { const L = lead(); localStorage.setItem('gfn_demo_on', '1'); GFNCourse.set(L.who, L.want); location.href = 'demo.html'; if (location.pathname.endsWith('demo.html') && !location.hash && !location.search) location.reload(); }
 
-function gate(){
-  document.getElementById('page').innerHTML = `
-  <section class="dm-hero">
-    <div>
-      <span class="dm-kick">Free guided demo · 5 minutes</span>
-      <h1>Every game filmed.<br>Every player <em>seen.</em><br>Your league <em>paid.</em></h1>
-      <p class="dm-lede">Walk through GameFilmNow the way your families, players and coaches will — then decide if it fits your league. It's a live sandbox: click anything.</p>
-      <div class="dm-proof">
-        <div><i>💸</i><span><b>A fundraiser that sells itself</b><small>Families already want the film. Your league earns a share of every sale — more as you sell more.</small></span></div>
-        <div><i>🎬</i><span><b>Film study kids actually do</b><small>Coach notes and homework on the exact plays — parents see what's due.</small></span></div>
-        <div><i>📣</i><span><b>Your whole league in one place</b><small>Sign-ups, game film, emails to fans and parents — one login.</small></span></div>
-      </div>
-    </div>
-    <div class="dm-card" id="leadForm">
-      <h2>Start the demo</h2>
-      <p>Pick your side and you're in — no account, no card. A small card walks you through it, one page at a time.</p>
-      <div class="field" style="margin-bottom:.4rem"><label for="lEmail">Email <small style="color:var(--muted)">(optional — we'll send your recap and pricing)</small></label><input id="lEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-      <div class="dm-err" id="lErr"></div>
-      <div class="dm-tracks">${GFNTour.order.map(k=>{const t=GFNTour.tracks[k];return `<button type="button" data-track="${k}"><i>${t.icon}</i><span><b>${E(t.label)}</b><small>${E(t.sub)}</small></span><em>→</em></button>`}).join('')}</div>
-      <p class="dm-small">No spam — unsubscribe in one tap.</p>
-      <details class="dm-login"><summary>Have a demo login?</summary>
-        <div class="row"><input id="dEmail" type="email" placeholder="demo@gamefilmnow.com" autocomplete="username"><input id="dPass" type="password" placeholder="Password" autocomplete="current-password"><button class="btn btn-ghost" type="button" id="dGo">Sign in</button></div>
-        <div class="dm-err" id="dErr"></div></details>
-    </div>
-  </section>`;
-  document.querySelectorAll('[data-track]').forEach(b => b.onclick = () => {
-    const email = document.getElementById('lEmail').value.trim();
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { document.getElementById('lErr').textContent = 'That email doesn\'t look right — fix it or leave it blank.'; return; }
-    const who = { league:'League director', coach:'Coach', parent:'Parent', player:'Player', fan:'Fan or family' }[b.dataset.track];
-    if (email) {
-      localStorage.setItem(LEAD, JSON.stringify({ name:'', email, org:'', who, at:Date.now() }));
-      if (window.GFNApi) GFNApi.call('/leads', { body: { email, who, source:'demo', note:'Started the ' + who + ' tour', page: location.href } }).catch(() => {});
-    }
-    GFNTour.start(b.dataset.track);
-  });
-  const login = () => {
-    if (GFNDemo.isDemoLogin(document.getElementById('dEmail').value, document.getElementById('dPass').value)) GFNDemo.enter(null, 'demo.html');
-    else document.getElementById('dErr').textContent = 'That demo login isn\'t right.';
+function start() {
+  $('#lead').innerHTML = `<div class="dm-top"><div><h1>Try it with your team's name on it</h1>
+      <p class="dm-lead">Answer a couple of questions and we'll set up a demo for you. You'll follow one game from the camera to grandma's TV, and you do the tapping.</p>
+      <p class="dm-lead" style="font-size:1rem">No account, no card. About five minutes.</p>
+      <button class="dm-watch" type="button" id="wb">Rather watch first? One minute</button></div>
+    <div class="dm-q" id="q"></div></div>`;
+  $('#wb').onclick = () => { const v = $('#videos video'); $('#videos').scrollIntoView(); v.play().catch(() => {}); };
+  ask();
+}
+
+/* ---------- 2. the course ---------- */
+function course(st) {
+  const L = lead(), n = st.list.length, did = st.done.length, end = !!st.end, P = GFNCourse.plan[st.track], T = GFNDemo.team(), nm = L.name ? E(L.name.split(' ')[0]) : '', org = E(L.org || ''), now = st.list[st.i];
+  const mins = Math.max(2, Math.ceil(n * .6));
+  $('#lead').innerHTML = `<div class="dm-you">${L.org || L.color ? `<img src="${GFNDemo.crest({ full: L.org ? (L.who === 'league' ? L.org : T.full) : 'You', c1: L.color })}" alt="">` : ''}
+      <h1 class="dm-h">${end ? (nm ? `That's it, ${nm}` : 'That\'s the whole thing') : nm ? `${nm}, here's your demo` : 'Here\'s your demo'}</h1></div>
+    <p class="dm-lead">${end ? (P.call ? 'You\'ve seen a game go from the camera to the families. Next, let\'s work out what it looks like for ' + (org || 'your team') + '.' : 'That\'s everything you\'ll use. Go find your team.') : `${n} short lessons, about ${mins} minutes. In each one you're a different person${org && L.who !== 'league' ? ', and the team is ' + org : ''}. Press anything. None of it is real.`}</p>
+    <div class="fd-field big" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${did}" aria-label="${did} of ${n} lessons done"><i style="width:${Math.max(3, 100 * did / n)}%"></i></div>
+    <div class="dm-go">${end ? (P.call ? '<a class="btn btn-primary btn-lg" href="#book">Book the call</a>' : '<a class="btn btn-primary btn-lg" href="#next">What\'s next</a>') : `<button class="btn btn-primary btn-lg" id="go">${did || st.i ? 'Keep going' : 'Start lesson 1'}</button>`}<button class="dm-link" id="redo">Change my answers</button></div>
+    <ol class="dm-list">${st.list.map((id, i) => { const l = GFNCourse.lessons[id], d = st.done.includes(id), c = !end && id === now; return `<li><button type="button" data-i="${i}" class="${d ? 'done' : ''} ${c ? 'now' : ''}"><i>${d ? '✓' : i + 1}</i><span><b>${E(l.t)}</b><small>${E(l.p)}</small></span><em>${d ? 'Again' : c ? 'Start' : ''}</em></button></li>`; }).join('')}</ol>`;
+  const g = $('#go'); if (g) g.onclick = () => GFNCourse.play();
+  $('#redo').onclick = () => { GFNCourse.end(); step = 0; $('#ask').innerHTML = ''; start(); scrollTo(0, 0); };
+  document.querySelectorAll('.dm-list [data-i]').forEach(b => b.onclick = () => GFNCourse.play(+b.dataset.i));
+  GFNCourse.drawn = () => course(GFNCourse.state());
+}
+
+/* ---------- 3. what's next ---------- */
+function book() {
+  const L = lead(), sent = localStorage.getItem('gfn_demo_call'), days = [], d = new Date();
+  if (L.who && track() && !track().call) return `<section class="dm-book" id="next"><div><h2>Find your team</h2><p>This ends the demo and opens the real site. Search for your team and buy just the games you want. No subscription.</p></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem"><button class="btn btn-primary btn-lg" id="real" type="button">Find my team</button><a class="btn btn-ghost btn-lg" href="contact.html">Ask us to film them</a></div></section>`;
+  while (days.length < 5) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 && !['1/1', '7/4', '12/24', '12/25', '12/31'].includes((d.getMonth() + 1) + '/' + d.getDate())) days.push(new Date(d)); } // weekdays, not holidays
+  if (sent) return `<section class="dm-book" id="book"><div><h2>We'll be in touch</h2><p>You asked for ${E(sent)}. A person will text or email you to lock in the time.</p></div><div><button class="dm-link" id="again" type="button">Ask for a different time</button></div></section>`;
+  return `<section class="dm-book" id="book"><div><h2>Book the call</h2><p>Fifteen minutes. Bring your schedule and your roster size, and you'll leave knowing what filming your season costs and what your ${L.who === 'league' ? 'league' : 'team'} would earn.</p><p>Pick what works and we'll text you to lock in the time.</p></div>
+    <form id="call" novalidate>
+      <fieldset class="dm-days"><legend>Day</legend>${days.map((x, i) => `<label><input type="radio" name="day" value="${x.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}" ${i ? '' : 'checked'}><span>${x.toLocaleDateString('en-US', { weekday: 'short' })}<small>${x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></span></label>`).join('')}</fieldset>
+      <fieldset class="dm-days three"><legend>Time</legend>${['Morning', 'Afternoon', 'Evening'].map((t, i) => `<label><input type="radio" name="time" value="${t.toLowerCase()}" ${i === 2 ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>
+      <div class="dm-two"><label>Name<input type="text" name="name" autocomplete="name" value="${E(L.name || '')}"></label><label>${L.who === 'league' ? 'League' : 'Team'}<input type="text" name="org" autocomplete="organization" value="${E(L.org || '')}"></label></div>
+      <div class="dm-two"><label>Mobile<input type="tel" name="phone" inputmode="tel" autocomplete="tel"></label><label>Email<input type="email" name="email" inputmode="email" autocomplete="email" value="${E(L.email || '')}"></label></div>
+      <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <p class="dm-err" role="alert"></p><button class="btn btn-primary btn-lg">Ask for this time</button></form></section>`;
+}
+function wire() {
+  const r = $('#real'); if (r) r.onclick = () => GFNDemo.exit('index.html');
+  const a = $('#again'); if (a) a.onclick = () => { localStorage.removeItem('gfn_demo_call'); end(); };
+  const f = $('#call'); if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault(); const o = {}, er = f.querySelector('.dm-err'), b = f.querySelector('.btn'); new FormData(f).forEach((v, k) => { o[k] = String(v).trim(); });
+    const stop = (m, k) => { er.textContent = m; f[k].focus(); };
+    if (!o.name) return stop('Add your name.', 'name');
+    if (o.phone.replace(/\D/g, '').length < 10) return stop('Add a mobile number with all 10 digits so we can text you.', 'phone');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(o.email)) return stop('Add an email so we can write back.', 'email');
+    er.textContent = ''; b.disabled = true; b.textContent = 'Sending…';
+    const L = keep({ name: o.name, org: o.org, email: o.email }), st = GFNCourse.state(), when = `${o.day}, ${o.time}`, P = track();
+    try {
+      await GFNApi.call('/cases', { body: { kind: 'team', topic: 'Wants a call', name: o.name, email: o.email, phone: o.phone, who: P ? P.label : 'Coach or league', website: o.website, page: location.origin + location.pathname,
+        message: ['Best time: ' + when, o.org && 'Team or league: ' + o.org, L.want && L.want.length && 'Cares most about: ' + WANT.filter(w => L.want.includes(w[0])).map(w => w[1]).join(', '), st && `Demo: finished ${st.done.length} of ${st.list.length} lessons`].filter(Boolean).join('\n') } });
+      GFNApi.call('/leads', { body: { name: o.name, email: o.email, phone: o.phone, org: o.org, who: P ? P.label : '', source: 'demo', note: 'Wants a call: ' + when, page: location.origin + location.pathname } }).catch(() => {});
+      localStorage.setItem('gfn_demo_call', when); end(); $('#book').scrollIntoView();
+    } catch (x) { b.disabled = false; b.textContent = 'Ask for this time'; er.textContent = x.message; }
   };
-  document.getElementById('dGo').onclick = login;
-  document.getElementById('dPass').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); login(); } };
 }
+function end() { $('#ask').innerHTML = book(); wire(); }
 
-function hub(){
-  const L = lead();
-  document.getElementById('page').innerHTML = `
-  <section class="dm-hub" id="tour">
-    <span class="dm-kick">🎬 Demo mode · sandbox</span>
-    <h1>Pick your 5-minute tour</h1>
-    <p class="dm-lede">Pick a side. Each tour drops you into the real product as that person, one page at a time — a small card tells you what to try. Play with anything; nothing is saved. The yellow <b>🎬 Demo</b> button (bottom right) brings you back here.</p>
-    <div class="dm-stops">${GFNTour.order.map(k=>{const t=GFNTour.tracks[k], T=GFNTour.state()||{}, here=T.track===k, done=(T.done||[]).includes(k)||(here&&T.i>=t.steps.length);
-      return `<article class="dm-stop${done?' done':''}"><span class="n">${done?'✓':t.steps.length}</span><span class="ic">${t.icon}</span><h3>${E(t.label)}</h3><p>${E(t.sub)}</p>
-        <div class="try">${t.steps.map(x=>E(x[2])).join(' → ')}</div>
-        <button class="btn ${done?'btn-ghost':'btn-primary'}" data-track="${k}">${here&&!done?'Resume — step '+(T.i+1)+' →':done?'Go again':'Start →'}</button></article>`}).join('')}</div>  </section>
-  <section class="dm-vids" id="videos">
-    <h2>▶ Rather watch? Short walkthroughs</h2>
-    <p>Real screen recordings of the site — the same ones we share with families and coaches.</p>
-    <div class="dm-vgrid">${VIDS.map(v=>`<figure><video src="assets/walk/${v[0]}.mp4" poster="assets/walk/${v[0]}.jpg" controls preload="none" playsinline></video><figcaption><b>${v[1]}</b><small>${v[2]}</small></figcaption></figure>`).join('')}</div>
-  </section>
-  <section class="dm-talk" id="talk">
-    <div><h2>Want this for your league?</h2>
-      <p>We'll set up your teams, film your games, and hand you the marketing kit to launch it at sign-ups. Your league earns back on every sale.</p></div>
-    <div id="talkBox">${talkBox(L)}</div>
-  </section>`;
-  document.querySelectorAll('[data-track]').forEach(b => b.onclick = () => {
-    const T = GFNTour.state();
-    if (T && T.track === b.dataset.track && T.i < GFNTour.tracks[T.track].steps.length) { const x = GFNTour.tracks[T.track].steps[T.i]; GFNDemo.as(x[0], x[1]); }
-    else GFNTour.start(b.dataset.track);
-  });
-  wireTalk();
-  if (location.hash === '#talk' || location.hash === '#videos') setTimeout(() => document.querySelector(location.hash).scrollIntoView({ behavior:'smooth' }), 80);
-}
-function talkBox(L){
-  if (localStorage.getItem('gfn_demo_call')) return `<p class="ok">✓ Got it${L&&L.name?', '+E(L.name.split(' ')[0]):''} — we'll reach out within one business day.</p>`;
-  return L ? `<button class="btn btn-primary btn-lg btn-block" id="callMe">📞 Have someone reach out to me</button>
-      <p style="font-size:.8rem">We'll contact ${E(L.email)}. <a href="#" id="notMe" style="color:var(--muted)">Not you?</a></p>`
-    : `<form id="callForm" style="display:grid;gap:.5rem"><input class="input" id="cEmail" type="email" placeholder="Your email" required style="padding:.7rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="btn btn-primary btn-block">📞 Have someone reach out</button></form>`;
-}
-function wireTalk(){
-  const L = lead();
-  const send = (email, name) => GFNApi.call('/leads', { body: { email, name: name || '', org: L && L.org || '', who: L && L.who || '', source: 'demo', note: 'Asked us to reach out from the demo', page: location.href } })
-    .then(() => { localStorage.setItem('gfn_demo_call', '1'); document.getElementById('talkBox').innerHTML = talkBox(lead()); },
-          e => alert(e.message));
-  const c = document.getElementById('callMe'); if (c) c.onclick = () => { c.disabled = true; c.textContent = 'Sending…'; send(L.email, L.name); };
-  const n = document.getElementById('notMe'); if (n) n.onclick = e => { e.preventDefault(); localStorage.removeItem(LEAD); document.getElementById('talkBox').innerHTML = talkBox(null); wireTalk(); };
-  const f = document.getElementById('callForm'); if (f) f.onsubmit = e => { e.preventDefault(); send(f.cEmail.value.trim()); };
-}
-
-if (GFNDemo.on()) hub(); else gate();
+/* ---------- always here ---------- */
+const DOORS = [['film.html?demo=admin', 'Film board', 'Every game, who has it, and what\'s late. Check it and send it from here.'], ['film.html?demo=admin#g=d110', 'Your real game', 'The Bartow game from YouTube, waiting to be cut.'], ['cutter/index.html#sample', 'Play Cutter', 'Finds the plays and drops the dead time. Drag the start or end of any play.'], ['team-setup.html?demo=admin', 'Team setup', 'Who films, who checks, who gets messages, and how long they can watch.'], ['staff.html?demo=admin#cases', 'Requests', 'Everything people ask for, with late ones on top.'], ['staff.html?demo=admin#customers', 'Customers', 'Fix an email, a player\'s name or a purchase.'], ['team-setup.html?demo=admin#crew', 'Crew and how-to videos', 'Who films for you and what they need to know.'], ['onboard.html?demo=visitor', 'New team questions', 'What you send a coach who wants to sign up.']];
+const st = GFNDemo.on() ? GFNCourse.state() : null;
+$('#page').innerHTML = `<section id="lead"></section><div id="ask"></div>
+  <section class="dm-sec" id="counter"><h2>Behind the counter</h2><p>How GameFilmNow runs a game day. Go in and look at the games. It's all sample data, so press anything.</p>
+    <div class="dm-doors">${DOORS.map(d => `<a href="${d[0]}"><b>${d[1]}</b><small>${d[2]}</small></a>`).join('')}<button type="button" id="over"><b>Start the demo over</b><small>Puts every sample game back the way it was.</small></button></div></section>
+  <section class="dm-sec" id="videos"><h2>Rather watch?</h2><p>Short recordings of the real site. Fine to share with your families.</p>
+    <div class="dm-vids">${VIDS.map(v => `<figure><video src="assets/walk/${v[0]}.mp4" poster="assets/walk/${v[0]}.jpg" controls preload="none" playsinline></video><figcaption>${v[1]} <small>${v[2]}</small></figcaption></figure>`).join('')}</div></section>
+  <details class="dm-login"><summary>Have a demo login?</summary><form id="dl" novalidate><input type="email" name="e" placeholder="Email" aria-label="Demo email" autocomplete="username"><input type="password" name="p" placeholder="Password" aria-label="Demo password" autocomplete="current-password"><button class="btn btn-ghost">Sign in</button></form><p class="dm-err" role="alert"></p></details>`;
+if (st) { course(st); end(); } else start();
+$('#over').onclick = e => { GFNCourse.fresh(); const s = GFNCourse.state(); e.currentTarget.querySelector('small').textContent = 'Done. Everything is back to the start.'; if (s) { GFNCourse.set(s.track, lead().want); course(GFNCourse.state()); } };
+$('#dl').onsubmit = e => { e.preventDefault(); const f = e.target; if (GFNDemo.isDemoLogin(f.e.value, f.p.value)) GFNDemo.enter('coach', 'demo.html'); else document.querySelector('.dm-login .dm-err').textContent = 'That isn\'t the demo login.'; };
+/* old links: #talk, #tour, #start */
+const to = { '#talk': '#book', '#tour': '#lead', '#start': '#lead' }[location.hash] || location.hash;
+if (to.length > 1 && $(to)) setTimeout(() => $(to).scrollIntoView(), 60); else if (to === '#book' && !st) setTimeout(() => $('#lead').scrollIntoView(), 60);
 </script>
 <script src="assets/links.js"></script>
 </body>

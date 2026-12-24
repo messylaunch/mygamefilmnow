@@ -22,7 +22,7 @@ Next: Phase 2 — Stripe checkout + purchases + server-checked video links.
   Coach Tools; staff publish it for everyone (Staff Desk → Team looks, `/api/brand`). The GameFilmNow logo never changes.
 - **Help Center** (`app/help.html`) + **FAQ page** (`start/faq.html`): search, 5-step quick starts per person, 40+ answers
   by topic. The 💬 chat uses the same answers, offers "Is it one of these?" and hands off to a person.
-- **Quick tips:** first visit to a key page shows 2–3 pointers (`assets/tips.js`); replay from 💬 Help → "Show me around".
+- **Quick tips:** 2–3 pointers per page (`assets/tips.js`), only when someone taps Help → "Walk me through this page".
 - **Launch checklist** (`docs/LAUNCH-CHECKLIST.md`).
 
 ## Done — live mode, Staff Desk, Academy, CRM, fundraiser (Dec 17, pass 7)

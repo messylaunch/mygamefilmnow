@@ -4,12 +4,14 @@ The sites are **live by default** — no demo buttons, banners or skips. Demo mo
 own browser) turns on by:
 
 - **The demo login:** `demo@gamefilmnow.com` / `demomode` in any Sign in box → opens the demo hub.
-- **The "Try the demo" page** (`app/demo.html`): visitors give name, email, mobile, organization and role
-  first (lands in Staff Desk → Demo leads), then get a 6-stop guided tour, short walkthrough videos and a
-  "Talk to us" form. No forced call booking.
+- **The demo page** (`app/demo.html`): three short questions (who it's for, their name and team, what matters
+  most), then a course: 3 to 8 short lessons on the real pages, picked for that person, with their team name and color on
+  everything. It ends in **Book the call** (coaches and leagues) or finding a team (everyone else). The call lands in
+  Staff Desk → Requests and Demo leads. **Behind the counter** on the same page opens the film board, Play Cutter,
+  team setup, requests and customers.
 - **A link:** `?demo=coach|player|parent|scout|admin` on any page. `?demo=exit` leaves and wipes the sandbox.
 
-Once demo mode is on, every page has a yellow **🎬 Demo** button (bottom right):
+Once demo mode is on, every page has a yellow **Demo** button (bottom right). During a lesson the lesson card takes its place:
 
 1. **Be someone** — tap a person and you're signed in as them and taken to their page:
    New visitor (signed out) · Fan (John) · Player (Zach) · Parent (Maria) · Coach Mike · Scout (T. Alvarez) · Admin.
@@ -23,8 +25,8 @@ Coach Tools and Admin ("Open as…"), the Scout Desk ("Skip sign-up"), and the t
 
 **Buying:** checkout has a demo card filled in — tap Pay. Nothing is charged.
 
-**Suggested 5-minute path:** New visitor → buy a game → Player (Film Room, Board, highlight reel) →
-Parent (messages, remind Zach) → Coach (Booth: homework with ✨ AI) → Scout (Messages) → Admin (tournament scores).
+**Showing it live to a coach or league:** open `demo.html`, answer the questions with their team name, and do the
+lessons together. Lessons are in `assets/guide.js` (`LESSONS`), and who gets which is `PLAN`.
 
 Demo-only buttons carry the class `demo-only` (hidden when live); live-only text carries `live-only`.
 

@@ -15,13 +15,7 @@
   var KEY = 'gfn_staff';
 
   /* which site + page this is, the same on every copy of the site ("start:/index.html") */
-  function site() {
-    var m = location.pathname.match(/\/sites\/(start|app|team)\//);
-    if (m) return m[1];
-    if (/^app\./.test(host) || /gamefilmnow-app/.test(host)) return 'app';
-    if (/^team\./.test(host) || /mygamefilmnow-team/.test(host)) return 'team';
-    return 'start';
-  }
+  function site() { return window.GFNSite || 'start'; } // demo.js works it out
   function pageKey() {
     var p = location.pathname.replace(/^.*\/sites\/(start|app|team)/, '');
     if (!p || /\/$/.test(p)) p += 'index.html';

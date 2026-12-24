@@ -1,36 +1,40 @@
 /* ============================================================
-   GameFilmNow — quick tips (same file in start/, app/, team/; loaded by demo.js)
+   GameFilmNow — page walkthroughs (same file in start/, app/, team/; loaded by demo.js)
 
-   The "small walkthrough": the first time someone opens a page, 2–4 little
-   cards point at the parts that matter — what it is, and the goal of it.
-   "Got it" moves on; "Skip tips" turns them off everywhere.
-   They come back any time from 💬 Help → "Show me around this page".
+   A few little cards that point at the parts of a page that matter.
+   They NEVER start by themselves. Someone asks for one:
+     • Help bubble → "Walk me through this page"
+     • the demo course → "Show me"
 
-   Add a page: push { id, path: /regex/, who: [roles] (optional), steps: [[selector, title, text], …] }.
+   Add a page: push { id, path: /regex/, site, steps: [[selector, title, text], …] }.
    A step whose element isn't on the page is skipped.
    ============================================================ */
 (function () {
   if (window.GFNTips) return;
-  var SEEN = 'gfn_tips_seen', OFF = 'gfn_tips_off';
   var TIPS = [
-    { id: 'store-home', path: /\/app\/(index\.html)?$|^\/(index\.html)?$/, site: 'app', steps: [
+    { id: 'store-home', path: /\/(index\.html)?$/, site: 'app', steps: [
       ['#q', 'Find your team', 'Type a team, town, league or player.'],
       ['#chips', 'Narrow it down', 'Live this week, recordings, teams or tournaments.'],
-      ['.nav-links a[href="academy.html"]', 'How-to guides', 'Short guides for fans, parents, players and coaches.'] ] },
+      ['.game-card', 'Open a game', 'Tap any game to see the date, the price and how to watch.'],
+      ['.nav-toggle, .nav-links', 'The menu', 'Your games and your account live here once you sign in.'] ] },
     { id: 'game', path: /\/game\.html$/, steps: [
-      ['.product.featured, .product', 'Pick what you want', 'Live stream, the full recording, or both. A Team Pass covers every game of the season.'],
-      ['.stage-bg, #fullGame', 'Watch right here', 'Once you buy, the game plays on this page — and stays in My Games.'] ] },
+      ['.stage-bg, #fullGame, #liveBox', 'Watch right here', 'Once you buy, the game plays on this page. It stays in My games too.'],
+      ['.product.featured, .product:not(.disabled)', 'Pick what you want', 'Live, the full recording, or both. A Team Pass covers every game of the season.'],
+      ['.fg-list-panel', 'Every play', 'Tap a play to jump right to it.'],
+      ['#cmForm', 'Say something kind', 'Cheer for every kid, on both teams. Unkind comments come down.'] ] },
     { id: 'account', path: /\/account\.html$/, steps: [
-      ['#sec-mygames', 'My Games', 'Everything you bought, ready to re-watch.'],
-      ['a[href="#devices"]', 'Your devices', 'Phone, laptop, TV — swap them any time.'] ] },
-    { id: 'coach-tools', path: /\/app\/coach\.html$|^\/coach\.html$/, site: 'app', steps: [
+      ['[data-filmstatus] .fs-c', 'Is the film ready?', 'New film shows up here first, with how long is left.'],
+      ['#sec-mygames, #sec-players', 'Your things', 'Everything you bought, ready to watch again.'],
+      ['.side-nav', 'The rest of your account', 'Players you follow, family, notifications and devices.'],
+      ['a[href="#devices"]', 'Your devices', 'Phone, laptop, TV. Swap them any time.'] ] },
+    { id: 'coach-tools', path: /\/coach\.html$/, site: 'app', steps: [
       ['[data-coachhub]', 'All your coach tools', 'Schedule, team look, fans, the Film Booth and the fundraiser — one tap apart.'],
       ['.page-title ~ * .btn-primary, button.btn-primary', 'Add your games early', 'Add each game as soon as the schedule is set — 2+ weeks out lets pre-orders start.'],
       ['.tabs .tab:nth-child(2)', 'Make it yours', 'Team Look: your colors and logo on your team page and Film Room.'] ] },
     { id: 'crm', path: /\/crm\.html$/, steps: [
       ['.cr-kpis', 'Your season at a glance', 'Fans, buyers, Season Pass holders and what the team has earned.'],
       ['.cr-tabs', 'People, games and emails', '"Automatic emails" sends film-ready notes for you; "Send an email" is for thank-yous and big wins.'] ] },
-    { id: 'room-home', path: /\/team\/(index\.html)?$|^\/(index\.html)?$/, site: 'team', steps: [
+    { id: 'room-home', path: /\/(index\.html)?$/, site: 'team', steps: [
       ['#unRow, .up-next, #unTitle', 'Start here every week', 'Coach\'s homework comes first — it\'s always on top.'],
       ['.fr-tabs', 'Everything in a tap', 'Film, your highlight Reel and the Fundraiser live down here.'],
       ['#studyList', 'Your study queue', 'Plays you saved with 📚 Study — and Coach\'s replies.'] ] },
@@ -73,31 +77,60 @@
     { id: 'board', path: /\/board\.html$/, site: 'team', steps: [
       ['#newBtn', 'Start a post', 'Ask a question or share a play with the team.'],
       ['.sorts, .topics', 'Find what matters', 'Sort by new or top, or pick a topic.'] ] },
-    { id: 'start-home', path: /^\/(index\.html)?$|\/start\/(index\.html)?$/, site: 'start', demo: true, steps: [
+    { id: 'start-home', path: /\/(index\.html)?$/, site: 'start', steps: [
       ['#how', 'How it works', 'We film the game, tag every play, and your league gets paid.'],
       ['#filmroom', 'The Film Room', 'Where players study film and build their reel.'],
       ['#pricing', 'Pricing', 'What families pay, and $0 up front for leagues.'] ] },
-    { id: 'booth', path: /\/team\/coach\.html$|^\/coach\.html$/, site: 'team', steps: [
+    { id: 'film-board', path: /\/film\.html$/, site: 'app', steps: [
+      ['.fd-card.turn', 'Your turn', 'Games that need you are on top. Open one to check the plays.'],
+      ['.fd-field', 'Being cut', 'This line fills up while the plays get cut. You don\'t have to wait here.'],
+      ['#sch', 'Add your season', 'Paste your whole schedule at once, one game per line.'],
+      ['.rv-screen', 'Watch the play', 'It plays only the action. No dead time.'],
+      ['.rv-tabs, .rv-rows', 'The plays', 'Start with the ones marked to look at. Tap one to play it.'],
+      ['.rv-bar', 'Finish up', 'Happy with it? Post it. Something off? Ask for a fix and say what.'] ] },
+    { id: 'crew', path: /\/crew\.html$/, site: 'app', steps: [
+      ['.fd-send', 'Send in your film', 'Paste the YouTube link and press Send it in. That\'s the whole job.'],
+      ['.cr-next', 'Your next game', 'When to be there, which field, and what to bring.'],
+      ['.cr-how', 'How-to', 'Short videos on setting up the camera.'] ] },
+    { id: 'watch', path: /\/watch\.html$/, site: 'app', steps: [
+      ['.fd-list .fd-card', 'Your team\'s film', 'Newest on top. Tap a game to open it.'],
+      ['.rv-screen', 'Play after play', 'One play rolls into the next, with the dead time gone.'],
+      ['.wt-chips', 'Just your player', 'Tap a number to see only the plays that kid was in.'],
+      ['.rv-map', 'Every play in order', 'Tap a square to jump to that play.'] ] },
+    { id: 'team-setup', path: /\/team-setup\.html$/, site: 'app', steps: [
+      ['#tp, .ts-side', 'Pick a team', 'Each team has its own setup.'],
+      ['.ts-sum', 'In plain words', 'This sentence says how this team works. It changes as you change the answers.'],
+      ['.ts-plans', 'Start with a plan', 'A plan fills in the answers. Change any of them for this team.'],
+      ['#ppl', 'People', 'Who can send film, check it, and get updates.'],
+      ['.ts-save', 'Save', 'Nothing changes until you save.'] ] },
+    { id: 'onboard', path: /\/onboard\.html$/, site: 'app', steps: [
+      ['.ob form fieldset', 'One step at a time', 'Five short steps. It saves as you go, so you can stop and come back.'],
+      ['.ob-end', 'Next', 'You look it all over before anything is sent.'] ] },
+    { id: 'plays', path: /\/plays\.html$/, site: 'team', steps: [
+      ['main .tabs, main [role="tablist"], main h1', 'Your plays', 'Every play you\'re tagged in, from every game.'],
+      ['.fr-tabs', 'Next stop: Reel', 'Send your best ones to Reel and make your tape.'] ] },
+    { id: 'room-profile', path: /\/profile\.html$/, site: 'team', steps: [
+      ['.profile-hero', 'Your profile', 'What family and coaches see. A parent approves changes.'],
+      ['.stat-chips', 'Your numbers', 'Tagged plays, views and followers.'] ] },
+    { id: 'booth', path: /\/coach\.html$/, site: 'team', steps: [
       ['#hwOpen', 'Assign film homework', 'Pick a few plays and ask one question. 30 minutes a week is plenty.'],
       ['#btTabs', 'Questions & progress', 'Players\' questions land here; see who\'s done their homework.'] ] }
   ];
-  function site() { var p = location.pathname; return /\/start\//.test(p) ? 'start' : /\/app\//.test(p) ? 'app' : /\/team\//.test(p) ? 'team' : (/^team\./.test(location.hostname) ? 'team' : /^app\.|gamefilmnow-app/.test(location.hostname) ? 'app' : /-team\./.test(location.hostname) ? 'team' : 'start'); }
-  function here() { var p = location.pathname, s = site(); return TIPS.filter(function (t) { return t.path.test(p) && (!t.site || t.site === s) && (!t.demo || localStorage.getItem('gfn_demo_on') === '1'); })[0] || null; }
-  function seen() { try { return JSON.parse(localStorage.getItem(SEEN) || '{}'); } catch (e) { return {}; } }
-  function mark(id) { var s = seen(); s[id] = 1; try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch (e) {} }
+  function site() { return window.GFNSite || 'app'; }
+  function here() { var p = location.pathname, s = site(); return TIPS.filter(function (t) { return t.path.test(p) && (!t.site || t.site === s); })[0] || null; }
   function el(sel) { var list = sel.split(',').map(function (x) { return x.trim(); }); for (var i = 0; i < list.length; i++) { var e = document.querySelector(list[i]); if (e) { var r = e.getBoundingClientRect(); if (r.width && r.height) return e; } } return null; }
   function css() {
     if (document.getElementById('gtCss')) return; var s = document.createElement('style'); s.id = 'gtCss';
     s.textContent = '.gt-ring{position:absolute;z-index:9990;border-radius:12px;box-shadow:0 0 0 3px #ffd200,0 0 0 9999px rgba(0,0,0,.45);pointer-events:none;transition:all .25s}' +
       '.gt-card{position:absolute;z-index:9991;width:min(300px,calc(100vw - 24px));background:#101218;color:#eef0f4;border:1px solid #ffd200;border-radius:14px;padding:.85rem .95rem;box-shadow:0 18px 50px rgba(0,0,0,.6);font:14px/1.45 system-ui,sans-serif}' +
       '.gt-card b{display:block;font-size:.98rem;margin-bottom:.2rem}.gt-card p{margin:0;color:#c9ccd4;font-size:.86rem}' +
-      '.gt-f{display:flex;align-items:center;gap:.5rem;margin-top:.7rem}.gt-f small{color:#7d838f;font-size:.72rem;flex:1}.gt-f button{all:unset;cursor:pointer;font-weight:800;font-size:.8rem;padding:.4rem .75rem;border-radius:9px}' +
+      '.gt-f{display:flex;align-items:center;gap:.5rem;margin-top:.7rem}.gt-f small{color:#7d838f;font-size:.72rem;flex:1}.gt-f button{all:unset;cursor:pointer;font-weight:800;font-size:.8rem;padding:.5rem .85rem;border-radius:9px}.gt-f button:last-child{background:#ffd200;color:#0a0a0c}.gt-f button:focus-visible{outline:2px solid #fff}' +
       '.gt-next{background:#ffd200;color:#0a0a0c}.gt-skip{color:#9aa0ad}';
     document.head.appendChild(s);
   }
   var cur = null;
   function close() { if (!cur) return; cur.ring.remove(); cur.card.remove(); window.removeEventListener('resize', cur.place); window.removeEventListener('scroll', cur.place, true); cur = null; }
-  function run(t, force) {
+  function run(t) {
     close(); css();
     var steps = t.steps.filter(function (s) { return el(s[0]); }); if (!steps.length) return false;
     var i = 0, ring = document.createElement('div'), card = document.createElement('div');
@@ -114,24 +147,18 @@
     function show() {
       var s = steps[i], e = el(s[0]);
       card.innerHTML = '<b>' + s[1] + '</b><p>' + s[2] + '</p><div class="gt-f"><small>' + (i + 1) + ' of ' + steps.length + '</small>' +
-        '<button class="gt-skip" data-s>' + (force ? 'Close' : 'Skip tips') + '</button><button class="gt-next" data-n>' + (i < steps.length - 1 ? 'Next' : 'Got it') + '</button></div>';
+        '<button class="gt-skip" data-s>' + 'Close' + '</button><button class="gt-next" data-n>' + (i < steps.length - 1 ? 'Next' : 'Done') + '</button></div>';
       var r = e.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 90) e.scrollIntoView({ block: 'center', behavior: 'smooth' });
       setTimeout(place, r.top < 70 || r.bottom > innerHeight - 90 ? 380 : 0); place();
-      card.querySelector('[data-n]').onclick = function () { if (++i < steps.length) show(); else { mark(t.id); close(); } };
-      card.querySelector('[data-s]').onclick = function () { mark(t.id); if (!force) try { localStorage.setItem(OFF, '1'); } catch (x) {} close(); };
+      card.querySelector('[data-n]').onclick = function () { if (++i < steps.length) show(); else close(); };
+      card.querySelector('[data-s]').onclick = close;
       card.querySelector('[data-n]').focus({ preventScroll: true });
     }
     cur = { ring: ring, card: card, place: place };
     window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
-    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { mark(t.id); close(); document.removeEventListener('keydown', esc); } });
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
     show(); return true;
   }
-  function auto() {
-    var t = here(); if (!t || seen()[t.id] || localStorage.getItem(OFF) || /[?&](nowalk|help)=1/.test(location.search)) return;
-    if (window.GFNWelcomePending) return setTimeout(auto, 1500); // the welcome questions go first
-    if (document.querySelector('.gh-root.open, .gd-panel.open, .modal-back.open, #gfnModal.open')) return;
-    run(t, false);
-  }
-  window.GFNTips = { has: function () { var t = here(); return !!(t && t.steps.some(function (s) { return el(s[0]); })); }, replay: function () { var t = here(); if (t) run(t, true); }, close: close, reset: function () { localStorage.removeItem(SEEN); localStorage.removeItem(OFF); } };
-  if (document.readyState === 'complete') setTimeout(auto, 1400); else window.addEventListener('load', function () { setTimeout(auto, 1400); });
+  function stops() { var t = here(); return t ? t.steps.filter(function (s) { return el(s[0]); }).length : 0; }
+  window.GFNTips = { has: function () { return stops() > 0; }, count: stops, replay: function () { var t = here(); if (t) run(t); }, close: close };
 })();

@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#060a10">
 <style>
 .hb-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.2rem;align-items:start}
-@media(max-width:900px){.hb-top{grid-template-columns:1fr}}
+@media(max-width:900px){.hb-top{grid-template-columns:minmax(0,1fr)}}
 .tape{display:flex;flex-direction:column;gap:.5rem}
 .tape-row{display:grid;grid-template-columns:auto 92px minmax(0,1fr) auto;gap:.7rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .6rem}
 .tape-row.drag{opacity:.4}

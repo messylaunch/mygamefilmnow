@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get your team on GameFilmNow</title>
+<meta name="description" content="Tell us about your team or league and we'll write back.">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .ct{max-width:600px;margin:0 auto;padding:2.6rem 1.2rem 6rem}.ct h1{font-size:clamp(2.1rem,7vw,3.2rem)}.ct>p{color:var(--muted);margin:.8rem 0 1.8rem;font-size:1.05rem}
+  .ct form{display:grid;gap:1.1rem}.ct label{display:grid;gap:.35rem;font-weight:700}.ct small{font-weight:400;color:var(--muted)}
+  .ct input,.ct textarea,.ct select{width:100%;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem}.ct textarea{min-height:110px;resize:vertical}
+  .ct input:focus,.ct textarea:focus,.ct select:focus{outline:2px solid var(--yellow);outline-offset:-1px}.ct-2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}@media(max-width:560px){.ct-2{grid-template-columns:1fr}}
+  .ct-err{color:#ff8080;font-weight:700}.ct-err:empty{display:none}.ct-alt{margin-top:2rem;padding-top:1.4rem;border-top:1px solid var(--line);color:var(--muted)}.ct-alt a{font-weight:700}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="ct" id="page">
+  <h1>Get your team on GameFilmNow</h1>
+  <p>Tell us a little about your team. A person reads this and writes back.</p>
+  <form id="f" novalidate>
+    <div class="ct-2"><label>Your name<input name="name" autocomplete="name"></label><label>You're a<select name="who"><option>Coach</option><option>League or club director</option><option>Parent</option><option>Someone else</option></select></label></div>
+    <label>Team or league<input name="org" autocomplete="organization" placeholder="Lakeland Lumberjacks 12U"></label>
+    <div class="ct-2"><label>Email<input name="email" type="email" inputmode="email" autocomplete="email"></label><label><span>Mobile <small>if you'd like a text</small></span><input name="phone" type="tel" inputmode="tel" autocomplete="tel"></label></div>
+    <label><span>What do you want to know? <small>optional</small></span><textarea name="message"></textarea></label>
+    <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <p class="ct-err" role="alert"></p>
+    <button class="btn btn-primary btn-lg">Send it</button>
+  </form>
+  <p class="ct-alt">Want to see it first? <a href="demo.html">Take the demo</a>. Trouble with a game you bought? <a href="#" id="tk">Open a request</a>.</p>
+</main>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/staff.js"></script>
+<script>
+document.getElementById('hdr').innerHTML = GFN.header('contact');
+const f = document.getElementById('f'), er = f.querySelector('.ct-err'), btn = f.querySelector('.btn');
+try { const L = JSON.parse(localStorage.getItem('gfn_demo_lead')) || {}; ['name', 'org', 'email', 'phone'].forEach(k => { if (L[k]) f[k].value = L[k]; }); if (L.who === 'league') f.who.selectedIndex = 1; if (L.who === 'parent') f.who.selectedIndex = 2; } catch (e) {}
+f.onsubmit = async e => {
+  e.preventDefault(); const o = {}; new FormData(f).forEach((v, k) => { o[k] = String(v).trim(); });
+  const stop = (m, k) => { er.textContent = m; f[k].focus(); };
+  if (!o.name) return stop('Add your name.', 'name');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(o.email)) return stop('Add an email so we can write back.', 'email');
+  er.textContent = ''; btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await GFNApi.call('/cases', { body: { kind: 'team', topic: 'Wants to join', name: o.name, email: o.email, phone: o.phone, who: o.who, website: o.website, page: location.href, message: [o.org && 'Team or league: ' + o.org, o.message || 'Wants more info.'].filter(Boolean).join('\n') } });
+    document.getElementById('page').innerHTML = `<h1>Got it, ${GFN.esc(o.name.split(' ')[0])}</h1><p>We'll write back to ${GFN.esc(o.email)}. Your request number is ${GFN.esc(r.id)}.</p><a class="btn btn-primary" href="demo.html">Take the demo while you wait</a>`; scrollTo(0, 0);
+  } catch (x) { btn.disabled = false; btn.textContent = 'Send it'; er.textContent = x.message; }
+};
+document.getElementById('tk').onclick = e => { e.preventDefault(); GFNHelp.ticket ? GFNHelp.ticket() : GFNHelp.open(); };
+</script>
+<script src="assets/links.js"></script>
+</body>
+</html>

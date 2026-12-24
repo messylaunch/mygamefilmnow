@@ -1,6 +1,6 @@
 # How film moves
 
-Try it: `app…/how-film-moves.html`. It's a demo page with a button for each person.
+Try it: `app…/demo.html`. Answer the questions as a coach and the lessons follow one game from the camera to the families. **Behind the counter** on the same page opens the film board, team setup, requests and Play Cutter directly.
 
 1. **Send it in.** `crew.html`. The camera crew (or the team, if that's their plan) pastes a YouTube link on the game. Unlisted is fine, Private isn't. The team gets "we have your film".
 2. **Cut it.** A staff member opens `play-cutter/` on their computer, pastes the same link, fixes anything flagged, and exports. On the game's page in `film.html`, press **Add playlist.json**. There are no clips to upload: the site plays the YouTube video from each play's start to its end. The progress bar follows the promised time, and staff can set the step.

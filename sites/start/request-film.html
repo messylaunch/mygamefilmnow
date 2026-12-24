@@ -12,15 +12,12 @@
 <header class="site-header">
   <div class="container nav">
     <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
-    <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
-    <nav class="nav-links">
-      <a href="index.html#how">How It Works</a>
-      <a href="services.html">Services</a>
-      <a href="leagues.html">For Leagues</a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded',document.querySelector('.nav-links').classList.toggle('open'))"><i></i></button>
+    <nav class="nav-links" aria-label="Main">
+      <a class="phone" href="https://app.mygamefilmnow.com">Find a game</a>
+      <a href="leagues.html">For teams and leagues</a>
       <a href="index.html#pricing">Pricing</a>
-      <a href="faq.html">FAQ</a>
-      <a href="work-with-us.html">Work With Us</a>
-      <a href="book.html">Book a Call</a>
+      <a href="https://app.mygamefilmnow.com/demo.html">Try the demo</a>
     </nav>
     <a class="btn btn-primary" href="https://app.mygamefilmnow.com">Find Your Team</a>
   </div>
@@ -63,7 +60,6 @@
       </div>
       <div class="field"><label for="details">Tell us about your games</label><textarea id="details" name="details" rows="4" placeholder="Season or tournament? How many games? Where do you play? When does the season start?"></textarea></div>
       <button class="btn btn-primary btn-lg btn-block" type="submit">Send My Request →</button>
-      <p class="ghl-note"><b>GHL:</b> This form is a placeholder. Swap it for your GoHighLevel form embed (or point it at a GHL webhook) so submissions create a contact tagged <code>lead</code> + the "I am a…" value, and drop into your Film Requests pipeline. Full instructions: <code>docs/GHL-INTEGRATION.md</code> → section 2.</p>
     </form>
   </div>
 </section>
@@ -80,11 +76,17 @@
 const t = new URLSearchParams(location.search).get('type');
 if (t) { const s = document.getElementById('type'); if ([...s.options].some(o=>o.value===t)) s.value = t; }
 
-// Demo submit — replace with GHL embed/webhook (see docs/GHL-INTEGRATION.md)
-document.getElementById('requestForm').addEventListener('submit', function(e){
+// Lands in the Staff Desk → Requests, as a new team
+document.getElementById('requestForm').addEventListener('submit', async function (e) {
   e.preventDefault();
-  const first = document.getElementById('fname').value.trim();
-  this.innerHTML = '<div class="center" style="padding:1.6rem 0"><div class="success-check">✓</div><h2 style="margin-bottom:.4rem">Got it, ' + first.replace(/</g,'&lt;') + '!</h2><p class="lead" style="margin:0 auto">We\'ll be in touch within one business day — usually same day.</p></div>';
+  const f = this, v = id => document.getElementById(id).value.trim(), btn = f.querySelector('[type=submit]'), was = btn.textContent, sel = document.getElementById('type'), first = v('fname');
+  if (window.GFNForm && !GFNForm.check(f, btn)) return;
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    await GFNApi.call('/cases', { body: { kind: 'team', topic: 'Wants to join', name: v('fname') + ' ' + v('lname'), email: v('email'), phone: v('phone'), who: sel.value, page: location.href,
+      message: [sel.options[sel.selectedIndex].text, v('team') && 'Team or league: ' + v('team'), 'Sport: ' + v('sport'), v('city') && 'Area: ' + v('city'), v('details')].filter(Boolean).join('\n') } });
+    f.innerHTML = '<div class="center" style="padding:1.6rem 0"><div class="success-check">✓</div><h2 style="margin-bottom:.4rem">Got it, ' + first.replace(/</g, '&lt;') + '!</h2><p class="lead" style="margin:0 auto">A person reads this and writes back.</p></div>';
+  } catch (x) { btn.disabled = false; btn.textContent = was; alert(x.message); }
 });
 </script>
 <script src="assets/demo.js"></script>

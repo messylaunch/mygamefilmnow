@@ -60,21 +60,18 @@ const FRShell = {
   gate(A){
     const here=(location.pathname.split('/').pop()||'index.html')+location.search;
     document.title='Film Room — GameFilmNow';
-    document.body.innerHTML=`<div class="demo-banner">🚧 DEMO · Film Room → team.mygamefilmnow.com</div>
+    document.body.innerHTML=`<div class="demo-banner">Demo. This is the player app.</div>
     <main class="fr-gate"><div class="fr-gate-card">
       <a class="fr-brand" href="https://start.mygamefilmnow.com/index.html" style="justify-content:center"><span class="rec-dot"></span>Film<small>Room</small></a>
       ${A.signedIn ? `
-        <h1>The Film Room is for players &amp; coaches.</h1>
-        <p>Your account is a <b>fan</b> account — perfect for watching games. A parent can activate a <b>Player Pass</b> (for the season or a tournament) to open the Film Room for their player, on this same login.</p>
-        <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/team.html?id=eagles12u">Get a Player Pass</a>
-        <a class="btn btn-ghost btn-block" style="margin-top:.6rem" href="https://app.mygamefilmnow.com/index.html">← Back to games</a>`
+        <h1>This app is for players and coaches</h1>
+        <p>You have a <b>fan</b> account, which is all you need to watch games. If your kid is on the team, a <b>Player Pass</b> opens this app for them.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/team.html?id=eagles12u">Get a Player Pass</a>`
       : `
-        <h1>Sign in to the Film Room.</h1>
-        <p>Same account as the GameFilmNow store — one login for everything. Players get in once a parent activates their Player Pass.</p>
-        <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/account.html?signin=1&return=${encodeURIComponent(here)}">Sign In</a>
-        <a class="btn btn-ghost btn-block" style="margin-top:.6rem" href="https://app.mygamefilmnow.com/index.html">Just here to watch a game? →</a>`}
+        <h1>The player app</h1>
+        <p>For players and coaches on a GameFilmNow team. A parent turns it on for their player.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/account.html?signin=1&return=${encodeURIComponent(here)}">Sign in</a>`}
       ${window.GFNDemo&&GFNDemo.on()?`<div class="gd-skip"><span>🚧 Demo — skip sign-in</span><button onclick="GFNDemo.here('player')">🏈 Player (Zach)</button><button onclick="GFNDemo.here('parent')">👪 Parent (Maria)</button><button onclick="GFNDemo.here('coach')">📋 Coach Mike</button></div>`:''}
-      <p class="live-only" style="margin-top:1rem;font-size:.85rem;color:var(--muted)">Coach or league director? <a href="https://app.mygamefilmnow.com/demo.html" style="color:var(--gold,#ffd200);font-weight:700">Try the Film Room demo →</a></p>
       <p class="fr-gate-safe">🛡️ Kid-safe by design: parent consent before any player access, every message goes to the parent, no open chat.</p>
     </div></main>`;
   },
@@ -111,7 +108,7 @@ const FRShell = {
     const unread=notifs.filter(n=>n.unread).length;
     const el=document.createElement('div');
     el.innerHTML=`
-    <div class="demo-banner">🚧 DEMO · Film Room → team.mygamefilmnow.com · signed in as ${GFNAcct.user()?GFN_esc(GFNAcct.user().name)+' ('+GFNAcct.roleLabel(GFNAcct.user())+')':'demo'}${me.parent?' · viewing '+GFN_esc(me.name):''} · <a href="https://app.mygamefilmnow.com/account.html">switch</a></div>
+    <div class="demo-banner">Demo. This is the player app${GFNAcct.user()?', and you\'re '+GFN_esc(mode==='parent'?parFirst:GFNAcct.user().role==='coach'?GFNAcct.user().name:kidFirst):''}.</div>
     <header class="fr-top">
       <button class="team-pill" id="teamPill" aria-label="Switch team">
         <span class="tp-crest">${this.crest(t,30)}</span>
@@ -123,7 +120,7 @@ const FRShell = {
       <span class="fr-spacer"></span>
       ${mode==='kid'?'<button class="fr-bell fr-ask" id="frAsk" aria-label="Ask Coach" title="Ask Coach">🧢</button>':''}
       <button class="fr-bell" id="frBell" aria-label="Notifications">🔔${unread?`<span class="dot">${unread}</span>`:''}</button>
-      <a class="fr-me" href="https://app.mygamefilmnow.com/account.html" title="Your account — same login as the store">${me.photo?`<img src="${me.photo}" alt="">`:me.initials}</a>
+      <button class="fr-me" id="frMe" type="button" aria-label="You">${me.photo?`<img src="${me.photo}" alt="">`:me.initials}</button>
     </header>
 
     ${me.parent?`<div class="fr-mode" role="group" aria-label="Who is using the app"><span>Using the app as</span><button data-mode="kid" class="${mode==='kid'?'on':''}">👤 ${GFN_esc(kidFirst)} <small>player</small></button><button data-mode="parent" class="${mode==='parent'?'on':''}">👪 ${GFN_esc(parFirst)} <small>parent</small></button></div>`:''}
@@ -151,6 +148,15 @@ const FRShell = {
         <p style="padding:.9rem 1.2rem;font-size:.75rem;color:var(--muted)">Added to a new team? It shows up here as soon as your coach adds you to the roster.</p>
       </div>
     </div>
+    <div class="fr-sheet" id="meSheet" role="dialog" aria-label="You">
+      <div class="grab"></div>
+      <div class="fr-sheet-head"><h3>${GFN_esc(mode==='parent'?(me.parent||'You'):me.name||'You')}</h3><button data-close aria-label="Close">✕</button></div>
+      <div class="fr-sheet-body fr-mine">
+        ${mode==='kid'?`<a href="profile.html?p=${me.slug||'zach-riddle'}">My profile</a><a href="plays.html">My plays</a>`:mode==='parent'?`<a href="parent.html#privacy">Privacy and pass</a><a href="https://app.mygamefilmnow.com/account.html">Account, devices and receipts <small>opens the store</small></a>`:`<a href="coach.html">Film Booth</a><a href="https://app.mygamefilmnow.com/coach.html">Schedule, film and fans <small>opens coach tools</small></a>`}
+        ${me.parent?`<button type="button" data-mode="${mode==='kid'?'parent':'kid'}">${mode==='kid'?'Hand it to '+GFN_esc(parFirst)+' (parent view)':'See what '+GFN_esc(kidFirst)+' sees'}</button>`:''}
+        <button type="button" id="frOut">Sign out</button>
+      </div>
+    </div>
     <div class="fr-shutter"><span class="fl"></span></div>`;
     document.body.prepend(el);
     el.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ if(b.dataset.mode!==mode) FRShell.setMode(b.dataset.mode); });
@@ -171,6 +177,8 @@ const FRShell = {
     const open=id=>{ back.classList.add('open'); document.getElementById(id).classList.add('open'); };
     const closeAll=()=>{ back.classList.remove('open'); document.querySelectorAll('.fr-sheet').forEach(s=>s.classList.remove('open')); };
     document.getElementById('frBell').onclick=()=>open('notifSheet');
+    document.getElementById('frMe').onclick=()=>open('meSheet');
+    document.getElementById('frOut').onclick=()=>{ GFNAcct.signOut(); location.href='index.html'; };
     const ak=document.getElementById('frAsk'); if(ak) ak.onclick=()=>{ if(window.GFNAskCoach) return GFNAskCoach.open(); const sc=document.createElement('script'); sc.src='assets/askcoach.js'; sc.onload=()=>GFNAskCoach.open(); document.head.appendChild(sc); };
     const mb=document.getElementById('frMore'); if(mb){ const box=document.getElementById('frMoreBox'); mb.onclick=e=>{ e.stopPropagation(); box.hidden=!box.hidden; mb.setAttribute('aria-expanded',String(!box.hidden)); document.documentElement.classList.toggle('fr-more-open',!box.hidden); }; document.addEventListener('click',e=>{ if(!box.hidden&&!box.contains(e.target)){ box.hidden=true; document.documentElement.classList.remove('fr-more-open'); } }); }
     document.getElementById('teamPill').onclick=()=>open('teamSheet');

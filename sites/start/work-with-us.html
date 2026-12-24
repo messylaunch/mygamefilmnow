@@ -74,8 +74,8 @@
 
 /* ---------- form chips ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:.45rem}
-.chips label{display:inline-flex;align-items:center;gap:.35rem;margin:0;font-size:.8rem;font-weight:700;text-transform:none;letter-spacing:0;padding:.45rem .8rem;border-radius:999px;border:1.5px solid var(--line);background:var(--surface-2);cursor:pointer;transition:all .12s;user-select:none}
-.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{position:relative;display:inline-flex;align-items:center;gap:.35rem;margin:0;font-size:.8rem;font-weight:700;text-transform:none;letter-spacing:0;padding:.45rem .8rem;border-radius:999px;border:1.5px solid var(--line);background:var(--surface-2);cursor:pointer;transition:all .12s;user-select:none}
+.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
 .chips label:has(input:checked){background:var(--yellow);border-color:var(--yellow);color:#0a0a0c}
 .chips label:has(input:focus-visible){outline:2px solid var(--yellow);outline-offset:2px}
 .field.check label{display:flex;gap:.6rem;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:600;font-size:.9rem;color:var(--muted);cursor:pointer}
@@ -89,15 +89,12 @@
 <header class="site-header">
   <div class="container nav">
     <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
-    <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
-    <nav class="nav-links">
-      <a href="index.html#how">How It Works</a>
-      <a href="services.html">Services</a>
-      <a href="leagues.html">For Leagues</a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded',document.querySelector('.nav-links').classList.toggle('open'))"><i></i></button>
+    <nav class="nav-links" aria-label="Main">
+      <a class="phone" href="https://app.mygamefilmnow.com">Find a game</a>
+      <a href="leagues.html">For teams and leagues</a>
       <a href="index.html#pricing">Pricing</a>
-      <a href="faq.html">FAQ</a>
-      <a href="work-with-us.html" class="active">Work With Us</a>
-      <a href="book.html">Book a Call</a>
+      <a href="https://app.mygamefilmnow.com/demo.html">Try the demo</a>
     </nav>
     <a class="btn btn-primary" href="https://app.mygamefilmnow.com">Find Your Team</a>
   </div>
@@ -271,7 +268,6 @@
       <div class="field"><label for="cfAbout">Experience or anything we should know <span style="color:var(--muted);text-transform:none;font-weight:600">(optional)</span></label><textarea id="cfAbout" name="about" rows="3" placeholder="Played ball? Ran sound at church? Film student? Run a game-day stand? Tell us."></textarea></div>
       <div class="field check"><label><input type="checkbox" id="cfAge" required data-msg="Please confirm your age to continue"> I'm 16 or older. (Under 18? We'll ask a parent or guardian to sign off before your first game.)</label></div>
       <button class="btn btn-primary btn-lg btn-block" type="submit">Send My Application →</button>
-      <p class="ghl-note"><b>GHL:</b> placeholder form. Connect to GoHighLevel so each application becomes a contact tagged <code>crew-applicant</code> plus a tag per role, dropped into a "Crew Applicants" pipeline with an auto-text: "Thanks — here's the next training game near you."</p>
     </form>
   </div>
 </section>
@@ -330,12 +326,18 @@ document.querySelectorAll('.role .apply').forEach(b=>b.addEventListener('click',
   setTimeout(()=>document.getElementById('cfName').focus({preventScroll:true}),600);
 }));
 
-/* ---- demo submit (GHL replaces this) ---- */
-document.getElementById('crewForm').addEventListener('submit',function(e){
+/* lands in the Staff Desk → Requests */
+document.getElementById('crewForm').addEventListener('submit',async function(e){
   e.preventDefault();
+  const btn=this.querySelector('[type=submit]'), was=btn.textContent; if(window.GFNForm && !GFNForm.check(this,btn)) return;
+  const D=new FormData(this), all=k=>D.getAll(k).join(', ');
+  btn.disabled=true; btn.textContent='Sending…';
+  try{ await GFNApi.call('/cases',{body:{kind:'help',topic:'Wants to work with us',name:document.getElementById('cfName').value.trim(),email:document.getElementById('cfEmail').value.trim(),phone:document.getElementById('cfPhone').value.trim(),page:location.href,
+    message:['Jobs: '+all('roles'),'Paid or volunteer: '+all('pay'),'Free: '+all('avail'),document.getElementById('cfAbout').value.trim()].filter(Boolean).join('\n')}}); }
+  catch(x){ btn.disabled=false; btn.textContent=was; alert(x.message); return; }
   const first=document.getElementById('cfName').value.trim().split(' ')[0].replace(/</g,'&lt;');
   const roles=[...this.querySelectorAll('input[name=roles]:checked')].map(i=>i.parentNode.textContent.trim()).join(', ');
-  this.innerHTML='<div class="center" style="padding:1.6rem 0"><div class="success-check">✓</div><h2 style="margin-bottom:.4rem">You\'re on the roster, '+first+'!</h2><p class="lead" style="margin:0 auto">We got your interest in <b style="color:#fff">'+roles.replace(/</g,'&lt;')+'</b>. Expect a text about the next training game near you.</p></div>';
+  this.innerHTML='<div class="center" style="padding:1.6rem 0"><div class="success-check">✓</div><h2 style="margin-bottom:.4rem">Got it, '+first+'!</h2><p class="lead" style="margin:0 auto">We got your interest in <b style="color:#fff">'+roles.replace(/</g,'&lt;')+'</b>. A person reads this and writes back.</p></div>';
   this.scrollIntoView({behavior:'smooth',block:'center'});
 });
 </script>

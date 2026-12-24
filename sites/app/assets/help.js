@@ -1,11 +1,10 @@
 /* ============================================================
-   GameFilmNow — help chat (same file in start/, app/, team/; loaded by demo.js)
+   GameFilmNow — the help bubble (same file in start/, app/, team/; loaded by demo.js)
 
-   A "💬 Help" bubble on every page. The helper answers the common questions
-   from the Academy; "Talk to a person" opens a support case (POST /api/cases)
-   with the page they're on and the chat so far — staff see it in the
-   Staff Desk (app/staff.html → Cases). If GHL_WEBHOOK_URL is set on Vercel,
-   every case is also sent to GoHighLevel.
+   One bubble on every page, and nothing pops up by itself. Tap it (or press ?)
+   and it knows the page you're on: a walkthrough of that page (tips.js), what
+   people ask there, open a request (POST /api/cases → Staff Desk → Requests),
+   or type any question. Answers come from the FAQ list below, nowhere else.
 
    Anyone can also send the "I'm stuck here" link: …/help.html?page=<link>
    ============================================================ */
@@ -46,11 +45,13 @@
     { id: 'acct', cat: 'buy', k: 'account sign up register create need', q: 'Do I need an account?',
       a: 'Yes, to buy. Your account keeps what you bought safe, so it works on any of your devices. Looking around is free — no account needed.' },
     { id: 'signin', cat: 'buy', k: 'login log in sign in password forgot reset locked cant', q: 'I can\'t sign in.',
-      a: 'Use the email you bought with. Forgot your password? Tap <b>Forgot password?</b>. A real person checks it\'s you and sends a temporary password, usually within a few hours. Then change it in <b>My Account</b>. All 3 devices full? The sign-in box lets you sign one out.', human: true },
+      a: 'Use the email you bought with. Forgot your password? Open a request. A real person checks it\'s you and sends a temporary password. Then change it in <b>My account</b>. All 3 devices full? The sign-in box lets you sign one out.', ticket: 'signin' },
     { id: 'moved', cat: 'buy', k: 'old site new website moved migrate previous purchases before youtube', q: 'I bought games on the old site — where are they?',
-      a: 'We moved to a new, faster site. Sign in with the <b>same email</b> and make a new password the first time. Your old games are in <b>My Games</b>. Missing one? Talk to a person and we\'ll add it.', human: false },
+      a: 'We moved to a new, faster site. Sign in with the <b>same email</b> and make a new password the first time. Your old games are in <b>My Games</b>. Missing one? Open a request and we\'ll add it.', ticket: 'other' },
     { id: 'refund', cat: 'buy', k: 'refund money back charged twice wrong cancelled rained out', q: 'Refunds & double charges',
-      a: 'Game cancelled, or charged twice? Tap <b>Talk to a person</b>. We fix money problems the same day.', human: true },
+      a: 'Game cancelled, or charged twice? Open a request and tell us which game. A person takes it from there.', ticket: 'refund' },
+    { id: 'wrong', cat: 'buy', k: 'wrong game bought mistake switch swap different date team', q: 'I bought the wrong game.',
+      a: 'It happens. Open a request with the game you bought and the one you wanted, and we\'ll sort it out.', ticket: 'wrong' },
     { id: 'renew', cat: 'buy', k: 'renew subscription cancel monthly recurring auto', q: 'Does anything renew automatically?',
       a: 'No. You pay once for a game or a season. Nothing renews unless you buy it again.' },
     { id: 'devices', cat: 'buy', k: 'device devices limit phone laptop another too many kicked out', q: 'How many devices can I use?',
@@ -98,15 +99,45 @@
     { id: 'cost', cat: 'league', k: 'cost price league director upfront how much fee pay us', q: 'Leagues: what does it cost?',
       a: '<b>$0 up front.</b> We film your games and get paid when families buy. Your league gets a share of every sale. The optional <b>$250 Fast Start Toolkit</b> adds a launch kit and training.', more: 'https://start.mygamefilmnow.com/leagues.html' },
     { id: 'start', cat: 'league', k: 'get started filmed sign up league team book call', q: 'Leagues & teams: how do we get started?',
-      a: 'Try the 5-minute demo or book a call. We plan your season, add your games and send your launch kit.', more: 'https://start.mygamefilmnow.com/book.html' },
+      a: 'Take the demo, then book a call at the end of it. Or send us a note and we\'ll write back.', more: STORE + 'demo.html' },
     { id: 'scout', cat: 'scout', k: 'scout recruit college coach access message contact', q: 'Scouts: how does access work?',
       a: 'Verified scouts pay for Scout Access. They can watch public players\' film and search by position. Messages always go to a parent — never to the player.' },
     { id: 'broken', cat: 'fix', k: 'broken bug error not working wont doesnt work loading stuck', q: 'Something isn\'t working.',
-      a: 'Sorry! Refresh the page first. Still stuck? Tap <b>Talk to a person</b>. We see the page you\'re on, so you don\'t have to explain.', human: true },
+      a: 'Refresh the page first. Still stuck? Open a request. We see the page you\'re on, so you don\'t have to explain.', ticket: 'broken' },
     { id: 'buffer', cat: 'fix', k: 'buffering slow lag choppy freezing black screen video wont play quality', q: 'The video is buffering or won\'t play.',
       a: 'Get on Wi-Fi or move closer to the router. Close other apps. Refresh. Slow internet? The video drops quality by itself so it keeps playing.', more: ACAD + '#fans-fix' },
     { id: 'sound', cat: 'fix', k: 'sound audio no volume mute muted hear', q: 'There\'s no sound.',
       a: 'Tap 🔇 on the player — videos start muted on phones. Also check your phone isn\'t on silent.' },
+    { id: 'gotlink', cat: 'watch', k: 'someone sent me link shared text message opened what now', q: 'Someone sent me a link. Now what?',
+      a: 'Tap it. It opens that game\'s page. Buy the game right there and it plays on the same page.' },
+    { id: 'sharegame', cat: 'watch', k: 'share game link post facebook text send etiquette polite', q: 'What\'s the right way to share a game?',
+      a: 'Send the link to the game page, never your sign-in. Cheer for every kid, on both teams. Leave out phone numbers, addresses and anything you wouldn\'t say in the stands.' },
+    { id: 'justmine', cat: 'watch', k: 'only my kid player plays number filter just', q: 'Can I see only my player\'s plays?',
+      a: 'Yes. Open the film and tap your player\'s number above the list. If their number isn\'t there, nobody has tagged them in that game yet.' },
+    { id: 'filmtime', cat: 'coach', k: 'when film ready how long wait cut getting', q: 'How long until our film is ready?',
+      a: 'Players see their plays within 24 hours and the full recording follows within 72. The line on each game shows how far along it is.' },
+    { id: 'posting', cat: 'coach', k: 'post film check approve publish send families review', q: 'How do I check film and post it?',
+      a: '<b>1.</b> Open the game that says it\'s your turn. <b>2.</b> Look at the plays marked for you. <b>3.</b> Press <b>Post it</b>. Families can watch right away.' },
+    { id: 'fixfilm', cat: 'coach', k: 'play cut wrong missing early late trim fix film mistake', q: 'A play is cut wrong or missing. What do I do?',
+      a: 'Open the game, tap the play, and move the start or the end a second at a time. Missing one, or not sure? Press <b>Ask for a fix</b> and tell us what you saw.' },
+    { id: 'schedule', cat: 'coach', k: 'schedule paste whole season add games import list bulk', q: 'Can I add my whole schedule at once?',
+      a: 'Yes. On the <b>Film</b> page press <b>Paste a schedule</b>, one game per line. It shows you what it read before anything is added.' },
+    { id: 'crewsend', cat: 'coach', k: 'crew camera send film upload link youtube after game', q: 'Crew: how do I send in my film?',
+      a: 'Paste the YouTube link on the game and press <b>Send it in</b>. The coach gets told it\'s on the way. You\'re done.' },
+    { id: 'ytlink', cat: 'coach', k: 'youtube unlisted private public setting link wont work', q: 'Which YouTube setting should I use?',
+      a: 'Unlisted. Only people with the link can see it, and we can still cut it. Private won\'t work.' },
+    { id: 'crewcall', cat: 'coach', k: 'crew where when be there field address call time bring', q: 'Where do I go, and when?',
+      a: 'Your next game is on this page with the time to be there, the field, a map and a packing list. Something look wrong? Open a request.' },
+    { id: 'whodoes', cat: 'coach', k: 'who films uploads tags checks posts setup change responsible', q: 'Who films, checks and posts for a team?',
+      a: 'You choose, team by team. The sentence at the top of <b>Team setup</b> says how it works right now, and it changes as you change the answers.' },
+    { id: 'whofilms', cat: 'league', k: 'who films camera crew our own record yourself', q: 'Who films the games?',
+      a: 'We can send a crew, or your team can film and send us the link. Either way we cut every play and build your pages.' },
+    { id: 'obtime', cat: 'league', k: 'how long setup questions save come back finish later', q: 'How long does this take?',
+      a: 'About five minutes. It saves on this phone or computer as you go, so you can stop and come back.' },
+    { id: 'obsched', cat: 'league', k: 'no schedule yet leave blank later', q: 'I don\'t have my schedule yet.',
+      a: 'Leave it blank and keep going. You can send it any time after.' },
+    { id: 'studyq', cat: 'room', k: 'ask coach question play study button', q: 'How do I ask Coach about a play?',
+      a: 'Open the play and tap <b>Study</b>. Type your question and it goes to Coach with the play attached.' },
     { id: 'demo', cat: 'fix', k: 'demo try trial test sandbox see how it works', q: 'Can I try it first?',
       a: 'Yes. The demo is a practice copy — tap anything, nothing is real. It takes about 5 minutes.', more: DEMO }
   ];
@@ -136,7 +167,8 @@
   }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function route(h) { return window.GFNLinks && GFNLinks.route(h) || h; }
+  /* a link to our own store stays on the copy of the store you're already on */
+  function route(h) { if (where() === 'app' && ME && h.indexOf(STORE) === 0) return ME + h.slice(STORE.length); return window.GFNLinks && GFNLinks.route(h) || h; }
   function match(text) { var r = search(text, 3); return r.length && r[0]._s >= 3 ? r[0] : null; }
   function byId(id) { return FAQ.filter(function (f) { return f.id === id; })[0]; }
 
@@ -232,110 +264,167 @@
     var _g = guide; guide = function () { _g(); pics(); };
     guide(); list();
   }
-  function kidMode() { return document.documentElement.classList.contains('fr-shell') && localStorage.getItem('gfn_fr_mode') !== 'parent' && localStorage.getItem('gfn_fr_mode') !== 'coach'; }
+  /* ============================================================
+     The bubble. Tap it (or press ?) and it opens on the page you're on:
+       1. walk me through this page   2. what people ask on this page
+       3. open a request              4. type any question
+     Last line: want your team on GameFilmNow? → contact.html (a form).
+     Inside the player app there is no store talk, and a kid's request
+     always goes through a parent's email.
+     ============================================================ */
+  var ME = (document.currentScript && document.currentScript.src || '').replace(/assets\/help\.js.*$/, '');
+  function where() { return window.GFNSite || 'app'; }
+  function kidMode() { return document.documentElement.classList.contains('fr-shell') && localStorage.getItem('gfn_fr_mode') !== 'parent' && localStorage.getItem('gfn_fr_mode') !== 'coach' && !(window.GFNAcct && (GFNAcct.user() || {}).role === 'coach'); }
 
-  var log = [];
+  /* page → what to call it, and the questions people have there (ids from FAQ) */
+  var PAGES = {
+    app: {
+      index: ['Find a game', ['gotlink', 'buy', 'which', 'sharegame']], game: ['This game', ['which', 'tv', 'rec', 'sharegame']], account: ['Your account', ['where', 'rec', 'devices', 'signin']],
+      team: ['The team page', ['which', 'rec', 'sharegame']], player: ['Player page', ['profile', 'safe', 'sharegame']], tournament: ['Tournament', ['which', 'buy', 'live']], watch: ['Film', ['justmine', 'pbp', 'tv', 'rec']],
+      coach: ['Coach tools', ['schedule', 'addgame', 'look', 'invite']], crm: ['Fans and emails', ['emails', 'crm', 'promo']], film: ['Film', ['posting', 'fixfilm', 'filmtime', 'schedule']], crew: ['Your games', ['crewsend', 'ytlink', 'crewcall']],
+      'team-setup': ['Team setup', ['whodoes', 'schedule', 'season']], onboard: ['Set up your team', ['obtime', 'obsched', 'cost']], league: ['League dashboard', ['share$', 'promo', 'cost']], scout: ['Scout desk', ['scout', 'safe']],
+      demo: ['The demo', ['demo', 'cost', 'start']], contact: ['Contact us', ['cost', 'start', 'whofilms']], academy: ['How-to guides', ['roomuse', 'top20', 'booth']], help: ['Help', ['signin', 'refund', 'tv']] },
+    team: {
+      index: ['Home', ['roomuse', 'hw', 'install']], 'film-room': ['Film', ['tag', 'studyq', 'hw']], plays: ['Your plays', ['tag', 'reel']], highlights: ['Your reel', ['reel', 'music']], fundraiser: ['Fundraiser', ['top20', 'fundsay', 'share$']],
+      board: ['Team board', ['manners', 'studyq']], profile: ['Your profile', ['profile', 'reel']], parent: ['Parent home', ['parent', 'safe', 'consent', 'profile']], coach: ['Film Booth', ['booth', 'invite', 'fixfilm']], playbook: ['Team playbook', ['top20', 'booth', 'promo']] },
+    start: {
+      index: ['GameFilmNow', ['cost', 'whofilms', 'buy', 'safe']], leagues: ['For leagues', ['cost', 'share$', 'start']], services: ['Services', ['cost', 'whofilms', 'start']], book: ['Book a call', ['start', 'cost']], 'request-film': ['Contact us', ['cost', 'whofilms']] }
+  };
+  function page() {
+    var n = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index', s = where(), p = (PAGES[s] || {})[n];
+    var name = p ? p[0] : (document.title.split(/ [—·] /)[0] || 'This page'), ids = (p ? p[1] : ['buy', 'tv', 'signin']).slice(), kid = kidMode();
+    var L = ids.map(byId).filter(function (f) { return f && (!kid || ['room', 'watch', 'parent', 'fund'].indexOf(f.cat) >= 0 && f.id !== 'share$'); });
+    return { name: name, faq: L };
+  }
+
+  /* why someone opens a request: [id, button, what we ask, kind on the Staff Desk] */
+  var WHY = [['refund', 'Refund', 'Which game, and what happened?', 'buy'], ['wrong', 'Wrong game', 'Which game did you buy, and which one did you want?', 'buy'],
+    ['broken', 'Something\'s not working', 'What were you trying to do, and what happened?', 'help'], ['signin', 'Can\'t sign in', 'What do you see when you try?', 'help'], ['other', 'Something else', 'How can we help?', 'help']];
+  var KIDWHY = ['broken', 'signin', 'other'];
+
+  var root, body, foot, talkBox, log = [];
+  var ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#ffd200"/><path d="M9.6 8.6c.2-1.3 1.2-2 2.5-2 1.4 0 2.4.8 2.4 2 0 1.7-2.2 1.8-2.2 3.3" fill="none" stroke="#0a0a0c" stroke-width="1.7" stroke-linecap="round"/><circle cx="12.3" cy="14.2" r="1.05" fill="#0a0a0c"/></svg>';
   function css() {
-    var s = document.createElement('style');
-    s.textContent = '.gh-fab{position:fixed;left:16px;bottom:16px;z-index:297;all:unset;position:fixed;left:16px;bottom:16px;z-index:297;cursor:pointer;display:flex;align-items:center;gap:.35rem;padding:.6rem .9rem;border-radius:999px;background:#1a1d26;color:#eef0f4;border:1px solid #3a3f4d;font:800 .82rem/1 system-ui,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.4)}.gh-fab:hover{border-color:#ffd200}' +
-      '@media(max-width:760px){.gh-fab{width:44px;height:44px;padding:0;justify-content:center;font-size:1.15rem;left:12px}.gh-fab span{display:none}}html.fr-shell .gh-fab{bottom:calc(90px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gh-fab{bottom:18px}}' +
-      '.gh-root{position:fixed;left:16px;bottom:70px;z-index:302;width:min(370px,calc(100vw - 32px));height:min(560px,calc(100vh - 110px));display:none;flex-direction:column;background:#101218;color:#eef0f4;border:1px solid #2a2d38;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);font:14px/1.45 system-ui,sans-serif;overflow:hidden}' +
-      'html.fr-shell .gh-root{bottom:calc(144px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gh-root{bottom:72px}}' +
-      '.gh-root.open{display:flex}.gh-h{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;border-bottom:1px solid #22252f}.gh-h b{font-size:.98rem}.gh-h small{display:block;color:#9aa0ad;font-size:.72rem}.gh-h button{all:unset;cursor:pointer;color:#9aa0ad;font-size:1.1rem;padding:.2rem}' +
-      '.gh-log{flex:1;overflow-y:auto;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.55rem}.gh-m{max-width:88%;padding:.55rem .75rem;border-radius:13px;font-size:.86rem}.gh-m.bot{background:#1a1d26;border-top-left-radius:4px}.gh-m.me{align-self:flex-end;background:#ffd200;color:#0a0a0c;border-top-right-radius:4px}.gh-m a{color:#ffd200;font-weight:700}' +
-      '.gh-chips{display:flex;flex-wrap:wrap;gap:.35rem}.gh-chips button{all:unset;cursor:pointer;font-size:.76rem;font-weight:700;padding:.35rem .6rem;border-radius:999px;border:1px solid #2a2d38}.gh-chips button:hover{border-color:#ffd200;color:#ffd200}.gh-chips button.hum{border-color:#2ecc71;color:#2ecc71}' +
-      '.gh-in{display:flex;gap:.4rem;padding:.6rem;border-top:1px solid #22252f}.gh-in input{flex:1;min-width:0;background:#0b0c10;border:1px solid #2a2d38;color:#eef0f4;border-radius:10px;padding:.55rem .7rem;font:inherit}.gh-in button{all:unset;cursor:pointer;background:#ffd200;color:#0a0a0c;font-weight:800;padding:.5rem .8rem;border-radius:10px}' +
-      '.gh-form{display:grid;gap:.45rem}.gh-form input,.gh-form textarea{background:#0b0c10;border:1px solid #2a2d38;color:#eef0f4;border-radius:9px;padding:.5rem .6rem;font:inherit;font-size:.85rem}.gh-form textarea{min-height:70px;resize:vertical}.gh-form button{all:unset;cursor:pointer;text-align:center;background:#2ecc71;color:#06140b;font-weight:800;padding:.55rem;border-radius:9px}.gh-form small{color:#9aa0ad;font-size:.72rem}.gh-err{color:#ff6b6b;font-size:.78rem}';
+    var s = document.createElement('style'), F = 'Inter,system-ui,-apple-system,sans-serif';
+    s.textContent = '.gh-fab{all:unset;box-sizing:border-box;position:fixed;right:16px;bottom:16px;z-index:297;cursor:pointer;display:flex;align-items:center;gap:.5rem;padding:.6rem 1rem .6rem .8rem;border-radius:999px;background:#141418;color:#fff;border:1px solid #3a3b45;font:800 .88rem/1 ' + F + ';box-shadow:0 8px 22px rgba(0,0,0,.45)}.gh-fab:hover,.gh-fab:focus-visible{border-color:#ffd200}' +
+      '@media(max-width:760px){.gh-fab{width:50px;height:50px;padding:0;justify-content:center;right:12px;bottom:12px}.gh-fab span{display:none}}html.fr-shell .gh-fab{bottom:calc(86px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gh-fab{bottom:18px}}' +
+      '.gh-root,.gh-root *{box-sizing:border-box}.gh-root{position:fixed;right:16px;bottom:78px;z-index:9992;width:min(384px,calc(100vw - 24px));max-height:min(640px,calc(100dvh - 100px));display:none;flex-direction:column;background:#141418;color:#fff;border:1px solid #2a2b33;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65);font:400 15px/1.5 ' + F + ';overflow:hidden;text-align:left}' +
+      'html.fr-shell .gh-root{bottom:calc(144px + env(safe-area-inset-bottom));max-height:min(620px,calc(100dvh - 170px))}@media(min-width:940px){html.fr-shell .gh-root{bottom:76px;max-height:min(640px,calc(100dvh - 100px))}}@media(max-width:760px){.gh-root{right:12px;bottom:70px}}' +
+      'html.gfn-demo .gh-fab,html.gfn-demo .gh-root{right:auto;left:16px}@media(max-width:760px){html.gfn-demo .gh-fab,html.gfn-demo .gh-root{left:12px}}html:has(.fr-sheet.open,.nav-links.open) .gh-fab,html:has(.fr-sheet.open,.nav-links.open) .gd-fab{visibility:hidden}' +
+      '.gh-root.open{display:flex}:where(.gh-root) button{font:inherit}.gh-h{display:flex;align-items:center;gap:.6rem;padding:.85rem 1rem .8rem}.gh-h div{flex:1;min-width:0}.gh-h b{display:block;font:400 1.35rem/1.1 Anton,"Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}.gh-h small{display:block;color:#a3a9b5;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.gh-h button{all:unset;cursor:pointer;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#a3a9b5;font-size:1.1rem;flex:none}.gh-h button:hover,.gh-h button:focus-visible{background:#22232b;color:#fff}' +
+      '.gh-b{flex:1;min-height:0;overflow-y:auto;padding:0 1rem .9rem;overscroll-behavior:contain}' +
+      '.gh-two{display:flex;gap:.5rem;margin:.5rem 0 .2rem}.gh-two button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;padding:.65rem .8rem;border:1px solid #3a3b45;border-radius:12px;font-weight:700;line-height:1.35}.gh-two small{display:block;font-weight:400;font-size:.8rem;color:#a3a9b5}.gh-two button:hover,.gh-two button:focus-visible{border-color:#ffd200}' +
+      '.gh-walk{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.75rem;width:100%;padding:.85rem 1rem;border-radius:12px;background:#ffd200;color:#0a0a0c;font-weight:800;margin-bottom:.4rem}.gh-walk span{flex:1}.gh-walk small{display:block;font-weight:600;font-size:.8rem;opacity:.75}.gh-walk:hover{background:#ffdf4d}.gh-walk:focus-visible{outline:3px solid #fff}' +
+      '.gh-t{margin:1rem 0 .1rem;font-size:.82rem;font-weight:700;color:#a3a9b5}.gh-l{border-top:1px solid #2a2b33}.gh-l button{all:unset;cursor:pointer;display:flex;gap:.7rem;align-items:center;width:100%;padding:.72rem .1rem;border-bottom:1px solid #2a2b33;font-weight:600;font-size:.95rem;line-height:1.35}.gh-l button:after{content:"›";margin-left:auto;color:#ffd200;font-size:1.25rem;line-height:1}.gh-l button:hover,.gh-l button:focus-visible{color:#ffd200}.gh-l small{display:block;font-weight:400;color:#a3a9b5;font-size:.82rem}' +
+      '.gh-m{max-width:92%;padding:.6rem .8rem;border-radius:13px;font-size:.93rem;margin-bottom:.55rem;width:fit-content}.gh-m.bot{background:#22232b;border-top-left-radius:4px}.gh-m.me{margin-left:auto;background:#ffd200;color:#0a0a0c;font-weight:600;border-top-right-radius:4px}.gh-m a{color:#ffd200;font-weight:700}' +
+      '.gh-c{display:flex;flex-wrap:wrap;gap:.4rem;margin:.1rem 0 .8rem}.gh-c button,.gh-why button{all:unset;cursor:pointer;font-size:.86rem;font-weight:700;padding:.5rem .8rem;border-radius:9px;border:1px solid #3a3b45}.gh-c button:hover,.gh-c button:focus-visible,.gh-why button:hover,.gh-why button:focus-visible{border-color:#ffd200;color:#ffd200}' +
+      '.gh-why{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem}.gh-why button[aria-pressed=true]{background:#ffd200;color:#0a0a0c;border-color:#ffd200}' +
+      '.gh-in{display:flex;gap:.45rem;padding:.7rem 1rem;border-top:1px solid #2a2b33}.gh-in input,.gh-form input,.gh-form textarea{width:100%;min-width:0;background:#0a0a0c;border:1px solid #3a3b45;color:#fff;border-radius:10px;padding:.65rem .8rem;font:inherit;font-size:16px}.gh-in input:focus,.gh-form input:focus,.gh-form textarea:focus{outline:2px solid #ffd200;outline-offset:-1px}.gh-go{all:unset;box-sizing:border-box;cursor:pointer;background:#ffd200;color:#0a0a0c;font-weight:800;padding:.6rem 1rem;border-radius:10px;text-align:center}.gh-go:hover{background:#ffdf4d}.gh-go:focus-visible{outline:3px solid #fff}.gh-go[disabled]{opacity:.6}' +
+      '.gh-form{display:grid;gap:.75rem}.gh-form label{display:grid;gap:.3rem;font-weight:700;font-size:.88rem}.gh-form textarea{min-height:92px;resize:vertical}.gh-form small{color:#a3a9b5;font-size:.8rem;font-weight:400}.gh-err{color:#ff8080;font-size:.88rem;min-height:0}.gh-err:empty{display:none}' +
+      '.gh-join{padding:.65rem 1rem .8rem;border-top:1px solid #2a2b33;font-size:.86rem;color:#a3a9b5}.gh-join a{color:#ffd200;font-weight:700}.gh-v{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block;margin-bottom:.8rem}.gh-ol{margin:0;padding-left:1.2rem;display:grid;gap:.45rem;font-size:.93rem}';
     document.head.appendChild(s);
   }
-  function say(who, html) {
-    var box = document.querySelector('.gh-log'), d = document.createElement('div');
-    d.className = 'gh-m ' + who; d.innerHTML = html; box.appendChild(d); box.scrollTop = box.scrollHeight;
-    log.push({ by: who === 'me' ? 'them' : 'helper', text: d.textContent });
-    return d;
+
+  function head(t, sub, back) {
+    var h = root.querySelector('.gh-h'); h.innerHTML = (back ? '<button data-back aria-label="Back">←</button>' : '') + '<div><b>' + t + '</b><small>' + esc(sub || '') + '</small></div><button data-x aria-label="Close help">✕</button>';
+    h.querySelector('[data-x]').onclick = close; if (back) h.querySelector('[data-back]').onclick = home;
   }
-  function chips() {
-    var box = document.querySelector('.gh-log'), d = document.createElement('div'); d.className = 'gh-chips';
-    var pick = kidMode() ? ['hw', 'reel', 'top20', 'tag', 'broken'] : ['tv', 'buy', 'where', 'devices', 'room', 'top20', 'broken'];
-    var tour = window.GFNTips && GFNTips.has();
-    d.innerHTML = (tour ? '<button data-tour>👀 Show me around this page</button>' : '') + pick.map(function (id) { var f = byId(id); return f ? '<button data-q="' + id + '">' + esc(f.q) + '</button>' : ''; }).join('') + '<button class="hum" data-h>🙋 Talk to a person</button>';
-    box.appendChild(d); box.scrollTop = box.scrollHeight;
-    d.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { var f = byId(b.dataset.q); ask(f.q, f); }; });
-    var t = d.querySelector('[data-tour]'); if (t) t.onclick = function () { document.querySelector('.gh-root').classList.remove('open'); GFNTips.replay(); };
-    d.querySelector('[data-h]').onclick = human;
+  function join(on) { foot.style.display = on && !document.documentElement.classList.contains('fr-shell') && !/\/contact(\.html)?$/.test(location.pathname) ? '' : 'none'; }
+  function asking(on) { root.querySelector('.gh-in').style.display = on ? '' : 'none'; }
+
+  /* ---------- the first screen ---------- */
+  function home() {
+    var p = page(), n = window.GFNTips ? GFNTips.count() : 0, kid = kidMode(), room = document.documentElement.classList.contains('fr-shell');
+    head('Need a hand?', 'You\'re on: ' + p.name); join(true); asking(true);
+    body.innerHTML = (n ? '<button class="gh-walk" data-walk><span>Walk me through this page<small>' + n + ' quick ' + (n === 1 ? 'stop' : 'stops') + '</small></span>→</button>' : '') +
+      '<div class="gh-two">' + (room ? '' : '<button data-basics>Watch the basics<small>One minute</small></button>') + '<button data-ticket>Open a request<small>' + (kid ? 'Get a person' : 'Refund, wrong game, a problem') + '</small></button></div>' +
+      (p.faq.length ? '<p class="gh-t">People ask here</p><div class="gh-l">' + p.faq.map(function (f) { return '<button data-q="' + f.id + '">' + esc(f.q) + '</button>'; }).join('') + '</div>' : '');
+    var w = body.querySelector('[data-walk]'); if (w) w.onclick = function () { close(); GFNTips.replay(); };
+    var b = body.querySelector('[data-basics]'); if (b) b.onclick = basics;
+    body.querySelector('[data-ticket]').onclick = function () { ticket(); };
+    body.querySelectorAll('[data-q]').forEach(function (x) { x.onclick = function () { var f = byId(x.dataset.q); ask(f.q, f); }; }); body.scrollTop = 0;
+  }
+
+  /* ---------- the basics: one short video + five lines ---------- */
+  function basics() {
+    head('The basics', 'About a minute', true); join(true); asking(true);
+    body.innerHTML = '<video class="gh-v" controls playsinline preload="metadata" poster="' + esc(route(STORE + 'assets/walk/basics.jpg')) + '" src="' + esc(route(STORE + 'assets/walk/basics.mp4')) + '"></video>' +
+      '<ol class="gh-ol"><li>Search for your team, or tap the link someone sent you.</li><li>The game has its own page. Buy it there and it plays right there.</li><li>Everything you buy stays in <b>My games</b>.</li><li>Sharing? Send the link, never your sign-in. Cheer for every kid.</li><li>Stuck on any page? Tap this bubble.</li></ol>';
+    body.scrollTop = 0;
+  }
+
+  /* ---------- questions and answers ---------- */
+  function talk() { head('Need a hand?', 'You\'re on: ' + page().name, true); join(true); asking(true); if (talkBox.parentNode !== body) { body.innerHTML = ''; body.appendChild(talkBox); } }
+  function say(who, html) {
+    var d = document.createElement('div'); d.className = 'gh-m ' + who; d.innerHTML = html; talkBox.appendChild(d);
+    log.push({ by: who === 'me' ? 'them' : 'helper', text: d.textContent }); body.scrollTop = body.scrollHeight; return d;
+  }
+  function picks(L) { // [[label, fn], …] — gone once one is tapped
+    var d = document.createElement('div'); d.className = 'gh-c';
+    L.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.onclick = function () { d.remove(); x[1](); }; d.appendChild(b); });
+    talkBox.appendChild(d); body.scrollTop = body.scrollHeight;
   }
   function answer(f) {
-    say('bot', f.a + (f.more ? ' <a href="' + esc(route(f.more)) + '">Show me how →</a>' : ''));
-    if (f.human) human(); else {
-      var d = document.createElement('div'); d.className = 'gh-chips';
-      d.innerHTML = '<button data-ok>👍 That helped</button><button class="hum" data-h>🙋 Talk to a person</button><button data-more>Something else</button>';
-      document.querySelector('.gh-log').appendChild(d);
-      d.querySelector('[data-ok]').onclick = function () { d.remove(); say('bot', 'Great! I\'m right here if you need anything else.'); };
-      d.querySelector('[data-h]').onclick = function () { d.remove(); human(); };
-      d.querySelector('[data-more]').onclick = function () { d.remove(); chips(); };
-    }
+    say('bot', f.a + (f.more ? ' <a href="' + esc(route(f.more)) + '">Show me how</a>' : ''));
+    picks([f.ticket ? ['Open a request', function () { ticket(f.ticket); }] : ['That helped', function () { say('bot', 'Good. I\'m here if anything else comes up.'); }],
+      ['Ask something else', home]].concat(f.ticket ? [] : [['I need a person', function () { ticket('other'); }]]));
   }
   function ask(text, f) {
-    say('me', esc(text));
-    f = f || match(text);
-    setTimeout(function () {
-      if (f) return answer(f);
-      var maybe = search(text, 3);
-      if (maybe.length) {
-        say('bot', 'Is it one of these?');
-        var d = document.createElement('div'); d.className = 'gh-chips';
-        d.innerHTML = maybe.map(function (m) { return '<button data-q="' + m.id + '">' + esc(m.q) + '</button>'; }).join('') + '<button class="hum" data-h>🙋 None — talk to a person</button>';
-        document.querySelector('.gh-log').appendChild(d);
-        d.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { d.remove(); var m = byId(b.dataset.q); ask(m.q, m); }; });
-        d.querySelector('[data-h]').onclick = function () { d.remove(); human(); };
-      } else { say('bot', 'I\'m not sure about that one — a person can help. Want me to pass it to our team?'); chips(); }
-    }, 350);
+    talk(); talkBox.querySelectorAll('.gh-c').forEach(function (x) { x.remove(); }); say('me', esc(text)); f = f || match(text);
+    if (f) return answer(f);
+    var maybe = search(text, 3);
+    if (maybe.length) { say('bot', 'Is it one of these?'); picks(maybe.map(function (m) { return [m.q, function () { answer(m); }]; }).concat([['None of these', function () { ticket('other', text); }]])); }
+    else { say('bot', 'I don\'t have an answer for that one. Send it to us and a person will write back.'); picks([['Open a request', function () { ticket('other', text); }], ['Ask something else', home]]); }
   }
-  function human(msg, email) {
-    var kid = kidMode(), box = document.querySelector('.gh-log');
-    say('bot', kid ? 'No problem — we\'ll get help. We always answer <b>your parent</b>, so add their email.' : 'Sure — tell us what\'s going on. We\'ll include the page you\'re on so we can see it too.');
-    var f = document.createElement('form'); f.className = 'gh-form gh-m bot'; f.style.maxWidth = '100%';
-    var acct = window.GFNAcct && GFNAcct.user();
-    f.innerHTML = '<input name="name" placeholder="' + (kid ? 'Your first name' : 'Your name') + '" value="' + esc(acct && !kid ? acct.name : '') + '">' +
-      '<input name="email" type="email" required placeholder="' + (kid ? 'Your parent\'s email' : 'Email for our reply') + '" value="' + esc(acct && !kid ? acct.email : '') + '">' +
-      (kid ? '' : '<input name="phone" type="tel" placeholder="Mobile (optional — for a call back)">') +
-      '<textarea name="message" required placeholder="What happened? What were you trying to do?"></textarea>' +
-      '<input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
-      '<button type="submit">Send to the GameFilmNow team</button><small>📎 We\'ll attach this page: ' + esc(location.href.split('#')[0].slice(0, 70)) + '</small><div class="gh-err"></div>';
-    box.appendChild(f); box.scrollTop = box.scrollHeight;
-    if (msg) f.message.value = msg; if (email && !f.email.value) f.email.value = email;
+
+  /* ---------- open a request ---------- */
+  function ticket(why, msg, email) {
+    var kid = kidMode(), acct = window.GFNAcct && GFNAcct.user(), list = WHY.filter(function (w) { return !kid || KIDWHY.indexOf(w[0]) >= 0; });
+    head('Open a request', 'A person reads every one', true); join(false); asking(false);
+    body.innerHTML = '<div class="gh-why" role="group" aria-label="What\'s it about?">' + list.map(function (w) { return '<button type="button" data-w="' + w[0] + '" aria-pressed="' + (w[0] === why) + '">' + esc(w[1]) + '</button>'; }).join('') + '</div><div data-f></div>';
+    body.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { var m = body.querySelector('textarea'); ticket(b.dataset.w, m && m.value || msg, email); }; });
+    var w = list.filter(function (x) { return x[0] === why; })[0]; body.scrollTop = 0; if (!w) return;
+    var f = document.createElement('form'); f.className = 'gh-form'; f.noValidate = true;
+    f.innerHTML = '<label>' + esc(w[2]) + '<textarea name="message">' + esc(msg || '') + '</textarea></label>' +
+      '<label>' + (kid ? 'Your first name' : 'Your name') + '<input name="name" autocomplete="' + (kid ? 'off' : 'name') + '" value="' + esc(acct && !kid ? acct.name : '') + '"></label>' +
+      '<label>' + (kid ? 'Your parent\'s email' : 'Email') + '<input name="email" type="email" inputmode="email" autocomplete="' + (kid ? 'off' : 'email') + '" value="' + esc(email || (acct && !kid ? acct.email : '')) + '">' + (kid ? '<small>We write back to your parent, never to you.</small>' : '') + '</label>' +
+      '<input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><div class="gh-err" role="alert"></div><button class="gh-go">Send it</button><small>We also get the page you\'re on, so you don\'t have to explain where.</small>';
+    body.querySelector('[data-f]').appendChild(f); if (!msg) f.message.focus({ preventScroll: true });
     f.onsubmit = function (e) {
-      e.preventDefault();
-      var o = {}; new FormData(f).forEach(function (v, k) { o[k] = v; });
-      o.page = (new URLSearchParams(location.search).get('page')) || location.href.split('#')[0];
-      o.who = kid ? 'player (parent email)' : (acct ? (window.GFNAcct ? GFNAcct.roleLabel(acct) : '') : 'visitor');
-      o.transcript = log; o.topic = 'chat';
-      var btn = f.querySelector('button'); btn.textContent = 'Sending…';
+      e.preventDefault(); var er = f.querySelector('.gh-err'), btn = f.querySelector('.gh-go'), o = {}; new FormData(f).forEach(function (v, k) { o[k] = String(v).trim(); });
+      if (o.message.length < 3) { er.textContent = 'Tell us what happened first.'; f.message.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(o.email)) { er.textContent = kid ? 'Add your parent\'s email so we can answer.' : 'Add your email so we can answer.'; f.email.focus(); return; }
+      o.page = new URLSearchParams(location.search).get('page') || location.href.split('#')[0]; o.kind = w[3]; o.topic = w[1]; o.transcript = log;
+      o.who = kid ? 'player (parent email)' : acct ? GFNAcct.roleLabel(acct) : 'visitor';
+      er.textContent = ''; btn.disabled = true; btn.textContent = 'Sending…';
       GFNApi.call('/cases', { body: o }).then(function (r) {
-        f.remove(); say('bot', '✅ Got it — your case number is <b>' + esc(r.id) + '</b>. We\'ll reply to ' + esc(o.email) + ' (usually within a few hours).');
-      }, function (err) { btn.textContent = 'Send to the GameFilmNow team'; f.querySelector('.gh-err').textContent = err.message; });
+        head('Got it', 'Request ' + r.id, true); join(true); asking(true);
+        body.innerHTML = '<p style="margin:.2rem 0 .8rem">Your request number is <b>' + esc(r.id) + '</b>. We\'ll write back to <b>' + esc(o.email) + '</b>.</p><div class="gh-c"><button type="button" data-ok>Back to the page</button></div>'; body.querySelector('[data-ok]').onclick = close;
+      }, function (x) { btn.disabled = false; btn.textContent = 'Send it'; er.textContent = x.message; });
     };
   }
+
+  function open(then) { if (window.GFNTips) GFNTips.close(); root.classList.add('open'); if (typeof then === 'function') then(); else home(); }
+  function close() { root.classList.remove('open'); var v = body.querySelector('video'); if (v) v.pause(); document.querySelector('.gh-fab').focus({ preventScroll: true }); }
   function build() {
-    if (document.querySelector('.gh-fab') || /\/staff\.html$/.test(location.pathname)) return;
+    if (document.querySelector('.gh-fab') || /\/staff(\.html)?$|\/cutter\//.test(location.pathname)) return;
     if (!window.GFNApi) { setTimeout(build, 200); return; }
     css();
-    var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'gh-fab'; fab.innerHTML = '💬<span> Help</span>'; fab.setAttribute('aria-label', 'Help');
-    var root = document.createElement('div'); root.className = 'gh-root'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Help chat');
-    root.innerHTML = '<div class="gh-h"><div><b>💬 GameFilmNow Help</b><small>Answers right away · a real person when you need one</small></div><button aria-label="Close" data-x>✕</button></div><div class="gh-log"></div>' +
-      '<form class="gh-in"><input placeholder="Ask anything… e.g. how do I watch on my TV?" aria-label="Your question"><button>Ask</button></form>';
+    var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'gh-fab'; fab.innerHTML = ICON + '<span>Help</span>'; fab.setAttribute('aria-label', 'Help with this page'); fab.title = 'Help (press ?)';
+    root = document.createElement('div'); root.className = 'gh-root'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Help');
+    root.innerHTML = '<div class="gh-h"></div><div class="gh-b"></div><form class="gh-in"><input placeholder="Ask a question" aria-label="Ask a question" autocomplete="off"><button class="gh-go">Ask</button></form><div class="gh-join">Want your team on GameFilmNow? <a href="' + esc(route(STORE + 'contact.html')) + '">Contact us for more info</a></div>';
+    body = root.querySelector('.gh-b'); foot = root.querySelector('.gh-join'); talkBox = document.createElement('div');
     document.body.appendChild(fab); document.body.appendChild(root);
-    var started = false;
-    function open() {
-      root.classList.add('open');
-      if (!started) { started = true; say('bot', 'Hi! 👋 Ask me anything about watching, buying, the Film Room, the fundraiser or coaching — or pick one below.'); chips(); }
-      setTimeout(function () { root.querySelector('.gh-in input').focus(); }, 50);
-    }
-    fab.onclick = function () { if (root.classList.contains('open')) root.classList.remove('open'); else open(); };
-    root.querySelector('[data-x]').onclick = function () { root.classList.remove('open'); };
-    root.querySelector('.gh-in').onsubmit = function (e) { e.preventDefault(); var i = this.querySelector('input'); if (!i.value.trim()) return; ask(i.value.trim()); i.value = ''; };
-    window.GFNHelp = { open: open, human: function (msg, email) { open(); human(msg, email); }, faq: FAQ, cats: CATS, guides: GUIDES, search: search, center: center, ask: function (q) { open(); ask(q); } };
-    if (/[?&]help=1/.test(location.search)) open();
+    fab.onclick = function () { if (root.classList.contains('open')) close(); else open(); };
+    root.querySelector('.gh-in').onsubmit = function (e) { e.preventDefault(); var i = this.querySelector('input'), v = i.value.trim(); if (!v) return i.focus(); i.value = ''; ask(v); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && root.classList.contains('open')) return close();
+      if (e.key === '?' && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.target.isContentEditable) { e.preventDefault(); if (root.classList.contains('open')) close(); else open(); }
+    });
+    Object.assign(window.GFNHelp, { open: open, close: close, basics: function () { open(basics); }, ticket: function (why, msg, email) { open(function () { ticket(why, msg, email); }); },
+      human: function (msg, email) { open(function () { ticket(/password|sign in/i.test(msg || '') ? 'signin' : 'other', msg, email); }); }, ask: function (q) { open(function () { ask(q); }); } });
+    if (/[?&]help=1/.test(location.search)) open(); else if (/[?&]welcome=1/.test(location.search)) open(basics);
   }
   window.GFNHelp = { open: function () {}, faq: FAQ, cats: CATS, guides: GUIDES, search: search, center: center };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();

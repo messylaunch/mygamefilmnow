@@ -6,7 +6,7 @@
 <title>Browse Games — GameFilmNow</title>
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/app.css">
-<style>.test-game{display:inline-flex;gap:.5rem;align-items:center;margin-top:1rem;font-size:.86rem;font-weight:700;color:var(--yellow);border:1px dashed rgba(255,210,0,.5);border-radius:999px;padding:.4rem .9rem;text-decoration:none}.test-game:hover{background:var(--yellow-dim)}</style>
+<style>.test-game{display:inline-flex;gap:.5rem;align-items:center;margin-top:1rem;font-size:.86rem;font-weight:700;color:var(--yellow);border:1px dashed rgba(255,210,0,.5);border-radius:999px;padding:.4rem .9rem;text-decoration:none}.test-game:hover{background:var(--yellow-dim)}.for-teams{display:flex;justify-content:space-between;align-items:center;gap:1.2rem;margin:3rem 0 0;padding:1.4rem 1.5rem;border-radius:16px;border:2px solid var(--yellow);color:var(--muted)}.for-teams[hidden]{display:none}.for-teams b{display:block;font:400 1.5rem/1.15 var(--display);text-transform:uppercase;color:var(--ink);margin-bottom:.25rem}@media(max-width:640px){.for-teams{flex-direction:column;align-items:stretch}}.foot-links{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem}.foot-links a{display:inline}</style>
 </head>
 <body>
 <div id="hdr"></div>
@@ -25,20 +25,22 @@
       <button class="chip" data-f="teams" onclick="setChip(this)">🏈 Teams</button>
       <button class="chip" data-f="tournament" onclick="setChip(this)">🏆 Tournaments</button>
     </div>
-    <a class="test-game" href="game.html?id=g2">🚧 Demo: watch a full test game — Lumberjacks vs Rams, 44 plays <span>→</span></a>
+    <a class="test-game" href="game.html?id=g2">Demo: open a full game, Lumberjacks vs Rams, 44 plays</a>
   </div>
 </section>
 
 <main>
   <div class="container">
+    <div id="intro"></div>
     <div id="results"></div>
+    <a class="for-teams" id="forTeams" href="demo.html" hidden><span><b>Coach a team or run a league?</b>Take the demo. It walks you through how your games get filmed, cut and sold.</span><span class="btn btn-primary">Take the demo</span></a>
   </div>
 </main>
 
 <footer class="site-footer">
   <div class="container footer-bottom" style="border-top:none;padding-top:0">
     <span>© 2026 GameFilmNow</span>
-    <span><a href="https://start.mygamefilmnow.com" style="display:inline">About GFN</a> · <a href="https://team.mygamefilmnow.com" style="display:inline">Player Portal</a></span>
+    <span class="foot-links"><a href="tournament.html">Tournaments</a><a href="academy.html">How-to guides</a><a href="scout.html">For scouts</a><a href="contact.html">Contact us</a><a href="https://start.mygamefilmnow.com">About GameFilmNow</a></span>
   </div>
 </footer>
 
@@ -49,6 +51,7 @@
 <script src="assets/app.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
+document.getElementById('forTeams').hidden = !!GFN.user(); // signed in = they're here for their games
 let filter='all';
 function setChip(el){ document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('active')); el.classList.add('active'); filter=el.dataset.f; render(); }
 
@@ -78,7 +81,7 @@ function render(){
   if(filter==='teams'||filter==='all'){
     const teams=Object.values(GFN.teams).filter(t=>!q||`${t.name} ${t.squad} ${t.city} ${t.league} ${t.roster.map(p=>p.name+' '+p.num).join(' ')}`.toLowerCase().includes(q));
     if(teams.length){
-      html+=`<h2 class="page-title" style="font-size:1.25rem">Teams on GameFilmNow</h2><p class="page-sub">Only teams listed here have film for sale — opponents without a GFN account appear as text on schedules.</p><div class="card-grid" style="margin-bottom:2.4rem">`;
+      html+=`<h2 class="page-title" style="font-size:1.25rem">Teams on GameFilmNow</h2><p class="page-sub">These teams have film you can watch.</p><div class="card-grid" style="margin-bottom:2.4rem">`;
       html+=teams.map(t=>`<a class="game-card" href="team.html?id=${t.id}">
         <div class="gc-media" style="background:linear-gradient(120deg,${t.c1},${t.c2});display:grid;place-items:center">
           <div style="width:84px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))">${GFX.logo(t)}</div></div>
@@ -90,7 +93,7 @@ function render(){
   if(filter!=='teams'){
     html+=`<h2 class="page-title" style="font-size:1.25rem">${filter==='recording'?'Game Recordings':filter==='live'?'Live & Upcoming':'Games'}</h2><p class="page-sub">${games.length} game${games.length===1?'':'s'}</p>`;
     html+= games.length? `<div class="card-grid">${games.map(g=>GFN.gameCard(g)).join('')}</div>`
-      : `<div class="card" style="text-align:center;padding:3rem"><h3>No games match</h3><p>Try a different search, or <a href="https://start.mygamefilmnow.com/request-film.html">request film for your team →</a></p></div>`;
+      : `<div class="card" style="text-align:center;padding:3rem"><h3>No games match</h3><p>Try a different search, or <a href="contact.html">ask us to film your team</a></p></div>`;
   }
   document.getElementById('results').innerHTML=html;
 }

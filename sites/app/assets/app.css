@@ -278,11 +278,5 @@ table.grid th:last-child{background:var(--surface-2);z-index:2}
 .ai-cost td:last-child,.ai-cost th:last-child{text-align:right;font-weight:800;padding-left:.6rem;white-space:nowrap}
 .ai-cost .free{color:#2ee06f}
 .ai-note2{display:block;color:var(--muted);font-size:.76rem;margin-top:.7rem}
-/* keep a long role menu on one line */
-.nav-more{position:relative}.nav-more button{all:unset;cursor:pointer;color:var(--muted);font-weight:700;font-size:.92rem;text-transform:uppercase;letter-spacing:.04em}.nav-more button:after{content:"▾";margin-left:.3rem}.nav-more button:focus-visible{outline:2px solid var(--yellow);outline-offset:4px;border-radius:4px}.nav-more[data-on] button,.nav-more button:hover{color:var(--ink)}
-.nav-more>div{display:none;position:absolute;right:0;top:calc(100% + .7rem);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem;min-width:190px;z-index:60;box-shadow:0 16px 40px rgba(0,0,0,.5)}.nav-more.open>div{display:grid}.app-nav .nav-more>div a{padding:.55rem .7rem;border-radius:8px;border:0}.nav-more>div a:hover{background:var(--surface-2)}
-@media(max-width:840px){.nav-more,.nav-more>div,.nav-more.open>div{display:contents}.nav-more button{display:none}.app-nav .nav-more>div a{padding:0}}
-.app-nav .nav-links{gap:1.1rem}.app-nav .nav-links a{white-space:nowrap}
-@media (max-width:1240px) and (min-width:841px){.app-nav .nav-links{gap:.8rem}.app-nav .nav-links a{font-size:.8rem;letter-spacing:.02em}}
 /* a team look recolors the page, never the GameFilmNow logo */
 .team-branded .logo-mark{background:#ffd200!important}.team-branded .logo small{color:#ffd200!important}

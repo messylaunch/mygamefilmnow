@@ -284,18 +284,7 @@ const GFN = {
   },
 
   refreshHeader(){
-    const slot=document.querySelector('.nav-account');
-    const hdr=document.getElementById('hdr');
-    if(hdr && this._active!==undefined) hdr.innerHTML=this.header(this._active);
-    else if(slot) slot.outerHTML=this.accountChip();
-  },
-  accountChip(){
-    const u=this.user();
-    if(!u) return `<div class="nav-account"><button class="btn btn-primary nav-signin" onclick="GFN.openAuth('Browse free — an account just keeps your games, passes, and receipts in one place.',null,'signin')">Sign In</button></div>`;
-    return `<div class="nav-account">
-        <a class="nav-bell" href="account.html#notifications" title="Notifications">🔔<span class="dot">3</span></a>
-        <a class="nav-avatar" href="account.html" title="Signed in as ${this.esc(u.name)} · ${GFNAcct.roleLabel(u)}">${this.esc(this.initials(u))}</a>
-      </div>`;
+    const h=document.getElementById('hdr'); if(h) h.innerHTML=this.header(this._active||'');
   },
 
   statusTag(g){
@@ -403,36 +392,39 @@ const GFN = {
     return Object.values(this.teams).map(t=>({id:t.id,label:`${t.name} ${t.squad}`,sub:`${t.league} · ${t.city}`,division:t.squad,logoTeam:t}));
   },
 
+  /* The store menu. Signed out: three things. Signed in: only what this person uses every week.
+     Everything else is one tap further, on the page it belongs to (coach tools have their own row of links),
+     and "how do I…" is the help bubble. The player app is a separate app, so it's a link out, never mixed in. */
   header(active){
     this._active=active;
-    const u=this.user(), A=GFNAcct.access(u), owned=this.ownedList().length;
-    const link=(k,href,label)=>`<a href="${href}" class="${active===k?'active':''}">${label}</a>`;
+    const u=this.user(), A=GFNAcct.access(u), owned=this.ownedList().length, E=this.esc;
     const staff=(window.GFNStaff&&GFNStaff.user())||localStorage.getItem('gfn_staff')||A.admin;
-    /* the everyday pages stay in the bar; when an account opens a lot of pages, the rest sit under More */
-    let main=[link('browse','index.html','Games'),
-      u&&!A.admin&&!A.crew?link('account','account.html',`My Games${owned?` (${owned})`:''}`):'',
-      A.crew?link('crew','crew.html','Crew'):'',
-      A.film?link('film','film.html','Film'):'',
-      A.coach?link('coach','coach.html','Coach'):'',
-      A.filmRoom?`<a href="https://team.mygamefilmnow.com/index.html" class="nav-fr">🎬 Film Room</a>`:'',
-      A.league?link('league','league.html','League'):'',
-      staff?link('staff','staff.html','🛡️ Staff Desk'):''],
-    more=[link('tournaments','tournament.html','Tournaments'),link('academy','academy.html','Academy'),
-      A.coach?link('crm','crm.html','Fans'):'',
-      A.scout?link('scout','scout.html','🔭 Scout Desk'):'',
+    active={crm:'coach',teams:staff?'staff':'coach',watch:'account',tournaments:'browse',admin:'staff'}[active]||active;
+    const link=(k,href,label)=>`<a href="${href}"${active===k?' class="active" aria-current="page"':''}>${label}</a>`;
+    const main=[link('browse','index.html',u||staff?'Games':'Find a game'),
+      u&&(u.role==='fan'||u.role==='player')?link('account','account.html',`My games${owned?` (${owned})`:''}`):'',
+      A.crew?link('crew','crew.html','My film jobs'):'',
+      A.film||staff?link('film','film.html','Film'):'',
+      A.coach&&!A.admin?link('coach','coach.html','My team'):'',
+      A.league&&!A.admin?link('league','league.html','My league'):'',
+      A.scout&&!A.admin?link('scout','scout.html','Scout desk'):'',
+      staff?link('staff','staff.html','Staff desk'):'',
+      u||staff?'':link('demo','demo.html','For teams and leagues')].filter(Boolean);
+    const mine=[u&&!(u.role==='fan'||u.role==='player')?link('account','account.html','My account'):'',
       A.admin?link('admin','admin.html','Schedule grid'):'',
-      u&&(A.admin||A.crew)?link('account','account.html','My account'):'',
-      link('help','help.html','Help')];
-    main=main.filter(Boolean); more=more.filter(Boolean);
-    if(main.length+more.length<=6){ main=main.concat(more); more=[]; }
-    return `<div class="demo-banner">🚧 DEMO — sample data &amp; demo checkout. One account works on every GameFilmNow site; the menu shows what <b>your</b> account can open${u?` (signed in as ${this.esc(GFNAcct.roleLabel(u))})`:''}.</div>
+      A.filmRoom&&!A.admin?`<a href="https://team.mygamefilmnow.com/index.html">Open the player app ↗</a>`:'',
+      u?`<button type="button" onclick="GFN.signOut()">Sign out</button>`:''].filter(Boolean);
+    const say="GFN.openAuth('Browse free. An account keeps your games, passes and receipts in one place.',null,'signin')";
+    return `<div class="demo-banner">Demo. Sample games, and nothing gets charged.${u?` You're ${E(u.name.split(' ')[0])} (${E(GFNAcct.roleLabel(u))}).`:''}</div>
     <header class="site-header app-nav"><div class="container nav">
       <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
-      <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
-      <nav class="nav-links">
-        ${main.join('')}${more.length?`<div class="nav-more"${more.some(l=>/class="active"/.test(l))?' data-on':''}><button type="button" aria-expanded="false" onclick="const o=this.parentNode.classList.toggle('open');this.setAttribute('aria-expanded',o);event.stopPropagation();if(o)document.addEventListener('click',()=>{this.parentNode.classList.remove('open');this.setAttribute('aria-expanded',false)},{once:true})">More</button><div>${more.join('')}</div></div>`:''}
+      ${u||staff?'':`<button class="btn btn-primary nav-signin" type="button" onclick="${say}">Sign in</button>`}
+      <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" onclick="const o=document.querySelector('.nav-links').classList.toggle('open');this.setAttribute('aria-expanded',o)"><i></i></button>
+      <nav class="nav-links" aria-label="Main">
+        ${main.join('')}
+        ${u?`<div class="nav-me"><button class="nav-avatar" type="button" aria-expanded="false" aria-label="Your account" onclick="const p=this.parentNode,o=p.classList.toggle('open');this.setAttribute('aria-expanded',o);event.stopPropagation();if(o)document.addEventListener('click',()=>{p.classList.remove('open');this.setAttribute('aria-expanded',false)},{once:true})">${E(this.initials(u))}</button>
+          <div class="nav-drop"><p><b>${E(u.name)}</b><small>${E(GFNAcct.roleLabel(u))}</small></p>${mine.join('')}</div></div>`:''}
       </nav>
-      ${this.accountChip()}
     </div></header>`;
   },
 

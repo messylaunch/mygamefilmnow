@@ -41,6 +41,7 @@ The sites are **live by default** (no demo banners, no skip buttons, checkout is
 | [`sites/start/`](sites/start/) | Landing funnel template → **start.mygamefilmnow.com** |
 | [`sites/app/`](sites/app/) | Store template (buy & watch, admin grid, coach tools) → **app.mygamefilmnow.com** |
 | [`sites/team/`](sites/team/) | Film room template (play-by-play, highlights, coach/scout) → **team.mygamefilmnow.com** |
+| [`docs/EXPERIMENT-HELP-MENU-DEMO.md`](docs/EXPERIMENT-HELP-MENU-DEMO.md) | **On trial:** quiet help, short menu, demo as a course, and how to go back |
 | [`docs/FILM-WORKFLOW.md`](docs/FILM-WORKFLOW.md) | **How film moves** — crew sends a link → plays get cut → checked → posted → families watch. Who does what, per team |
 | [`play-cutter/`](play-cutter/) | **Play Cutter** — runs on your own computer: full game in (YouTube link or file), every play out. Double-click to start, see its README |
 | [`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-CHECKLIST.md) | **What to install + moving over from the old WordPress site** |

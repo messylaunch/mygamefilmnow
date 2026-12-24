@@ -42,6 +42,7 @@ window.GFNAcct = (function () {
               org:'Kathleen HS', verified:true, scoutPlan:'once', players:[], follows:[], owned:[] },
     league: { name:'Pat Morgan',   email:'league@demo.gfn', phone:'(863) 555-0177', role:'league', title:'League Director · Mid-Florida Youth League',
               coachOf:['eagles12u','eagles10u','storm12u','rams10u'], players:[], follows:[], owned:[] },
+    grandma:{ name:'Rosa Riddle',  email:'rosa@demo.gfn', phone:'(505) 555-0121', role:'fan', players:[], follows:['zach-riddle'], owned:[] }, // hasn't bought anything yet (demo course)
     crew:   { name:'Dre Wallace',  email:'crew@demo.gfn', phone:'(863) 555-0166', role:'crew', title:'Camera crew · Lakeland', players:[], follows:[], owned:[] },
     admin:  { name:'GFN Admin',    email:'admin@demo.gfn', phone:'', role:'admin', players:[], follows:[], owned:[] }
   };

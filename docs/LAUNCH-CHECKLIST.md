@@ -81,7 +81,7 @@ Send the backup and lists privately (a shared Google Drive folder works) — nev
 ## 3. Already built and ready to switch on
 
 - Staff Desk, staff accounts and roles, help cases, demo leads, site words, team looks, music library — **live on the server now**.
-- Help Center + FAQ (searchable), the 💬 Help chat, quick tips on each page, the Academy, walkthrough videos.
+- Help Center + FAQ (searchable), the Help bubble (page walkthroughs, answers, open a request), the Academy, walkthrough videos.
 - Team look (white-label): coaches set colors + logo; staff publish it for everyone (Staff Desk → Team looks).
 
 **Still in the browser only until the customer database + Stripe are connected:** customer accounts, purchases,

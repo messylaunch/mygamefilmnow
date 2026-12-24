@@ -1,214 +1,173 @@
 /* ============================================================
-   GameFilmNow — the demo guide (same file in start/, app/, team/)
+   GameFilmNow — the demo course (same file in start/, app/, team/)
 
-   A small floating card that walks a demo visitor through the product
-   one page at a time, as the right person (league, coach, parent,
-   player, fan). It steps aside while a page's tips or a pop-up are open.
+   demo.html asks three short questions, then this walks the person through
+   the real pages, one lesson at a time, as whoever does that job. A card says
+   what to tap, a ring shows where, and it notices when they've done it.
+   The last stop is booking the call (coaches, leagues) or finding a team.
 
-   • State lives in localStorage gfn_tour; links.js carries it (and the
-     visitor's answers, gfn_demo_lead) to the other two sites.
-   • After a few clicks it asks, once, who they are + an email.
-   • The last stop sells: pricing + "have someone reach out".
+   • Lessons: LESSONS below. Which ones a person gets, and in what order: PLAN.
+   • Where they are: localStorage gfn_course. Who they are: gfn_demo_lead.
+     links.js carries both to the player app and back.
+   • Nothing interrupts: no pop-up questions, and the card can be put away.
    Loaded by demo.js only while demo mode is on.
    ============================================================ */
 (function () {
-  if (window.GFNTour) return;
-  var KEY = 'gfn_tour', LEAD = 'gfn_demo_lead', ASK_AFTER = 4;
-  var A = 'https://app.mygamefilmnow.com/', T = 'https://team.mygamefilmnow.com/', S = 'https://start.mygamefilmnow.com/';
+  if (window.GFNCourse) return;
+  var KEY = 'gfn_course', LEAD = 'gfn_demo_lead';
+  var A = 'https://app.mygamefilmnow.com/', T = 'https://team.mygamefilmnow.com/';
 
-  /* each stop: [who to be, page, title, what it is, try this] */
-  var TRACKS = {
-    league: { icon: '🏟️', label: 'League director', sub: 'Your dashboard, money and families', price: S + 'leagues.html#pricing', steps: [
-      ['league', A + 'league.html', 'Your league dashboard', 'Every team, every sale and every change — in one place.', 'Open <b>Purchases</b>, then <b>Team changes</b>.'],
-      ['fan', A + 'game.html?id=g2', 'What families see', 'A grandparent three states away finds the game and watches on any screen.', 'Tap <b>Buy</b> — the card is fake — then jump to any play.'],
-      ['player', T + 'fundraiser.html', 'The fundraiser that pays you back', 'Each player lists their Top 20 supporters. Sales roll up to the team and the league.', 'Add a name to the <b>Top 20</b> and watch the tier bar move.'],
-      ['coach', A + 'crm.html', 'Coaches email their fans', 'Big-win emails and game-day reminders in two taps.', 'Pick the <b>Big win</b> template and see who it reaches.'],
-      ['scout', A + 'scout.html', 'Scouts — the safe way', 'Verified scouts watch film. Every message goes to a parent, never the kid.', 'Search for a running back and open a player.'] ] },
-    coach: { icon: '📋', label: 'Coach', sub: 'Games, film study and your fans', price: S + 'leagues.html#pricing', steps: [
-      ['coach', A + 'coach.html', 'Your coach tools', 'Schedule, team colors, fans and the Film Booth — one tap apart.', 'Look at <b>Schedule</b> and try adding a game.'],
-      ['coach', T + 'coach.html', 'The Film Booth', 'Assign film homework on the exact plays. 30 minutes a week is plenty.', 'Tap <b>Assign film homework</b> and pick a play.'],
-      ['player', T + 'film-room.html', 'What your players see', 'Every play, tagged to the kid who made it, with your notes.', 'Watch a play, then tap <b>📚 Study</b> to ask Coach about it.'],
-      ['coach', A + 'crm.html', 'Your fans and emails', 'See who watches and send a thank-you or big-win email.', 'Pick the <b>Big win</b> template.'] ] },
-    parent: { icon: '👪', label: 'Parent', sub: 'Watch, keep up, help your player', price: S + 'index.html#pricing', steps: [
-      ['parent', A + 'game.html?id=g2', 'Watch your kid\'s game', 'Live or the full recording, on your phone or TV.', 'Tap <b>Buy</b> — the card is fake — then jump to any play.'],
-      ['parent', T + 'parent.html', 'Your parent page', 'Homework, the calendar and every message — without reading over their shoulder.', 'Tap <b>Remind</b> on a missed homework.'],
-      ['parent', T + 'fundraiser.html?tab=mail', 'Share their best plays', 'Send a clip to family. You approve every email your player asks to send.', 'Pick a play and a template, then send it.'],
-      ['parent', A + 'account.html', 'Everything you bought', 'My Games, your 3 devices, and your player\'s privacy settings.', 'Scroll to <b>Your devices</b>.'] ] },
-    player: { icon: '🏈', label: 'Player', sub: 'Your film, your reel, your fans', price: S + 'index.html#pricing', steps: [
-      ['player', T + 'index.html', 'Your Film Room', 'Coach\'s homework comes first. Everything else is a tap away.', 'Look at <b>Up next</b>, then open a play.'],
-      ['player', T + 'film-room.html', 'Study the tape', 'Every play from every game. Tag yourself so it lands in your tape.', 'Tap <b>Prev / Next</b>, then <b>🏷️ Tag me</b>.'],
-      ['player', T + 'highlights.html', 'Build your highlight reel', 'Pick plays, spotlight yourself, add music.', 'Add 3 plays and press play.'],
-      ['player', A + 'player.html?p=zach-riddle', 'Your public page', 'Your best plays for family and scouts — never your phone or address.', 'Hit <b>Play all</b>.'] ] },
-    fan: { icon: '🎟️', label: 'Fan or family', sub: 'Find a game and watch', price: S + 'index.html#pricing', steps: [
-      ['visitor', A + 'index.html', 'Find your team', 'Search a team, town, league or player.', 'Type <b>Lumberjacks</b> in the search box.'],
-      ['fan', A + 'game.html?id=g2', 'Watch a game', 'One game, the whole season, live or recorded.', 'Tap <b>Buy</b> — the card is fake — then jump to any play.'],
-      ['fan', A + 'team.html?id=eagles12u', 'The team page', 'Schedule, roster and the team\'s local sponsors.', 'Tap <b>Follow</b> to hear when new games post.'],
-      ['fan', A + 'tournament.html', 'Tournaments', 'A live bracket and every game in one place.', 'Open the bracket.'] ] }
+  /* id: { who: who they become, url, t: title, p: what's going on, do: [[selector, what to do, 'type'?]…], ok: what just happened, tag } */
+  var LESSONS = {
+    crew: { tag: 'film', who: 'crew', url: A + 'crew.html', t: 'The crew sends in the film', p: 'You\'re Dre, the camera guy. He filmed last night\'s game.', do: [['.fd-send [data-try]', 'Tap <b>Use a sample link</b>'], ['.fd-send .btn-primary', 'Press <b>Send it in</b>']], ok: 'That was his whole job. The cut starts by itself and the coach hears it\'s on the way.' },
+    cut: { tag: 'film', who: 'admin', url: A + 'cutter/index.html#sample', t: 'Every play gets cut out', p: 'Our side of the counter. The yellow blocks are plays, the gaps are dead time.', do: [['#rows .row .head', 'Tap any <b>play</b> in the list'], ['[data-mode="dead"]', 'Tap <b>Dead time ×4</b> to see what got dropped']], ok: 'Anything it isn\'t sure about gets flagged for a person. Nothing is thrown out on a guess.' },
+    check: { tag: 'film', who: 'coach', url: A + 'film.html', t: 'The coach checks it and posts it', p: 'You\'re Coach Mike. A game is cut and waiting on you.', do: [['.fd-card.turn', 'Open the game under <b>Your turn</b>'], ['.rv-rows [data-i]', 'Tap a <b>play</b> to watch it'], ['.rv-bar [data-k="done"]', 'Press <b>Post it</b>'], ['dialog[open] .btn-primary', 'Say yes and it\'s posted']], ok: 'Posted. Don\'t want to do this part? We can check and post for you.' },
+    watch: { tag: 'film', who: 'parent', url: A + 'watch.html', t: 'Families watch', p: 'You\'re Maria, Zach\'s mom. Every play, back to back.', do: [['.fd-list .fd-card', 'Open the newest <b>film</b>'], ['.wt-chips [data-who]:not([data-who=""])', 'Tap a <b>number</b> to see just that kid']], ok: 'No scrubbing through two hours of video to find one tackle.' },
+    sell: { tag: 'money', who: 'grandma', url: A + 'game.html?id=g2', t: 'Grandma buys the game', p: 'You\'re Rosa, three states away. Someone texted you this link.', do: [['.product .buy .btn-primary', 'Tap <b>Buy &amp; Watch Now</b>'], ['#gfnPay', 'Tap <b>Pay</b>. The card is fake.'], ['#gfnDone', 'Tap <b>Start Watching</b>']], ok: 'It plays on the same page she bought it on. The team gets a share of that sale.' },
+    fund: { tag: 'money', who: 'player', url: T + 'fundraiser.html', t: 'The fundraiser', p: 'You\'re Zach. Each player lists 20 people who\'d love to watch them play.', do: [['[data-t="scripts"]', 'Tap <b>What to say</b>'], ['#copyLink', 'Copy Zach\'s <b>link</b>']], ok: 'Every pass bought through that link counts for Zach and the team.' },
+    crm: { tag: 'money', who: 'coach', url: A + 'crm.html', t: 'Email your fans', p: 'Everyone who follows or bought is already on your list.', do: [['[data-t="send"]', 'Tap <b>Send an email</b>'], ['[data-tpl]:not(.on)', 'Pick a <b>template</b>']], ok: 'Film-ready emails go out on their own. This is for the big wins.' },
+    league: { tag: 'money', who: 'league', url: A + 'league.html', t: 'Your dashboard', p: 'Every team and every sale in one place.', do: [['[data-t="sales"]', 'Open <b>Purchases</b>'], ['[data-t="coaches"]', 'Open <b>Coach activity</b>']], ok: 'You can see who\'s posting film and who needs a nudge.' },
+    room: { tag: 'kids', who: 'player', url: T + 'film-room.html', t: 'What your players see', p: 'You\'re Zach, in the player app. It\'s separate from the store.', do: [['#tagBtn', 'Tap <b>Tag me</b> on a play'], ['#studyBtn', 'Tap <b>Study</b> to ask Coach about it']], ok: 'His question goes to the coach with the play attached.' },
+    booth: { tag: 'kids', who: 'coach', url: T + 'coach.html', t: 'Homework on the exact play', p: 'Back to Coach Mike, in the player app.', do: [['#hwOpen', 'Tap <b>Assign homework</b>']], ok: 'Pick a few plays, ask one question. The parent hears about it if it isn\'t done.' },
+    scout: { tag: 'kids', who: 'scout', url: A + 'scout.html', t: 'Scouts, the safe way', p: 'Verified coaches can look up players. They can\'t message a kid.', do: [['#fpos, #fq', 'Pick a <b>position</b> or type a name', 'type']], ok: 'Every message goes to a parent first.' },
+    find: { who: 'visitor', url: A + 'index.html', t: 'Find your team', p: 'This is what anyone sees when they show up.', do: [['#q', 'Type <b>{short}</b> in the search box', 'type'], ['#results .game-card', 'Open a <b>game</b> or the team page']], ok: 'Each game has its own page. That\'s the link people share.' },
+    ready: { who: 'parent', url: A + 'account.html', t: 'Is the film ready?', p: 'Your account shows how far along the next game is.', do: [['.side-nav [href="#devices"]', 'Open <b>Devices</b>']], ok: 'Phone, laptop and TV, all on one account.' },
+    parent: { who: 'parent', url: T + 'parent.html', t: 'The parent page', p: 'You\'re Maria. Messages about Zach come here, never to him.', do: [['[data-tab="week"]', 'Open <b>Calendar &amp; homework</b>']], ok: 'You see what\'s due without reading over his shoulder.' },
+    home: { who: 'player', url: T + 'index.html', t: 'Your week', p: 'You\'re Zach. Coach\'s homework is always on top.', do: [['main .btn-primary', 'Go to the <b>play</b> Coach picked']], ok: 'Do that first. Everything else can wait.' },
+    reel: { who: 'player', url: T + 'highlights.html?demo=unlock', t: 'Your highlight tape', p: 'Pick plays, put them in order, add music.', do: [], ok: '' },
+    page: { who: 'player', url: A + 'player.html?p=zach-riddle', t: 'Your page', p: 'What family and coaches see. Never your phone or address.', do: [['.gp-playall, .gp-reel-big', 'Press <b>play</b>']], ok: 'You and a parent decide who can open it.' },
+    team: { who: 'fan', url: A + 'team.html?id=eagles12u', t: 'Follow the team', p: 'Schedule, roster and every game in one place.', do: [['#followBtn', 'Tap <b>Follow</b>']], ok: 'You\'ll hear when a new game goes up.' }
   };
-  var ORDER = ['league', 'coach', 'parent', 'player', 'fan'];
+  /* who gets what. A coach or league can narrow it down by what they said matters. */
+  var PLAN = {
+    coach:  { label: 'Coach', word: 'team', call: true, all: ['crew', 'cut', 'check', 'watch', 'room', 'sell', 'crm'], film: ['crew', 'cut', 'check', 'watch'], kids: ['room', 'booth', 'scout'], money: ['sell', 'fund', 'crm'] },
+    league: { label: 'League or club director', word: 'league', call: true, all: ['league', 'crew', 'cut', 'check', 'watch', 'sell', 'fund'], film: ['crew', 'cut', 'check', 'watch'], kids: ['room', 'booth', 'scout'], money: ['league', 'sell', 'fund', 'crm'] },
+    parent: { label: 'Parent', word: 'team', all: ['find', 'sell', 'watch', 'parent', 'ready'] },
+    player: { label: 'Player', word: 'team', all: ['home', 'room', 'reel', 'page'] },
+    fan:    { label: 'Fan or family', word: 'team', all: ['find', 'sell', 'team'] }
+  };
+  function lessonsFor(track, want) {
+    var p = PLAN[track] || PLAN.fan; if (!p.call || !want || !want.length || want.length === 3) return p.all.slice();
+    return p.all.concat(want.reduce(function (a, w) { return a.concat(p[w] || []); }, [])).filter(function (id, i, L) { return L.indexOf(id) === i && want.indexOf(LESSONS[id].tag) >= 0; });
+  }
 
-  function get() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } }
+  function get() { var s = read(KEY); return s && PLAN[s.track] && s.list ? s : null; }
   function put(s) { try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch (e) {} }
-  function lead() { try { return JSON.parse(localStorage.getItem(LEAD)) || null; } catch (e) { return null; } }
+  function lead() { return read(LEAD); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fill(t) { return t.replace('{short}', esc(window.GFNDemo ? GFNDemo.team().short : 'Lumberjacks')); }
 
-  /* which of our 3 sites + page is this, and is it a stop's page? */
-  function siteNow() { var p = location.pathname, h = location.hostname;
-    return /\/start\//.test(p) ? 'start' : /\/app\//.test(p) ? 'app' : /\/team\//.test(p) ? 'team' : /^team\.|-team\./.test(h) ? 'team' : /^app\.|gamefilmnow-app/.test(h) ? 'app' : 'start'; }
-  function pageNow() { return location.pathname.split('/').pop() || 'index.html'; }
-  function siteOf(url) { var m = url.match(/^https:\/\/(start|app|team)\./); return m ? m[1] : 'start'; }
-  function pageOf(url) { return (url.split('?')[0].split('#')[0].split('/').pop()) || 'index.html'; }
-  function onStop(st) { return siteOf(st[1]) === siteNow() && pageOf(st[1]) === pageNow(); }
+  function siteOf(u) { return u.indexOf(T) === 0 ? 'team' : u.indexOf(A) === 0 ? 'app' : 'start'; }
+  function pageOf(u) { return u.replace(/^https:\/\/[^/]+\//, '').split(/[?#]/)[0].replace(/\.html$/, ''); }
+  function here(l) { var p = location.pathname.replace(/\.html$/, '').replace(/\/$/, '/index'); return siteOf(l.url) === window.GFNSite && p.slice(-pageOf(l.url).length - 1) === '/' + pageOf(l.url); }
+  /* a test copy on Vercel only has its own site: the player app opens in a second tab there */
+  function testCopy() { return /\.vercel\.app$/.test(location.hostname) && !/^(mygamefilmnow|gamefilmnow-app|mygamefilmnow-team)\.vercel\.app$/.test(location.hostname); }
+  function go(l) { GFNDemo.as(l.who, l.url); }
+  function demoPage(hash) { return A + 'demo.html' + (hash || ''); }
 
-  function go(url, who) { if (window.GFNDemo) GFNDemo.as(who || '', url); else location.href = url; }
-
-  /* ---------- styles ---------- */
   function css() {
-    if (document.getElementById('gtrCss')) return;
-    var s = document.createElement('style'); s.id = 'gtrCss';
-    s.textContent =
-      '.gtr{position:fixed;right:16px;bottom:72px;z-index:302;width:min(330px,calc(100vw - 24px));background:#101218;color:#eef0f4;border:1px solid #ffd200;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);font:14px/1.4 system-ui,sans-serif;padding:.85rem .95rem .9rem;transition:opacity .2s,transform .2s}' +
-      '.gtr.hide{opacity:0;transform:translateY(10px);pointer-events:none}' +
-      '.gtr-h{display:flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd200}.gtr-h span{flex:1}.gtr-h button{all:unset;cursor:pointer;color:#9aa0ad;font-size:1rem;padding:0 .2rem}' +
-      '.gtr-bar{height:4px;border-radius:4px;background:#22252f;margin:.45rem 0 .6rem;overflow:hidden}.gtr-bar i{display:block;height:100%;background:#ffd200;border-radius:4px}' +
-      '.gtr b.t{display:block;font-size:1.02rem;margin-bottom:.15rem}.gtr p{margin:0;color:#c9ccd4;font-size:.86rem}.gtr .try{margin-top:.55rem;padding:.5rem .6rem;border-radius:10px;background:rgba(255,210,0,.08);border:1px dashed rgba(255,210,0,.45);font-size:.84rem}' +
-      '.gtr-f{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}.gtr-f button{all:unset;cursor:pointer;font-weight:800;font-size:.8rem;padding:.5rem .75rem;border-radius:10px;border:1px solid #2a2d38;text-align:center}.gtr-f button:hover{border-color:#ffd200}.gtr-f .pri{background:#ffd200;color:#0a0a0c;border-color:#ffd200;flex:1}' +
-      '.gtr-pill{position:fixed;right:16px;bottom:72px;z-index:302;all:unset;position:fixed;right:16px;bottom:72px;z-index:302;cursor:pointer;padding:.55rem .85rem;border-radius:999px;background:#101218;color:#ffd200;border:1px solid #ffd200;font:800 .8rem/1 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45)}' +
-      'html.fr-shell .gtr,html.fr-shell .gtr-pill{bottom:calc(146px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gtr,html.fr-shell .gtr-pill{bottom:72px}}' +
-      '@media(max-width:600px){.gtr{right:8px;left:8px;width:auto}}' +
-      '.gtr-pick{display:grid;gap:.4rem;margin-top:.6rem}.gtr-pick button{all:unset;cursor:pointer;display:flex;gap:.55rem;align-items:center;padding:.5rem .6rem;border:1px solid #2a2d38;border-radius:11px}.gtr-pick button:hover{border-color:#ffd200}.gtr-pick i{font-style:normal;font-size:1.2rem}.gtr-pick small{display:block;color:#9aa0ad;font-size:.72rem}' +
-      /* the questions */
-      '.gq-back{position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}' +
-      '.gq{width:min(440px,100%);max-height:calc(100vh - 24px);overflow-y:auto;background:#101218;color:#eef0f4;border:1px solid #2a2d38;border-radius:18px;padding:1.2rem 1.2rem 1rem;font:14px/1.45 system-ui,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.6)}' +
-      '.gq h3{margin:0 0 .2rem;font-size:1.2rem}.gq>p{margin:0 0 .8rem;color:#9aa0ad;font-size:.88rem}.gq label.l{display:block;font-size:.74rem;font-weight:800;color:#9aa0ad;text-transform:uppercase;letter-spacing:.06em;margin:.7rem 0 .3rem}' +
-      '.gq input[type=email],.gq input[type=text],.gq select{width:100%;box-sizing:border-box;padding:.65rem .7rem;border-radius:10px;border:1px solid #2a2d38;background:#0a0b0f;color:#eef0f4;font:inherit}' +
-      '.gq-ch{display:flex;flex-wrap:wrap;gap:.35rem}.gq-ch label{cursor:pointer}.gq-ch input{position:absolute;opacity:0}.gq-ch span{display:inline-block;padding:.4rem .65rem;border-radius:999px;border:1px solid #2a2d38;font-size:.8rem;font-weight:700}.gq-ch input:checked+span{border-color:#ffd200;background:rgba(255,210,0,.12);color:#ffd200}.gq-ch input:focus-visible+span{outline:2px solid #ffd200}' +
-      '.gq-f{display:flex;gap:.5rem;margin-top:1rem}.gq-f button{all:unset;cursor:pointer;font-weight:800;padding:.7rem .9rem;border-radius:11px;border:1px solid #2a2d38;text-align:center}.gq-f .pri{flex:1;background:#ffd200;color:#0a0a0c}' +
-      '.gq .err{color:#ff6b6b;font-size:.82rem;margin-top:.4rem;min-height:1em}.gq small.n{display:block;color:#7d838f;font-size:.72rem;margin-top:.6rem}';
+    if (document.getElementById('gcCss')) return;
+    var s = document.createElement('style'), F = 'Inter,system-ui,-apple-system,sans-serif'; s.id = 'gcCss';
+    s.textContent = '.gc,.gc *{box-sizing:border-box}.gc{position:fixed;right:16px;bottom:16px;z-index:9990;width:min(372px,calc(100vw - 16px));background:#141418;color:#fff;border:2px solid #ffd200;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.65);font:400 15px/1.45 ' + F + ';padding:.8rem 1rem 1rem;text-align:left;transition:opacity .2s,transform .2s}.gc.hide{opacity:0;transform:translateY(10px);pointer-events:none}' +
+      '@media(max-width:760px){.gc{left:8px;right:8px;bottom:8px;width:auto;padding:.65rem .85rem .85rem}html.gc-on body{padding-bottom:250px!important}html.gc-on .gh-fab,html.gc-on .fr-tabs{visibility:hidden}}html.gc-any .gd-fab{display:none!important}' +
+      '.gc.away{right:auto;left:16px}@media(max-width:760px){.gc.away{left:8px;right:8px;top:8px;bottom:auto}.gc.away .gc-f,.gc.away b.t,.gc.away>p{display:none}.gc.away .gc-do{margin-top:.3rem}.gc.away .gc-b{margin-top:.5rem}}' +
+      '.gc-h{display:flex;align-items:center;gap:.6rem;color:#a3a9b5;font-size:.84rem;font-weight:700}.gc-h span{flex:1}.gc-h button{all:unset;cursor:pointer;min-width:34px;height:32px;border-radius:8px;display:grid;place-items:center;color:#a3a9b5;font-size:1rem}.gc-h button:hover,.gc-h button:focus-visible{background:#22232b;color:#fff}' +
+      '.gc-f{display:flex;gap:4px;margin:.35rem 0 .7rem}.gc-f i{flex:1;height:6px;border-radius:2px;background:#33343d}.gc-f i.d{background:#ffd200}.gc-f i.n{background:linear-gradient(90deg,#ffd200 var(--p,8%),#33343d 0)}' +
+      '.gc b.t{display:block;font:400 1.3rem/1.12 Anton,"Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}.gc p{margin:.25rem 0 0;color:#c6cad3}' +
+      '.gc-do{display:flex;gap:.65rem;align-items:center;margin-top:.7rem;padding:.65rem .75rem;border-radius:10px;background:#24220f;color:#fff}.gc-do:before{content:"";flex:none;width:18px;height:18px;border-radius:5px;border:2px solid #ffd200}.gc-do.ok{background:#12281a}.gc-do.ok:before{content:"✓";border-color:#2ee06f;background:#2ee06f;color:#04140a;font:900 12px/15px system-ui;text-align:center}.gc-do span{flex:1}.gc-do b{color:#ffd200}.gc-do.ok b{color:inherit}.gc-do button{all:unset;cursor:pointer;color:#ffd200;font-weight:700;font-size:.86rem;white-space:nowrap;padding:.2rem 0}.gc-do button:hover,.gc-do button:focus-visible{text-decoration:underline}' +
+      '.gc-b{display:flex;gap:.5rem;margin-top:.8rem}.gc-b button{all:unset;cursor:pointer;text-align:center;font-weight:800;font-size:.95rem;padding:.7rem 1rem;border-radius:10px;border:1px solid #3a3b45}.gc-b button:hover{border-color:#ffd200}.gc-b .go{flex:1;background:#ffd200;color:#0a0a0c;border-color:#ffd200}.gc-b .go:hover{background:#ffdf4d}.gc-b button:focus-visible{outline:3px solid #fff;outline-offset:1px}' +
+      '.gc-pill{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;right:16px;bottom:16px;z-index:9990;background:#ffd200;color:#0a0a0c;border-radius:999px;padding:.8rem 1.15rem;font:800 .92rem/1 ' + F + ';box-shadow:0 8px 24px rgba(0,0,0,.45)}.gc-pill:focus-visible{outline:3px solid #fff}html.fr-shell .gc-pill{bottom:calc(86px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gc-pill{bottom:18px}}' +
+      '.gc-ring{position:absolute;z-index:9980;pointer-events:none;border-radius:12px;border:3px solid #ffd200;box-shadow:0 0 0 6px rgba(255,210,0,.28);animation:gcp 1.4s ease-in-out infinite}@keyframes gcp{50%{box-shadow:0 0 0 13px rgba(255,210,0,.05)}}@media(prefers-reduced-motion:reduce){.gc-ring{animation:none}.gc{transition:none}}';
     document.head.appendChild(s);
   }
 
-  /* ---------- the questions (email + who they are) ---------- */
-  var WHO = ['League director', 'Athletic director', 'Coach', 'Parent', 'Player', 'Fan or family', 'Other'];
-  var WHO_OF = { league: 'League director', coach: 'Coach', parent: 'Parent', player: 'Player', fan: 'Fan or family' };
-  function ask(why, then) {
-    if (document.querySelector('.gq-back')) return;
-    css();
-    var st = get() || {}, L = lead() || {}, pre = L.who || WHO_OF[st.track] || 'League director';
-    var head = why === 'price' ? ['💰 Get pricing for your team', 'Tell us a little and we\'ll send pricing and a recap of what you saw.']
-      : ['👋 Quick — who are you?', 'Two taps, so we show you the right things and send a recap. No spam, no call unless you ask.'];
-    var b = document.createElement('div'); b.className = 'gq-back';
-    b.innerHTML = '<form class="gq" novalidate role="dialog" aria-modal="true" aria-label="' + esc(head[0]) + '"><h3>' + head[0] + '</h3><p>' + head[1] + '</p>' +
-      '<label class="l">I\'m a…</label><div class="gq-ch">' + WHO.map(function (w) { return '<label><input type="radio" name="who" value="' + esc(w) + '"' + (w === pre ? ' checked' : '') + '><span>' + esc(w) + '</span></label>'; }).join('') + '</div>' +
-      '<label class="l" for="gqEmail">Email</label><input type="email" id="gqEmail" autocomplete="email" placeholder="you@example.com" value="' + esc(L.email || '') + '">' +
-      '<label class="l" for="gqOrg">League, team or school <span style="text-transform:none;font-weight:600">(optional)</span></label><input type="text" id="gqOrg" autocomplete="organization" value="' + esc(L.org || '') + '">' +
-      '<label class="l" for="gqTeams">How many teams?</label><select id="gqTeams"><option value="">Pick one</option><option>1 team</option><option>2–5 teams</option><option>6–15 teams</option><option>16+ teams</option><option>Just me / my family</option></select>' +
-      '<label class="l" for="gqWhen">When would you start?</label><select id="gqWhen"><option value="">Pick one</option><option>This season</option><option>Next season</option><option>Just looking</option></select>' +
-      '<input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
-      '<div class="err" id="gqErr" role="alert"></div>' +
-      '<div class="gq-f"><button type="button" data-no>' + (why === 'price' ? 'Back' : 'Not now') + '</button><button type="submit" class="pri">' + (why === 'price' ? 'Show me pricing →' : 'Keep going →') + '</button></div>' +
-      '<small class="n">We\'ll email you a recap and pricing. Unsubscribe in one tap.</small></form>';
-    document.body.appendChild(b);
-    var f = b.querySelector('form'); f.gqEmail.focus();
-    function close() { b.remove(); render(); }
-    b.querySelector('[data-no]').onclick = close;
-    b.addEventListener('click', function (e) { if (e.target === b) close(); });
-    document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { document.removeEventListener('keydown', k); if (document.body.contains(b)) close(); } });
-    f.onsubmit = function (e) {
-      e.preventDefault();
-      var email = f.gqEmail.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { b.querySelector('#gqErr').textContent = 'Add an email so we can send it to you.'; f.gqEmail.focus(); return; }
-      var who = (f.querySelector('[name=who]:checked') || {}).value || '', teams = f.gqTeams.value, when = f.gqWhen.value;
-      var o = { name: L.name || '', email: email, org: f.gqOrg.value.trim(), who: who, source: 'demo', website: f.website.value, page: location.href,
-        note: ['Demo questions', teams && 'Teams: ' + teams, when && 'Start: ' + when, st.track && 'Tour: ' + TRACKS[st.track].label, why === 'price' && 'Asked for pricing'].filter(Boolean).join(' · ') };
-      try { localStorage.setItem(LEAD, JSON.stringify({ name: o.name, email: email, org: o.org, who: who, teams: teams, when: when, at: Date.now() })); } catch (x) {}
-      if (window.GFNApi) GFNApi.call('/leads', { body: o }).catch(function () {}); // never hold up the demo on our network
-      b.remove();
-      if (then) then(); else render();
-    };
+  /* ---------- the ring around the thing to tap ---------- */
+  var ring = null, ringSel = '';
+  function target(sel) { var L = document.querySelectorAll(sel); for (var i = 0; i < L.length; i++) { var r = L[i].getBoundingClientRect(); if (r.width > 4 && r.height > 4) return L[i]; } return null; }
+  /* never sit on top of the thing to tap: move to the other corner (phone: a smaller card at the top) */
+  function dodge(e) {
+    if (!card || card.className.indexOf('pill') >= 0) return; var r = e.getBoundingClientRect(), c = card.getBoundingClientRect(), gap = 8;
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (r.left < c.right + gap && r.right > c.left - gap && r.top + Math.min(r.height, 60) > c.top - gap && r.top < c.bottom + gap) { var t = Date.now(); if (t - (dodge.t || 0) < 1200) return; dodge.t = t; if (e.closest('#gfnModal,.rv-bar') || getComputedStyle(e).position === 'fixed') card.classList.toggle('away'); }
+  }
+  function follow() {
+    var e = ringSel && !busy() ? target(ringSel) : null; if (e) dodge(e);
+    if (!e || e.closest('dialog')) { if (ring) { ring.remove(); ring = null; } return; }
+    if (!ring) { ring = document.createElement('div'); ring.className = 'gc-ring'; document.body.appendChild(ring); }
+    var r = e.getBoundingClientRect(), p = 5, modal = e.closest('#gfnModal');
+    ring.style.position = modal ? 'fixed' : 'absolute'; ring.style.zIndex = modal ? 100000 : 9980;
+    ring.style.left = (r.left + (modal ? 0 : scrollX) - p) + 'px'; ring.style.top = (r.top + (modal ? 0 : scrollY) - p) + 'px'; ring.style.width = r.width + p * 2 + 'px'; ring.style.height = Math.min(r.height, 260) + p * 2 + 'px';
+  }
+  function bring() { // scroll it to where the card isn't
+    var e = ringSel && target(ringSel); if (!e || e.closest('dialog,#gfnModal')) return;
+    var r = e.getBoundingClientRect(), room = innerHeight - (card && innerWidth <= 760 ? card.offsetHeight + 16 : 0);
+    if (r.top < 80 || Math.min(r.bottom, r.top + 200) > room - 10) scrollBy({ top: r.top - Math.max(90, (room - Math.min(r.height, 200)) / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
-  /* ---------- the floating card ---------- */
+  /* ---------- the card ---------- */
   var card = null;
-  function kill() { if (card) { card.remove(); card = null; } }
-  function render() {
-    var st = get(); kill();
-    if (!st || !TRACKS[st.track]) return;
-    css();
-    var tr = TRACKS[st.track], n = tr.steps.length, i = Math.min(st.i, n);
-    var bar = document.querySelector('.gd-bar'); if (bar) bar.remove(); // the tour replaces the slim demo bar
+  function kill() { if (card) { card.remove(); card = null; } document.documentElement.classList.remove('gc-on', 'gc-any'); ringSel = ''; follow(); }
+  function onDemoPage() { return /\/demo(\.html)?$/.test(location.pathname); }
+  function render(quiet) {
+    var st = get(); kill(); if (!st || onDemoPage()) return; css();
+    var n = st.list.length, i = Math.min(st.i, n - 1), l = LESSONS[st.list[i]], did = st.did || 0, all = did >= l.do.length, at = here(l), away = testCopy() && siteOf(l.url) !== window.GFNSite;
+    document.documentElement.classList.add('gc-any');
     if (st.min) {
-      card = document.createElement('button'); card.type = 'button'; card.className = 'gtr-pill';
-      card.innerHTML = '🧭 ' + (i < n ? 'Step ' + (i + 1) + ' of ' + n : 'Tour done') + ' · ' + esc(tr.label);
-      card.onclick = function () { st.min = false; put(st); render(); };
-      document.body.appendChild(card); return;
+      card = document.createElement('button'); card.type = 'button'; card.className = 'gc-pill'; card.textContent = 'Demo, lesson ' + (i + 1) + ' of ' + n;
+      card.onclick = function () { st.min = false; put(st); render(); }; document.body.appendChild(card); return;
     }
-    card = document.createElement('div'); card.className = 'gtr'; card.setAttribute('role', 'complementary'); card.setAttribute('aria-label', 'Demo tour');
-    var head = '<div class="gtr-h"><span>' + tr.icon + ' ' + esc(tr.label) + ' tour · ' + (i < n ? (i + 1) + ' of ' + n : 'done') + '</span><button data-min aria-label="Make smaller">–</button><button data-end aria-label="End the tour">✕</button></div>' +
-      '<div class="gtr-bar"><i style="width:' + Math.round(Math.min(i + (i < n && onStop(tr.steps[i]) ? .5 : 0), n) / n * 100) + '%"></i></div>';
-    var body, foot;
-    if (i >= n) { // the finish line sells
-      var others = ORDER.filter(function (k) { return k !== st.track && !(st.done || []).includes(k); });
-      body = '<b class="t">🎉 That\'s the ' + esc(tr.label.toLowerCase()) + ' side.</b><p>Like what you see? Get pricing for your team — or have someone walk you through it.</p>';
-      foot = '<button class="pri" data-price>💰 Get pricing</button><button data-talk>📞 Talk to us</button>' +
-        (others.length ? '</div><div class="gtr-pick">' + others.slice(0, 2).map(function (k) { var t = TRACKS[k]; return '<button data-track="' + k + '"><i>' + t.icon + '</i><span><b>See it as a ' + esc(t.label.toLowerCase()) + '</b><small>' + esc(t.sub) + '</small></span></button>'; }).join('') : '');
-    } else {
-      var s = tr.steps[i];
-      if (onStop(s)) {
-        body = '<b class="t">' + esc(s[2]) + '</b><p>' + esc(s[3]) + '</p><div class="try">👉 Try this: ' + s[4] + '</div>';
-        foot = (window.GFNTips && GFNTips.has() ? '<button data-show>💡 Show me</button>' : '') +
-          '<button class="pri" data-next>' + (i + 1 < n ? 'Next: ' + esc(tr.steps[i + 1][2]) + ' →' : 'Finish →') + '</button>';
-      } else {
-        body = '<b class="t">Exploring? Go for it.</b><p>Your tour is waiting at step ' + (i + 1) + ': <b>' + esc(s[2]) + '</b>.</p>';
-        foot = '<button class="pri" data-back>Back to step ' + (i + 1) + ' →</button><button data-skip>Skip it</button>';
-      }
+    document.documentElement.classList.add('gc-on');
+    card = document.createElement('section'); card.className = 'gc'; card.setAttribute('aria-label', 'Demo lesson');
+    var last = i + 1 >= n, next = last ? (PLAN[st.track].call ? 'Finish and book the call' : 'Finish') : 'Next: ' + LESSONS[st.list[i + 1]].t;
+    var L = '<div class="gc-h"><span>Lesson ' + (i + 1) + ' of ' + n + '</span><button data-menu aria-label="All lessons" title="All lessons">☰</button><button data-min aria-label="Put this card away" title="Put this away">–</button></div>' +
+      '<div class="gc-f" aria-hidden="true">' + st.list.map(function (x, k) { return '<i class="' + (k < i ? 'd' : k === i ? 'n' : '') + '"' + (k === i ? ' style="--p:' + Math.round(100 * (l.do.length ? did / l.do.length : 1)) + '%"' : '') + '></i>'; }).join('') + '</div><b class="t">' + esc(l.t) + '</b>';
+    if (away) L += '<p>This one is in the player app, which is its own app. It opens in a second tab. Look around, then come back here.</p><div class="gc-b"><button class="go" data-away>Open the player app</button><button data-next>' + (last ? 'Finish' : 'Next') + '</button></div>';
+    else if (!at && !(all && l.do.length)) L += '<p>You wandered off, which is fine. This lesson is waiting for you.</p><div class="gc-b"><button class="go" data-back>Back to the lesson</button><button data-next>Skip</button></div>';
+    else {
+      var d = l.do[did];
+      L += '<p>' + esc(all && l.ok ? l.ok : l.p) + '</p>' + (d ? '<div class="gc-do" role="status"><span>' + fill(d[1]) + '</span><button data-show>Show me</button></div>' : l.do.length ? '<div class="gc-do ok" role="status"><span>Done</span></div>' : '') +
+        '<div class="gc-b"><button data-next' + (all ? ' class="go">' + esc(next) : '>Skip') + '</button></div>';
+      ringSel = d ? d[0] : '';
     }
-    card.innerHTML = head + body + '<div class="gtr-f">' + foot + '</div>';
-    document.body.appendChild(card);
-    function on(sel, fn) { var e = card.querySelector(sel); if (e) e.onclick = fn; }
+    card.innerHTML = L; document.body.appendChild(card);
+    function on(q, f) { var e = card.querySelector(q); if (e) e.onclick = f; }
+    on('[data-menu]', function () { go({ who: '', url: demoPage() }); });
     on('[data-min]', function () { st.min = true; put(st); render(); });
-    on('[data-end]', function () { if (!confirm('End the tour? You can start it again from the 🎬 Demo button.')) return; put(null); kill(); });
-    on('[data-show]', function () { GFNTips.replay(); });
-    on('[data-next]', function () { st.i = i + 1; put(st); if (st.i < n) { var x = tr.steps[st.i]; go(x[1], x[0]); } else render(); });
-    on('[data-back]', function () { go(tr.steps[i][1], tr.steps[i][0]); });
-    on('[data-skip]', function () { st.i = i + 1; put(st); if (st.i < n) { var x = tr.steps[st.i]; go(x[1], x[0]); } else render(); });
-    on('[data-price]', function () { var p = function () { go(tr.price); }; if ((lead() || {}).email) { note('Asked for pricing'); p(); } else ask('price', p); });
-    on('[data-talk]', function () { go(A + 'demo.html#talk'); });
-    card.querySelectorAll('[data-track]').forEach(function (b) { b.onclick = function () { start(b.dataset.track); }; });
+    on('[data-back]', function () { go(l); });
+    on('[data-show]', function () { follow(); bring(); });
+    on('[data-away]', function () { var u = new URL(GFNLinks.route(l.url)); if (l.who) u.searchParams.set('demo', l.who); window.open(u, '_blank'); done(st, i); });
+    on('[data-next]', function () { advance(); });
+    follow(); if (!quiet) setTimeout(bring, 500);
   }
-  function note(text) { var L = lead(); if (L && L.email && window.GFNApi) GFNApi.call('/leads', { body: { email: L.email, name: L.name || '', org: L.org || '', who: L.who || '', source: 'demo', note: text, page: location.href } }).catch(function () {}); }
-
-  /* step aside while a page's tips, a pop-up, the help chat or the demo panel is open */
-  function busy() { return !!document.querySelector('.gt-card, .gq-back, #gfnModal.open, .gh-root.open, .gd-panel.open, .modal-back.open, .fr-sheet.open, .ac-sheet.open'); }
-  setInterval(function () { if (card) card.classList.toggle('hide', busy()); }, 400);
-
-  /* after a few clicks, ask who they are (once) */
-  document.addEventListener('click', function (e) {
-    var st = get(); if (!st) return;
-    var t = e.target.closest && e.target.closest('a,button,[role=button],summary'); if (!t || t.closest('.gtr,.gtr-pill,.gq-back,.gd-panel,.gd-fab')) return;
-    st.clicks = (st.clicks || 0) + 1; put(st);
-    if (st.clicks >= ASK_AFTER && !st.asked && !(lead() || {}).email) { st.asked = 1; put(st); setTimeout(function () { if (!busy()) ask('who'); else { var s2 = get(); if (s2) { s2.asked = 0; s2.clicks = ASK_AFTER - 1; put(s2); } } }, 700); }
-  }, true);
-
-  function start(track) {
-    var st = get() || {}, done = st.done || [];
-    if (st.track && st.i >= TRACKS[st.track].steps.length && !done.includes(st.track)) done.push(st.track);
-    st = { track: track, i: 0, done: done, clicks: st.clicks || 0, asked: st.asked || 0, min: false };
-    put(st);
-    var s = TRACKS[track].steps[0]; go(s[1], s[0]);
+  function done(st, i) { st.done = st.done || []; if (st.done.indexOf(st.list[i]) < 0) st.done.push(st.list[i]); put(st); }
+  function advance() {
+    var st = get(); if (!st) return; done(st, st.i); st.did = 0;
+    if (st.i + 1 >= st.list.length) { st.end = Date.now(); put(st); go({ who: '', url: demoPage(PLAN[st.track].call ? '#book' : '#next') }); return; }
+    st.i++; put(st); var l = LESSONS[st.list[st.i]]; if (testCopy() && siteOf(l.url) !== window.GFNSite) return render(); go(l);
   }
-  /* "who are you?" chooser — used by the 🎬 Demo panel and the demo page */
-  function chooser() {
-    css(); kill();
-    card = document.createElement('div'); card.className = 'gtr';
-    card.innerHTML = '<div class="gtr-h"><span>🧭 Take the tour</span><button data-end aria-label="Close">✕</button></div><p style="margin-top:.4rem">Who are you? We\'ll show you your side, one page at a time.</p>' +
-      '<div class="gtr-pick">' + ORDER.map(function (k) { var t = TRACKS[k]; return '<button data-track="' + k + '"><i>' + t.icon + '</i><span><b>' + esc(t.label) + '</b><small>' + esc(t.sub) + '</small></span></button>'; }).join('') + '</div>';
-    document.body.appendChild(card);
-    card.querySelector('[data-end]').onclick = function () { kill(); render(); };
-    card.querySelectorAll('[data-track]').forEach(function (b) { b.onclick = function () { start(b.dataset.track); }; });
+  function did(k) { // task k of this lesson is done: saved right away (the tap may leave the page), shown a moment later
+    var st = get(); if (!st || (st.did || 0) !== k) return; st.did = k + 1; put(st); setTimeout(function () { render(st.did >= LESSONS[st.list[st.i]].do.length); }, 450);
   }
+  function now() { var st = get(); if (!st || st.i >= st.list.length || onDemoPage()) return null; var l = LESSONS[st.list[st.i]], k = st.did || 0; return here(l) && l.do[k] ? { l: l, k: k, d: l.do[k] } : null; }
+  document.addEventListener('click', function (e) { var c = now(); if (!c || c.d[2] || !e.target.closest) return;
+    /* also accept a later step done early (they pressed Post without opening a play) */
+    for (var j = c.l.do.length - 1; j >= c.k; j--) if (!c.l.do[j][2] && e.target.closest(c.l.do[j][0])) { var st = get(); st.did = j; put(st); return did(j); } }, true);
+  ['input', 'change'].forEach(function (v) { document.addEventListener(v, function (e) { var c = now(); if (c && c.d[2] && e.target.closest(c.d[0]) && String(e.target.value).trim().length > 2) did(c.k); }, true); });
 
-  window.GFNTour = { tracks: TRACKS, order: ORDER, start: start, pick: chooser, ask: ask, state: get, lead: lead,
-    end: function () { put(null); kill(); }, render: render };
+  function busy() { return !!document.querySelector('.gt-card,.gh-root.open,.gd-panel.open,.fr-sheet.open,.ac-sheet.open'); }
+  setInterval(function () { if (card && card.className.indexOf('pill') < 0) card.classList.toggle('hide', busy() || !!document.querySelector('dialog[open]')); follow(); }, 350);
+  addEventListener('resize', follow); addEventListener('scroll', follow, true);
+
+  /* start fresh: the sandbox goes back to the beginning so every lesson works again */
+  function fresh() {
+    ['gfn_film', 'gfn_film_status', 'gfn_demo_desk', 'play_cutter_sample', 'gfn_onboard'].forEach(function (k) { localStorage.removeItem(k); });
+    var a = read('gfn_accounts'); if (a) { delete a['rosa@demo.gfn']; localStorage.setItem('gfn_accounts', JSON.stringify(a)); }
+  }
+  window.GFNCourse = { lessons: LESSONS, plan: PLAN, list: lessonsFor, state: get, lead: lead,
+    set: function (track, want) { fresh(); put({ track: track, list: lessonsFor(track, want), i: 0, did: 0, done: [], at: Date.now() }); },
+    play: function (i) { var st = get(); if (!st) return; if (i !== undefined && i !== st.i) { st.i = i; st.did = 0; } st.min = false; put(st); var l = LESSONS[st.list[st.i]];
+      if (testCopy() && siteOf(l.url) !== window.GFNSite) { window.open(GFNLinks.route(l.url) + (l.url.indexOf('?') < 0 ? '?' : '&') + 'demo=' + l.who, '_blank'); done(st, st.i); if (window.GFNCourse.drawn) window.GFNCourse.drawn(); return; } go(l); },
+    fresh: fresh, end: function () { put(null); kill(); }, render: render };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(render, 300); }); else setTimeout(render, 300);
 })();

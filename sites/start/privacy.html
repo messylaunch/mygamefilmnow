@@ -13,14 +13,12 @@
 <header class="site-header">
   <div class="container nav">
     <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
-    <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
-    <nav class="nav-links">
-      <a href="index.html#how">How It Works</a>
-      <a href="services.html">Services</a>
-      <a href="leagues.html">For Leagues</a>
-      <a href="faq.html">FAQ</a>
-      <a href="https://app.mygamefilmnow.com/demo.html">Try the Demo</a>
-      <a href="book.html">Book a Call</a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded',document.querySelector('.nav-links').classList.toggle('open'))"><i></i></button>
+    <nav class="nav-links" aria-label="Main">
+      <a class="phone" href="https://app.mygamefilmnow.com">Find a game</a>
+      <a href="leagues.html">For teams and leagues</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="https://app.mygamefilmnow.com/demo.html">Try the demo</a>
     </nav>
     <a class="btn btn-primary" href="https://app.mygamefilmnow.com">Find Your Team</a>
   </div>

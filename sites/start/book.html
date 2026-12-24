@@ -38,15 +38,12 @@
 <header class="site-header">
   <div class="container nav">
     <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
-    <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
-    <nav class="nav-links">
-      <a href="index.html#how">How It Works</a>
-      <a href="services.html">Services</a>
-      <a href="leagues.html">For Leagues</a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded',document.querySelector('.nav-links').classList.toggle('open'))"><i></i></button>
+    <nav class="nav-links" aria-label="Main">
+      <a class="phone" href="https://app.mygamefilmnow.com">Find a game</a>
+      <a href="leagues.html">For teams and leagues</a>
       <a href="index.html#pricing">Pricing</a>
-      <a href="faq.html">FAQ</a>
-      <a href="work-with-us.html">Work With Us</a>
-      <a href="book.html" class="active">Book a Call</a>
+      <a href="https://app.mygamefilmnow.com/demo.html">Try the demo</a>
     </nav>
     <a class="btn btn-primary" href="https://app.mygamefilmnow.com">Find Your Team</a>
   </div>
@@ -69,7 +66,7 @@
           <button class="type-btn" data-type="fundraising"><b>💰 Fundraising strategy</b><small>Make the season pay — the full ladder</small></button>
           <button class="type-btn" data-type="camera-school"><b>🎓 Camera School interview</b><small>Certify your own crew &amp; sell on GFN</small></button>
         </div>
-        <p class="ghl-note"><b>GHL:</b> this page is the placeholder for your GoHighLevel calendar. When you connect it, replace the calendar below with your GHL calendar embed (one embed per call type, or one calendar with a custom field) — the page, nav, and confirmation flow stay. Map: <code>docs/GHL-INTEGRATION.md</code>.</p>
+        <!-- GoHighLevel: when the calendar is connected, its embed replaces #calBox (docs/GHL-INTEGRATION.md) -->
       </div>
 
       <div class="cal" id="calBox">
@@ -107,7 +104,7 @@
 </footer>
 
 <script>
-/* Booking calendar (demo). GHL calendar embed replaces #calBox when connected. */
+/* Pick a time. We confirm it by hand until the GoHighLevel calendar replaces #calBox. */
 const typeLabels={film:"Film consult",league:"League / tournament quote",fundraising:"Fundraising strategy call","camera-school":"Camera School interview"};
 let callType="film", selDate=null, selSlot=null;
 
@@ -146,7 +143,7 @@ function renderCal(){
 function pickDay(y,m,d){
   selDate=new Date(y,m,d); selSlot=null; renderCal();
   const dow=selDate.getDay();
-  // fake availability: fewer slots on Saturdays (game day)
+  // times we offer (fewer on Saturdays, game day); a person confirms each one
   const slots=(dow===6)?['8:00 AM','8:30 AM','7:00 PM','7:30 PM']:['10:00 AM','11:00 AM','1:00 PM','2:30 PM','4:00 PM','5:30 PM','7:00 PM'];
   document.getElementById('slotDay').textContent='· '+selDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   document.getElementById('slots').innerHTML=slots.map(s=>`<button class="slot" onclick="pickSlot(this,'${s}')">${s}</button>`).join('');
@@ -166,13 +163,17 @@ function updSummary(){
 }
 document.getElementById('calPrev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal();};
 document.getElementById('calNext').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal();};
-document.getElementById('bkConfirm').onclick=()=>{
-  const n=document.getElementById('bkName').value.trim(), e=document.getElementById('bkEmail').value.trim(), p=document.getElementById('bkPhone').value.trim();
-  if(!GFNForm.check(document.getElementById('formArea'), document.getElementById('bkConfirm'))) return;
+document.getElementById('bkConfirm').onclick=async()=>{
+  const btn=document.getElementById('bkConfirm'), n=document.getElementById('bkName').value.trim(), e=document.getElementById('bkEmail').value.trim(), p=document.getElementById('bkPhone').value.trim(), team=document.getElementById('bkTeam').value.trim();
+  if(!GFNForm.check(document.getElementById('formArea'), btn)) return;
+  const when=`${selDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} at ${selSlot}`, esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  btn.disabled=true; btn.textContent='Sending…';
+  /* lands in the Staff Desk → Requests until the real calendar is connected */
+  try{ await GFNApi.call('/cases',{body:{kind:'team',topic:'Wants a call',name:n,email:e,phone:p,page:location.href,message:[typeLabels[callType],'Best time: '+when,team&&'Team or league: '+team].filter(Boolean).join('\n')}}); }
+  catch(x){ btn.disabled=false; btn.textContent='Confirm My Call →'; alert(x.message); return; }
   document.getElementById('bookWrap').innerHTML=`<div class="card center" style="grid-column:1/-1;padding:3rem 2rem">
-    <div style="font-size:2.6rem">🎉</div>
-    <h2 style="margin:.4rem 0">You're booked, ${n.split(' ')[0].replace(/</g,'&lt;')}!</h2>
-    <p class="lead" style="margin:0 auto 1.4rem">${typeLabels[callType]} — ${selDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} at ${selSlot}.<br>Confirmation text on its way to ${p}. <em>(Demo — your GoHighLevel calendar makes this real.)</em></p>
+    <h2 style="margin:.4rem 0">Got it, ${esc(n.split(' ')[0])}</h2>
+    <p class="lead" style="margin:0 auto 1.4rem">You asked for <b>${when}</b>. We'll text ${esc(p)} to confirm it.</p>
     <a class="btn btn-primary btn-lg" href="services.html">Back to Services</a>
   </div>`;
   scrollTo({top:0,behavior:'smooth'});
