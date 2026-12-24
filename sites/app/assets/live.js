@@ -155,7 +155,7 @@
   function GFNAcctBase() { var o = localStorage.getItem('gfn_api_base'); if (o) return o; var h = location.hostname; return (h === 'localhost' || h === '127.0.0.1' || location.protocol === 'file:') ? 'https://mygamefilmnow.vercel.app/api' : '/api'; }
 
   /* ================= the chat bubble ================= */
-  var DEMO_FANS = [['Lisa M.', 'Let\'s go Eagles!! 🦅'], ['Coach Mike', 'Great hustle on that kick cover.'], ['Grandpa Joe', 'Watching from Ohio — go #22!'], ['Dan R.', 'Storm defense is quick tonight'],
+  var DEMO_FANS = [['Lisa M.', 'Let\'s go Lumberjacks!! 🪓'], ['Coach Mike', 'Great hustle on that kick cover.'], ['Grandpa Joe', 'Watching from Ohio — go #22!'], ['Dan R.', 'Storm defense is quick tonight'],
     ['Aunt Tasha', 'Sending love from Atlanta 💙'], ['Keisha W.', 'That block by #55 opened everything'], ['Ben K.', 'number 7 is trash, bench him'], ['Rosa P.', 'Nice catch!!'], ['Mr. Alvarez', 'Proud of these kids 👏']];
   function chat(o) {
     if (document.querySelector('.lc,.lc-pill')) return;

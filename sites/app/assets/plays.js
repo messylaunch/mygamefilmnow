@@ -35,10 +35,10 @@ window.GFNPlays = (function () {
 
   /* seasons & tournaments a player can have film from */
   const SEASONS = {
-    s25: { id:'s25', label:'Fall 2025',               teamName:'Lakeland Eagles 10U', team:'eagles12u', kind:'season',     year:2025 },
-    s26: { id:'s26', label:'Fall Season 2026',        teamName:'Lakeland Eagles 12U', team:'eagles12u', kind:'season',     year:2026 },
+    s25: { id:'s25', label:'Fall 2025',               teamName:'Lakeland Lumberjacks 10U', team:'eagles12u', kind:'season',     year:2025 },
+    s26: { id:'s26', label:'Fall Season 2026',        teamName:'Lakeland Lumberjacks 12U', team:'eagles12u', kind:'season',     year:2026 },
     t26: { id:'t26', label:'Polk County Showcase 2026', teamName:'Polk All-Stars 12U', team:'allstars', kind:'tournament', year:2026, price:25 },
-    s27: { id:'s27', label:'Fall Season 2027',        teamName:'Lakeland Eagles 13U', team:'eagles12u', kind:'season',     year:2027, future:true }
+    s27: { id:'s27', label:'Fall Season 2027',        teamName:'Lakeland Lumberjacks 13U', team:'eagles12u', kind:'season',     year:2027, future:true }
   };
   /* games with cut film. store = the store's game id (fans buy these) */
   const GAMES = {

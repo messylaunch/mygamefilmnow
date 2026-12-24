@@ -174,7 +174,7 @@
   }
   function gameIn(b, old, st) {
     old = old || {}; const v = (k, n) => clean(b[k] != null ? b[k] : old[k], n);
-    return { opp: v('opp', 60), event: v('event', 80), date: dayOk(b.date) ? b.date : old.date || '', time: v('time', 12) || '10:00 AM', call: v('call', 12), place: v('place', 80), address: v('address', 160),
+    return { opp: v('opp', 60), event: v('event', 80), date: dayOk(b.date) ? b.date : old.date || '', time: v('time', 12), call: v('call', 12), place: v('place', 80), address: v('address', 160),
       notes: text(b.notes != null ? b.notes : old.notes, 600), crew: (Array.isArray(b.crew) ? b.crew : old.crew || []).filter(id => st.crew.some(c => c.id === id)).slice(0, 8) };
   }
   /* plays from Play Cutter's playlist.json (or edited on the review screen) */

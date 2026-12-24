@@ -129,7 +129,7 @@ window.GFNAcademy = (function () {
       { id: 'scripts', t: 'The ask: scripts that work', h:
         '<h4>📱 Text (sent from a parent\'s phone)</h4><blockquote>Hi Grandma! It\'s Zach 🏈 Our games are being filmed this season and you can watch every one — live or later. I\'d love for you to see me play! Here\'s my link: [your link] ❤️</blockquote>' +
         '<h4>📞 Phone call (with a parent on speaker)</h4><blockquote>"Hey Uncle Ray, it\'s Zach. Our season starts Saturday and every game is filmed this year. I wanted to ask if you\'d watch — I\'ll text you my link. And part of it helps our team."</blockquote>' +
-        '<h4>🤝 In person</h4><blockquote>"Coach Davis! I\'m playing for the Eagles this year. Our games are online — can I send you my link so you can see how I\'m doing?"</blockquote>' +
+        '<h4>🤝 In person</h4><blockquote>"Coach Davis! I\'m playing for the Lumberjacks this year. Our games are online — can I send you my link so you can see how I\'m doing?"</blockquote>' +
         '<p>Then: <b>mark them in your Top 20</b> (asked → bought → thanked).</p>' },
       { id: 'tech', t: '7 techniques that raise more', h:
         '<ol><li><b>The 10-second video.</b> Record yourself in uniform: "Hi, it\'s me — I want you to watch my season." Videos get 3× more yeses than texts.</li>' +

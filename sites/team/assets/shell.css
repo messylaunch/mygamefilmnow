@@ -277,3 +277,5 @@ html.has-mode .fr-page{padding-top:144px}
 /* team pill: one line on phones */
 @media(max-width:520px){.team-pill small{display:none}.team-pill b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;display:block}}
 html.fr-more-open .gd-fab,html.fr-more-open .gh-fab{display:none!important}
+@media(max-width:480px){.fr-top{gap:.4rem;padding:0 10px}.fr-top .team-pill{padding-right:.55rem;gap:.4rem}.fr-top .team-pill b{max-width:74px}.fr-brand{font-size:.9rem;gap:.3rem}.fr-brand small{font-size:.9rem}.fr-ask{margin-right:0}}
+@media(max-width:380px){.fr-top .team-pill b{max-width:60px}}

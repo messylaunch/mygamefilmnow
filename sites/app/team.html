@@ -22,7 +22,7 @@ document.getElementById('hdr').innerHTML = GFN.header('browse');
 const id = new URLSearchParams(location.search).get('id') || 'eagles12u';
 const t = GFN.teams[id];
 if (window.GFNBrand) GFNBrand.paint(id, 'store');
-const games = Object.values(GFN.games).filter(g=>g.home===id).sort((a,b)=>b.date.localeCompare(a.date));
+const games = Object.values(GFN.games).filter(g=>g.home===id||g.awayId===id).sort((a,b)=>b.date.localeCompare(a.date));
 
 // Group games by event — season + tournaments together on one page, clearly labeled
 const events = {};
@@ -33,7 +33,7 @@ function schedRow(g){
   const price = g.status==='upcoming'?`$${g.stream}`:(g.status==='recording'?`$${g.recording}`:'');
   return `<a class="sched-row" href="game.html?id=${g.id}">
     <div class="sched-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-US',{month:'short'})}</small></div>
-    <div class="sched-info"><b>vs ${g.awayName}</b><small>${g.time} · ${g.venue}${g.score?` · Final ${g.score}`:''}${g.event.includes('—')?` · ${g.event.split('—')[1].trim()}`:''}</small></div>
+    <div class="sched-info"><b>vs ${g.home===id?g.awayName:`${GFN.teams[g.home].name} ${GFN.teams[g.home].squad}`}</b><small>${[g.time,g.venue,g.score&&`Final ${g.score}`,g.event.includes('—')&&g.event.split('—')[1].trim()].filter(Boolean).join(' · ')||'Film on the way'}</small></div>
     <div class="sched-cta"><span class="price">${price}</span>${GFN.statusTag(g)}</div></a>`;
 }
 
@@ -46,7 +46,7 @@ document.getElementById('page').innerHTML = `
     <div>
       <span class="pill">${t.league}</span>
       <h1>${t.name} <span style="color:var(--gold)">${t.squad}</span></h1>
-      <div class="team-meta">${t.city} · Record ${t.record} · ${games.length} games on film</div>
+      <div class="team-meta">${t.city}${t.record?` · Record ${t.record}`:''} · ${games.length} ${games.length===1?'game':'games'} on film</div>
     </div>
     <div class="team-actions">
       <button class="btn btn-primary" id="followBtn" onclick="followTeam(this)">${GFNAcct.follows('team:'+id)?'✓ Following':'⭐ Follow Team'}</button>

@@ -11,7 +11,7 @@
 <div id="hdr"></div>
 <main>
   <div class="container">
-    <h1 class="page-title" style="font-size:1.6rem">🦅 Eagles 12U — Coach Dashboard</h1>
+    <h1 class="page-title" style="font-size:1.6rem">🪓 Lumberjacks 12U — Coach Dashboard</h1>
     <p class="page-sub">Logged in as Coach Mike · you can edit everything about your squad, and only your squad.</p>
     <nav data-coachhub="sched"></nav>
     <div data-filmstatus data-link="film.html#g={id}" data-watch="watch.html?g={id}"></div>
@@ -32,7 +32,7 @@
     <!-- MY SCHEDULE (scoped grid) -->
     <section id="tab-sched">
       <div class="toolbar">
-        <span style="font-size:.85rem;color:var(--muted)">Same grid as GFN admin — scoped to Eagles 12U. Edit times, prices, stream windows; scores post automatically to your page.</span>
+        <span style="font-size:.85rem;color:var(--muted)">Same grid as GFN admin — scoped to Lumberjacks 12U. Edit times, prices, stream windows; scores post automatically to your page.</span>
         <div class="spacer"></div>
         <button class="btn btn-primary" onclick="alert('Demo: coaches add games too — GFN admin just approves crew assignment.')">＋ Add Game</button>
       </div>
@@ -59,14 +59,14 @@
         <div class="panel">
           <div class="panel-head"><h3>🎨 Edit your public page</h3><a href="team.html?id=eagles12u">Preview live page →</a></div>
           <div class="panel-body">
-            <div class="field"><label>Team bio</label><textarea rows="3">Lakeland's hardest-working 12U squad. Family first, film always. 🦅</textarea></div>
+            <div class="field"><label>Team bio</label><textarea rows="3">Lakeland's hardest-working 12U squad. Family first, film always. 🪓</textarea></div>
             <div class="field"><label>Sponsors (your ad space — you keep this revenue)</label>
               <div class="sponsor" style="padding:.45rem 0"><div class="sponsor-logo">🍕</div>Papa's Pizza Co.<button class="icon-btn danger" style="margin-left:auto">🗑</button></div>
               <div class="sponsor" style="padding:.45rem 0"><div class="sponsor-logo">🚗</div>Lakeland Auto Group<button class="icon-btn danger" style="margin-left:auto">🗑</button></div>
               <button class="btn btn-ghost" style="margin-top:.5rem" onclick="alert('Demo: add sponsor name, logo, link, and what they paid you — GFN takes no cut of sponsor money.')">＋ Add sponsor</button>
             </div>
             <div class="field"><label>Merch</label>
-              <div class="merch" style="padding:.45rem 0"><div class="merch-img">🧥</div><div><b>Eagles Hoodie</b><small>$38</small></div><button class="icon-btn danger" style="margin-left:auto">🗑</button></div>
+              <div class="merch" style="padding:.45rem 0"><div class="merch-img">🧥</div><div><b>Lumberjacks Hoodie</b><small>$38</small></div><button class="icon-btn danger" style="margin-left:auto">🗑</button></div>
               <button class="btn btn-ghost" style="margin-top:.5rem">＋ Add merch item</button>
             </div>
             <button class="btn btn-primary">Save Page</button>
@@ -107,7 +107,7 @@
               <div class="field"><label for="emKind">What it's for</label>
                 <select id="emKind"><option>Big game / watch live</option><option>Sponsorship ask</option><option>Pass renewal</option><option>Fundraiser or event</option><option>Something else</option></select></div>
               <div class="field"><label for="emMsg">Message</label>
-                <textarea id="emMsg" rows="4">🦅 GAME DAY Friday 7PM vs Winter Haven Storm! Can't make it to Bryant Stadium? Watch LIVE: {{game_link}} — every ticket supports the team!</textarea>
+                <textarea id="emMsg" rows="4">🪓 GAME DAY Friday 7PM vs Winter Haven Storm! Can't make it to Bryant Stadium? Watch LIVE: {{game_link}} — every ticket supports the team!</textarea>
                 <div class="hint">{{game_link}} becomes each person's own link. Every email has a one-tap unsubscribe.</div>
               </div>
               <button class="btn btn-primary" id="sendBtn">Send</button>
@@ -135,7 +135,7 @@
         </div>
         <aside>
           <div class="panel">
-            <div class="panel-head"><h3>✨ AI credits</h3><small style="color:var(--muted);font-size:.72rem">Eagles 12U</small></div>
+            <div class="panel-head"><h3>✨ AI credits</h3><small style="color:var(--muted);font-size:.72rem">Lumberjacks 12U</small></div>
             <div class="panel-body">
               <div class="em-meter"><div><b id="aiLeft">412</b> of 500 left this season</div><div class="quota-bar"><i id="aiBar" style="width:82%"></i></div><small>Shared by the team's coaches. +500 for $15.</small></div>
               <table class="ai-cost"><thead><tr><th>What</th><th>Credits</th></tr></thead><tbody>
@@ -213,7 +213,7 @@ document.querySelectorAll('.cell-opp').forEach(inp=>GFN.combo(inp, ()=>GFN.squad
 // generated sponsor/merch art (replaces emoji placeholders)
 const monos=[['PP','#c2410c','#7c2d12'],['LA','#334155','#0f172a']];
 document.querySelectorAll('#tab-page .sponsor-logo').forEach((el,i)=>{const m=monos[i]||['SP','#444','#222'];el.innerHTML=GFX.mono(m[0],m[1],m[2]);});
-document.querySelectorAll('#tab-page .merch-img').forEach(el=>{el.innerHTML=GFX.mono('HD','#1e8a3c','#0b3d1a');el.style.overflow='hidden';el.style.borderRadius='10px';});
+document.querySelectorAll('#tab-page .merch-img').forEach(el=>{el.innerHTML=GFX.mono('HD','#c08a00','#141414');el.style.overflow='hidden';el.style.borderRadius='10px';});
 if(window.GFNTeamLook) GFNTeamLook.editor(document.getElementById('teamLook'), GFN.teams.eagles12u, { onSave: drawRoster });
 const lookTab=()=>{ if(location.hash==='#look'){ tab(document.querySelectorAll('.tab')[1],'page'); document.getElementById('teamLook').scrollIntoView({behavior:'smooth',block:'start'}); } }; lookTab(); window.addEventListener('hashchange',lookTab);
 }

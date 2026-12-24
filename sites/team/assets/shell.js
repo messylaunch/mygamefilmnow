@@ -7,8 +7,8 @@ function GFN_esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
    ============================================================ */
 const FRShell = {
   teams: [
-    { id:"eagles12u", name:"Lakeland Eagles", squad:"12U", c1:"#1e8a3c", c2:"#0b3d1a", abbr:"LE", logo:"assets/logos/eagles.svg", note:"3 games on film" },
-    { id:"eagles10u", name:"Lakeland Eagles", squad:"10U", c1:"#1e8a3c", c2:"#0b3d1a", abbr:"LE", logo:"assets/logos/eagles.svg", note:"10U division · 1 game on film" },
+    { id:"eagles12u", name:"Lakeland Lumberjacks", squad:"12U", c1:"#c08a00", c2:"#141414", abbr:"LL", logo:"assets/logos/lumberjacks.svg", note:"3 games on film" },
+    { id:"eagles10u", name:"Lakeland Lumberjacks", squad:"10U", c1:"#c08a00", c2:"#141414", abbr:"LL", logo:"assets/logos/lumberjacks.svg", note:"10U division · 1 game on film" },
     { id:"allstars",  name:"Polk All-Stars",  squad:"12U", c1:"#7c3aed", c2:"#2e1065", abbr:"PA", logo:"assets/logos/allstars.svg", note:"tournament squad · 1 game in editing" }
   ],
   team(){ const id=(FR.me.parent&&FR.me.teamId)||localStorage.getItem('fr_team')||FR.me.teamId||'eagles12u'; const t=this.teams.find(t=>t.id===id)||this.teams[0]; return window.GFNBrand?GFNBrand.team(t):t; },

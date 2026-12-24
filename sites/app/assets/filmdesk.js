@@ -6,7 +6,7 @@
    ============================================================ */
 window.GFNDesk = (function () {
   'use strict';
-  const F = GFNFlow, KEY = 'gfn_film', VER = 3, demo = () => !!(window.GFNDemo && GFNDemo.on());
+  const F = GFNFlow, KEY = 'gfn_film', VER = 4, demo = () => !!(window.GFNDemo && GFNDemo.on());
   const E = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const RUN = 75e3; // demo: a pasted link is "cut" in about a minute
 
@@ -34,6 +34,8 @@ window.GFNDesk = (function () {
     G('d107', 'eagles12u', 'Winter Haven Storm 12U', 3, '7:00 PM', '6:15 PM', 'Bryant Stadium', ['dre', 'tasha'], { notes: 'Rivalry night. Live stream on. Two cameras: Dre on the 50, Tasha in the end zone.' });
     G('d108', 'eagles12u', 'Lake Alfred Lions 12U', 10, '10:00 AM', '9:15 AM', 'Denison Stadium', ['dre']);
     G('d109', 'eagles12u', 'Haines City Hornets 12U', -13, '6:00 PM', '5:15 PM', 'Bryant Stadium', ['dre']); sent('d109', 300); cut('d109', 285); { const g = st.games.find(g => g.id === 'd109'); g.recReady = true; F.apply(st, { act: 'film_ok', game: 'd109' }, S, now - 283 * H); F.apply(st, { act: 'film_post', game: 'd109', film: true, rec: true }, { kind: 'staff', name: 'Mike Daniels' }, now - 280 * H); }
+    /* a real game. Nothing about it is made up: it waits here until its plays are cut with Play Cutter */
+    G('d110', 'eagles12u', 'TB Cardinals 12U', -2, '', '', '', [], { date: '2025-08-25', event: 'MFYC Rivals Clash', notes: 'A real game from the GameFilmNow channel. The date is the day the video went up.' }); { F.apply(st, { act: 'film_link', game: 'd110', link: 'https://youtu.be/lb3QPwp4FGA' }, S, now - H); const g = st.games.find(x => x.id === 'd110'); g.due = { film: now + 14 * F.DAY, rec: now + 14 * F.DAY }; delete g.run; }
     return st;
   }
   /* sample plays: the six clips that ship with the site, dressed up as a game. play 'c2-14' = clip 2, 14th slot in the game */
@@ -43,7 +45,7 @@ window.GFNDesk = (function () {
     return base.map((p, i) => ({ start: (i + 1) * 30, end: (i + 1) * 30 + 13, q: p.q, down: p.down, label: p.label, kind: p.kind, players: (p.tags || []).map(names).filter(Boolean), look: i % 9 === 4, play: 'c' + p.clip + '-' + (i + 1) }));
   }
   const readDemo = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === VER) return s; } catch (e) {} const s = seed(); writeDemo(s); return s; };
-  const writeDemo = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); localStorage.setItem('gfn_film_status', JSON.stringify(publicList(s).filter(g => g.team === 'eagles12u' && (g.stage !== 'posted' || Date.now() - g.posted.film < 3 * F.DAY)).slice(0, 5).map(g => ({ id: g.id, team: g.team, opp: g.opp, stage: g.stage, part: +g.part.toFixed(2), step: g.step, due: g.due, posted: g.posted })))); } catch (e) { toast('This browser is out of space for the demo. Reset the demo to start over.'); } };
+  const writeDemo = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); localStorage.setItem('gfn_film_status', JSON.stringify(publicList(s).filter(g => g.team === 'eagles12u' && (g.id !== 'd110' || g.stage === 'posted') && (g.stage !== 'posted' || Date.now() - g.posted.film < 3 * F.DAY)).slice(0, 5).map(g => ({ id: g.id, team: g.team, opp: g.opp, stage: g.stage, part: +g.part.toFixed(2), step: g.step, due: g.due, posted: g.posted })))); } catch (e) { toast('This browser is out of space for the demo. Reset the demo to start over.'); } };
   /* films that finished "cutting" while nobody was looking */
   function settle(st) { let n = 0; st.games.forEach(g => { if (g.stage === 'working' && g.run && Date.now() >= g.run.from + g.run.ms) { F.apply(st, { act: 'film_plays', game: g.id, plays: samples(g.id) }, { kind: 'staff', name: 'GameFilmNow' }); n++; } }); if (n) writeDemo(st); return n; }
   function demoMe() {
@@ -78,7 +80,7 @@ window.GFNDesk = (function () {
   }
   /* what families see: no links, no names, just "is my film ready" */
   async function status(teams) {
-    let L; if (demo()) { const st = readDemo(); settle(st); L = publicList(st); } else { try { const r = await fetch((window.GFNApi ? GFNApi.base : '/api') + '/film?status=1'); L = (await r.json()).games || []; } catch (e) { L = []; } }
+    let L; if (demo()) { const st = readDemo(); settle(st); L = publicList(st).filter(g => g.id !== 'd110' || g.stage === 'posted'); } else { try { const r = await fetch((window.GFNApi ? GFNApi.base : '/api') + '/film?status=1'); L = (await r.json()).games || []; } catch (e) { L = []; } }
     return teams ? L.filter(g => teams.includes(g.team)) : L;
   }
   /* the plays of one posted game, for whoever is allowed to watch it */
@@ -90,10 +92,10 @@ window.GFNDesk = (function () {
   const publicList = st => st.games.filter(g => g.stage !== 'scheduled' || F.stage(g) === 'film').map(g => { const t = st.teams[g.team], p = F.progress(g, t); return { id: g.id, team: g.team, name: F.label(t), opp: g.opp, date: g.date, stage: F.stage(g), part: p.part, due: g.due, posted: g.posted, step: p.steps[Math.min(p.at, p.steps.length - 1)].name }; });
 
   /* ---------- words + pieces ---------- */
-  const nice = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', o || { weekday: 'short', month: 'short', day: 'numeric' });
-  const at = ts => new Date(ts).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const nice = (d, o) => { const x = new Date(d + 'T12:00:00'); return x.toLocaleDateString('en-US', o || (Math.abs(x - Date.now()) > 200 * F.DAY ? { month: 'short', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' })); };
+  const at = ts => new Date(ts).toLocaleString('en-US', Math.abs(ts - Date.now()) > 6 * F.DAY ? { month: 'short', day: 'numeric' } : { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
-  const left = ms => { const h = ms / F.HOUR; return h <= 0 ? 'any minute' : h < 1 ? 'about ' + Math.max(1, Math.round(h * 60)) + ' min left' : h < 36 ? 'about ' + Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours') + ' left' : 'about ' + Math.round(h / 24) + ' days left'; };
+  const left = ms => { const h = ms / F.HOUR; return h <= 0 ? 'any minute' : h < 1 ? 'about ' + Math.max(1, Math.round(h * 60)) + ' min left' : h > 200 ? 'waiting to be cut' : h < 36 ? 'about ' + Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours') + ' left' : 'about ' + Math.round(h / 24) + ' days left'; };
   const days = g => { const d = Math.round((new Date(g.date + 'T12:00') - new Date(day(0) + 'T12:00')) / F.DAY); return d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d === -1 ? 'Yesterday' : d > 0 ? 'In ' + d + ' days' : -d + ' days ago'; };
   const map = g => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([g.place, g.address].filter(Boolean).join(', '));
   const team = id => S.teams[id];

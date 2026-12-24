@@ -12,9 +12,9 @@
    ============================================================ */
 window.GFNPlayers = (function () {
   var P = {
-    /* ---- Lakeland Eagles 12U ---- */
+    /* ---- Lakeland Lumberjacks 12U ---- */
     'zach-riddle':    { name:'Zach Riddle',    num:17, pos:'RB', team:'eagles12u', photo:'assets/players/zach-riddle.jpg',    pass:'Fall Season 2026',
-                        bio:'Two-hole runner. Film junkie. Trying to make varsity by 9th grade. 🦅', stats:[['Rushing yards','486'],['Touchdowns','7'],['Yards / carry','6.8']],
+                        bio:'Two-hole runner. Film junkie. Trying to make varsity by 9th grade. 🪓', stats:[['Rushing yards','486'],['Touchdowns','7'],['Yards / carry','6.8']],
                         tagged:19, views:412, followers:8, seasons:3, reel:'2026 Season Reel · 18 plays · 2:14' },
     'antoine-carter': { name:'Antoine Carter', num:7,  pos:'QB', team:'eagles12u', photo:null,                                 pass:'Fall Season 2026',
                         bio:'', stats:[['Passing yards','702'],['TD passes','9']], tagged:11, views:188, followers:5, seasons:2, reel:null },
@@ -37,7 +37,7 @@ window.GFNPlayers = (function () {
                         bio:'', stats:[], tagged:5, views:61, followers:2, seasons:1, reel:null },
     'chris-otero':    { name:'Chris Otero',    num:21, pos:'RB', team:'storm12u' },
     'nate-coleman':   { name:'Nate Coleman',   num:57, pos:'LB', team:'storm12u' },
-    /* ---- Lakeland Eagles 10U (same club, younger division) ---- */
+    /* ---- Lakeland Lumberjacks 10U (same club, younger division) ---- */
     'jace-riddle':    { name:'Jace Riddle',    num:8,  pos:'QB', team:'eagles10u', photo:null, pass:'Fall Season 2026',
                         bio:'Little brother, big arm. Zach taught me the snap count. 🏈', stats:[['Passing yards','388'],['TD passes','5'],['Rushing yards','120']],
                         tagged:9, views:144, followers:5, seasons:1, reel:null },
@@ -74,7 +74,7 @@ window.GFNPlayers = (function () {
     initials: function (p) { return p.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); },
     /* round avatar: film photo if there is one, else an initials placeholder */
     avatar: function (p, size, colors) {
-      size = size || 40; colors = colors || ['#1e8a3c', '#0b3d1a'];
+      size = size || 40; colors = colors || ['#c08a00', '#141414'];
       if (p.photo) return '<span class="p-ava" style="width:' + size + 'px;height:' + size + 'px"><img src="' + p.photo + '" alt="' + p.name + '" loading="lazy"></span>';
       return '<span class="p-ava p-ava-num" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * .36) + 'px;background:linear-gradient(135deg,' + colors[0] + ',' + colors[1] + ')">' + this.initials(p) + '</span>';
     }

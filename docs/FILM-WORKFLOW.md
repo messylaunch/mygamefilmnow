@@ -28,6 +28,10 @@ Try it: `app…/how-film-moves.html`. It's a demo page with a button for each pe
 
 Emails and texts go out through GoHighLevel (`GHL_WEBHOOK_URL`, message type `film_update`). If it isn't connected, the messages still show on the site, but nobody gets an email or text.
 
+## The demo's real game
+
+The demo team is the Lakeland Lumberjacks (team id is still `eagles12u`). Their 12U game against the TB Cardinals, `youtu.be/lb3QPwp4FGA`, is on the Film page waiting to be cut. Run that link through Play Cutter, export, and press **Add playlist.json** on the game to see its real plays. The players, scores and other games in the demo are made up, and the two crests are stand-ins until the teams send their logos (`assets/logos/lumberjacks.svg` and `cardinals.svg`, in `app/` and `team/`).
+
 ## Not built yet
 
 - The player app's Film Room still uses its sample plays. Real posted film plays on `watch.html`.

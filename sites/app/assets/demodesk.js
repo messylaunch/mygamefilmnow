@@ -21,7 +21,7 @@
     people: [
       cust('K1', 'Maria Riddle', 'maria@demo.gfn', '(863) 555-0118', 'player', { players: [{ slug: 'zach-riddle', name: 'Zach Riddle', team: 'eagles12u', status: 'active' }, { slug: 'jace-riddle', name: 'Jace Riddle', team: 'eagles10u', status: 'active' }], owned: ['playerpass_eagles12u_zach-riddle', 'playerpass_eagles10u_jace-riddle'] }),
       cust('K2', 'Chris Otero', 'chris@demo.gfn', '(863) 555-0159', 'fan', { owned: ['rec_g2'] }), cust('K3', 'John Smith', 'john@demo.gfn', '(863) 555-0142', 'fan', { owned: ['rec_g2'] }),
-      cust('K4', 'Mike Daniels', 'coach@demo.gfn', '(863) 555-0190', 'coach', { coachOf: ['eagles12u'], title: 'Head Coach · Eagles 12U' }), cust('K5', 'Terry Hill', 'terry@demo.gfn', '(863) 555-0127', 'coach', { coachOf: ['rams10u'] })],
+      cust('K4', 'Mike Daniels', 'coach@demo.gfn', '(863) 555-0190', 'coach', { coachOf: ['eagles12u'], title: 'Head Coach · Lumberjacks 12U' }), cust('K5', 'Terry Hill', 'terry@demo.gfn', '(863) 555-0127', 'coach', { coachOf: ['rams10u'] })],
     staff: [{ id: 'S1', email: 'jess@demo.gfn', name: 'Jess (demo)', role: 'admin', roleLabel: 'Admin', createdAt: now - 90 * 24 * H, lastLogin: now }, { id: 'S2', email: 'crew@demo.gfn', name: 'Dre Wallace', role: 'uploader', roleLabel: 'Film uploader / camera', createdAt: now - 80 * 24 * H, lastLogin: now - 20 * H }], log: [] });
   const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === VER) return s; } catch (e) {} return seed(); }, save = s => localStorage.setItem(KEY, JSON.stringify(s));
 

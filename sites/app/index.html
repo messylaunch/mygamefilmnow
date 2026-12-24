@@ -25,7 +25,7 @@
       <button class="chip" data-f="teams" onclick="setChip(this)">🏈 Teams</button>
       <button class="chip" data-f="tournament" onclick="setChip(this)">🏆 Tournaments</button>
     </div>
-    <a class="test-game" href="game.html?id=g2">🚧 Demo: watch a full test game — Eagles vs Rams, 44 plays <span>→</span></a>
+    <a class="test-game" href="game.html?id=g2">🚧 Demo: watch a full test game — Lumberjacks vs Rams, 44 plays <span>→</span></a>
   </div>
 </section>
 
@@ -82,7 +82,7 @@ function render(){
       html+=teams.map(t=>`<a class="game-card" href="team.html?id=${t.id}">
         <div class="gc-media" style="background:linear-gradient(120deg,${t.c1},${t.c2});display:grid;place-items:center">
           <div style="width:84px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))">${GFX.logo(t)}</div></div>
-        <div class="gc-body"><b>${t.name} ${t.squad}</b><small>${t.league} · ${t.city} · Record ${t.record} · Team Pass $${t.teamPass}</small>
+        <div class="gc-body"><b>${t.name} ${t.squad}</b><small>${t.league} · ${t.city}${t.record?` · Record ${t.record}`:''} · Team Pass $${t.teamPass}</small>
         <div class="gc-foot"><span class="gc-price"></span><span class="btn btn-navy" style="padding:.4rem .9rem;font-size:.83rem">View Team →</span></div></div></a>`).join('');
       html+=`</div>`;
     }

@@ -19,7 +19,7 @@ const GFX = {
   },
   /* real team logos (vector, background stripped once on upload — assets/logos/).
      Matched by team name; teams without one fall back to the auto shield. */
-  LOGOS:[['Lakeland Eagles','eagles','#1e8a3c','#0b3d1a'],['Winter Haven Storm','storm','#2563eb','#101d4d'],['Auburndale Rams','rams','#dc2626','#5f1111'],
+  LOGOS:[['Lakeland Lumberjacks','lumberjacks','#c08a00','#141414'],['TB Cardinals','cardinals','#c8102e','#3d0610'],['Winter Haven Storm','storm','#2563eb','#101d4d'],['Auburndale Rams','rams','#dc2626','#5f1111'],
     ['Plant City Raiders','pcraiders','#b91c1c','#111827'],['Bartow Bulldogs','bulldogs','#7f1d1d','#1f2937'],['Ridge Raiders','ridge','#ea580c','#1c1917'],
     ['Polk All-Stars','allstars','#7c3aed','#1e1b4b'],['Mulberry Panthers','panthers','#0d9488','#0f172a'],['Kathleen Chiefs','chiefs','#b45309','#1c1917'],
     ['Lake Wales Hornets','lwhornets','#ca8a04','#111111'],['Lake Alfred Lions','lions','#d97706','#3b0764'],['Haines City Hornets','hchornets','#16a34a','#111111']],
@@ -94,18 +94,20 @@ const GFX = {
 
 const GFN = {
   teams: {
-    "eagles12u": { id:"eagles12u", name:"Lakeland Eagles", abbr:"LE", c1:"#1e8a3c", c2:"#0b3d1a", squad:"12U", league:"Mid-Florida Youth League", city:"Lakeland, FL", record:"6–1",
+    "eagles12u": { id:"eagles12u", name:"Lakeland Lumberjacks", abbr:"LL", c1:"#c08a00", c2:"#141414", squad:"12U", league:"Mid-Florida Youth League", city:"Lakeland, FL", record:"6–1",
       sponsors:[{n:"Papa's Pizza Co.",m:"PP",c1:"#c2410c",c2:"#7c2d12"},{n:"Lakeland Auto Group",m:"LA",c1:"#334155",c2:"#0f172a"},{n:"Sunshine Dental",m:"SD",c1:"#0284c7",c2:"#075985"}],
       roster:[{num:22,name:"Zach Riddle",pos:"RB"},{num:7,name:"Antoine Carter",pos:"QB"},{num:55,name:"Marcus Lee",pos:"OL"},{num:11,name:"DeShawn Willis",pos:"WR"},{num:30,name:"Tommy Vega",pos:"LB"}],
-      merch:[{n:"Eagles Hoodie",p:38,m:"HD"},{n:"Game Day Tee",p:22,m:"TE"},{n:"Eagles Cap",p:25,m:"CP"}],
+      merch:[{n:"Lumberjacks Hoodie",p:38,m:"HD"},{n:"Game Day Tee",p:22,m:"TE"},{n:"Lumberjacks Cap",p:25,m:"CP"}],
       teamPass:49.99 },
+    "cardinals12u": { id:"cardinals12u", name:"TB Cardinals", abbr:"TC", c1:"#c8102e", c2:"#3d0610", squad:"12U", league:"Mid-Florida Youth League", city:"Tampa Bay, FL", record:"",
+      sponsors:[], roster:[], merch:[], teamPass:49.99 },
     "storm12u": { id:"storm12u", name:"Winter Haven Storm", abbr:"WS", c1:"#2563eb", c2:"#101d4d", squad:"12U", league:"Mid-Florida Youth League", city:"Winter Haven, FL", record:"5–2",
       sponsors:[{n:"Haven Hardware",m:"HH",c1:"#b45309",c2:"#713f12"}], roster:[{num:4,name:"Jayden Brooks",pos:"QB"},{num:21,name:"Chris Otero",pos:"RB"}],
       merch:[{n:"Storm Tee",p:20,m:"TE"}], teamPass:49.99 },
-    "eagles10u": { id:"eagles10u", name:"Lakeland Eagles", abbr:"LE", c1:"#1e8a3c", c2:"#0b3d1a", squad:"10U", league:"Mid-Florida Youth League", city:"Lakeland, FL", record:"4–2",
+    "eagles10u": { id:"eagles10u", name:"Lakeland Lumberjacks", abbr:"LL", c1:"#c08a00", c2:"#141414", squad:"10U", league:"Mid-Florida Youth League", city:"Lakeland, FL", record:"4–2",
       sponsors:[{n:"Papa's Pizza Co.",m:"PP",c1:"#c2410c",c2:"#7c2d12"}],
       roster:[{num:8,name:"Jace Riddle",pos:"QB"},{num:12,name:"Kai Thompson",pos:"WR"},{num:33,name:"Leo Baptiste",pos:"RB"},{num:52,name:"Owen Pratt",pos:"LB"}],
-      merch:[{n:"Eagles Hoodie",p:38,m:"HD"}], teamPass:44.99 },
+      merch:[{n:"Lumberjacks Hoodie",p:38,m:"HD"}], teamPass:44.99 },
     "rams10u": { id:"rams10u", name:"Auburndale Rams", abbr:"AR", c1:"#dc2626", c2:"#5f1111", squad:"10U", league:"Mid-Florida Youth League", city:"Auburndale, FL", record:"3–4",
       sponsors:[], roster:[{num:9,name:"Eli Turner",pos:"WR"}], merch:[], teamPass:44.99 }
   },
@@ -148,6 +150,9 @@ const GFN = {
     "g9": { id:"g9", home:"eagles10u", awayName:"Auburndale Rams 10U", awayId:"rams10u", event:"Fall Season 2026",
             date:"2026-07-11", time:"10:00 AM", status:"recording", stream:null, recording:7.99, bundle:null,
             score:"W 18–12", venue:"Bryant Stadium Field 2" },
+    /* a real one: youtu.be/lb3QPwp4FGA. Date is when the video went up */
+    "g10": { id:"g10", home:"eagles12u", awayName:"TB Cardinals 12U", awayId:"cardinals12u", event:"MFYC Rivals Clash",
+            date:"2025-08-25", time:"", status:"processing", stream:null, recording:7.99, bundle:null, venue:"" },
     /* tonight's game. Demo: it's live now (the clips play as the feed). Live site: live once staff press Go Live. */
     "g8": { id:"g8", home:"eagles12u", awayName:"Winter Haven Storm 12U", awayId:"storm12u", event:"Fall Season 2026 — Rivalry Night",
             date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10), time:"7:00 PM", status:"upcoming", demoLive:true,
@@ -308,7 +313,7 @@ const GFN = {
       <div class="gc-media"><span class="gc-badge ${badge}">${badgeTxt}</span>${this.matchupFor(g)}</div>
       <div class="gc-body">${reason?`<span class="gc-reason">Because you follow ${reason}</span>`:''}
         <b>${t.name} ${t.squad} vs ${g.awayName}</b>
-        <small>${g.event} · ${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} · ${g.time}${g.score?` · Final ${g.score}`:''}</small>
+        <small>${g.event} · ${d.toLocaleDateString('en-US',Date.now()-d>200*864e5?{month:'short',day:'numeric',year:'numeric'}:{weekday:'short',month:'short',day:'numeric'})}${g.time?` · ${g.time}`:''}${g.score?` · Final ${g.score}`:''}</small>
         <div class="gc-foot"><span class="gc-price">${price}</span><span class="btn btn-primary" style="padding:.4rem .9rem;font-size:.8rem">${g.status==='recording'?'Watch':'View'} →</span></div>
       </div></a>`;
   },

@@ -34,13 +34,13 @@ if(FRShell.mount('profile')!==false){
   } else {
     const mine = p.slug===FR.me.slug && !FR.me.coach;
     const first=p.name.split(' ')[0];
-    const team={eagles12u:['Lakeland Eagles 12U','#1e8a3c','#0b3d1a'],storm12u:['Winter Haven Storm 12U','#2563eb','#101d4d'],rams10u:['Auburndale Rams 10U','#dc2626','#5f1111']}[p.team]||['','#333','#111'];
+    const team={eagles12u:['Lakeland Lumberjacks 12U','#c08a00','#141414'],storm12u:['Winter Haven Storm 12U','#2563eb','#101d4d'],rams10u:['Auburndale Rams 10U','#dc2626','#5f1111']}[p.team]||['','#333','#111'];
     document.title=`${p.name} #${p.num} — Film Room`;
     const GP=GFNPlays, rs=GP.st(p.slug).reel, hasReel=!!(p.reel || (rs&&rs.published));
     const tg=GP.taggedGames(p.slug), tagN=GP.tagged(p.slug).length;
     const mates=GFNPlayers.team(p.team).filter(x=>x.slug!==p.slug && GFNPlayers.hasProfile(x));
     box.innerHTML=`
-    <div class="profile-hero">
+    <div class="profile-hero" style="background:linear-gradient(160deg,${team[1]}55,#0d1b2e 75%)">
       <div class="profile-pic" style="background:linear-gradient(135deg,${team[1]},${team[2]});overflow:hidden">
         ${p.photo?`<img src="${p.photo}" alt="${E(p.name)}" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%">`
                  :`<svg viewBox="0 0 100 100" style="width:100%;height:100%"><text x="50" y="66" text-anchor="middle" font-family="Anton,Arial Narrow,Impact,sans-serif" font-size="44" fill="#ffd200">${p.num}</text></svg>`}

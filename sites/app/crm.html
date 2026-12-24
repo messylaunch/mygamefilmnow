@@ -98,7 +98,7 @@ let tab = location.hash.slice(1) || 'people', q = '', fil = 'all', tpl = 'win', 
 function shell(){
   const buyers = FANS.filter(f => f.buys.length).length, sp = FANS.filter(f => f.buys.some(b => b.k === 'sp')).length, pre = FANS.filter(f => f.buys.some(b => b.k === 'pre')).length;
   document.getElementById('page').innerHTML = `
-  <div class="cr-top"><h1>📇 Fans &amp; Emails</h1><p>Everyone who watches the Eagles 12U — what they bought, who they follow, and every email that goes to them. We don't do your bookkeeping, but sign-ups, film, fans and parents all live here.</p></div>
+  <div class="cr-top"><h1>📇 Fans &amp; Emails</h1><p>Everyone who watches the Lumberjacks 12U — what they bought, who they follow, and every email that goes to them. We don't do your bookkeeping, but sign-ups, film, fans and parents all live here.</p></div>
   <nav data-coachhub="fans"></nav>
   <div class="cr-kpis">
     <div class="cr-kpi"><b>${FANS.length}</b><small>fans &amp; families in your list</small></div>
@@ -177,11 +177,11 @@ function auto(){
 
 const NEXT = up[up.length - 1] || myGames[0], LAST = done[0];
 const TPL = {
-  win: ['🎉 Big win', `What a game! 🦅 The Eagles beat the ${LAST ? LAST.awayName.replace(/ \d+U$/, '') : 'Rams'} ${LAST ? (LAST.score || '').replace(/^W /, '') : ''}. Thank you for being in our corner — every pass helps this team.\n\nRelive every play from Saturday, and grab next week's game now:`, 'Watch the film'],
-  next: ['📅 Next game', `Next up: Eagles vs ${NEXT.awayName.replace(/ \d+U$/, '')} — ${new Date(NEXT.date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} at ${NEXT.time}, ${NEXT.venue}.\n\nCan't make it? Watch live from anywhere — and pre-order the replay so you never miss a play.`, 'Get your pass'],
+  win: ['🎉 Big win', `What a game! 🪓 The Lumberjacks beat the ${LAST ? LAST.awayName.replace(/ \d+U$/, '') : 'Rams'} ${LAST ? (LAST.score || '').replace(/^W /, '') : ''}. Thank you for being in our corner — every pass helps this team.\n\nRelive every play from Saturday, and grab next week's game now:`, 'Watch the film'],
+  next: ['📅 Next game', `Next up: Lumberjacks vs ${NEXT.awayName.replace(/ \d+U$/, '')} — ${new Date(NEXT.date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} at ${NEXT.time}, ${NEXT.venue}.\n\nCan't make it? Watch live from anywhere — and pre-order the replay so you never miss a play.`, 'Get your pass'],
   fund: ['💸 Fundraiser push', `We're ${nxt ? money(nxt.from - SALES) : 'almost'} away from our next fundraising tier — when we hit it, the team earns more back on every pass this season.\n\nA Season Pass covers every game for one price. Would you help us get there?`, 'Get the Season Pass'],
-  thanks: ['❤️ Thank you', `A quick thank-you from the whole Eagles 12U team. Your support pays for equipment, fields and film — and the kids see every like and every view.\n\nHere's a highlight from this season:`, 'Watch the highlight'],
-  film: ['🎬 Film is ready', `The film from Eagles vs ${LAST ? LAST.awayName.replace(/ \d+U$/, '') : 'the Rams'} is up. Every play is tagged — jump straight to your player.`, 'Watch now']
+  thanks: ['❤️ Thank you', `A quick thank-you from the whole Lumberjacks 12U team. Your support pays for equipment, fields and film — and the kids see every like and every view.\n\nHere's a highlight from this season:`, 'Watch the highlight'],
+  film: ['🎬 Film is ready', `The film from Lumberjacks vs ${LAST ? LAST.awayName.replace(/ \d+U$/, '') : 'the Rams'} is up. Every play is tagged — jump straight to your player.`, 'Watch now']
 };
 const AUD = () => [['all', 'Everyone', FANS.length], ['sp', 'Season Pass holders', FANS.filter(f => f.buys.some(b => b.k === 'sp')).length], ['pre', 'Pre-ordered an upcoming game', FANS.filter(f => f.buys.some(b => b.k === 'pre')).length],
   ['none', 'Haven\'t bought yet', FANS.filter(f => !f.buys.length).length], ['parents', 'Roster parents', FANS.filter(f => f.parent).length]].concat(myGames.map(g => [g.id, (g.status === 'upcoming' ? 'Pre-ordered: ' : 'Bought: ') + g.awayName, FANS.filter(f => f.buys.some(b => b.g === g.id)).length]));
@@ -190,11 +190,11 @@ function send(){
   document.getElementById('tb').innerHTML = `<div class="cr-split"><div class="cr-f">
       <div><label>Start from a template</label><div class="cr-tpls">${Object.entries(TPL).map(([k, v]) => `<button data-tpl="${k}" class="${k === tpl ? 'on' : ''}">${v[0]}</button>`).join('')}</div></div>
       <div><label for="aud">Who gets it</label><select id="aud">${AUD().map(o => `<option value="${o[0]}"${o[0] === aud ? ' selected' : ''}>${E(o[1])} (${fmt(o[2] * 9)})</option>`).join('')}</select></div>
-      <div><label for="subj">Subject</label><input id="subj" value="${E(t[0].replace(/^\S+ /, '') + ' — Eagles 12U')}"></div>
+      <div><label for="subj">Subject</label><input id="subj" value="${E(t[0].replace(/^\S+ /, '') + ' — Lumberjacks 12U')}"></div>
       <div><label for="body">Message</label><textarea id="body">${E(t[1])}</textarea><div class="cr-note">A button with each person's own link is added at the bottom. One-tap unsubscribe is automatic.</div></div>
       <button class="btn btn-primary btn-lg" id="go">${n > left() ? 'Not enough credits — add more' : `Send to ${fmt(n)} people · uses ${fmt(n)} of ${fmt(left())}`}</button>
     </div>
-    <div><label class="cr-note" style="display:block;margin-bottom:.4rem;font-weight:800">PREVIEW</label><div class="cr-mail"><div class="bar">🦅 EAGLES 12U · GAMEFILMNOW</div><div class="in" id="pv"></div><div class="ft">You're getting this because you follow the Eagles 12U on GameFilmNow. Unsubscribe in one tap.</div></div>
+    <div><label class="cr-note" style="display:block;margin-bottom:.4rem;font-weight:800">PREVIEW</label><div class="cr-mail"><div class="bar">🪓 EAGLES 12U · GAMEFILMNOW</div><div class="in" id="pv"></div><div class="ft">You're getting this because you follow the Lumberjacks 12U on GameFilmNow. Unsubscribe in one tap.</div></div>
       <div class="cr-hist">${sent().slice(0, 6).map(s => `<div><span>${E(s.subj)}<br><small>${E(s.aud)}</small></span><small>${fmt(s.n)} sent · ${new Date(s.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div>`).join('')}</div></div></div>`;
   const pv = () => { document.getElementById('pv').innerHTML = `<b>Hi Linda,</b>\n\n${E(document.getElementById('body').value)}\n<span class="btnl">${E(t[2])} →</span>`; };
   pv(); document.getElementById('body').oninput = pv;
@@ -215,7 +215,7 @@ function credits(){
       <span class="cr-note">Your plan includes 10,000 emails a season. 1 email to 1 person = 1 credit. Automatic emails (receipts, film ready, live now, reminders) are free and never count.</span></div>
     <div class="cr-packs">${[[5000, 10, 'Good for 2–3 blasts'], [25000, 40, 'Best for leagues · save 20%'], [100000, 120, 'Whole season, every team · save 40%']].map(([n, p, s]) => `<div class="cr-pack"><b>+${fmt(n)}</b><small>${s}</small><button class="btn btn-primary btn-block" data-buy="${n}" data-p="${p}">Add for $${p}</button></div>`).join('')}</div>
     <p class="cr-note" style="margin-top:.8rem">Credits never expire during the season and roll over once.</p>`;
-  document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => GFN.openCheckout(`+${fmt(+b.dataset.buy)} team emails`, 'Eagles 12U · Fans & Emails', +b.dataset.p, 'emails_' + Date.now(), () => { localStorage.setItem('gfn_em_extra', extra() + +b.dataset.buy); shell(); }, { noSuccess: true }));
+  document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => GFN.openCheckout(`+${fmt(+b.dataset.buy)} team emails`, 'Lumberjacks 12U · Fans & Emails', +b.dataset.p, 'emails_' + Date.now(), () => { localStorage.setItem('gfn_em_extra', extra() + +b.dataset.buy); shell(); }, { noSuccess: true }));
 }
 shell();
 }

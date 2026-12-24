@@ -57,7 +57,7 @@ function facts(x, mates) {
 }
 function heroCard(x, vs, mates) {
   const g = x.g, t = ticks(g.id);
-  return `<div class="cr-next"><div class="cr-call"><b>Be there ${E(g.call || g.time)}</b><span>${E(D.days(g))} · ${E(D.nice(g.date, { weekday: 'long', month: 'long', day: 'numeric' }))}</span></div>
+  return `<div class="cr-next"><div class="cr-call"><b>${g.call || g.time ? 'Be there ' + E(g.call || g.time) : 'Time not set yet'}</b><span>${E(D.days(g))} · ${E(D.nice(g.date, { weekday: 'long', month: 'long', day: 'numeric' }))}</span></div>
     <div class="cr-in"><div class="fd-line" style="flex-wrap:nowrap">${D.pair(g, x.t)}<div><b>${vs}</b><small>${E(g.event || '')}</small></div></div>${facts(x, mates)}
       <a class="btn btn-ghost" href="${D.map(g)}" target="_blank" rel="noopener">Get directions</a>
       <details style="margin-top:1rem"><summary>Before kickoff checklist</summary><div class="fd-form" style="gap:.6rem">${LIST.map((l, i) => `<label class="fd-check"><input type="checkbox" data-tick="${E(g.id)}|${i}" ${t[i] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></details></div></div>`;

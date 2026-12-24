@@ -83,7 +83,7 @@ const teamSales = () => TEAM_BASE + bought() * AVG;
 const scripts = () => ({
   text: `Hi ${'{name}'}! It's ${kid} 🏈 Our games are filmed this season and you can watch every one — live or later. I'd love for you to see me play! Here's my link: ${LINK} ❤️`,
   call: `"Hey ${'{name}'}, it's ${kid}. Our season's starting and every game is filmed this year. I wanted to ask if you'd watch — I'll text you my link. And part of it helps our team."`,
-  person: `"${'{name}'}! I'm playing for the Eagles this year. Our games are online — can I send you my link so you can see how I'm doing?"`,
+  person: `"${'{name}'}! I'm playing for the Lumberjacks this year. Our games are online — can I send you my link so you can see how I'm doing?"`,
   email: `Subject: Come watch my season! 🏈\n\nHi ${'{name}'},\n\nIt's ${kid}! This season every one of our games is filmed — you can watch live from anywhere or catch the replay, and every play I make is tagged so you can jump right to it.\n\nHere's my link: ${LINK}\n\nPart of every pass helps our team. It would mean a lot to have you watching!\n\n${kid}`,
   thanks: `Thank you SO much ${'{name}'}! 🙌 Here's my favorite play from last game: ${LINK}`
 });
@@ -95,10 +95,10 @@ function render(){
   ${isCoach ? '<nav data-coachhub="fund"></nav>' : ''}${isCoach ? '' : `<section class="fd-hero">
     <div class="fd-ring"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="18" stroke="var(--surface-2)" stroke-width="4" fill="none"/><circle cx="21" cy="21" r="18" stroke="#2ee06f" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${(pct * 113).toFixed(1)} 113"/></svg><b>${b}<small>of 10 goal</small></b></div>
     <div><h1>${isParent ? E(kid) + '\'s fundraiser' : 'My fundraiser'}</h1>
-      <p>${b} ${b === 1 ? 'person is' : 'people are'} watching ${isParent ? E(kid) + '\'s' : 'your'} season. Every pass sends money back to the Eagles.</p>
+      <p>${b} ${b === 1 ? 'person is' : 'people are'} watching ${isParent ? E(kid) + '\'s' : 'your'} season. Every pass sends money back to the Lumberjacks.</p>
       <div class="fd-link"><code>${E(LINK)}</code><button class="fd-btn pri" id="copyLink">📋 Copy my link</button>${navigator.share ? '<button class="fd-btn" id="shareLink">📤 Share</button>' : ''}</div></div>
   </section>`}
-  <section class="fd-team"><h3>🦅 Eagles 12U team fundraiser <small>$${sales.toLocaleString()} this season · ${cur.name} tier</small></h3>
+  <section class="fd-team"><h3>🪓 Lumberjacks 12U team fundraiser <small>$${sales.toLocaleString()} this season · ${cur.name} tier</small></h3>
     <div class="fd-tiers">${T.map((t, i) => { const end = T[i + 1] ? T[i + 1].from : t.from * 1.5 || 30000; const f = Math.max(0, Math.min(1, (sales - t.from) / (end - t.from)));
       return `<div title="${t.name}"><i style="width:${f * 100}%;background:${t.color}"></i></div>`; }).join('')}</div>
     <div class="fd-tl">${T.map(t => `<span>${t.name}</span>`).join('')}</div>

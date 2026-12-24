@@ -36,7 +36,7 @@ window.GFNAcct = (function () {
               players:[{ slug:'zach-riddle', team:'eagles12u', status:'active', via:'Fall Season 2026 Player Pass', key:'playerpass_eagles12u_zach-riddle' },
                        { slug:'jace-riddle', team:'eagles10u', status:'active', via:'Fall Season 2026 Player Pass', key:'playerpass_eagles10u_jace-riddle' }],
               follows:['team:eagles12u','team:eagles10u'], owned:['playerpass_eagles12u_zach-riddle','pass_eagles12u','playerpass_eagles10u_jace-riddle','pass_eagles10u'] },
-    coach:  { name:'Mike Daniels', email:'coach@demo.gfn', phone:'(863) 555-0190', role:'coach', title:'Head Coach · Eagles 12U',
+    coach:  { name:'Mike Daniels', email:'coach@demo.gfn', phone:'(863) 555-0190', role:'coach', title:'Head Coach · Lumberjacks 12U',
               coachOf:['eagles12u'], players:[], follows:['team:eagles12u'], owned:[] },
     scout:  { name:'T. Alvarez',   email:'scout@demo.gfn', phone:'', role:'scout', title:'Assistant coach · Kathleen HS',
               org:'Kathleen HS', verified:true, scoutPlan:'once', players:[], follows:[], owned:[] },

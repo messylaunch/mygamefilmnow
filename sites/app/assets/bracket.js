@@ -15,12 +15,12 @@
 window.GFNBracket = (function () {
   const KEY = 'gfn_bracket_whc2026', AI_COST = 5;
   const T = k => { const L = GFX.LOGOS.find(l => l[1] === k); return { key: k, name: L[0] + ' 12U', short: L[0].split(' ').slice(-1)[0], abbr: L[0].split(' ').map(w => w[0]).join(''), c1: L[2], c2: L[3], logoFile: 'assets/logos/' + k + '.svg' }; };
-  const TEAMS = ['eagles', 'chiefs', 'pcraiders', 'bulldogs', 'storm', 'panthers', 'rams', 'lions'];
+  const TEAMS = ['lumberjacks', 'chiefs', 'pcraiders', 'bulldogs', 'storm', 'panthers', 'rams', 'lions'];
   const SEED = {
     type: 'single',
     rounds: [
       { id: 'r1', label: 'Round 1', when: 'Sat Jun 27', games: [
-        { id: 'r1a', a: 'eagles', b: 'chiefs', sa: 20, sb: 13, time: '9:00 AM', field: 'Field 1', film: 'g7' },
+        { id: 'r1a', a: 'lumberjacks', b: 'chiefs', sa: 20, sb: 13, time: '9:00 AM', field: 'Field 1', film: 'g7' },
         { id: 'r1b', a: 'pcraiders', b: 'bulldogs', sa: 14, sb: 12, time: '9:00 AM', field: 'Field 2' },
         { id: 'r1c', a: 'storm', b: 'panthers', sa: 21, sb: 7, time: '11:00 AM', field: 'Field 1' },
         { id: 'r1d', a: 'rams', b: 'lions', sa: 17, sb: 20, time: '11:00 AM', field: 'Field 2' } ] },

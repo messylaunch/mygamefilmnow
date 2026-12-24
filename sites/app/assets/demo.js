@@ -19,7 +19,7 @@
     fan:     { icon: '🎟️', label: 'Fan',          sub: 'John — owns 1 game',          to: 'https://app.mygamefilmnow.com/account.html' },
     player:  { icon: '🏈', label: 'Player',       sub: 'Zach #17 — the Film Room',    to: 'https://team.mygamefilmnow.com/index.html' },
     parent:  { icon: '👪', label: 'Parent',       sub: 'Maria — Zach\'s mom',         to: 'https://team.mygamefilmnow.com/parent.html' },
-    coach:   { icon: '📋', label: 'Coach',        sub: 'Coach Mike — Eagles 12U',     to: 'https://team.mygamefilmnow.com/coach.html' },
+    coach:   { icon: '📋', label: 'Coach',        sub: 'Coach Mike — Lumberjacks 12U',     to: 'https://team.mygamefilmnow.com/coach.html' },
     scout:   { icon: '🔭', label: 'Scout',        sub: 'T. Alvarez — verified',       to: 'https://app.mygamefilmnow.com/scout.html' },
     league:  { icon: '🏟️', label: 'League',       sub: 'Pat — league director',       to: 'https://app.mygamefilmnow.com/league.html' },
     crew:    { icon: '🎥', label: 'Camera crew',  sub: 'Dre — films games',           to: 'https://app.mygamefilmnow.com/crew.html' },
@@ -29,7 +29,7 @@
     ['Store', [
       ['🏠 Browse games', 'https://app.mygamefilmnow.com/index.html'],
       ['🎬 Full test game (44 plays)', 'https://app.mygamefilmnow.com/game.html?id=g2'],
-      ['🦅 Team page', 'https://app.mygamefilmnow.com/team.html?id=eagles12u'],
+      ['🪓 Team page', 'https://app.mygamefilmnow.com/team.html?id=eagles12u'],
       ['⭐ Player profile', 'https://app.mygamefilmnow.com/player.html?p=zach-riddle'],
       ['🏆 Tournament + bracket', 'https://app.mygamefilmnow.com/tournament.html'],
       ['📋 Coach Tools', 'https://app.mygamefilmnow.com/coach.html', 'coach'],

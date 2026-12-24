@@ -40,7 +40,7 @@
       ['player', T + 'highlights.html', 'Build your highlight reel', 'Pick plays, spotlight yourself, add music.', 'Add 3 plays and press play.'],
       ['player', A + 'player.html?p=zach-riddle', 'Your public page', 'Your best plays for family and scouts — never your phone or address.', 'Hit <b>Play all</b>.'] ] },
     fan: { icon: '🎟️', label: 'Fan or family', sub: 'Find a game and watch', price: S + 'index.html#pricing', steps: [
-      ['visitor', A + 'index.html', 'Find your team', 'Search a team, town, league or player.', 'Type <b>Eagles</b> in the search box.'],
+      ['visitor', A + 'index.html', 'Find your team', 'Search a team, town, league or player.', 'Type <b>Lumberjacks</b> in the search box.'],
       ['fan', A + 'game.html?id=g2', 'Watch a game', 'One game, the whole season, live or recorded.', 'Tap <b>Buy</b> — the card is fake — then jump to any play.'],
       ['fan', A + 'team.html?id=eagles12u', 'The team page', 'Schedule, roster and the team\'s local sponsors.', 'Tap <b>Follow</b> to hear when new games post.'],
       ['fan', A + 'tournament.html', 'Tournaments', 'A live bracket and every game in one place.', 'Open the bracket.'] ] }

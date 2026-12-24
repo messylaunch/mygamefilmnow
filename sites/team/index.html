@@ -124,7 +124,7 @@ const gamesEl = document.getElementById('gamesEl');
 if (team.id === 'allstars') {
   const acc=GP.seasonAccess(slug,'t26');
   document.getElementById('unTitle').textContent = acc.open ? 'Showcase film is up' : 'Showcase film is on a different pass';
-  document.getElementById('unSub').textContent = acc.open ? 'Round 1 vs Ridge Raiders — 12 cuts ready.' : 'The Polk All-Stars are a tournament squad, so their film needs a Tournament Pass ($25). Your season pass covers the Eagles.';
+  document.getElementById('unSub').textContent = acc.open ? 'Round 1 vs Ridge Raiders — 12 cuts ready.' : 'The Polk All-Stars are a tournament squad, so their film needs a Tournament Pass ($25). Your season pass covers the Lumberjacks.';
   document.getElementById('unRow').innerHTML = acc.open ? '<a class="btn btn-primary" href="film-room.html?g=a1">▶ Watch Round 1</a>' : '<a class="btn btn-primary" href="film-room.html?g=a1">See what’s included</a>';
   gamesEl.innerHTML = `
     <a class="game-row" href="film-room.html?g=a1"><div class="gr-date"><b>18</b><small>Jul</small></div>

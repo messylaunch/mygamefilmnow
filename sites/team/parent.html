@@ -83,7 +83,7 @@
       <div class="bt-split">
         <div class="panel"><div class="panel-head"><h3>🛡️ Privacy</h3></div><div class="panel-body" id="pv"></div></div>
         <div class="panel"><div class="panel-head"><h3>🎓 Player Pass</h3></div><div class="panel-body">
-          <div class="pv-row"><div><b>Season Pass · Lakeland Eagles 12U</b><small>Fall 2026 · $75 · active</small></div><span class="tag tag-new">ACTIVE</span></div>
+          <div class="pv-row"><div><b>Season Pass · Lakeland Lumberjacks 12U</b><small>Fall 2026 · $75 · active</small></div><span class="tag tag-new">ACTIVE</span></div>
           <div class="pv-row"><div><b>Parent consent</b><small>Signed Jun 2, 2026 by you</small></div><span class="tag tag-new">SIGNED</span></div>
           <div class="pv-row"><div><b>Polk All-Stars (tournament squad)</b><small>Needs its own Tournament Pass</small></div><a class="gp-btn" href="https://app.mygamefilmnow.com/team.html?id=eagles12u">Get pass</a></div>
           <p style="font-size:.76rem;color:var(--muted);margin:.9rem 0 0">Want your player's film and profile taken down? <a href="#" onclick="GFNPlays.toast('Demo: one tap removes the public profile and reel; the team keeps game film for the coach. Phase 1 confirms by email.',4200);return false">Remove profile</a></p>
@@ -105,13 +105,13 @@ if(FRShell.mount('parent')!==false){
 const P=GFNPlays, E=P.esc, me=FR.me, slug=me.slug||'zach-riddle', kid=GFNPlayers.get(slug)||{name:'Zach Riddle',num:17,pos:'RB'};
 const first=kid.name.split(' ')[0], parent=(me.parent||'Maria Riddle').split(' ')[0];
 document.getElementById('hi').textContent='Hi '+parent;
-document.getElementById('kidLine').textContent=`${kid.name} #${kid.num} · ${kid.pos} · Lakeland Eagles 12U`;
+document.getElementById('kidLine').textContent=`${kid.name} #${kid.num} · ${kid.pos} · Lakeland Lumberjacks 12U`;
 const cta=document.querySelector('.bt-cta'); cta.textContent=`Switch to ${first}'s view →`; cta.onclick=e=>{ e.preventDefault(); FRShell.setMode('kid'); };
 
 /* ---------- messages ---------- */
 const MK='gfn_parent_msgs';
 const seed=[
-  { id:'c1', kind:'coach', unread:1, from:'Coach Mike', sub:'Eagles 12U · team note', at:'5h ago',
+  { id:'c1', kind:'coach', unread:1, from:'Coach Mike', sub:'Lumberjacks 12U · team note', at:'5h ago',
     body:'Film session Tuesday 6:30 PM. Players: bring your homework play. Parents: pizza is on Papa\'s Pizza Co. 🍕' },
   { id:'r1', kind:'copy', unread:0, from:'Coach Mike → '+first, sub:'Copy of a reply on Play 14', at:'1d ago',
     body:'“If the backer fills the 2, bend it back — don\'t bounce. We\'ll rep it Tuesday.”' },
