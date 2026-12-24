@@ -180,7 +180,7 @@ if (FG) {
   function drawList(){ list.innerHTML=pbp.map((p,i)=>`<div class="fg-row" data-i="${i}"><span class="fg-n">${p.n}</span><span class="fg-t"><b>${E(p.label)}</b><small>${E(p.down||'')}${p.q?' · '+E(p.q):''}</small></span><button class="fg-like ${liked.has(p.id)?'on':''}" data-like="${p.id}" aria-label="Like play ${p.n}">❤ ${p.likes+(liked.has(p.id)?1:0)}</button></div>`).join(''); }
   drawList();
   let cur=0;
-  const pl=GP.player(FG,{ clips:pbp.map(p=>({id:p.id,tin:0,tout:GP.CLIP_LEN})), gameVol:1 },{ title:`${E(t.name)} vs ${E(g.awayName)} · Final ${E(g.score)}`,
+  const pl=GP.player(FG,{ clips:pbp.map(p=>({id:p.id,tin:0,tout:null})), gameVol:1 },{ title:`${E(t.name)} vs ${E(g.awayName)} · Final ${E(g.score)}`,
     onPlay:(i,p)=>{ cur=i; list.querySelectorAll('.fg-row').forEach((r,j)=>r.classList.toggle('on',j===i)); const r=list.children[i]; if(r&&list.scrollHeight>list.clientHeight) list.scrollTop=r.offsetTop-list.clientHeight/2;
       const at=document.getElementById('cmAt'); if(at) at.textContent=`Your comment will be pinned to Play ${p.n} · ${p.label}`; } });
   list.onclick=e=>{ const lb=e.target.closest('[data-like]'); if(lb){ const k=lb.dataset.like; liked.has(k)?liked.delete(k):liked.add(k); localStorage.setItem(LK,JSON.stringify([...liked])); drawList(); list.children[cur]&&list.children[cur].classList.add('on'); return; }

@@ -21,14 +21,17 @@
    ============================================================ */
 window.GFNPlays = (function () {
   const CLIPS = [
-    { src:'assets/clips/c0.mp4', poster:'assets/clips/c0.jpg', kind:'run'   },
-    { src:'assets/clips/c1.mp4', poster:'assets/clips/c1.jpg', kind:'pass'  },
-    { src:'assets/clips/c2.mp4', poster:'assets/clips/c2.jpg', kind:'def'   },
-    { src:'assets/clips/c3.mp4', poster:'assets/clips/c3.jpg', kind:'sweep' },
-    { src:'assets/clips/c4.mp4', poster:'assets/clips/c4.jpg', kind:'deep'  },
-    { src:'assets/clips/c5.mp4', poster:'assets/clips/c5.jpg', kind:'kick'  }
+    { src:'assets/clips/c0.mp4', poster:'assets/clips/c0.jpg', kind:'run', len:13 },
+    { src:'assets/clips/c1.mp4', poster:'assets/clips/c1.jpg', kind:'pass', len:13 },
+    { src:'assets/clips/c2.mp4', poster:'assets/clips/c2.jpg', kind:'def', len:13 },
+    { src:'assets/clips/c3.mp4', poster:'assets/clips/c3.jpg', kind:'sweep', len:13 },
+    { src:'assets/clips/c4.mp4', poster:'assets/clips/c4.jpg', kind:'deep', len:13 },
+    { src:'assets/clips/c5.mp4', poster:'assets/clips/c5.jpg', kind:'kick', len:13 }
   ];
-  const CLIP_LEN = 12; // seconds (real game replays, trimmed to the play)
+  /* No time limit on a play: each clip says how long it is (len, seconds) and the players run to the real end of the video.
+     tout = where someone trimmed the end; null = play it all the way out. (12 was the old fixed limit, saved in older reels.) */
+  const clipLen = p => (p && CLIPS[p.clip] && CLIPS[p.clip].len) || 13;
+  const endOf = c => c.tout==null || c.tout===12 ? clipLen(PLAYS[c.id]) : c.tout;
 
   /* seasons & tournaments a player can have film from */
   const SEASONS = {
@@ -166,7 +169,7 @@ window.GFNPlays = (function () {
   function load(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); if(v) return v; }catch(e){} return JSON.parse(JSON.stringify(d)); }
 
   const API = {
-    CLIPS, CLIP_LEN, SEASONS, GAMES, PLAYS,
+    CLIPS, clipLen, endOf, SEASONS, GAMES, PLAYS,
     get:id=>PLAYS[id]||null,
     game:id=>GAMES[id]||null,
     forGame:gid=>(BYGAME[gid]||[]).slice(),
@@ -239,7 +242,7 @@ window.GFNPlays = (function () {
     reel(slug){
       const s=st(slug); if(s.reel && s.reel.clips && s.reel.clips.length) return s.reel;
       const pick=API.topPlays(slug,6);
-      return { clips:pick.map(p=>({ id:p.id, tin:0.2, tout:CLIP_LEN, spot:null })), music:'game-time', musicVol:.6, gameVol:.35, published:false, auto:true };
+      return { clips:pick.map(p=>({ id:p.id, tin:0.2, tout:null, spot:null })), music:'game-time', musicVol:.6, gameVol:.35, published:false, auto:true };
     },
     MUSIC: [ { id:'game-time', name:'Game Time', vibe:'🔥 Action', src:'assets/music/game-time.mp3' },
              { id:'friday-lights', name:'Friday Lights', vibe:'⚡ Hype', src:'assets/music/friday-lights.mp3' },
@@ -436,7 +439,7 @@ window.GFNPlays = (function () {
       opts=opts||{};
       const items=(reel.clips||[]).filter(c=>PLAYS[c.id]);
       const mus=API.MUSIC.find(m=>m.id===reel.music) || (reel.music && String(reel.music).indexOf('lib:')===0 ? { id:reel.music, src:(window.GFNApi?GFNApi.base:'/api')+'/music?play='+reel.music.slice(4) } : null); // staff library beat
-      const dur=c=>Math.max(.5,(c.tout||CLIP_LEN)-(c.tin||0)), total=items.reduce((t,c)=>t+dur(c),0);
+      const dur=c=>Math.max(.5,endOf(c)-(c.tin||0)), total=items.reduce((t,c)=>t+dur(c),0);
       const fmt=x=>{ x=Math.max(0,Math.round(x)); return Math.floor(x/60)+':'+String(x%60).padStart(2,'0'); };
       el.innerHTML=`<div class="gp-reel ${items.length>20?'dense':''}" tabindex="0">
         <video playsinline preload="auto" ${items[0]?`poster="${CLIPS[PLAYS[items[0].id].clip].poster}"`:''}></video>
@@ -468,12 +471,12 @@ window.GFNPlays = (function () {
       function next(){ if(i<items.length-1){ load(i+1); if(playing) v.play().catch(()=>{}); } else { bars.forEach(b=>b.style.width='100%'); stop(true); } }
       function jump(k,at){ if(k<0||k>=items.length) return; frozen=false; spot.hidden=true; load(k,at); if(playing) v.play().catch(()=>{}); }
       v.addEventListener('timeupdate',()=>{
-        const c=items[i]; if(!c||frozen) return; const tout=Math.min(c.tout||CLIP_LEN, v.duration||CLIP_LEN), tin=c.tin||0;
+        const c=items[i]; if(!c||frozen) return; const trimmed=c.tout!=null && c.tout!==12, tout=trimmed?c.tout:(v.duration||endOf(c)), tin=c.tin||0;
         bars[i] && (bars[i].style.width=Math.min(100,Math.max(0,(v.currentTime-tin)/(tout-tin)*100))+'%'); clock();
         if(c.spot && !spotted && v.currentTime>=c.spot.t){ spotted=true; frozen=true; v.pause();
           spot.style.left=(c.spot.x*100)+'%'; spot.style.top=(c.spot.y*100)+'%'; spot.hidden=false; spot.classList.remove('go'); void spot.offsetWidth; spot.classList.add('go');
           setTimeout(()=>{ spot.hidden=true; frozen=false; if(playing) v.play().catch(()=>{}); }, 1400); }
-        if(playing && v.currentTime>=tout-0.05) next();
+        if(playing && trimmed && v.currentTime>=tout-0.05) next(); // untrimmed plays run to the end of the video ('ended' below)
       });
       v.addEventListener('ended',()=>{ if(!frozen&&playing) next(); });
       function toggle(){ if(!items.length) return API.toast('Add some plays to your reel first.');

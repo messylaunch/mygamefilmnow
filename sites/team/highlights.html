@@ -154,7 +154,7 @@
 <script>
 if(FRShell.mount('reel')!==false){
 const P=GFNPlays, E=P.esc, slug=FR.me.slug||'zach-riddle', me=GFNPlayers.get(slug)||{name:FR.me.name};
-const MAX=20, LEN=P.CLIP_LEN;
+const MAX=20, lenOf=c=>P.clipLen(P.get(c.id)); // every play has its own length — no fixed limit
 
 /* demo bypass: ?demo=unlock skips the parent text */
 if(new URLSearchParams(location.search).get('demo')==='unlock'){ FR.save('highlight_unlock',true); history.replaceState(null,'','highlights.html'); setTimeout(()=>P.toast('🚧 Demo bypass — Highlight Mode unlocked (in real life Mom approves by text).',4200),400); }
@@ -178,7 +178,7 @@ function renderAll(){ renderPreview(); renderTape(); renderMusic(); renderPicker
 function renderPreview(){
   if(player) player.stop();
   player=P.player(document.getElementById('preview'), Object.assign({}, reel, {customMusic:songURL()}), { title:E(me.name)+' · '+reel.clips.length+' plays' });
-  const secs=reel.clips.reduce((t,c)=>t+((c.tout??LEN)-(c.tin||0))+(c.spot?1.4:0),0);
+  const secs=reel.clips.reduce((t,c)=>t+(P.endOf(c)-(c.tin||0))+(c.spot?1.4:0),0);
   document.getElementById('reelMeta').textContent=`${reel.clips.length} plays · ${Math.floor(secs/60)}:${String(Math.round(secs%60)).padStart(2,'0')}`;
   document.getElementById('pubNote').innerHTML = reel.published ? '✅ Published — family, fans and scouts see this reel on your profile.' : 'Not published yet — only you can see this until you save &amp; publish.';
 }
@@ -188,7 +188,7 @@ function renderTape(){
   const el=document.getElementById('tape');
   document.getElementById('tapeCount').textContent=`· ${reel.clips.length}/${MAX}`;
   if(!reel.clips.length){ el.innerHTML='<div class="gp-empty">Your tape is empty — add plays below. 👇</div>'; return; }
-  el.innerHTML=reel.clips.map((c,i)=>{ const p=P.get(c.id); if(!p) return ''; const tin=c.tin||0, tout=c.tout??LEN;
+  el.innerHTML=reel.clips.map((c,i)=>{ const p=P.get(c.id); if(!p) return ''; const tin=c.tin||0, tout=P.endOf(c), LEN=lenOf(c);
     return `<div class="tape-row" draggable="true" data-i="${i}">
       <span class="grip" title="Drag to reorder">⠿</span>
       <div class="th" style="background-image:url(${P.clip(p).poster})">${c.spot?'<span class="sp">📍</span>':''}</div>
@@ -212,9 +212,9 @@ tapeEl.addEventListener('input',e=>{
   const r=e.target.closest('[data-trim]'); if(!r) return; const row=r.closest('.tape-row'), c=reel.clips[+row.dataset.i];
   let tin=+row.querySelector('[data-trim=in]').value, tout=+row.querySelector('[data-trim=out]').value;
   if(tout-tin<1){ if(r.dataset.trim==='in'){ tin=tout-1; r.value=tin; } else { tout=tin+1; r.value=tout; } }
-  c.tin=Math.max(0,tin); c.tout=Math.min(LEN,tout); if(c.spot && (c.spot.t<c.tin||c.spot.t>c.tout)) c.spot.t=c.tin;
-  row.querySelector('.fill').style.left=c.tin/LEN*100+'%'; row.querySelector('.fill').style.right=(100-c.tout/LEN*100)+'%';
-  row.querySelector('[data-len]').textContent=(c.tout-c.tin).toFixed(1)+'s';
+  const LEN=lenOf(c); c.tin=Math.max(0,tin); c.tout=tout>=LEN?null:tout; tout=P.endOf(c); if(c.spot && (c.spot.t<c.tin||c.spot.t>tout)) c.spot.t=c.tin;
+  row.querySelector('.fill').style.left=c.tin/LEN*100+'%'; row.querySelector('.fill').style.right=(100-tout/LEN*100)+'%';
+  row.querySelector('[data-len]').textContent=(tout-c.tin).toFixed(1)+'s';
 });
 tapeEl.addEventListener('change',e=>{ if(e.target.closest('[data-trim]')){ persist(); renderPreview(); } });
 /* drag to reorder */
@@ -230,7 +230,7 @@ let spotI=null, spotTmp=null;
 const sm=document.getElementById('spotModal'), sv=sm.querySelector('video'), scrub=document.getElementById('spotScrub'), mk=sm.querySelector('.mk');
 function openSpot(i){
   spotI=i; const c=reel.clips[i], p=P.get(c.id); spotTmp=c.spot?Object.assign({},c.spot):null;
-  sv.src=P.clip(p).src; scrub.min=c.tin||0; scrub.max=c.tout??LEN; scrub.value=spotTmp?spotTmp.t:(c.tin||0)+0.3;
+  sv.src=P.clip(p).src; scrub.min=c.tin||0; scrub.max=P.endOf(c); scrub.value=spotTmp?spotTmp.t:(c.tin||0)+0.3;
   sv.addEventListener('loadeddata',()=>{ sv.currentTime=+scrub.value; },{once:true});
   drawMk(); sm.classList.add('on'); document.getElementById('spotT').textContent=(+scrub.value).toFixed(1)+'s';
 }
@@ -354,7 +354,7 @@ function renderPicker(){
   plays=plays.filter(p=>!lockedOut.includes(p));
   const inTape=new Set(reel.clips.map(c=>c.id));
   area.innerHTML = (src==='top'&&plays.length?`<div class="top-hint"><span>✨ <b>Recommended for your reel</b> — your plays people liked and saved the most (counts only, nobody's name).</span><button class="gp-btn pri" id="addTop">＋ Add my top 6</button></div>`:'') + (plays.length ? `<div class="gp-grid">${plays.map(p=>P.card(p,slug,{state:s,pick:true,sel:inTape.has(p.id)})).join('')}</div>` : `<div class="gp-empty">Nothing here yet${src.startsWith('list:')?' — save plays to this list from the Film tab':''}.</div>`);
-  const at=document.getElementById('addTop'); if(at) at.onclick=()=>{ const have=new Set(reel.clips.map(c=>c.id)); const add=plays.slice(0,6).filter(p=>!have.has(p.id)); add.forEach(p=>reel.clips.push({id:p.id,tin:0.2,tout:LEN,spot:null})); changed(); P.toast(add.length?`✨ Added ${add.length} top plays to your reel`:'Your top plays are already in'); };
+  const at=document.getElementById('addTop'); if(at) at.onclick=()=>{ const have=new Set(reel.clips.map(c=>c.id)); const add=plays.slice(0,6).filter(p=>!have.has(p.id)); add.forEach(p=>reel.clips.push({id:p.id,tin:0.2,tout:null,spot:null})); changed(); P.toast(add.length?`✨ Added ${add.length} top plays to your reel`:'Your top plays are already in'); };
   if(lockedOut.length) area.insertAdjacentHTML('beforeend',`<p style="font-size:.78rem;color:var(--muted);margin-top:.7rem">🔒 ${lockedOut.length} more play${lockedOut.length>1?'s':''} from seasons not on your pass — pick that season above to see why.</p>`);
 }
 document.getElementById('srcTabs').onclick=e=>{ const b=e.target.closest('[data-src]'); if(b){ src=b.dataset.src; renderPicker(); } };
@@ -363,7 +363,7 @@ P.wireCards(document.getElementById('pickArea'), slug, renderPicker, (act,id)=>{
   if(act!=='pick') return false;
   const i=reel.clips.findIndex(c=>c.id===id);
   if(i>=0){ reel.clips.splice(i,1); P.toast('Removed from your tape'); }
-  else { if(reel.clips.length>=MAX){ P.toast('Max 20 plays per reel — keep it tight, keep it 🔥'); return true; } reel.clips.push({ id, tin:0.2, tout:LEN, spot:null }); P.toast('＋ Added to the end of your tape'); }
+  else { if(reel.clips.length>=MAX){ P.toast('Max 20 plays per reel — keep it tight, keep it 🔥'); return true; } reel.clips.push({ id, tin:0.2, tout:null, spot:null }); P.toast('＋ Added to the end of your tape'); }
   changed(); return true;
 });
 

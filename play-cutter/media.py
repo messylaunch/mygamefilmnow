@@ -1,0 +1,213 @@
+"""Everything that touches ffmpeg or YouTube: look at a file, pull a link, make thumbnails, cut the clips."""
+import os
+import re
+import shutil
+import subprocess
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+NOWIN = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+
+
+class Problem(Exception):
+    """An error whose text is written for the person using the app."""
+
+
+class Cancelled(Exception):
+    pass
+
+
+def ffmpeg():
+    if os.environ.get("PLAY_CUTTER_FFMPEG"):
+        return os.environ["PLAY_CUTTER_FFMPEG"]
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        found = shutil.which("ffmpeg")
+        if not found:
+            raise Problem("The video engine (ffmpeg) is missing. Close Play Cutter and start it again to reinstall it.")
+        return found
+
+
+def run(args, **kw):
+    return subprocess.run([ffmpeg(), "-hide_banner", "-nostdin", *args], capture_output=True, **NOWIN, **kw)
+
+
+def probe(path):
+    text = run(["-i", str(path)]).stderr.decode("utf-8", "replace")
+    dur = re.search(r"Duration: (\d+):(\d+):([\d.]+)", text)
+    video = re.search(r"Stream #.*?Video: (\w+)(.*)", text)
+    if not video:
+        raise Problem("That file doesn't look like a video. Pick the game recording (usually .mp4, .mov or .mkv).")
+    size = re.search(r"(\d{2,5})x(\d{2,5})", video[2])
+    fps = re.search(r"([\d.]+) fps", video[2]) or re.search(r"([\d.]+) tbr", video[2])
+    audio = re.search(r"Stream #.*?Audio: (\w+)", text)
+    info = {
+        "duration": int(dur[1]) * 3600 + int(dur[2]) * 60 + float(dur[3]) if dur else 0.0,
+        "vcodec": video[1], "acodec": audio[1] if audio else None,
+        "w": int(size[1]) if size else 1280, "h": int(size[2]) if size else 720,
+        "fps": float(fps[1]) if fps else 30.0,
+        "plain": bool(re.search(r"yuvj?420p(?!\d)", video[2])),
+    }
+    if not info["duration"]:   # some recordings that stopped suddenly have no length written in them
+        tail = run(["-i", str(path), "-map", "0:v:0", "-c", "copy", "-f", "null", "-"]).stderr.decode("utf-8", "replace")
+        t = re.findall(r"time=(\d+):(\d+):([\d.]+)", tail)
+        if not t:
+            raise Problem("That video looks empty or damaged. Try downloading or exporting it again.")
+        info["duration"] = int(t[-1][0]) * 3600 + int(t[-1][1]) * 60 + float(t[-1][2])
+    return info
+
+
+def browser_can_play(path, info):
+    return (Path(path).suffix.lower() in (".mp4", ".m4v", ".mov", ".webm") and info["plain"]
+            and info["vcodec"] in ("h264", "vp8", "vp9", "av1")
+            and info["acodec"] in (None, "aac", "mp3", "opus", "vorbis"))
+
+
+def follow(args, duration, progress, cancel=None):
+    """Run ffmpeg and report 0..1 as it goes."""
+    p = subprocess.Popen([ffmpeg(), "-hide_banner", "-nostdin", "-y", "-v", "error", "-progress", "pipe:1", *args],
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, **NOWIN)
+    errors = []
+    reader = threading.Thread(target=lambda: errors.append(p.stderr.read().decode("utf-8", "replace")), daemon=True)
+    reader.start()
+    for line in p.stdout:
+        if cancel and cancel.is_set():
+            p.kill()
+            p.wait()
+            raise Cancelled()
+        m = re.match(rb"out_time_us=(\d+)", line)
+        if m and progress and duration:
+            progress(min(1.0, int(m[1]) / 1e6 / duration))
+    p.wait()
+    reader.join(5)
+    if p.returncode:
+        raise Problem("The video engine stopped: " + (errors[0].strip().splitlines() or ["unknown reason"])[-1][:300])
+
+
+def make_preview(src, out, info, progress, cancel=None):
+    """A copy the browser can play. Only re-encodes when it has to."""
+    part = Path(str(out) + ".part.mp4")
+    if info["vcodec"] == "h264" and info["plain"]:
+        video = ["-c:v", "copy"]
+    else:
+        video = ["-vf", "scale=-2:'min(720,ih)'", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-g", "60", "-pix_fmt", "yuv420p"]
+    follow(["-i", str(src), "-map", "0:v:0", "-map", "0:a:0?", *video, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(part)],
+           info["duration"], progress, cancel)
+    part.replace(out)
+
+
+# ---------------------------------------------------------------- YouTube
+def youtube_id(link):
+    m = re.search(r"(?:youtube\.com/(?:watch\?(?:[^#\s]*&)?v=|live/|embed/|shorts/)|youtu\.be/)([\w-]{11})", link)
+    return m[1] if m else None
+
+
+def explain_youtube(err):
+    e = str(err)
+    studio = " You can always get the file yourself: YouTube Studio → Content → ⋮ next to the game → Download, then drop it in here."
+    if re.search(r"private video", e, re.I):
+        return "That video is Private. In YouTube Studio, set it to Unlisted, then try again." + studio
+    if re.search(r"live event will begin|premieres in|is live|not yet", e, re.I):
+        return "That game is still live or hasn't started. Try again after the stream ends and YouTube finishes saving it."
+    if re.search(r"not a bot|sign in|429", e, re.I):
+        return "YouTube wouldn't let this computer download right now." + studio
+    if re.search(r"unavailable|removed|not exist", e, re.I):
+        return "YouTube says that video isn't available. Check the link."
+    if re.search(r"getaddrinfo|resolve|timed out|connection|network|tunnel|proxy|unreachable", e, re.I):
+        return "Couldn't reach YouTube. Check the internet connection and try again."
+    return "YouTube wouldn't hand over that video (" + re.sub(r"\x1b\[[\d;]*m", "", e).replace("ERROR: ", "")[:160] + ")." + studio
+
+
+def pull_youtube(video_id, folder, progress, cancel=None):
+    """Download one of your own videos. Returns (path, title)."""
+    import yt_dlp
+
+    def hook(d):
+        if cancel and cancel.is_set():
+            raise Cancelled()
+        if d.get("status") == "downloading":
+            total = d.get("total_bytes") or d.get("total_bytes_estimate")
+            if total:
+                sound = (d.get("info_dict") or {}).get("vcodec") == "none"
+                part = d["downloaded_bytes"] / total
+                progress(min(1.0, .95 + .05 * part if sound else .95 * part))
+
+    opts = {
+        "format": "bv*[vcodec^=avc1][height<=1080]+ba[ext=m4a]/b[ext=mp4][height<=1080]/bv*[height<=1080]+ba/b",
+        "merge_output_format": "mp4", "outtmpl": str(Path(folder) / "source.%(ext)s"),
+        "ffmpeg_location": ffmpeg(), "progress_hooks": [hook], "noplaylist": True,
+        "quiet": True, "no_warnings": True, "noprogress": True, "retries": 10, "fragment_retries": 20,
+        "concurrent_fragment_downloads": 4,
+    }
+    try:
+        import deno
+        opts["js_runtimes"] = {"deno": {"path": deno.find_deno_bin()}}
+    except Exception:
+        pass   # yt-dlp will look for one itself
+    try:
+        with yt_dlp.YoutubeDL(opts) as y:
+            info = y.extract_info("https://www.youtube.com/watch?v=" + video_id, download=True)
+    except Cancelled:
+        raise
+    except Exception as err:
+        if cancel and cancel.is_set():
+            raise Cancelled()
+        raise Problem(explain_youtube(err))
+    files = [f for f in Path(folder).glob("source.*") if f.suffix.lower() in (".mp4", ".mkv", ".webm")]
+    if not files:
+        raise Problem("The download finished but no video showed up. Try again.")
+    return max(files, key=lambda f: f.stat().st_size), info.get("title") or "YouTube game"
+
+
+# ---------------------------------------------------------------- pictures + clips
+def thumbnail(src, t, out, width=320):
+    part = Path(f"{out}.{threading.get_ident()}.jpg")
+    run(["-y", "-v", "error", "-ss", f"{max(0, t):.3f}", "-i", str(src), "-frames:v", "1", "-vf", f"scale={width}:-2", "-q:v", "4", str(part)])
+    if part.exists():
+        part.replace(out)
+        return True
+    return False
+
+
+def cut_all(src, info, plays, folder, height, movie, progress, cancel=None):
+    """Cut every play to its own file (exact to the frame, any length). Optionally join them into one video."""
+    clips = Path(folder) / "clips"
+    clips.mkdir(parents=True, exist_ok=True)
+    h = min(height, info["h"]) // 2 * 2
+    fps = 60 if info["fps"] > 50 else 25 if 24.5 < info["fps"] < 25.5 else 30
+    done, lock, total = [0], threading.Lock(), len(plays)
+
+    def one(job):
+        n, p = job
+        if cancel and cancel.is_set():
+            raise Cancelled()
+        length = p["end"] - p["start"]
+        out, part = clips / f"play-{n:03d}.mp4", clips / f"play-{n:03d}.part.mp4"
+        sound = ["-af", f"afade=t=in:d=0.08,afade=t=out:st={max(0, length - .12):.3f}:d=0.12",
+                 "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2"] if info["acodec"] else ["-an"]
+        r = run(["-y", "-v", "error", "-ss", f"{p['start']:.3f}", "-i", str(src), "-t", f"{length:.3f}",
+                 "-map", "0:v:0", "-map", "0:a:0?", "-vf", f"scale=-2:{h},fps={fps},setsar=1", "-c:v", "libx264", "-preset", "veryfast",
+                 "-crf", "21", "-pix_fmt", "yuv420p", "-video_track_timescale", "90000", *sound, "-movflags", "+faststart", str(part)])
+        if r.returncode or not part.exists():
+            raise Problem(f"Play {n} wouldn't cut: " + (r.stderr.decode("utf-8", "replace").strip().splitlines() or ["unknown reason"])[-1][:200])
+        part.replace(out)
+        thumbnail(src, p.get("snap") or p["start"], clips / f"play-{n:03d}.jpg", 640)
+        with lock:
+            done[0] += 1
+            progress(done[0] / total * (.95 if movie else 1))
+
+    with ThreadPoolExecutor(max(1, min(3, (os.cpu_count() or 2) // 3))) as pool:
+        list(pool.map(one, enumerate(plays, 1)))
+
+    if movie:
+        names = Path(folder) / "join.txt"
+        names.write_text("".join(f"file 'clips/play-{n:03d}.mp4'\n" for n in range(1, total + 1)), encoding="utf-8")
+        out = Path(folder) / "all-plays.mp4"
+        r = run(["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(names), "-c", "copy", "-movflags", "+faststart", str(out)])
+        names.unlink()
+        if r.returncode:
+            raise Problem("The clips are done, but joining them into one video failed: " + r.stderr.decode("utf-8", "replace")[-200:])
+        progress(1)
