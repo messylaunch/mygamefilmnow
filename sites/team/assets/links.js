@@ -8,7 +8,7 @@
    stay inside whichever copy of the sites you are on:
 
      • *.mygamefilmnow.com  → real subdomains (no change)
-     • *.vercel.app         → the three Vercel projects below
+     • *.vercel.app         → the three Vercel projects below (links to the site you're already on stay put)
      • local file / localhost → the sibling folder (../app/, ../team/)
 
    If your Vercel addresses differ, change the three lines in DEMO.
@@ -83,6 +83,7 @@
 
   var RE = /^https?:\/\/(start|app|team)\.mygamefilmnow\.com(\/[^?#]*)?([?#].*)?$/i;
 
+  function here() { return window.GFNSite || (/^mygamefilmnow-team/.test(host) ? 'team' : /^mygamefilmnow/.test(host) ? 'start' : 'app'); }
   function localBase(site) {
     // sites/<this>/page.html → sites/<site>/
     var parts = location.pathname.split('/');
@@ -95,7 +96,7 @@
     var m = href && href.match(RE);
     if (!m) return null;
     var site = m[1].toLowerCase(), path = m[2] || '/', rest = m[3] || '';
-    if (mode === 'demo') return DEMO[site] + path + rest;
+    if (mode === 'demo') return (site === here() ? location.origin : DEMO[site]) + path + rest; // a preview stays on its own copy
     var base = localBase(site);
     if (!base) return null;
     if (path === '/' ) path = '/index.html';

@@ -167,7 +167,8 @@
   window.GFNCourse = { lessons: LESSONS, plan: PLAN, list: lessonsFor, state: get, lead: lead,
     set: function (track, want) { fresh(); put({ track: track, list: lessonsFor(track, want), i: 0, did: 0, done: [], at: Date.now() }); },
     play: function (i) { var st = get(); if (!st) return; if (i !== undefined && i !== st.i) { st.i = i; st.did = 0; } st.min = false; put(st); var l = LESSONS[st.list[st.i]];
-      if (testCopy() && siteOf(l.url) !== window.GFNSite) { window.open(GFNLinks.route(l.url) + (l.url.indexOf('?') < 0 ? '?' : '&') + 'demo=' + l.who, '_blank'); done(st, st.i); if (window.GFNCourse.drawn) window.GFNCourse.drawn(); return; } go(l); },
+      if (testCopy() && siteOf(l.url) !== window.GFNSite) { window.open(GFNLinks.route(l.url) + (l.url.indexOf('?') < 0 ? '?' : '&') + 'demo=' + l.who, '_blank'); done(st, st.i);
+        if (st.i + 1 < st.list.length) st.i++; else st.end = Date.now(); st.did = 0; put(st); if (window.GFNCourse.drawn) window.GFNCourse.drawn(); return; } go(l); },
     fresh: fresh, end: function () { put(null); kill(); }, render: render };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(render, 300); }); else setTimeout(render, 300);
 })();
