@@ -2,3 +2,6 @@ node_modules/
 .vercel/
 __pycache__/
 .pytest_cache/
+
+# personal Claude Code settings for one machine (hooks installed "local" land here)
+.claude/settings.local.json
