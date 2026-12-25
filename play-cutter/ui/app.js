@@ -22,6 +22,7 @@ let G = null, P = [], turn = 0;   // the open game, its plays, and a counter so 
 /* ---------------------------------------------------------------- which screen */
 function screen(name) { for (const s of ['home', 'work', 'edit']) $(s).hidden = s !== name; turn++; if (name !== 'edit') { v.pause(); } return turn; }
 async function route() {
+  if (rec) markEnd(now(), true);
   await flush();
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return home();
@@ -100,8 +101,9 @@ async function working(g) {
 }
 
 /* ---------------------------------------------------------------- the open game */
-const v = $('v');
+const v = $('v'), S = $('screen');
 let sel = null, tab = 'in', mode = 'plays', free = false, view = { a: 0, span: 150 }, undo = [], redo = [], strips = [], dirty = false, saving = null, timer = 0;
+let rec = null, speed = 1;   // the play being marked as the game rolls, and the speed the person picked
 const len = () => G.info.duration;
 const live = () => P.filter(p => !p.out);
 const order = () => P.sort((a, b) => a.start - b.start);
@@ -109,12 +111,12 @@ const byId = id => P.find(p => p.id === id);
 const at = t => live().find(p => t >= p.start - .02 && t < p.end);
 
 function openGame(g) {
-  screen('edit'); G = g; P = g.plays; G.clear = g.clear || []; undo = []; redo = []; dirty = false; free = false;
+  screen('edit'); G = g; P = g.plays; G.clear = g.clear || []; G.audio = sound(g.audio); undo = []; redo = []; dirty = false; free = false; rec = null;
   $('title').value = g.title; $('lead').value = g.lead; $('tail').value = g.tail; $('saved').textContent = ''; $('keyBoard').hidden = !g.found.sawBoard;
   v.src = file(g.id, 'video'); strips = [];
-  view = { a: 0, span: Math.min(150, len()) }; mode = 'plays'; tab = 'in'; setMode('plays');
+  view = { a: 0, span: Math.min(150, len()) }; tab = 'in'; setMode(live().length ? 'plays' : 'all');   // nothing found yet: just watch, and mark plays as they happen
   order(); sel = null; const first = live()[0]; if (first) pick(first.id, false);
-  render(); buttons();
+  render(); buttons(); markUI(); soundUI(); tune(); wake();
 }
 
 /* ---- saving + undo ---- */
@@ -123,13 +125,13 @@ function edit(fn, quiet) {
   undo.push(shot()); if (undo.length > 200) undo.shift(); redo = [];
   fn(); order(); touch(); if (!quiet) render(); buttons();
 }
-function step(from, to) { if (!from.length) return; to.push(shot()); const s = JSON.parse(from.pop()); P = s.P; G.clear = s.clear; if (!byId(sel)) sel = null; touch(); render(); buttons(); }
+function step(from, to) { if (!from.length) return; to.push(shot()); const s = JSON.parse(from.pop()); P = s.P; G.clear = s.clear; if (!byId(sel)) sel = null; if (rec && !byId(rec.id)) { rec = null; markUI(); } touch(); render(); buttons(); }
 function buttons() { $('undo').disabled = !undo.length; }
 function touch() { dirty = true; $('saved').textContent = 'Saving…'; $('saved').className = ''; clearTimeout(timer); timer = setTimeout(flush, 500); }
 async function flush() {
   clearTimeout(timer); if (saving) await saving; if (!dirty || !G) return;
   dirty = false; const id = G.id;
-  saving = api('/' + id, 'PUT', { plays: P, title: $('title').value, lead: +$('lead').value || 0, tail: +$('tail').value || 0, clear: G.clear }).then(d => {
+  saving = api('/' + id, 'PUT', { plays: P, title: $('title').value, lead: +$('lead').value || 0, tail: +$('tail').value || 0, clear: G.clear, audio: G.audio }).then(d => {
     if (!G || G.id !== id) return;
     $('saved').textContent = dirty ? 'Saving…' : 'Saved';
     for (const s of d.plays) { const p = byId(s.id); if (p) for (const k of ['q', 'down', 'gain', 'pts']) if (!(p.hand || []).includes(k)) p[k] = s[k]; }
@@ -174,7 +176,7 @@ const number = p => live().indexOf(p) + 1;
 function headHtml(p) {
   const name = p.label || [p.down, KINDS[p.kind]].filter(Boolean).join(' · ') || 'Play';
   const sub = [p.label && p.down, p.q, p.clock, p.gain ? (p.gain > 0 ? '+' : '') + p.gain + ' yds' : '', p.pts ? '+' + p.pts + ' pts' : '', p.players && '#' + p.players.replace(/#/g, '').trim().split(/[\s,]+/).join(' #')].filter(Boolean).join(' · ');
-  return `<div class="n">${p.out ? '–' : number(p)}</div><img loading="lazy" alt="" src="${file(G.id, 'thumb?t=' + (p.snap ?? p.start + 1).toFixed(1))}"><span><b>${esc(name)}</b><small>${esc(sub || time(p.start))}</small></span><div class="len">${(p.end - p.start).toFixed(1)}s</div>`;
+  return `<div class="n">${p.out ? '–' : number(p)}</div><img loading="lazy" alt="" src="${file(G.id, 'thumb?t=' + (p.snap ?? p.start + 1).toFixed(1))}"><span><b>${esc(name)}</b><small>${esc(sub || time(p.start))}</small></span><div class="len">${rec && rec.id === p.id ? 'marking…' : (p.end - p.start).toFixed(1) + 's'}</div>`;
 }
 function row(p) {
   const on = p.id === sel; const F = (k, label, extra = '') => `<label ${extra}>${label}<input data-f="${k}" value="${esc(p[k])}"></label>`;
@@ -205,7 +207,7 @@ document.querySelector('.tabs').onclick = e => { const b = e.target.closest('but
 
 /* ---- choosing + watching ---- */
 function pick(id, play) {
-  const p = byId(id); if (!p) return; sel = id; free = false;
+  const p = byId(id); if (!p) return; if (rec && rec.id !== id) markEnd(now(), true); sel = id; free = false;
   if (mode === 'dead') setMode('plays');
   if (p.out ? tab !== 'out' : tab === 'out' || (tab === 'look' && !p.look)) tab = p.out ? 'out' : 'in';
   seek(p.start); follow(p.start); render(); showRow(); if (play) v.play().catch(() => {}); 
@@ -218,7 +220,8 @@ v.addEventListener('loadedmetadata', () => { if (want != null) v.currentTime = w
 const now = () => want ?? v.currentTime;
 function hand(t) { seek(t); free = !at(t); follow(t); }          // the person moved the playhead: let them watch from right there
 function setMode(m) {
-  mode = m; free = false; v.playbackRate = m === 'dead' ? 4 : 1;
+  if (rec && m !== 'all') markEnd(now(), true);
+  mode = m; free = false; v.playbackRate = m === 'dead' ? 4 : speed;
   document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-checked', b.dataset.mode === m));
 }
 document.querySelector('.modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; setMode(b.dataset.mode); if (mode === 'dead') { const p = at(now()); if (p) seek(p.end); } v.play().catch(() => {}); };
@@ -231,6 +234,7 @@ function go(d) {
 function tick() {
   requestAnimationFrame(tick);
   if ($('edit').hidden || !G) return;
+  if (rec) markGrow();
   if (!v.paused && !v.seeking && want == null) {
     const t = v.currentTime, p = at(t);
     if (mode === 'plays') {
@@ -245,8 +249,32 @@ function tick() {
   }
   draw();
 }
-$('pp').textContent = '▶'; v.onplay = () => { $('pp').textContent = '❚❚'; }; v.onpause = () => { $('pp').textContent = '▶'; draw(); };
-v.onclick = () => DO.toggle();
+
+/* ---- marking plays while the game keeps rolling: press once when it starts, once when it ends ---- */
+const newId = () => Math.random().toString(16).slice(2, 10);
+const wall = p => Math.min(len(), ...live().filter(q => q !== p && q.start > p.start).map(q => q.start));   // a marked play stops where the next one starts
+function markUI() { const on = !!rec; document.querySelectorAll('[data-do=mark]').forEach(b => b.classList.toggle('on', on)); $('markBtn').lastElementChild.textContent = on ? 'End play' : 'Mark play'; $('rec').hidden = !on; }
+function markStart(t, exact) {
+  const inside = at(t); if (inside) return say(`You're already inside play ${number(inside)}. "End here" ends it at this spot.`);
+  if (mode !== 'all') setMode('all');
+  const id = newId(), prev = Math.max(0, ...live().filter(p => p.end <= t + .01).map(p => p.end)), start = exact || v.paused ? t : Math.max(prev, t - G.lead);
+  edit(() => { P.push({ id, start: +start.toFixed(3), end: +Math.min(len(), t + .5).toFixed(3), snap: +t.toFixed(3), look: false, out: false, mine: true, why: [], kind: '', label: '', players: '', q: '', down: '', hand: ['start', 'end'] }); }, true);
+  rec = { id }; sel = id; tab = 'in'; render(); showRow(); markUI();
+  say(v.paused ? 'This play starts here. Go to where it ends and press T again.' : exact || start === t ? 'Marking. Press T again when the play ends.' : `Marking from ${(t - start).toFixed(1)}s back. Press T again when the play ends.`);
+}
+function markEnd(t, quiet) {
+  const p = byId(rec && rec.id); rec = null; markUI(); if (!p) return;
+  p.end = +clamp(t, p.start + .5, wall(p)).toFixed(3); order(); touch(); render(); showRow(); free = !at(now());
+  if (!quiet) say(`Play ${number(p)} marked, ${(p.end - p.start).toFixed(1)}s. Click to undo.`, () => step(undo, redo));
+}
+function markGrow() {
+  const p = byId(rec.id); if (!p) { rec = null; return markUI(); }
+  const t = now(), w = wall(p);
+  if (!v.paused && t >= w - .03) { markEnd(w, true); return say('Stopped where the next play starts.'); }
+  p.end = +clamp(t + .3, p.start + .5, w).toFixed(3);
+  put($('recWords'), `Marking play ${number(p)} · ${Math.max(0, t - p.start).toFixed(1)}s`);
+}
+function markDrop() { const i = P.findIndex(p => p.id === rec.id); rec = null; if (i >= 0) { P.splice(i, 1); undo.pop(); } sel = null; markUI(); touch(); render(); buttons(); say('Not marked.'); }
 
 /* ---- changing plays ---- */
 function say(text, fn) { const f = $('flash'); f.textContent = text; f.hidden = false; f.onclick = () => { f.hidden = true; if (fn) fn(); }; clearTimeout(say.t); say.t = setTimeout(() => { f.hidden = true; }, 3800); }
@@ -266,8 +294,12 @@ function good() {
 const DO = {
   toggle() { if (v.paused) { if (mode === 'plays') { const p = byId(sel); if (p && !free && now() >= p.end - .05 && now() < p.end + .3 && p === live().at(-1)) seek(p.start); } v.play().catch(() => {}); } else v.pause(); },
   prev: () => go(-1), next: () => go(1),
-  setIn() { const p = byId(sel), t = now(); if (!p) return say('Pick a play first.'); if (t > p.end - .5) return say('That\'s past the end of this play. Press N to add a new play here.'); edit(() => { mark(p, 'start', t); p.look = false; }); say(`Play ${number(p)} starts here now.`); },
-  setOut() { const p = byId(sel), t = now(); if (!p) return say('Pick a play first.'); if (t < p.start + .5) return say('That\'s before this play starts. Press N to add a new play here.'); edit(() => { mark(p, 'end', t); p.look = false; }); say(`Play ${number(p)} ends here now.`); },
+  setIn() { const p = byId(sel), t = now(); if (!p) return say('Pick a play first.'); if (t > p.end - .5) return say('That\'s past the end of this play. Press T to mark a new play here.'); edit(() => { mark(p, 'start', t); p.look = false; }); say(`Play ${number(p)} starts here now.`); },
+  /* ending a play no longer jumps anywhere: the game keeps rolling from where you are */
+  setOut() { if (rec) return markEnd(now()); const p = byId(sel), t = now(); if (!p) return say('Pick a play first.'); if (t < p.start + .5) return say('That\'s before this play starts. Press T to mark a new play here.'); edit(() => { mark(p, 'end', t); p.look = false; }); free = true; say(mode === 'plays' && !v.paused ? `Play ${number(p)} ends here now. Still rolling: ↓ jumps to the next play.` : `Play ${number(p)} ends here now.`); },
+  mark() { if (rec) markEnd(now()); else markStart(now()); },
+  inBack: () => nudge('start', -.5), inFwd: () => nudge('start', .5), outBack: () => nudge('end', -.5), outFwd: () => nudge('end', .5),
+  back10: () => hand(now() - 10), fwd10: () => hand(now() + 10),
   add() {
     const t = now(); if (at(t)) return say('You\'re already inside a play. Press S to split it.'); v.pause(); const id = Math.random().toString(16).slice(2, 10);
     const L = live(), prev = Math.max(0, ...L.filter(p => p.end <= t).map(p => p.end)), next = Math.min(len(), ...L.filter(p => p.start > t).map(p => p.start));
@@ -275,12 +307,20 @@ const DO = {
     if (mode === 'dead') setMode('plays'); tab = 'in'; pick(id, false); say('Play added. Drag its edges to fit, or press I and O as you watch.');
   },
   split() {
+    if (rec) { const t = now(); markEnd(t, true); return markStart(t, true); }   // while marking: this play ends and the next one starts right here
     const p = byId(sel), t = now(); if (!p || t < p.start + .5 || t > p.end - .5) return say('Put the playhead inside the play, then split.');
     edit(() => { const q = { ...p, id: Math.random().toString(16).slice(2, 10), start: +t.toFixed(3), snap: +t.toFixed(3), clock: '', hand: ['start', 'end'], why: [] }; mark(p, 'end', t); P.push(q); }); say('Split in two.');
   },
   zoomIn: () => zoom(.6), zoomOut: () => zoom(1 / .6)
 };
-document.querySelectorAll('[data-do]').forEach(b => { b.onclick = () => { DO[b.dataset.do](); b.blur(); }; });
+/* a half-second earlier or later, without stopping the game */
+function nudge(side, d) {
+  const p = byId(sel); if (!p || p.out) return say('Pick a play first.');
+  const t = side === 'start' ? clamp(p.start + d, 0, p.end - .5) : clamp(p.end + d, p.start + .5, len());
+  edit(() => { mark(p, side, t); p.look = false; }, true); heads(); if (!at(now())) free = true;
+  say(`Play ${number(p)} ${side === 'start' ? 'starts' : 'ends'} at ${time(t, true)} now.`);
+}
+document.querySelectorAll('[data-do]').forEach(b => { b.onclick = () => { DO[b.dataset.do](); b.blur(); wake(); }; });
 $('undo').onclick = () => step(undo, redo);
 $('lead').onchange = $('tail').onchange = () => {
   const a = clamp(+$('lead').value || 0, 0, 15), b = clamp(+$('tail').value || 0, 0, 15), dl = a - G.lead, dt = b - G.tail; $('lead').value = a; $('tail').value = b;
@@ -288,16 +328,179 @@ $('lead').onchange = $('tail').onchange = () => {
   G.lead = a; G.tail = b; undo = []; buttons(); say('Changed on every play you haven\'t trimmed by hand.');
 };
 addEventListener('keydown', e => {
-  if ($('edit').hidden || e.metaKey || e.ctrlKey && e.key !== 'z' || e.altKey || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if ($('edit').hidden || e.metaKey || e.ctrlKey && e.key !== 'z' || e.altKey || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.closest('.snd')) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, t = now();
   const map = { ' ': DO.toggle, ArrowUp: DO.prev, ArrowDown: DO.next, ArrowLeft: () => hand(t - (e.shiftKey ? 5 : 1)), ArrowRight: () => hand(t + (e.shiftKey ? 5 : 1)), ',': () => { v.pause(); hand(t - 1 / 30); }, '.': () => { v.pause(); hand(t + 1 / 30); },
+    k: DO.toggle, j: DO.back10, l: DO.fwd10, m: () => setVol(vol, !muted), f: full, t: DO.mark, '[': DO.inBack, ']': DO.inFwd, ';': DO.outBack, "'": DO.outFwd, '<': () => faster(-1), '>': () => faster(1),
+    Escape: () => { if (rec) markDrop(); else if (!$('snd').hidden) soundPanel(false); },
     i: DO.setIn, o: DO.setOut, n: DO.add, s: DO.split, x: toggleOut, Delete: toggleOut, Backspace: toggleOut, Enter: good, z: () => e.shiftKey ? step(redo, undo) : step(undo, redo), '+': DO.zoomIn, '=': DO.zoomIn, '-': DO.zoomOut, '?': () => $('keysBox').showModal() };
-  if (map[k]) { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); map[k](); }
+  if (map[k]) { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); map[k](); wake(); }
 });
 $('keysBtn').onclick = () => $('keysBox').showModal();
 
+/* ---------------------------------------------------------------- the player on the video */
+const ICON = { play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>', prev: '<path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>', next: '<path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/>',
+  back: '<path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="16" font-size="7" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">10</text>',
+  fwd: '<path d="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/><text x="12" y="16" font-size="7" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">10</text>',
+  vol: '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>',
+  mute: '<path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>',
+  tune: '<path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/>',
+  full: '<path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>', small: '<path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>' };
+const icon = (b, name) => { if (b.dataset.ic !== name || !b.firstChild) { b.dataset.ic = name; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`; } };
+document.querySelectorAll('[data-ic]').forEach(b => icon(b, b.dataset.ic));
+v.onplay = () => { icon($('pp'), 'pause'); wake(); if (G && (G.audio.gate || G.audio.norm)) wire(); else if (A.ctx) wire(); };
+v.onpause = () => { icon($('pp'), 'play'); S.classList.remove('idle'); draw(); };
+
+/* the controls step back while the game plays and nobody is touching anything */
+let idle = 0;
+function wake() { S.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (!v.paused && $('snd').hidden && !$('ctl').matches(':hover') && !scrubbing) S.classList.add('idle'); else if (!v.paused) wake(); }, 2600); }
+S.addEventListener('pointermove', wake); S.addEventListener('pointerdown', wake);
+
+/* click: play or pause. Twice quickly: full screen (on a phone, the left and right thirds jump 10 seconds instead) */
+let tapAt = 0;
+v.addEventListener('click', e => {
+  const n = performance.now(), r = v.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; wake();
+  if (n - tapAt < 320) { tapAt = 0; DO.toggle(); if (e.pointerType === 'touch' && x < .36) DO.back10(); else if (e.pointerType === 'touch' && x > .64) DO.fwd10(); else full(); return; }
+  tapAt = n; DO.toggle();
+});
+function full() {
+  const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  const f = S.requestFullscreen || S.webkitRequestFullscreen; if (f) { const r = f.call(S); if (r && r.catch) r.catch(() => {}); } else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();   // an iPhone can only make the video itself full screen
+}
+$('fsBtn').onclick = full;
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { icon($('fsBtn'), document.fullscreenElement || document.webkitFullscreenElement ? 'small' : 'full'); draw(); });
+
+/* speed */
+const SPEEDS = [.5, .75, 1, 1.25, 1.5, 2, 4];
+function setSpeed(x) { speed = x; $('speed').value = String(x); if (mode !== 'dead') v.playbackRate = x; }
+function faster(d) { const i = clamp(SPEEDS.indexOf(speed) + d, 0, SPEEDS.length - 1); setSpeed(SPEEDS[i]); say(`${SPEEDS[i]}× speed`); }
+$('speed').onchange = e => { setSpeed(+e.target.value); e.target.blur(); };
+
+/* volume. Once the sound runs through the clean-up below, the video itself stays at full and the last step does the turning down, so the gate hears the real level */
+let vol = 1, muted = false; try { vol = clamp(+(localStorage.getItem('play_cutter_vol') ?? 1), 0, 1); muted = localStorage.getItem('play_cutter_muted') === '1'; } catch {}
+function setVol(x, m) {
+  vol = clamp(x, 0, 1); muted = m; try { localStorage.setItem('play_cutter_vol', vol); localStorage.setItem('play_cutter_muted', muted ? '1' : '0'); } catch {}
+  if (A.out) { v.volume = 1; v.muted = false; A.out.gain.value = muted ? 0 : vol; } else { v.volume = vol; v.muted = muted; }
+  $('vol').value = muted ? 0 : vol; icon($('mute'), muted || !vol ? 'mute' : 'vol'); $('mute').setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+}
+$('vol').oninput = e => setVol(+e.target.value, +e.target.value === 0); $('vol').onchange = e => e.target.blur();
+$('mute').onclick = () => setVol(vol || .6, !muted && vol > 0);
+
+/* the bar across the video: the whole game, drag to move, hover to peek */
+const scrub = $('scrub'); let scrubbing = null;
+const barT = e => clamp((e.clientX - scrub.getBoundingClientRect().left) / scrub.clientWidth, 0, 1) * len();
+function peek(e) {
+  const t = barT(e), w = scrub.clientWidth, p = at(t), i = Math.floor(clamp(t, 0, len() - 1) / G.found.stripEvery), im = strip(Math.floor(i / 100));
+  $('tip').hidden = false; $('tip').style.left = clamp(e.clientX - scrub.getBoundingClientRect().left, Math.min(84, w / 2), Math.max(w - 84, w / 2)) + 'px';
+  $('tipWords').textContent = time(t) + (p ? ' · Play ' + number(p) : ''); $('tipPic').style.backgroundImage = `url("${im.src}")`; $('tipPic').style.backgroundPosition = `-${i % 10 * 160}px -${Math.floor(i % 100 / 10) * 90}px`;
+}
+scrub.onpointerdown = e => { scrub.setPointerCapture(e.pointerId); scrub.classList.add('on'); scrubbing = { was: !v.paused }; v.pause(); seek(barT(e)); peek(e); };
+scrub.onpointermove = e => { if (scrubbing) seek(barT(e)); peek(e); };
+scrub.onpointerup = scrub.onpointercancel = e => { if (!scrubbing) return; const was = scrubbing.was; scrubbing = null; scrub.classList.remove('on'); free = !at(now()); follow(now(), true); if (e.pointerType !== 'mouse') $('tip').hidden = true; if (was) v.play().catch(() => {}); wake(); };
+scrub.onpointerleave = () => { if (!scrubbing) $('tip').hidden = true; };
+
+/* ---------------------------------------------------------------- sound: a gate for side talk, and one even volume
+   The same three steps run here and in the export (media.py): gate, then level, then a limiter. Change one, change the other. */
+const A = { ctx: null, gate: null, gain: null, lim: null, out: null, level: -90, open: true, raw: false, dead: false, tap: null };
+const CUTS = [12, 24, 60], TARGETS = [-20, -16, -14];
+const gateDb = sens => -60 + sens * .45;     // the knob: 0 lets everything through, 100 cuts everything but a shout
+const sound = a => { a = a || {}; return { gate: !!a.gate, sens: Number.isFinite(+a.sens) ? Math.round(clamp(+a.sens, 0, 100) * 10) / 10 : 45, cut: CUTS.includes(+a.cut) ? +a.cut : 24, norm: !!a.norm, target: TARGETS.includes(+a.target) ? +a.target : -16 }; };
+/* runs on the sound thread. It listens only to the part of the sound where voices live, the way the export does. */
+const GATE = `registerProcessor('gate', class extends AudioWorkletProcessor {
+  static get parameterDescriptors() { return [['on', 0], ['thr', -45], ['cut', 24]].map(([name, defaultValue]) => ({ name, defaultValue, automationRate: 'k-rate' })); }
+  constructor() { super(); this.e = 0; this.n = 0; this.top = 0; this.h = [0, 0, 0, 0]; this.l = [0, 0, 0, 0];
+    const bi = (f, hp) => { const w = 2 * Math.PI * f / sampleRate, c = Math.cos(w), al = Math.sin(w) / 1.4142, a0 = 1 + al, b0 = (hp ? 1 + c : 1 - c) / 2; return [b0 / a0, (hp ? -2 : 2) * b0 / a0, b0 / a0, -2 * c / a0, (1 - al) / a0]; };
+    this.H = bi(150, true); this.L = bi(4000, false); this.up = Math.min(1, 4000 / (5 * sampleRate)); this.down = Math.min(1, 4000 / (400 * sampleRate)); }
+  process(ins, outs, par) {
+    const I = ins[0], O = outs[0]; if (!I.length) return true;
+    const on = par.on[0] > .5, thr = Math.pow(10, par.thr[0] / 20), floor = Math.pow(10, -par.cut[0] / 20), H = this.H, L = this.L, h = this.h, l = this.l, n = I[0].length;
+    for (let i = 0; i < n; i++) {
+      let m = 0; for (let c = 0; c < I.length; c++) m += I[c][i]; m /= I.length;
+      const y = H[0] * m + H[1] * h[0] + H[2] * h[1] - H[3] * h[2] - H[4] * h[3]; h[1] = h[0]; h[0] = m; h[3] = h[2]; h[2] = y;
+      const z = L[0] * y + L[1] * l[0] + L[2] * l[1] - L[3] * l[2] - L[4] * l[3]; l[1] = l[0]; l[0] = y; l[3] = l[2]; l[2] = z;
+      const d = Math.abs(z); this.e += (d - this.e) * (d > this.e ? this.up : this.down); if (this.e > this.top) this.top = this.e;
+      const g = !on || this.e >= thr ? 1 : Math.max(floor, Math.pow(this.e / thr, 3));
+      for (let c = 0; c < O.length; c++) O[c][i] = (I[c] || I[0])[i] * g;
+    }
+    if ((this.n += n) >= 2048) { this.port.postMessage([this.top, this.e >= thr]); this.n = 0; this.top = 0; }
+    return true;
+  } });`;
+let wiring = null;
+function wire() {   // run the video's sound through the clean-up. Built once, on the first play that needs it.
+  if (A.dead) return Promise.resolve();
+  if (!wiring) wiring = build().catch(() => { A.dead = true; });
+  return wiring.then(() => { if (A.ctx && A.ctx.state === 'suspended') return A.ctx.resume().catch(() => {}); });
+}
+async function build() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw Error('no sound engine');
+  const ctx = new AC(); let gate = null;
+  if (ctx.audioWorklet) try {
+    const url = URL.createObjectURL(new Blob([GATE], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+    gate = new AudioWorkletNode(ctx, 'gate'); gate.port.onmessage = e => { A.level = 20 * Math.log10(e.data[0] + 1e-9); A.open = e.data[1]; if (A.tap) A.tap(A.level); };
+  } catch { gate = null; }
+  const src = ctx.createMediaElementSource(v), gain = ctx.createGain(), lim = ctx.createDynamicsCompressor(), out = ctx.createGain();
+  lim.knee.value = 0; lim.attack.value = .003; lim.release.value = .1;
+  (gate ? src.connect(gate) : src).connect(gain).connect(lim).connect(out).connect(ctx.destination);
+  Object.assign(A, { ctx, gate, gain, lim, out }); setVol(vol, muted); tune();
+}
+function tune() {
+  if (!A.ctx || !G) return; const s = G.audio, on = !A.raw && !!G.info.acodec;
+  if (A.gate) { const p = A.gate.parameters; p.get('on').value = on && s.gate ? 1 : 0; p.get('thr').value = gateDb(s.sens); p.get('cut').value = s.cut; }
+  const lift = on && s.norm && G.loud != null ? clamp(s.target - G.loud, -20, 30) : 0;
+  A.gain.gain.setTargetAtTime(10 ** (lift / 20), A.ctx.currentTime, .04);
+  A.lim.threshold.value = on && s.norm ? -2 : 0; A.lim.ratio.value = on && s.norm ? 20 : 1;
+}
+let hearing = false;
+async function measure() {   // how loud the whole game is: found once, then remembered with the game
+  if (!G || G.loud !== undefined || hearing || !G.info.acodec) return; hearing = true; soundUI(); const id = G.id;
+  try { const d = await api('/' + id + '/loudness'); if (G && G.id === id) G.loud = d.loud; } catch (e) { say(e.message); }
+  hearing = false; if (G && G.id === id) { tune(); soundUI(); }
+}
+function setSound(change) { Object.assign(G.audio, change); G.audio = sound(G.audio); touch(); soundUI(); tune(); if (G.audio.norm) measure(); if (G.audio.gate || G.audio.norm) wire(); }
+function soundUI() {
+  if (!G) return; const s = G.audio, has = !!G.info.acodec, lift = G.loud != null ? clamp(s.target - G.loud, -20, 30) : null;
+  $('sndNone').hidden = has; $('sndBody').hidden = !has; $('sndBtn').classList.toggle('lit', has && (s.gate || s.norm));
+  $('gateOn').checked = s.gate; $('normOn').checked = s.norm; $('cut').value = s.cut; $('target').value = s.target; $('gateBox').classList.toggle('off', !s.gate);
+  $('knob').style.setProperty('--turn', -135 + s.sens * 2.7 + 'deg'); $('knob').setAttribute('aria-valuenow', Math.round(s.sens)); $('knob').setAttribute('aria-valuetext', `${Math.round(s.sens)} of 100`); put($('sensNum'), String(Math.round(s.sens)));
+  put($('normWords'), hearing ? 'Listening to the whole game once to find its level. This can take a minute…' : !s.norm ? 'Brings a quiet or uneven game up to a normal level, and keeps the loud moments from crackling.'
+    : G.loud === null ? 'There\'s no sound loud enough to measure in this game.' : lift == null ? 'Brings the game up to a normal level.' : Math.abs(lift) < 1 ? 'This game is already at the right level.' : `This game is ${lift > 0 ? 'quiet' : 'loud'}. Turning it ${lift > 0 ? 'up' : 'down'} ${Math.abs(lift).toFixed(0)} dB.`);
+  $('abBtn').setAttribute('aria-pressed', A.raw); $('abBtn').textContent = A.raw ? 'Hearing the original' : 'Hear the original';
+}
+function soundPanel(open) { $('snd').hidden = !open; $('sndBtn').setAttribute('aria-expanded', open); if (open) { soundUI(); wire(); if (G.audio.norm) measure(); } wake(); }
+$('sndBtn').onclick = () => soundPanel($('snd').hidden); $('sndX').onclick = () => soundPanel(false);
+$('gateOn').onchange = e => setSound({ gate: e.target.checked }); $('normOn').onchange = e => setSound({ norm: e.target.checked });
+$('cut').onchange = e => setSound({ cut: +e.target.value }); $('target').onchange = e => setSound({ target: +e.target.value });
+$('abBtn').onclick = () => { A.raw = !A.raw; tune(); soundUI(); };
+$('autoGate').onclick = async e => {   // listen for a few seconds and put the line between the quiet moments and the talking
+  const b = e.currentTarget; await wire(); if (!A.gate) return say('This browser can\'t listen in. Set the knob by ear.');
+  const heard = []; A.tap = x => heard.push(x); b.disabled = true; b.textContent = 'Listening…'; v.play().catch(() => {}); await wait(6000); A.tap = null; b.disabled = false; b.textContent = 'Set it for me';
+  if (heard.length < 40 || !G) return say('Couldn\'t hear enough. Press play and try again.');
+  heard.sort((a, b) => a - b); const low = heard[Math.floor(heard.length * .3)], high = heard[Math.floor(heard.length * .92)];
+  setSound({ gate: true, sens: (clamp(low + (high - low) * .45, -58, -17) + 60) / .45 }); say('Set. If you still hear side talk, turn the knob up a little.');
+};
+/* the knob: drag it, scroll it, or use the arrow keys */
+{ const k = $('knob'); let from = null;
+  k.onpointerdown = e => { k.setPointerCapture(e.pointerId); from = { x: e.clientX, y: e.clientY, s: G.audio.sens }; };
+  k.onpointermove = e => { if (from) setSound({ sens: from.s + (e.clientX - from.x - (e.clientY - from.y)) * .5 }); };
+  k.onpointerup = k.onpointercancel = () => { from = null; };
+  k.addEventListener('wheel', e => { e.preventDefault(); setSound({ sens: G.audio.sens - Math.sign(e.deltaY) * 2 }); }, { passive: false });
+  k.onkeydown = e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key]; if (d) { e.preventDefault(); setSound({ sens: G.audio.sens + d * (e.shiftKey ? 5 : 1) }); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); setSound({ sens: e.key === 'Home' ? 0 : 100 }); } };
+  const m = $('meter'), set = e => setSound({ sens: (clamp((e.clientX - m.getBoundingClientRect().left) / m.clientWidth, 0, 1) * 72 - 72 + 60) / .45 });
+  m.onpointerdown = e => { m.setPointerCapture(e.pointerId); set(e); m.onpointermove = set; }; m.onpointerup = m.onpointercancel = () => { m.onpointermove = null; }; }
+/* the meter: how loud the voices are right now, and the line the gate opens at */
+function meter() {
+  const [g, w, h] = fit($('meter')), x = db => clamp((db + 72) / 72, 0, 1) * w, s = G.audio, open = !s.gate || A.open, live = A.gate && !v.paused;
+  g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, w, h); g.fillStyle = '#23272d'; for (let db = -60; db < 0; db += 12) g.fillRect(x(db), 0, 1, h);
+  if (live) { g.fillStyle = open ? '#6fe08d' : '#6b7480'; g.fillRect(0, 7, x(A.level), h - 14); }
+  const t = x(gateDb(s.sens)); g.fillStyle = s.gate ? C.play : C.soft; g.fillRect(t - 1.5, 0, 3, h); g.beginPath(); g.moveTo(t - 6, 0); g.lineTo(t + 6, 0); g.lineTo(t, 7); g.fill();
+  const lamp = $('lamp'), words = !A.gate && A.ctx ? 'Preview not available here' : !s.gate ? 'Gate is off' : !live ? 'Press play to hear it' : open ? 'Letting sound through' : 'Holding it back';
+  put(lamp, words); lamp.className = 'lamp' + (s.gate && live ? open ? ' open' : ' shut' : '');
+}
+setVol(vol, muted);
+
 /* ---------------------------------------------------------------- timeline */
-const line = $('line'), mini = $('mini'), C = { play: '#ffd200', look: '#5ee1ff', ink: '#f4f5f6', soft: '#a0a7b1', line: '#2c3037', bg: '#0b0c0e' };
+const line = $('line'), mini = $('mini'), C = { play: '#ffd200', look: '#5ee1ff', rec: '#e5382d', ink: '#f4f5f6', soft: '#a0a7b1', line: '#2c3037', bg: '#0b0c0e' };
+const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 const RULE = 18, FILM = 78, X = t => (t - view.a) / view.span * line.clientWidth, T = x => view.a + x / line.clientWidth * view.span;
 let drag = null, queued = false;
 function setView(a, span) { view.span = clamp(span, Math.min(12, len()), len()); view.a = clamp(a, 0, len() - view.span); draw(); }
@@ -309,12 +512,19 @@ function strip(n) { if (!strips[n]) { const i = strips[n] = new Image(); i.onloa
 function paint() {
   if ($('edit').hidden || !G) return;
   const t = now(), L = live(), here = at(t), cur = byId(sel);
-  $('clock').textContent = `${time(t, true)} / ${time(len())}`;
+  put($('clock'), `${time(t, true)} / ${time(len())}`); put($('pclock'), innerWidth > 600 ? `${time(t)} / ${time(len())}` : time(t));
+  $('thin').style.width = $('scrubDot').style.left = t / len() * 100 + '%';
+  /* the bar on the video: the whole game, plays lit up */
+  { const [g, w, h] = fit($('scrubC')), x = s => s / len() * w; g.fillStyle = 'rgba(255,255,255,.26)'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, 0, x(t), h);
+    for (const p of L) { g.globalAlpha = p.start <= t ? 1 : .6; g.fillStyle = rec && rec.id === p.id ? C.rec : p.look ? C.look : C.play; g.fillRect(x(p.start), 0, Math.max(1.5, x(Math.min(p.end, p.start <= t && t < p.end ? t : p.end)) - x(p.start)), h);
+      if (p.start <= t && t < p.end) { g.globalAlpha = .6; g.fillRect(x(t), 0, x(p.end) - x(t), h); } }
+    g.globalAlpha = 1; }
+  if (!$('snd').hidden) meter();
   const tag = $('tag'), shown = here || (cur && cur.out && t >= cur.start && t < cur.end ? cur : null);
   tag.className = 'tag' + (!shown || shown.out ? ' dead' : shown.look ? ' look' : ''); tag.textContent = !shown ? 'Dead time' : shown.out ? 'Taken out' : 'Play ' + number(shown) + (shown.down ? ' · ' + shown.down : '');
   /* whole game */
   { const [g, w, h] = fit(mini), x = s => s / len() * w; g.fillStyle = C.bg; g.fillRect(0, 0, w, h);
-    for (const p of L) { g.fillStyle = p.look ? C.look : C.play; g.fillRect(x(p.start), 4, Math.max(1.5, x(p.end) - x(p.start)), h - 8); }
+    for (const p of L) { g.fillStyle = rec && rec.id === p.id ? C.rec : p.look ? C.look : C.play; g.fillRect(x(p.start), 4, Math.max(1.5, x(p.end) - x(p.start)), h - 8); }
     g.strokeStyle = C.ink; g.strokeRect(x(view.a) + .5, .5, Math.max(6, x(view.span)) - 1, h - 1); g.fillStyle = '#fff'; g.fillRect(x(t) - 1, 0, 2, h); }
   /* zoomed in */
   const [g, w, h] = fit(line); g.fillStyle = C.bg; g.fillRect(0, 0, w, h); g.font = '11px Inter,system-ui,sans-serif'; g.textBaseline = 'middle';
@@ -328,7 +538,7 @@ function paint() {
   const M = G.found.move, mh = G.found.moveHz; for (let x = 0; x < w; x += 2) { const s = T(x), y = (M[Math.floor(s * mh)] || 0) / 99 * (deep - 8); g.fillStyle = '#3b414a'; g.fillRect(x, h - y, 1.5, y); }
   g.fillStyle = '#6fe08d'; const B = G.found.board; for (let i = 1; i < B.length; i++) if (moved(B[i - 1], B[i])) { const x = X(B[i].t); if (x > -80 && x < w) { g.fillRect(x, low, 2, deep); g.fillText(downText(B[i]), x + 5, low + 7); } }
   g.fillStyle = '#fff'; for (const [s, k] of G.found.whistles) if (k >= .6) { const x = X(s); if (x > -3 && x < w) g.fillRect(x, low + 12, 2, deep - 12); }
-  for (const p of P) { const a = X(p.start), b = X(p.end); if (b < 0 || a > w) continue; const on = p.id === sel, c = p.look ? C.look : C.play;
+  for (const p of P) { const a = X(p.start), b = X(p.end); if (b < 0 || a > w) continue; const on = p.id === sel, c = rec && rec.id === p.id ? C.rec : p.look ? C.look : C.play;
     if (p.out) { g.setLineDash([4, 4]); g.strokeStyle = on ? C.ink : C.soft; g.lineWidth = 1; g.strokeRect(a + .5, RULE + .5, b - a - 1, FILM - 1); g.setLineDash([]); continue; }
     g.strokeStyle = c; g.lineWidth = on ? 4 : 2; g.strokeRect(a + g.lineWidth / 2, RULE + g.lineWidth / 2, Math.max(1, b - a - g.lineWidth), FILM - g.lineWidth);
     if (on) { g.fillStyle = c; g.fillRect(a, RULE, 8, FILM); g.fillRect(b - 8, RULE, 8, FILM); }
@@ -366,6 +576,7 @@ $('exportBtn').onclick = async () => {
   if (!L.length) return say('There are no plays to export yet.');
   D.innerHTML = `<h2>Export ${L.length} plays</h2><p>${time(sum)} of football out of a ${time(len())} video.</p>
     ${look ? `<p style="color:var(--look)">${look} ${look === 1 ? 'spot still needs' : 'spots still need'} a look. You can export now and come back to ${look === 1 ? 'it' : 'them'} later.</p>` : ''}
+    ${G.info.acodec && (G.audio.gate || G.audio.norm) ? `<p>Sound clean-up is on: ${[G.audio.gate && 'side talk gated out', G.audio.norm && 'volume evened out'].filter(Boolean).join(', ')}.</p>` : ''}
     <label class="opt"><input type="checkbox" checked disabled><span>One clip per play<small>Plus a picture for each, and a playlist file for the player app.</small></span></label>
     <label class="opt"><input type="checkbox" id="xMovie" checked><span>One video with every play back to back<small>No dead time. Ready to put on YouTube.</small></span></label>
     <label class="opt"><span>Quality <select id="xH"><option value="720">720p, smaller files</option>${G.info.h > 720 ? `<option value="1080">1080p, sharper</option>` : ''}</select></span></label>

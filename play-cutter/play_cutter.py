@@ -29,6 +29,7 @@ PORT = int(os.environ.get("PLAY_CUTTER_PORT", 4141))
 LOCK = threading.RLock()
 JOBS = {}     # game id -> {what, words, part, cancel, error}
 PLAY_KEYS = {"id", "start", "end", "snap", "sure", "why", "look", "out", "mine", "q", "down", "clock", "gain", "pts", "kind", "label", "players", "hand"}
+SOUND = {"gate": False, "sens": 45.0, "cut": 24, "norm": False, "target": -16}   # sound clean-up, off until someone turns it on
 KINDS = {"run": "Run", "pass": "Pass", "def": "Defense", "sweep": "Sweep", "deep": "Deep ball", "kick": "Kick"}
 
 
@@ -148,7 +149,11 @@ def export(gid, height, movie):
         def step(part):
             job["words"], job["part"] = f"Cutting {len(plays)} plays", part
         step(0)
-        media.cut_all(source_of(g), g["info"], plays, out, height, movie, step, job["cancel"])
+        sound, loud = tidy_sound(g.get("audio")), g.get("loud")
+        if sound["norm"] and "loud" not in g and g["info"].get("acodec"):
+            job["words"] = "Listening to how loud the game is"
+            loud = change(gid, loud=media.loudness(source_of(g)))["loud"]
+        media.cut_all(source_of(g), g["info"], plays, out, height, movie, step, job["cancel"], sound, loud)
         write_playlist(g, plays, out)
         change(gid, exported={"at": time.time(), "plays": len(plays), "movie": movie})
     start(gid, "export", work)
@@ -180,6 +185,19 @@ def write_playlist(g, plays, out):
             w.writerow(["'" + c if isinstance(c, str) and c and c[0] in "=+-@" else c for c in cells])
     lines = [f"{stamp(r['movieStart'])} Play {r['n']}" + "".join(f" · {x}" for x in (r["q"], r["down"], r["label"]) if x) for r in rows]
     (out / "youtube-description.txt").write_text(f"{g['title']}: every play, no dead time\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+
+
+def tidy_sound(d):
+    """The sound clean-up settings, with only the values the editor offers."""
+    d = d if isinstance(d, dict) else {}
+
+    def number(key, low, high):
+        try:
+            return min(high, max(low, float(d.get(key, SOUND[key]))))
+        except (TypeError, ValueError):
+            return float(SOUND[key])
+    return {"gate": bool(d.get("gate")), "sens": round(number("sens", 0, 100), 1), "cut": min((12, 24, 60), key=lambda c: abs(c - number("cut", 0, 99))),
+            "norm": bool(d.get("norm")), "target": min((-20, -16, -14), key=lambda c: abs(c - number("target", -40, 0)))}
 
 
 def tidy(plays, duration):
@@ -297,6 +315,10 @@ class Web(BaseHTTPRequestHandler):
                 return self.reply(self.job(gid) or {"done": True, "error": None})
             if what == "video":
                 return self.send_path(folder(gid) / g["preview"] if g.get("preview") else source_of(g))
+            if what == "loudness":   # measured the first time it's asked for, then kept with the game
+                if "loud" not in g:
+                    g = change(gid, loud=media.loudness(source_of(g)) if g["info"].get("acodec") else None)
+                return self.reply({"loud": g["loud"]})
             if what == "strip":
                 return self.send_path(folder(gid) / f"strip-{int(parts[3]):03d}.jpg", "max-age=600")
             if what == "thumb":
@@ -321,6 +343,8 @@ class Web(BaseHTTPRequestHandler):
                         g[k] = min(15.0, max(0.0, float(d[k])))
                 if "clear" in d:
                     g["clear"] = [float(x) for x in d["clear"]][:2000]
+                if "audio" in d:
+                    g["audio"] = tidy_sound(d["audio"])
                 write_json(folder(gid) / "game.json", g)
             return self.reply({"plays": g["plays"], "title": g["title"]})
         if method == "POST":

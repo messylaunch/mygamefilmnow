@@ -2,6 +2,7 @@
 The practice game is stitched from the sample clips, so we know when every snap happens and where every play ends."""
 import csv
 import json
+import subprocess
 import sys
 import tempfile
 import threading
@@ -90,6 +91,35 @@ def test_export_lists(tmp_path):
 def test_saved_plays_are_kept_sane():
     p, = play_cutter.tidy([{"id": "x" * 50, "start": -5, "end": 999, "evil": 1}], 100)
     assert (p["start"], p["end"], len(p["id"]), "evil" in p) == (0, 100, 20, False)
+
+
+def test_sound_settings_are_kept_sane():
+    assert play_cutter.tidy_sound({"gate": 1, "sens": 250, "cut": 30, "target": "-15", "evil": 1}) == {"gate": True, "sens": 100.0, "cut": 24, "norm": False, "target": -16}
+    assert play_cutter.tidy_sound("nonsense") == play_cutter.tidy_sound(None) == {"gate": False, "sens": 45.0, "cut": 24, "norm": False, "target": -16}
+    assert media.gate_db(0) == -60 and media.gate_db(100) == -15     # the knob's two ends; ui/app.js draws the same line
+
+
+def test_the_gate_and_the_level_reach_the_clips(tmp_path):
+    """Four seconds of someone on the mic, then four of quiet side talk. The gate should bury the side talk and the clip should come out at the level asked for."""
+    src = tmp_path / "talk.mp4"
+    media.run(["-y", "-v", "error", "-f", "lavfi", "-i", "testsrc=s=320x180:r=30:d=8", "-f", "lavfi", "-i", "aevalsrc='if(lt(t,4),0.1*sin(2*PI*440*t),0.004*sin(2*PI*300*t))':s=48000:d=8",
+               "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", str(src)])
+    info, loud = media.probe(src), media.loudness(src)
+    assert -27 < loud < -20, loud
+
+    def heard(name, sound):
+        media.cut_all(src, info, [{"start": 0.0, "end": 8.0}], tmp_path / name, 180, False, lambda part: None, None, sound, loud)
+        clip = tmp_path / name / "clips" / "play-001.mp4"
+        raw = subprocess.run([media.ffmpeg(), "-v", "error", "-i", str(clip), "-map", "0:a:0", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
+        x = np.frombuffer(raw, np.int16).astype(np.float64) / 32768
+        db = lambda part: 20 * np.log10(np.sqrt((part ** 2).mean()) + 1e-9)
+        return db(x[8000:3 * 8000]), db(x[5 * 8000:7 * 8000]), media.loudness(clip)     # the mic, the side talk, the whole clip
+
+    mic, side, _ = heard("plain", None)
+    mic2, side2, level = heard("clean", play_cutter.tidy_sound({"gate": True, "sens": 55, "cut": 24, "norm": True, "target": -16}))
+    assert (mic2 - side2) - (mic - side) > 18, "the gate didn't turn the side talk down"
+    assert mic2 - mic > 4 and abs(level + 16) < 3, (mic, mic2, level)
+    assert heard("off", play_cutter.tidy_sound({}))[:2] == pytest.approx((mic, side), abs=.5)     # nothing switched on: nothing changes
 
 
 def test_the_sample_on_the_website_matches():

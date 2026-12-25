@@ -48,20 +48,65 @@
   </header>
 
   <section class="stage" aria-label="Video">
-    <div class="screen" id="screen"><video id="v" playsinline preload="auto"></video><div class="tag" id="tag"></div><button class="flash" id="flash" hidden></button></div>
+    <div class="screen" id="screen">
+      <video id="v" playsinline preload="auto"></video>
+      <div class="tag" id="tag"></div>
+      <div class="rec" id="rec" hidden><i></i><span id="recWords"></span></div>
+      <button class="flash" id="flash" hidden></button>
+      <div class="thin" aria-hidden="true"><i id="thin"></i></div>
+      <div class="ctl" id="ctl">
+        <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Where you are in the game" aria-valuemin="0">
+          <canvas id="scrubC"></canvas><i id="scrubDot"></i>
+          <div class="tip" id="tip" hidden><b id="tipPic"></b><span id="tipWords"></span></div>
+        </div>
+        <div class="ctl-row">
+          <button class="ic nav" data-do="prev" data-ic="prev" title="Previous play (↑)" aria-label="Previous play"></button>
+          <button class="ic" data-do="toggle" id="pp" data-ic="play" title="Play / pause (Space or K)" aria-label="Play or pause"></button>
+          <button class="ic nav" data-do="next" data-ic="next" title="Next play (↓)" aria-label="Next play"></button>
+          <button class="ic skip" data-do="back10" data-ic="back" title="Back 10 seconds (J)" aria-label="Back 10 seconds"></button>
+          <button class="ic skip" data-do="fwd10" data-ic="fwd" title="Forward 10 seconds (L)" aria-label="Forward 10 seconds"></button>
+          <button class="ic" id="mute" data-ic="vol" title="Mute (M)" aria-label="Mute"></button>
+          <input type="range" id="vol" min="0" max="1" step="0.02" aria-label="Volume">
+          <span id="pclock"></span>
+          <span class="grow"></span>
+          <button class="ic markb" data-do="mark" title="Mark a play as you watch (T)" aria-label="Mark a play"><i></i></button>
+          <select id="speed" title="Speed" aria-label="Speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select>
+          <button class="ic" id="sndBtn" data-ic="tune" title="Sound clean-up" aria-label="Sound clean-up" aria-expanded="false"></button>
+          <button class="ic" id="fsBtn" data-ic="full" title="Full screen (F)" aria-label="Full screen"></button>
+        </div>
+      </div>
+      <section class="snd" id="snd" hidden aria-label="Sound clean-up">
+        <header><h3>Sound clean-up</h3><small>What you hear is what gets exported.</small><button class="ic" id="sndX" aria-label="Close">×</button></header>
+        <p class="snd-none" id="sndNone" hidden>This video has no sound to clean up.</p>
+        <div id="sndBody">
+          <label class="sw"><input type="checkbox" id="gateOn"><span><b>Noise gate</b><small>Turns the sound down when nobody is on the mic, so side talk in the background stays out of the clip.</small></span></label>
+          <div class="gate" id="gateBox">
+            <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Gate sensitivity" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+            <div class="gate-side">
+              <div class="gate-top"><b>Sensitivity <span id="sensNum"></span></b><span class="lamp" id="lamp"></span></div>
+              <canvas id="meter" title="Drag the yellow line so it sits just above the background talk"></canvas>
+              <div class="gate-ends"><span>Lets more through</span><span>Cuts more</span></div>
+            </div>
+            <div class="gate-row"><button class="btn sm" id="autoGate">Set it for me</button>
+              <label>When it's quiet <select id="cut"><option value="12">turn it down</option><option value="24">turn it way down</option><option value="60">go silent</option></select></label></div>
+          </div>
+          <label class="sw"><input type="checkbox" id="normOn"><span><b>Even out the volume</b><small id="normWords"></small></span></label>
+          <div class="snd-foot"><label>Level <select id="target"><option value="-20">Softer</option><option value="-16">Standard</option><option value="-14">Louder</option></select></label><button class="btn sm" id="abBtn" aria-pressed="false">Hear the original</button></div>
+        </div>
+      </section>
+    </div>
     <div class="deck">
       <div class="modes" role="radiogroup" aria-label="What to watch">
         <button data-mode="plays" role="radio" title="What the customer sees">Plays only</button>
-        <button data-mode="all" role="radio">Whole game</button>
+        <button data-mode="all" role="radio" title="Watch straight through, like any video, and mark plays as they happen">Whole game</button>
         <button data-mode="dead" role="radio" title="Fast-forwards through everything that is NOT in a play, so you can spot a missed one">Dead time ×4</button>
       </div>
       <span class="grow"></span>
-      <button class="ic" data-do="prev" title="Previous play (↑)" aria-label="Previous play">⏮</button>
-      <button class="ic big" data-do="toggle" id="pp" title="Play / pause (Space)" aria-label="Play or pause">▶</button>
-      <button class="ic" data-do="next" title="Next play (↓)" aria-label="Next play">⏭</button>
-      <span class="grow"></span>
-      <button class="btn" data-do="setIn" title="Start this play here (I)">Start here</button>
-      <button class="btn" data-do="setOut" title="End this play here (O)">End here</button>
+      <button class="ic nav2" data-do="prev" data-ic="prev" title="Previous play (↑)" aria-label="Previous play"></button>
+      <button class="btn mark" data-do="mark" id="markBtn" title="Press once when a play starts and again when it ends. The game keeps rolling. (T)"><i></i><span>Mark play</span></button>
+      <button class="ic nav2" data-do="next" data-ic="next" title="Next play (↓)" aria-label="Next play"></button>
+      <span class="trim"><button class="ic" data-do="inBack" title="Start a half-second earlier ([)" aria-label="Start a half-second earlier">‹</button><button class="btn" data-do="setIn" title="Start this play here (I)">Start here</button><button class="ic" data-do="inFwd" title="Start a half-second later (])" aria-label="Start a half-second later">›</button></span>
+      <span class="trim"><button class="ic" data-do="outBack" title="End a half-second earlier (;)" aria-label="End a half-second earlier">‹</button><button class="btn" data-do="setOut" title="End this play here (O)">End here</button><button class="ic" data-do="outFwd" title="End a half-second later (')" aria-label="End a half-second later">›</button></span>
       <button class="btn" data-do="add" title="Add a play here (N)">+ Add play</button>
     </div>
   </section>
@@ -90,8 +135,9 @@
 <dialog id="keysBox">
   <h2>Keys</h2>
   <dl class="keys">
-    <dt>Space</dt><dd>Play / pause</dd><dt>↑ ↓</dt><dd>Previous / next play</dd><dt>← →</dt><dd>Back / forward 1 second (Shift: 5)</dd><dt>, .</dt><dd>One frame</dd>
-    <dt>I</dt><dd>Start this play here</dd><dt>O</dt><dd>End this play here</dd><dt>Enter</dt><dd>Looks good, go to the next one to check</dd><dt>X</dt><dd>Take the play out / put it back</dd>
+    <dt>Space, K</dt><dd>Play / pause</dd><dt>J L</dt><dd>Back / forward 10 seconds</dd><dt>← →</dt><dd>Back / forward 1 second (Shift: 5)</dd><dt>, .</dt><dd>One frame</dd><dt>&lt; &gt;</dt><dd>Slower / faster</dd><dt>M, F</dt><dd>Mute, full screen</dd>
+    <dt>T</dt><dd>Mark a play as you watch: once at the start, again at the end</dd><dt>I, O</dt><dd>Start / end this play here</dd><dt>[ ]</dt><dd>Start a half-second earlier / later</dd><dt>; '</dt><dd>End a half-second earlier / later</dd>
+    <dt>↑ ↓</dt><dd>Previous / next play</dd><dt>Enter</dt><dd>Looks good, go to the next one to check</dd><dt>X</dt><dd>Take the play out / put it back</dd>
     <dt>N</dt><dd>Add a play here</dd><dt>S</dt><dd>Split the play in two here</dd><dt>Z</dt><dd>Undo (Shift+Z: redo)</dd><dt>+ −</dt><dd>Zoom the timeline</dd>
   </dl>
   <button class="btn go" data-close>Got it</button>

@@ -20,8 +20,8 @@ window.PlayCutterSample = (function () {
       write(all); return reply({ games: Object.values(all).reverse().map(g => ({ id: g.id, title: g.title, status: 'ready', job: job(g), count: g.plays.filter(p => !p.out).length, look: g.plays.filter(p => p.look && !p.out).length, thumb: shots[0], exported: false })) });
     }
     const g = all[id]; if (!g) return reply({ error: 'That game isn\'t here any more.' }, 404);
-    if (method === 'GET') return reply(what === 'job' ? job(g) || { done: true, error: null } : Object.assign({}, g, { status: 'ready', info: B.info, found: B.found, job: job(g), folder: '' }));
-    if (method === 'PUT') { ['plays', 'title', 'lead', 'tail', 'clear'].forEach(k => { if (k in body) g[k] = body[k]; }); g.plays.forEach(p => { p.why = p.why || []; }); g.plays.sort((a, b) => a.start - b.start); write(all); return reply({ plays: copy(g.plays), title: g.title }); }
+    if (method === 'GET') return reply(what === 'job' ? job(g) || { done: true, error: null } : what === 'loudness' ? { loud: B.loud } : Object.assign({}, g, { status: 'ready', info: B.info, found: B.found, job: job(g), folder: '', loud: B.loud }));
+    if (method === 'PUT') { ['plays', 'title', 'lead', 'tail', 'clear', 'audio'].forEach(k => { if (k in body) g[k] = body[k]; }); g.plays.forEach(p => { p.why = p.why || []; }); g.plays.sort((a, b) => a.start - b.start); write(all); return reply({ plays: copy(g.plays), title: g.title }); }
     if (what === 'export') return reply({ error: 'That\'s where the sample stops. On your computer this saves one video for each play, plus the playlist file you add to the game on the Film page.' }, 400);
     if (what === 'stop') { delete all[id]; write(all); location.hash = ''; }
     return reply({ ok: true });

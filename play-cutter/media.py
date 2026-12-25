@@ -172,7 +172,38 @@ def thumbnail(src, t, out, width=320):
     return False
 
 
-def cut_all(src, info, plays, folder, height, movie, progress, cancel=None):
+def loudness(src):
+    """How loud the whole game is, in LUFS (the measure YouTube and TV use). None if there is nothing to hear."""
+    text = run(["-i", str(src), "-map", "0:a:0", "-vn", "-af", "ebur128=framelog=verbose", "-f", "null", "-"]).stderr.decode("utf-8", "replace")
+    found = re.findall(r"\bI:\s+(-?[\d.]+) LUFS", text)
+    return float(found[-1]) if found and float(found[-1]) > -69 else None
+
+
+def gate_db(sens):
+    """The sensitivity knob (0 to 100) as the level, in dB, the gate opens at. The editor's preview uses the same line."""
+    return -60 + min(100.0, max(0.0, float(sens))) * .45
+
+
+def sound_chain(sound, loud, length):
+    """ffmpeg arguments for one clip's sound. Same three steps as the editor's preview (ui/app.js): the gate, the level, a limiter.
+    The gate listens only to where voices live (150 to 4000 Hz), so wind and bumps don't open it."""
+    sound = sound or {}
+    steps = []
+    if sound.get("norm") and loud is not None:
+        lift = min(30.0, max(-20.0, float(sound.get("target", -16)) - loud))
+        steps += [f"volume={lift:.2f}dB", "alimiter=limit=0.794:attack=5:release=100:level=false"]
+    steps.append(f"afade=t=in:d=0.08,afade=t=out:st={max(0, length - .12):.3f}:d=0.12")
+    out = ["-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2"]
+    if not sound.get("gate"):
+        return ["-map", "0:a:0?", "-af", ",".join(steps), *out]
+    opens, floor = 10 ** (gate_db(sound.get("sens", 45)) / 20), 10 ** (-float(sound.get("cut", 24)) / 20)
+    graph = ("[0:a:0]asplit[raw][ear];[ear]highpass=f=150,lowpass=f=4000[voice];"
+             f"[raw][voice]sidechaingate=threshold={opens:.6f}:range={floor:.6f}:ratio=4:attack=5:release=400:knee=1:detection=peak:link=average[gated];"
+             f"[gated]{','.join(steps)}[snd]")
+    return ["-filter_complex", graph, "-map", "[snd]", *out]
+
+
+def cut_all(src, info, plays, folder, height, movie, progress, cancel=None, sound=None, loud=None):
     """Cut every play to its own file (exact to the frame, any length). Optionally join them into one video."""
     clips = Path(folder) / "clips"
     clips.mkdir(parents=True, exist_ok=True)
@@ -186,11 +217,10 @@ def cut_all(src, info, plays, folder, height, movie, progress, cancel=None):
             raise Cancelled()
         length = p["end"] - p["start"]
         out, part = clips / f"play-{n:03d}.mp4", clips / f"play-{n:03d}.part.mp4"
-        sound = ["-af", f"afade=t=in:d=0.08,afade=t=out:st={max(0, length - .12):.3f}:d=0.12",
-                 "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2"] if info["acodec"] else ["-an"]
+        audio = sound_chain(sound, loud, length) if info["acodec"] else ["-an"]
         r = run(["-y", "-v", "error", "-ss", f"{p['start']:.3f}", "-i", str(src), "-t", f"{length:.3f}",
-                 "-map", "0:v:0", "-map", "0:a:0?", "-vf", f"scale=-2:{h},fps={fps},setsar=1", "-c:v", "libx264", "-preset", "veryfast",
-                 "-crf", "21", "-pix_fmt", "yuv420p", "-video_track_timescale", "90000", *sound, "-movflags", "+faststart", str(part)])
+                 "-map", "0:v:0", "-vf", f"scale=-2:{h},fps={fps},setsar=1", "-c:v", "libx264", "-preset", "veryfast",
+                 "-crf", "21", "-pix_fmt", "yuv420p", "-video_track_timescale", "90000", *audio, "-movflags", "+faststart", str(part)])
         if r.returncode or not part.exists():
             raise Problem(f"Play {n} wouldn't cut: " + (r.stderr.decode("utf-8", "replace").strip().splitlines() or ["unknown reason"])[-1][:200])
         part.replace(out)
