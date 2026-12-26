@@ -54,16 +54,30 @@ const TERMS = '2026-12'; // bump when Terms / Privacy change — everyone re-acc
 const E = GFN.esc, $ = s => document.querySelector(s), C = document.getElementById('cs');
 const slug = new URLSearchParams(location.search).get('p');
 const u = GFN.user();
-const mine = u && (u.players || []).find(x => x.slug === slug);
-const P = slug && GFNPlayers.get(slug), T = mine && GFN.teams[mine.team];
+/* a pass we switched on for a real player shows up as a purchase first; the player's own record is made when the parent signs here */
+const mine = u && GFNAcct.myPlayers(u).find(x => x.slug === slug);
+const P = slug && (GFNPlayers.get(slug) || (mine && GFNPlayers.ensure(slug, mine.team, mine.name))), T = mine && GFN.teams[mine.team];
+const LIVE = !(window.GFNDemo && GFNDemo.on());
+const REAL = LIVE && (!T || !!T.added); // a team we set up for real: its film is on watch.html (the player app only has the sample teams)
+/* the pass may have been switched on a minute ago: when the account catches up, show the form */
+if (u && !mine) addEventListener('gfn:account', () => { if (GFNAcct.myPlayers().some(x => x.slug === slug)) location.reload(); });
 
 if (!u) {
-  C.innerHTML = `<h1>Set up your player</h1><p class="lede">Sign in with the account you bought the Player Pass with.</p><button class="btn btn-primary btn-lg" id="si">Sign in</button>`;
+  C.innerHTML = `<h1>Set up your player</h1><p class="lede">Sign in with the account the Player Pass is on. That's the one you used when you asked for it.</p><button class="btn btn-primary btn-lg" id="si">Sign in</button>
+    <p style="margin-top:1rem;font-size:.9rem;color:var(--muted)">Not sure which email? <a href="help.html?new=1">Message us</a> and we'll look it up.</p>`;
   $('#si').onclick = () => GFN.openAuth('Sign in to finish your player\'s setup.', () => location.reload(), 'signin');
 } else if (!mine || !P) {
-  C.innerHTML = `<h1>Set up your player</h1><p class="lede">We couldn't find that player on your account. Open <a href="account.html#players">My Account → My Players</a>, or get a Player Pass from your player's team page first.</p>`;
+  const waiting = GFN.playerRequests().find(r => r.slug === slug);
+  C.innerHTML = waiting
+    ? `<h1>Almost there</h1><p class="lede">Your request ${E(waiting.id || '')} for ${E(waiting.name)} is with GameFilmNow. As soon as the pass is switched on, this page turns into the permission form. We'll reach you at ${E(u.email)}.</p>
+       <p><a class="btn btn-primary" href="account.html#players">Back to My Players</a> <a class="btn btn-ghost" href="help.html?new=1">Message us</a></p>`
+    : `<h1>Set up your player</h1><p class="lede">This player isn't on the account you're signed in with (${E(u.email)}).</p>
+       <div class="cs-step"><h2>What to try</h2><ol style="margin:0;padding-left:1.2rem;line-height:1.7">
+         <li><b>Signed in with a different email?</b> <a href="#" onclick="GFN.signOut();return false">Sign out</a> and use the one the Player Pass is on.</li>
+         <li><b>Haven't added your player yet?</b> <a href="account.html#addplayer">Add my player</a>. It takes a minute.</li>
+         <li><b>Still stuck?</b> <a href="help.html?new=1">Message us</a> and we'll sort it out.</li></ol></div>`;
 } else if (mine.status === 'active') {
-  C.innerHTML = `<div class="cs-done"><div class="big">✅</div><h1>${E(P.name.split(' ')[0])} is all set</h1><p class="lede">Consent is signed. Change who can see the profile any time in My Account.</p><a class="btn btn-primary" href="https://team.mygamefilmnow.com/index.html">Open the Film Room →</a></div>`;
+  C.innerHTML = `<div class="cs-done"><div class="big">✅</div><h1>${E(P.name.split(' ')[0])} is all set</h1><p class="lede">Consent is signed. Change who can see the profile any time in My Account.</p>${REAL ? '<a class="btn btn-primary" href="watch.html">Watch the team\'s film →</a>' : '<a class="btn btn-primary" href="https://team.mygamefilmnow.com/parent.html?as=parent">Open your parent page →</a>'} <a class="btn btn-ghost" href="account.html#players">My Players</a></div>`;
 } else form();
 
 function form(){
@@ -103,8 +117,8 @@ function form(){
     <label class="cs-chk"><input type="checkbox" id="c3"><span>I understand I see everything on ${E(first)}'s account, and I can change the privacy setting or delete the profile any time.</span></label>
     <label for="sig">Type your full name to sign</label><input type="text" id="sig" autocomplete="off" placeholder="${E(u.name)}">
     <p class="cs-err" id="err" role="alert"></p>
-    <button class="btn btn-primary btn-lg btn-block" id="go">Sign &amp; open ${E(first)}'s Film Room</button>
-    <p style="font-size:.8rem;color:var(--muted);margin-top:.6rem;text-align:center">Change your mind? Don't sign — the Player Pass is refunded in full after 7 days, automatically.</p>
+    <button class="btn btn-primary btn-lg btn-block" id="go">${REAL ? 'Sign &amp; open ' + E(first) + '\'s film' : 'Sign &amp; open ' + E(first) + '\'s Film Room'}</button>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:.6rem;text-align:center">${LIVE ? `Change your mind? Don't sign. Nothing about ${E(first)} is shown until you do, and you can <a href="help.html?new=1">message us</a> about the pass.` : `Change your mind? Don't sign — the Player Pass is refunded in full after 7 days, automatically.`}</p>
   </div>`;
   const yr = $('#ky');
   const upd = () => { $('#pubNote').hidden = document.querySelector('[name=pv]:checked').value !== 'public';
@@ -126,14 +140,20 @@ function form(){
       const all = JSON.parse(localStorage.getItem('gfn_consents') || '{}'); all[slug] = rec; localStorage.setItem('gfn_consents', JSON.stringify(all));
       GFNAcct.signConsent(slug);
       C.innerHTML = `<div class="cs-done"><div class="big">🎉</div><h1>${E(rec.name.split(' ')[0])} is in!</h1>
-        <p class="lede">Signed ${new Date(rec.at).toLocaleString()} · Terms ${TERMS} · Profile: <b>${{ public: 'Public', family: 'Family only', friends: 'Approved friends' }[pv]}</b>. A copy is in your email.</p>
-        <div class="cs-step" style="text-align:left"><h2>First things for ${E(rec.name.split(' ')[0])} to do</h2>
+        <p class="lede">Signed ${new Date(rec.at).toLocaleString()} · Terms ${TERMS} · Profile: <b>${{ public: 'Public', family: 'Family only', friends: 'Approved friends' }[pv]}</b>. ${LIVE ? 'It\'s saved on your account.' : 'A copy is in your email.'}</p>
+        ${REAL ? `<div class="cs-step" style="text-align:left"><h2>What happens now</h2>
+          <ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li><b>Every game the team posts is on your account.</b> Tap a game and watch it play by play.</li><li><b>Tap ${E(rec.name.split(' ')[0])}'s number</b> on a game to see just their plays.</li><li><b>Add this page to your home screen</b> so it opens like an app (Share → Add to Home Screen).</li></ol></div>
+        <a class="btn btn-primary btn-lg" href="watch.html">Watch the team's film →</a>
+        <p style="margin-top:1rem;font-size:.9rem"><a href="account.html#players">My Players</a> · <a href="academy.html#watch-basics" data-walk="basics">▶ Watch how it works</a></p></div>`
+        : `<div class="cs-step" style="text-align:left"><h2>First things for ${E(rec.name.split(' ')[0])} to do</h2>
           <ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li><b>Add the Film Room to the home screen</b> — it works like an app (Share → Add to Home Screen).</li><li>Take the <b>2-minute etiquette course</b> — it unlocks comments.</li><li>Watch the last game and <b>tag 3 of your plays</b>.</li><li>Pick <b>20 people</b> who'd love to watch you (the Top 20).</li></ol></div>
-        <a class="btn btn-primary btn-lg" href="https://team.mygamefilmnow.com/index.html">Open the Film Room →</a></div>`;
+        <a class="btn btn-primary btn-lg" href="https://team.mygamefilmnow.com/index.html">Open the Film Room →</a>
+        <p style="margin-top:1rem;font-size:.9rem"><a href="https://team.mygamefilmnow.com/parent.html?as=parent">Your parent page</a> · <a href="academy.html#watch-player" data-walk="player">▶ Watch how the Film Room works</a></p></div>`}`;
+      if (window.GFNLinks) GFNLinks.rewrite(C);
       window.scrollTo(0, 0);
     };
     $('#go').disabled = true;
-    if (GFNAcct.server.on()) GFNAcct.server.api('/account', { action: 'consent', ...rec }).then(j => { if (j.ok) finish(); else { $('#go').disabled = false; err(j.error || 'Could not save — try again.'); } });
+    if (GFNAcct.server.on()) GFNAcct.server.api('/account', { action: 'consent', ...rec }).then(j => { if (j.ok) { if (j.user) GFNAcct.adopt(j.user); finish(); } else { $('#go').disabled = false; err(j.error || 'Could not save — try again.'); } });
     else finish();
   };
 }

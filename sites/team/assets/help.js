@@ -310,7 +310,7 @@
       '@media(max-width:760px){.gh-fab{width:50px;height:50px;padding:0;justify-content:center;right:12px;bottom:12px}.gh-fab span{display:none}}html.fr-shell .gh-fab{bottom:calc(86px + env(safe-area-inset-bottom))}@media(min-width:940px){html.fr-shell .gh-fab{bottom:18px}}' +
       '.gh-root,.gh-root *{box-sizing:border-box}.gh-root{position:fixed;right:16px;bottom:78px;z-index:9992;width:min(384px,calc(100vw - 24px));max-height:min(640px,calc(100dvh - 100px));display:none;flex-direction:column;background:#141418;color:#fff;border:1px solid #2a2b33;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65);font:400 15px/1.5 ' + F + ';overflow:hidden;text-align:left}' +
       'html.fr-shell .gh-root{bottom:calc(144px + env(safe-area-inset-bottom));max-height:min(620px,calc(100dvh - 170px))}@media(min-width:940px){html.fr-shell .gh-root{bottom:76px;max-height:min(640px,calc(100dvh - 100px))}}@media(max-width:760px){.gh-root{right:12px;bottom:70px}}' +
-      'html.gfn-demo .gh-fab,html.gfn-demo .gh-root{right:auto;left:16px}@media(max-width:760px){html.gfn-demo .gh-fab,html.gfn-demo .gh-root{left:12px}}html:has(.fr-sheet.open,.nav-links.open) .gh-fab,html:has(.fr-sheet.open,.nav-links.open) .gd-fab{visibility:hidden}' +
+      'html.gfn-demo .gh-fab,html.gfn-demo .gh-root{right:auto;left:16px}@media(min-width:940px){html.fr-shell.gfn-demo .gh-fab,html.fr-shell.gfn-demo .gh-root{left:104px}}@media(max-width:760px){html.gfn-demo .gh-fab,html.gfn-demo .gh-root{left:12px}}html:has(.fr-sheet.open,.nav-links.open) .gh-fab,html:has(.fr-sheet.open,.nav-links.open) .gd-fab{visibility:hidden}' +
       '.gh-root.open{display:flex}:where(.gh-root) button{font:inherit}.gh-h{display:flex;align-items:center;gap:.6rem;padding:.85rem 1rem .8rem}.gh-h div{flex:1;min-width:0}.gh-h b{display:block;font:400 1.35rem/1.1 Anton,"Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}.gh-h small{display:block;color:#a3a9b5;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '.gh-h button{all:unset;cursor:pointer;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#a3a9b5;font-size:1.1rem;flex:none}.gh-h button:hover,.gh-h button:focus-visible{background:#22232b;color:#fff}' +
       '.gh-b{flex:1;min-height:0;overflow-y:auto;padding:0 1rem .9rem;overscroll-behavior:contain}' +
@@ -322,7 +322,7 @@
       '.gh-why{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem}.gh-why button[aria-pressed=true]{background:#ffd200;color:#0a0a0c;border-color:#ffd200}' +
       '.gh-in{display:flex;gap:.45rem;padding:.7rem 1rem;border-top:1px solid #2a2b33}.gh-in input,.gh-form input,.gh-form textarea{width:100%;min-width:0;background:#0a0a0c;border:1px solid #3a3b45;color:#fff;border-radius:10px;padding:.65rem .8rem;font:inherit;font-size:16px}.gh-in input:focus,.gh-form input:focus,.gh-form textarea:focus{outline:2px solid #ffd200;outline-offset:-1px}.gh-go{all:unset;box-sizing:border-box;cursor:pointer;background:#ffd200;color:#0a0a0c;font-weight:800;padding:.6rem 1rem;border-radius:10px;text-align:center}.gh-go:hover{background:#ffdf4d}.gh-go:focus-visible{outline:3px solid #fff}.gh-go[disabled]{opacity:.6}' +
       '.gh-form{display:grid;gap:.75rem}.gh-form label{display:grid;gap:.3rem;font-weight:700;font-size:.88rem}.gh-form textarea{min-height:92px;resize:vertical}.gh-form small{color:#a3a9b5;font-size:.8rem;font-weight:400}.gh-err{color:#ff8080;font-size:.88rem;min-height:0}.gh-err:empty{display:none}' +
-      '.gh-join{padding:.65rem 1rem .8rem;border-top:1px solid #2a2b33;font-size:.86rem;color:#a3a9b5}.gh-join a{color:#ffd200;font-weight:700}.gh-v{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block;margin-bottom:.8rem}.gh-ol{margin:0;padding-left:1.2rem;display:grid;gap:.45rem;font-size:.93rem}';
+      '.gh-join{padding:.65rem 1rem .8rem;border-top:1px solid #2a2b33;font-size:.86rem;color:#a3a9b5}.gh-join a{color:#ffd200;font-weight:700}.gh-vids{display:grid;gap:.5rem}.gh-vids button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.75rem;width:100%;padding:.45rem;border:1px solid #3a3b45;border-radius:12px}.gh-vids button:hover,.gh-vids button:focus-visible{border-color:#ffd200}.gh-vids img{flex:none;width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}.gh-vids b{display:block;line-height:1.25}.gh-vids small{display:block;color:#a3a9b5;font-size:.8rem;line-height:1.35;margin-top:.1rem}.gh-more{margin:.6rem 0 .2rem;font-size:.9rem}.gh-more a{color:#ffd200;font-weight:700}.gh-v{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block;margin-bottom:.8rem}.gh-ol{margin:0;padding-left:1.2rem;display:grid;gap:.45rem;font-size:.93rem}';
     document.head.appendChild(s);
   }
 
@@ -338,7 +338,7 @@
     var p = page(), n = window.GFNTips ? GFNTips.count() : 0, kid = kidMode(), room = document.documentElement.classList.contains('fr-shell');
     head('Need a hand?', 'You\'re on: ' + p.name); join(true); asking(true);
     body.innerHTML = (n ? '<button class="gh-walk" data-walk><span>Walk me through this page<small>' + n + ' quick ' + (n === 1 ? 'stop' : 'stops') + '</small></span>→</button>' : '') +
-      '<div class="gh-two">' + (room ? '' : '<button data-basics>Watch the basics<small>One minute</small></button>') + '<button data-ticket>Open a request<small>' + (kid ? 'Get a person' : 'Refund, wrong game, a problem') + '</small></button></div>' +
+      '<div class="gh-two">' + '<button data-basics>How-to videos<small>Short, with a voice</small></button>' + '<button data-ticket>Open a request<small>' + (kid ? 'Get a person' : 'Refund, wrong game, a problem') + '</small></button></div>' +
       (p.faq.length ? '<p class="gh-t">People ask here</p><div class="gh-l">' + p.faq.map(function (f) { return '<button data-q="' + f.id + '">' + esc(f.q) + '</button>'; }).join('') + '</div>' : '');
     var w = body.querySelector('[data-walk]'); if (w) w.onclick = function () { close(); GFNTips.replay(); };
     var b = body.querySelector('[data-basics]'); if (b) b.onclick = basics;
@@ -346,11 +346,17 @@
     body.querySelectorAll('[data-q]').forEach(function (x) { x.onclick = function () { var f = byId(x.dataset.q); ask(f.q, f); }; }); body.scrollTop = 0;
   }
 
-  /* ---------- the basics: one short video + five lines ---------- */
+  /* ---------- how-to videos: the ones for this person, then the five lines everyone should know ---------- */
   function basics() {
-    head('The basics', 'About a minute', true); join(true); asking(true);
-    body.innerHTML = '<video class="gh-v" controls playsinline preload="metadata" poster="' + esc(route(STORE + 'assets/walk/basics.jpg')) + '" src="' + esc(route(STORE + 'assets/walk/basics.mp4')) + '"></video>' +
-      '<ol class="gh-ol"><li>Search for your team, or tap the link someone sent you.</li><li>The game has its own page. Buy it there and it plays right there.</li><li>Everything you buy stays in <b>My games</b>.</li><li>Sharing? Send the link, never your sign-in. Cheer for every kid.</li><li>Stuck on any page? Tap this bubble.</li></ol>';
+    var W = window.GFNWalk, room = document.documentElement.classList.contains('fr-shell');
+    head('How-to videos', 'A voice walks you through it', true); join(true); asking(true);
+    if (!W) { body.innerHTML = '<video class="gh-v" controls playsinline preload="metadata" poster="' + esc(route(STORE + 'assets/walk/basics.jpg')) + '" src="' + esc(route(STORE + 'assets/walk/basics.mp4')) + '"></video>'; }
+    else {
+      var ids = W.mine().filter(function (id) { return W.all().indexOf(id) >= 0; }); if (room) ids = ids.filter(function (id) { return id !== 'basics'; }).concat(['basics']);
+      body.innerHTML = '<div class="gh-vids">' + ids.map(function (id) { var v = W.get(id); return '<button type="button" data-walk="' + id + '"><img alt="" loading="lazy" src="' + esc(W.poster(id, true)) + '"><span><b>' + esc(v.t) + '</b><small>' + esc(v.len) + ' · ' + esc(v.d) + '</small></span></button>'; }).join('') + '</div>' +
+        '<p class="gh-more"><a href="' + esc(route(STORE + 'academy.html#watch')) + '">See every video →</a></p>';
+    }
+    body.innerHTML += '<p class="gh-t">The short version</p><ol class="gh-ol"><li>Search for your team, or tap the link someone sent you.</li><li>The game has its own page. Buy it there and it plays right there.</li><li>Everything you buy stays in <b>My games</b>.</li><li>Sharing? Send the link, never your sign-in. Cheer for every kid.</li><li>Stuck on any page? Tap this bubble.</li></ol>';
     body.scrollTop = 0;
   }
 

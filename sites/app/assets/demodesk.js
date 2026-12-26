@@ -6,13 +6,21 @@
    ============================================================ */
 (function () {
   'use strict';
-  const KEY = 'gfn_demo_desk', VER = 3, H = 36e5, now = Date.now(), wait = v => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(v))), 120));
+  const KEY = 'gfn_demo_desk', VER = 4, H = 36e5, now = Date.now(), wait = v => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(v))), 120));
   const bad = (m, s) => Promise.reject(Object.assign(new Error(m), { status: s || 400 })), clean = (s, n) => String(s == null ? '' : s).trim().slice(0, n || 200);
   const user = { id: 'demo', email: 'jess@demo.gfn', name: 'Jess (demo)', role: 'admin', roleLabel: 'Admin, demo', can: ['cases', 'accounts', 'film'] };
   const sat = n => { const d = new Date(); d.setDate(d.getDate() + (6 - d.getDay() + 7) % 7 + 7 * n); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''); };
   const kase = (n, h, o) => Object.assign({ id: 'C-' + n, createdAt: now - h * H, status: 'new', name: '', email: '', phone: '', who: '', page: '', topic: '', kind: 'help', message: '', transcript: [], assignee: '', notes: [], ghl: 'sent' }, o);
   const cust = (id, name, email, phone, role, o) => Object.assign({ id, name, email, phone, role, coachOf: [], disabled: false, oldSite: false, title: '', since: new Date(now - 60 * 24 * H).toISOString(), lastLogin: new Date(now - 26 * H).toISOString(), devices: [{ id: 'd1', name: 'iPhone · Safari' }], deviceLimit: 3, owned: [], players: [], buys: [] }, o);
-  const seed = () => ({ v: VER, cases: [
+  /* the staff activity log (Staff Desk → Audit), made up the same way the live one is written */
+  const did = (h, who, role, area, action, target, detail) => ({ id: 'A' + Math.round(h * 10), at: now - h * H, who, email: who === 'Someone' ? '' : who.split(' ')[0].toLowerCase() + '@demo.gfn', role, area, action, target, detail });
+  const tn = id => { const t = typeof GFN !== 'undefined' && GFN.teams && GFN.teams[id]; return t ? t.name + ' ' + t.squad : id; }, J = 'Jess (demo)';
+  const acts = () => [did(.4, J, 'admin', 'accounts', 'signed-in', J), did(5, J, 'admin', 'film', 'film-checked', tn('eagles12u') + ' vs Kathleen Chiefs 12U'), did(12, J, 'admin', 'film', 'plays-added', tn('rams10u') + ' vs Lake Wales Hornets 10U', { plays: 12 }),
+    did(14, 'Tasha King', 'uploader', 'film', 'film-sent-in', tn('eagles12u') + ' vs Mulberry Panthers 12U'), did(20, J, 'admin', 'film', 'plays-added', tn('eagles12u') + ' vs Lake Wales Hornets 12U', { plays: 12 }), did(30, 'Terry Hill', 'team', 'film', 'film-sent-in', tn('rams10u') + ' vs Lake Wales Hornets 10U'),
+    did(44, J, 'admin', 'requests', 'request-waiting', 'C-1006 · Terry Hill', { kind: 'change', status: 'new → waiting', note: 'Asked which date the playoffs end.' }), did(50, J, 'admin', 'teams', 'link-made', 'Alex Brooks · ' + tn('storm12u')),
+    did(88, J, 'admin', 'requests', 'request-resolved', 'C-1005 · Dana Reyes', { kind: 'help', status: 'new → resolved', note: 'Walked them through it on the phone.', told: 'yes' }), did(96, J, 'admin', 'accounts', 'password-reset', 'Dre Wallace', { email: 'crew@demo.gfn' }),
+    did(120, 'Someone', '', 'accounts', 'signin-failed', 'jess@demo.gfn'), did(150, J, 'admin', 'team looks', 'look-published', tn('eagles12u'), { shows: 'store + room', logo: 'yes' })];
+  const seed = () => ({ v: VER, act: acts(), cases: [
     kase(1009, 2, { name: 'Maria Riddle', email: 'maria@demo.gfn', phone: '(863) 555-0118', who: 'parent', kind: 'help', topic: 'Not getting emails', message: 'I never got the email that Zach\'s film was up. I think my email was typed wrong when we signed up, it should be mariariddle@demo.gfn', page: 'https://app.mygamefilmnow.com/account.html' }),
     kase(1008, 30, { name: 'Chris Otero', email: 'chris@demo.gfn', phone: '(863) 555-0159', who: 'parent', kind: 'buy', topic: 'Bought the wrong game', message: 'I bought the Rams recording but I meant the Plant City game. Can you switch it?', ghl: 'sent' }),
     kase(1007, 5, { name: 'Coach Tony Bell', email: 'tony@demo.gfn', phone: '(863) 555-0175', who: 'new team', kind: 'team', topic: 'New team', message: 'New team: Haines City Hornets 12U, Haines City, FL', form: { name: 'Haines City Hornets', squad: '12U', city: 'Haines City, FL', league: 'Mid-Florida Youth League', c1: '#16a34a', c2: '#111111', coach: 'Tony Bell', coachEmail: 'tony@demo.gfn', coachPhone: '(863) 555-0175', films: 'team', filmer: 'Rosa Bell', filmerEmail: 'rosa@demo.gfn', tags: 'yes', check: 'team', schedule: sat(1) + ', 10:00 AM vs Lake Alfred Lions, Larry Parrish Complex\n' + sat(2) + ', 1:00 PM at Bartow Bulldogs', places: 'Larry Parrish Complex, 1500 S 30th St, Haines City FL', players: '24', more: 'Rosa films from the press box.' } }),
@@ -27,11 +35,26 @@
 
   window.GFNDemoApi = { user, call(path, o) {
     o = o || {}; const b = o.body || {}, st = load(), method = o.method || (o.body ? 'POST' : 'GET'), p = path.split('?')[0];
-    if (p === '/auth') return wait(b.action === 'list' ? { users: st.staff } : { user });
+    const note = (area, action, target, detail) => { (st.act = st.act || []).unshift({ id: 'A' + Date.now().toString(36), at: Date.now(), who: user.name, email: user.email, role: 'admin', area, action, target, detail }); };
+    if (p === '/auth') {
+      const q = new URLSearchParams(path.split('?')[1] || '');
+      if (q.get('health')) return wait({ health: { database: 'ok', storage: true, signin: true, setupCode: false, followup: true, ai: true, payments: false, video: false, email: false } });
+      if (q.get('log')) { const all = st.act || [], who = q.get('who') || '', area = q.get('area') || '', from = +q.get('from') || 0, to = +q.get('to') || Infinity, term = (q.get('q') || '').toLowerCase(), seen = {};
+        const rows = all.filter(r => (!who || r.email === who || r.who.toLowerCase() === who) && (!area || r.area === area) && r.at >= from && r.at <= to && (!term || JSON.stringify(r).toLowerCase().includes(term))), off = +q.get('offset') || 0;
+        all.forEach(r => { seen[r.email || r.who] = { email: r.email, name: r.who }; });
+        return wait({ rows: rows.slice(off, off + (+q.get('limit') || 100)), total: rows.length, people: Object.values(seen), areas: [...new Set(all.map(r => r.area))].sort(), everyone: true }); }
+      return wait(b.action === 'list' ? { users: st.staff } : { user });
+    }
+    if (p === '/film') { // the film sandbox (filmdesk.js), as staff see it. Every seeded person already has their private link
+      if (!window.GFNDesk) return bad('This part isn\'t in the demo.', 404);
+      const s = GFNDesk.readDemo(), links = {}; Object.values(s.teams).forEach(t => { links[t.id] = {}; t.people.forEach(x => { links[t.id][x.id] = now - 30 * 24 * H; }); });
+      return wait({ me: { kind: 'staff', name: user.name, email: user.email }, teams: s.teams, games: s.games, crew: s.crew, howto: s.howto, links });
+    }
     if (p === '/cases') {
       if (method === 'GET') return wait({ cases: st.cases });
       if (method === 'POST') { const c = kase(1001 + st.cases.length + 4, 0, { createdAt: Date.now(), name: clean(b.name, 80), email: clean(b.email, 120), phone: clean(b.phone, 30), who: clean(b.who, 30), kind: clean(b.kind, 20) || 'help', topic: clean(b.topic, 60), page: clean(b.page, 400), message: clean(b.message, 3000), form: b.form }); if (!c.email || !c.message) return bad('Add your email and a message.'); st.cases.unshift(c); save(st); return wait({ id: c.id }); }
-      const c = st.cases.find(x => x.id === b.id); if (!c) return bad('That request isn\'t here any more.', 404); if (b.status) c.status = b.status; if (b.assignee !== undefined) c.assignee = clean(b.assignee, 80); if (b.note) { c.notes.push({ by: user.name, at: Date.now(), text: clean(b.note, 2000) }); if (b.told) c.answeredAt = Date.now(); } save(st); return wait({ case: c });
+      const c = st.cases.find(x => x.id === b.id); if (!c) return bad('That request isn\'t here any more.', 404); const was = c.status; if (b.status) c.status = b.status; if (b.assignee !== undefined) c.assignee = clean(b.assignee, 80); if (b.note) { c.notes.push({ by: user.name, at: Date.now(), text: clean(b.note, 2000) }); if (b.told) c.answeredAt = Date.now(); }
+      note('requests', c.status !== was ? 'request-' + c.status : b.note ? (b.told ? 'request-answered' : 'request-note') : 'request-assigned', c.id + ' · ' + (c.name || c.email), { kind: c.kind, status: c.status !== was ? was + ' → ' + c.status : undefined, note: b.note ? clean(b.note, 80) : undefined }); save(st); return wait({ case: c });
     }
     if (p === '/account') {
       if (b.action === 'staff_find') { const q = clean(b.q, 80).toLowerCase(); return wait({ total: st.people.length, accounts: st.people.filter(a => !q || (a.name + ' ' + a.email + ' ' + a.phone + ' ' + a.players.map(x => x.name).join(' ')).toLowerCase().includes(q)) }); }
@@ -48,7 +71,7 @@
     if (p === '/brand') { // the demo keeps a team's look in this browser
       const id = (path.match(/team=([\w-]+)/) || [])[1];
       if (method === 'PUT') { if (/^video/.test(b.type)) return GFNArt.setVideo(id, b).then(() => ({ url: 'here' })); return new Promise(ok => { const r = new FileReader(); r.onload = () => ok({ url: r.result }); r.readAsDataURL(b); }); }
-      if (!b.brand || b.brand.video !== 'here') GFNArt.setVideo(b.team, null); GFNBrand.set(b.team, b.brand || null); return wait({ ok: true });
+      if (!b.brand || b.brand.video !== 'here') GFNArt.setVideo(b.team, null); GFNBrand.set(b.team, b.brand || null); note('team looks', b.brand ? 'look-published' : 'look-reset', tn(b.team)); save(st); return wait({ ok: true });
     }
     return bad('This part isn\'t in the demo.', 404);
   } };

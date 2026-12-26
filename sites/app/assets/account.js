@@ -226,6 +226,18 @@ window.GFNAcct = (function () {
       if (u.role === 'fan') u.role = 'player';
       save(u);
     },
+    /* every player on this account. Live: a Player Pass we switched on shows up as a purchase first,
+       and the player's own record is made when the parent signs — so a pass with no record yet is "waiting on your OK". */
+    myPlayers: function (u) {
+      u = u === undefined ? api.user() : u; if (!u) return [];
+      var list = (u.players || []).slice();
+      (u.owned || []).forEach(function (k) { var a = String(k).split('_'); if (a[0] !== 'playerpass' || a.length < 3) return;
+        var slug = a[a.length - 1], team = a[a.length - 2];
+        if (!list.some(function (p) { return p.slug === slug; })) list.push({ slug: slug, team: team, status: 'consent-pending', via: 'Player Pass', key: k }); });
+      return list;
+    },
+    /* the server's copy of the account, after it changed something for us (a signed form, a new pass) */
+    adopt: function (u) { return save(u, true); },
     /* devices: a parent (family) account gets 2, a fan or coach 3 — one watching at a time.
        (Demo: kept on the account in this browser. Phase 1 checks it on the server at every play.) */
     deviceLimit: function (u) { u = u === undefined ? api.user() : u; if (!u) return 0; return u.role === 'admin' ? 10 : 3; }, // everyone 3 devices · 1 live stream at a time

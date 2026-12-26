@@ -34,9 +34,11 @@ module.exports = async (req, res) => {
     if (req.method === 'PATCH') {
       const b = await L.body(req), l = leads.find(x => x.id === b.id);
       if (!l) return L.send(res, 404, { error: 'No such lead.' });
+      const was = l.status;
       if (b.status) l.status = L.clean(b.status, 20);
       if (b.note) l.notes.push({ by: me.name, at: Date.now(), text: L.cleanText(b.note, 1000) });
       await L.writeDoc('leads', leads);
+      if (l.status !== was || b.note) await L.audit(me, 'leads', l.status !== was ? 'lead-status' : 'lead-note', l.name || l.email, { status: l.status !== was ? was + ' → ' + l.status : '', note: b.note ? L.cleanText(b.note, 80) : '' });
       return L.send(res, 200, { lead: l });
     }
     return L.send(res, 405, { error: 'Method not allowed' });

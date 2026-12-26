@@ -49,6 +49,20 @@ window.GFNPlayers = (function () {
   };
   /* players a coach added in Coach Tools (demo: saved in this browser) */
   try { var add = JSON.parse(localStorage.getItem('gfn_roster_add') || '{}'); Object.keys(add).forEach(function (k) { if (!P[k]) P[k] = add[k]; }); } catch (e) {}
+  /* a real player a parent signed up (a Player Pass on this account) who isn't on a roster here yet:
+     we know the name and the team, nothing else. "jordan-lee-p4821" is Jordan Lee (the end only keeps two Jordans apart). */
+  function nameOf(slug) { return String(slug || '').replace(/-p\d{4}$/, '').split('-').filter(Boolean).map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(' '); }
+  function ensure(slug, team, name) {
+    if (!slug) return null;
+    if (!P[slug]) P[slug] = { name: name || nameOf(slug) || 'Your player', num: '', pos: '', team: team, stub: true, slug: slug };
+    else if (P[slug].stub && name) P[slug].name = name;
+    return P[slug];
+  }
+  try {
+    var me = (JSON.parse(localStorage.getItem('gfn_state') || '{}').user) || {};
+    (me.players || []).forEach(function (x) { ensure(x.slug, x.team, x.name); });
+    (me.owned || []).forEach(function (k) { var a = String(k).split('_'); if (a[0] === 'playerpass' && a.length >= 3) ensure(a[a.length - 1], a[a.length - 2]); });
+  } catch (e) {}
   Object.keys(P).forEach(function (k) { P[k].slug = k; });
 
   function activated() { // Player Passes activated on this device's account (demo)
@@ -69,9 +83,10 @@ window.GFNPlayers = (function () {
       return P[slug];
     },
     get: function (slug) { return P[slug] || null; },
-    team: function (teamId) { return Object.keys(P).map(function (k) { return P[k]; }).filter(function (p) { return p.team === teamId; }).sort(function (a, b) { return a.num - b.num; }); },
-    hasProfile: function (p) { return !!(p && (p.pass || activated().indexOf(p.slug) >= 0)); },
-    initials: function (p) { return p.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); },
+    ensure: ensure, nameOf: nameOf,
+    team: function (teamId) { return Object.keys(P).map(function (k) { return P[k]; }).filter(function (p) { return p.team === teamId; }).sort(function (a, b) { return (+a.num || 0) - (+b.num || 0); }); },
+    hasProfile: function (p) { return !!(p && !p.stub && (p.pass || activated().indexOf(p.slug) >= 0)); },
+    initials: function (p) { return String(p.name || '?').split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); },
     /* round avatar: film photo if there is one, else an initials placeholder */
     avatar: function (p, size, colors) {
       size = size || 40; colors = colors || ['#c08a00', '#141414'];

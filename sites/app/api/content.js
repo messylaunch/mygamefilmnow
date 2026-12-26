@@ -38,9 +38,10 @@ module.exports = async (req, res) => {
       });
       if (Object.keys(cur).length) all[p] = cur; else delete all[p];
       await L.writeDoc('content', all);
+      await L.audit(me, 'site words', 'words-saved', p, { spots: Object.keys(b.edits || {}).length, changed: Object.keys(cur).length });
       return L.send(res, 200, { ok: true, count: Object.keys(cur).length });
     }
-    if (req.method === 'DELETE') { delete all[page]; await L.writeDoc('content', all); return L.send(res, 200, { ok: true }); }
+    if (req.method === 'DELETE') { delete all[page]; await L.writeDoc('content', all); await L.audit(me, 'site words', 'words-undone', page); return L.send(res, 200, { ok: true }); }
     return L.send(res, 405, { error: 'Method not allowed' });
   } catch (e) { console.error(e); return L.send(res, 500, { error: 'Server error — try again.' }); }
 };

@@ -16,6 +16,7 @@
   .ac-hero h1{font-family:var(--display);text-transform:uppercase;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1}
   .ac-hero h1 em{font-style:normal;color:var(--yellow)}
   .ac-hero p{color:var(--muted);max-width:40rem;margin:.6rem 0 1.4rem;font-size:1.02rem}
+  .ac-watch{scroll-margin-top:84px;margin-bottom:2rem}.ac-watch p{max-width:44rem}
   .ac-tracks{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.4rem}
   .ac-tracks button{all:unset;cursor:pointer;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--line);font-weight:700;font-size:.85rem}
   .ac-tracks button.on{border-color:var(--yellow);background:var(--yellow-dim);color:var(--yellow)}
@@ -84,6 +85,7 @@
 <script src="assets/app.js"></script>
 <script src="assets/appbar.js"></script>
 <script src="assets/academy.js"></script>
+<script src="assets/walk.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('academy');
 const AC = GFNAcademy, E = GFN.esc, P = document.getElementById('page');
@@ -96,10 +98,13 @@ function catalog(){
   const fit = u ? ({ player:'players', coach:'coaches', fan:'fans', scout:'coaches', admin:'everyone' })[u.role] : null;
   P.innerHTML = `<section class="ac-hero"><h1>GameFilmNow <em>Academy</em></h1>
     <p>Free, short courses that get you the most out of GameFilmNow — and certificates when you finish. Pick your path.${fit ? ` We\'d start with <b>${E(AC.TRACKS.find(t => t.id === fit).label)}</b>.` : ''}</p></section>
+    <section class="ac-sec ac-watch" id="watch"><h2>▶ Watch how it works</h2><p>Short videos of the real pages. A voice walks you through it and the words are on the screen. On a phone you get the phone version.</p><div id="watchGrid"></div></section>
     ${AC.progress('etiquette').passed ? '' : `<div class="ac-first"><div><b>🤝 New here? Start with Good Sport.</b><small>5 short pages on how we cheer, chat and share. About 5 minutes. You get a certificate.</small></div><a class="btn btn-primary" href="#etiquette">Start →</a></div>`}
     <div class="ac-tracks"><button data-tr="all" class="${track === 'all' ? 'on' : ''}">All</button>${AC.TRACKS.map(t => `<button data-tr="${t.id}" class="${track === t.id ? 'on' : ''}">${t.icon} ${t.label}</button>`).join('')}</div>
     ${AC.TRACKS.filter(t => track === 'all' || t.id === track).map(t => { const list = AC.COURSES.filter(c => c.track === t.id); if (!list.length) return '';
       return `<section class="ac-sec"><h2>${t.icon} ${t.label}</h2><p>${t.blurb}</p><div class="ac-grid">${list.map(card).join('')}</div></section>`; }).join('')}`;
+  /* the videos: this person's first, then the rest. Staff ones only show to staff. */
+  if (window.GFNWalk) { const mine = GFNWalk.mine(), ids = GFNWalk.all().sort((a, b) => (mine.indexOf(a) < 0 ? 99 : mine.indexOf(a)) - (mine.indexOf(b) < 0 ? 99 : mine.indexOf(b))); GFNWalk.tiles(document.getElementById('watchGrid'), ids, true); }
   P.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { track = b.dataset.tr; catalog(); });
   P.querySelectorAll('[data-c]').forEach(c => c.onclick = () => { location.hash = c.dataset.c; });
 }
@@ -167,6 +172,10 @@ function certView(c, M){
 function route(){
   let h = decodeURIComponent(location.hash.slice(1)); h = ALIAS[h] || h;
   if (!h) return catalog();
+  if (h === 'watch' || h.indexOf('watch-') === 0) {   // #watch jumps to the videos, #watch-parent also plays that one
+    catalog(); const w = document.getElementById('watch'); if (w) w.scrollIntoView({ block: 'start' });
+    if (h.length > 6 && window.GFNWalk) GFNWalk.open(h.slice(6)); return;
+  }
   let c = AC.course(h), lid = null;
   if (!c) { const k = h.indexOf('-'); c = AC.course(h.slice(0, k)); lid = h.slice(k + 1); }
   if (!c) { const t = AC.TRACKS.find(x => x.id === h); if (t) track = t.id; return catalog(); }

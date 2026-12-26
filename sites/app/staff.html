@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="assets/app.css">
 <link rel="stylesheet" href="assets/film.css">
 <style>
-  .sd{max-width:1180px;margin:0 auto;padding:1.6rem 1.1rem 5rem}
+  .sd{max-width:1240px;margin:0 auto;padding:1.6rem 1.1rem 5rem}
   .sd-auth{max-width:430px;margin:3rem auto}
   .sd-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.3rem}
   .sd-sm{padding:.3rem .65rem;font-size:.78rem}
@@ -29,8 +29,43 @@
   .sd-tabs button{all:unset;white-space:nowrap;cursor:pointer;padding:.6rem .85rem;font-weight:800;font-size:.88rem;color:var(--muted);border-bottom:2px solid transparent}
   .sd-tabs button.on{color:var(--ink);border-color:var(--yellow)}
   .sd-tabs .ct{display:inline-block;min-width:1.3em;padding:0 .35em;margin-left:.3rem;border-radius:99px;background:var(--red);color:#fff;font-size:.7rem;text-align:center}
-  .sd-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.7rem;margin-bottom:1.3rem}
-  .sd-kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem .95rem}.sd-kpi b{display:block;font-size:1.6rem;font-family:var(--display)}.sd-kpi small{color:var(--muted);font-size:.78rem}
+  .sd-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:.55rem}.sd-kpis.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sd-kpi{all:unset;box-sizing:border-box;cursor:pointer;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.7rem .85rem}.sd-kpi:hover{border-color:#4a4c58}.sd-kpi:focus-visible{outline:2px solid var(--yellow)}
+  .sd-kpi b{display:block;font-size:1.7rem;line-height:1.1;font-family:var(--display);font-weight:400}.sd-kpi small{color:var(--muted);font-size:.78rem;line-height:1.3;display:block}
+  /* overview */
+  .ov{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start}.ov-col{display:grid;gap:1rem;min-width:0}
+  @media(max-width:980px){.ov{grid-template-columns:minmax(0,1fr)}}
+  .ov-c{padding:1.1rem 1.15rem;min-width:0}.ov-h{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.8rem}.ov-h h2{font-size:1.2rem;letter-spacing:.03em}
+  .nd-l{display:grid;gap:.45rem}
+  .nd{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.75rem;align-items:center;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:.65rem .8rem}
+  .nd:hover{border-color:var(--yellow)}.nd:focus-visible{outline:2px solid var(--yellow)}.nd .fd-tag{min-width:4.9rem;text-align:center}
+  .nd-t b{display:block;font-size:.93rem;line-height:1.3}.nd-t small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nd-go{font-weight:800;font-size:.82rem;color:var(--yellow);white-space:nowrap}
+  @media(max-width:620px){.nd{grid-template-columns:minmax(0,1fr) auto;gap:.3rem .6rem}.nd .fd-tag{grid-column:1/-1;justify-self:start;min-width:0}.nd-t small{white-space:normal}}
+  .tg{border-top:1px solid var(--line);padding:.9rem 0}.tg:first-of-type{border-top:0;padding-top:.1rem}
+  .tg-h{display:flex;align-items:center;gap:.7rem}.tg-h .fd-badge{width:38px;height:38px}.tg-n{flex:1;min-width:0}.tg-n b{display:block;line-height:1.25}.tg-n small{display:block;color:var(--muted);font-size:.8rem}
+  .tg-s{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:.75rem 0 .5rem;padding:0}
+  .tg-s li{border-top:5px solid var(--line);border-radius:2px;padding-top:.35rem;font-size:.72rem;line-height:1.25;color:var(--muted)}.tg-s li.ok{border-color:var(--green);color:var(--ink)}.tg-s li.on{border-color:var(--yellow);color:var(--yellow);font-weight:800}
+  .tg-x{font-size:.86rem;color:var(--muted);margin:0}.tg-x b{color:var(--ink)}
+  @media(max-width:620px){.tg-s li{font-size:0;padding-top:0}.tg-h{display:grid;grid-template-columns:38px minmax(0,1fr);gap:.2rem .7rem}.tg-h .btn{grid-column:2;justify-self:start;margin-top:.35rem}}
+  .pl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .pl-s{display:block;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.6rem .2rem;color:var(--ink);border-top:4px solid var(--line)}.pl-s:hover{border-color:#4a4c58}
+  .pl-s b{display:block;font:400 1.6rem/1.1 var(--display)}.pl-s small{display:block;color:var(--muted);font-size:.7rem;line-height:1.2;margin-top:.15rem}
+  .pl-s.film{border-top-color:#ff6b6b}.pl-s.working{border-top-color:var(--yellow)}.pl-s.review{border-top-color:#5ee1ff}.pl-s.posted{border-top-color:var(--green)}.pl-s.none{border-top-color:var(--line)}.pl-s.none b{color:var(--muted)}
+  .cn{list-style:none;display:grid;gap:.1rem;margin:0;padding:0}.cn li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65rem;padding:.55rem 0;border-top:1px solid var(--line)}.cn li:first-child{border-top:0}
+  .cn i{width:.7rem;height:.7rem;border-radius:50%;background:#f5a524;margin-top:.4rem}.cn li.ok i{background:var(--green)}
+  .cn b{font-size:.9rem;margin-right:.45rem}.cn span{font-size:.82rem;color:#f5c26b}.cn li.ok span{color:var(--green)}.cn small{display:block;color:var(--muted);font-size:.78rem;line-height:1.4}.cn small.mono{font-size:.72rem;overflow-wrap:anywhere;margin-top:.1rem}
+  .la{list-style:none;margin:0;padding:0;display:grid;gap:.1rem}.la li{display:grid;grid-template-columns:4.6rem minmax(0,1fr);gap:.6rem;font-size:.86rem;padding:.4rem 0;border-top:1px solid var(--line)}.la li:first-child{border-top:0}.la li>span{color:var(--muted);font-size:.78rem;padding-top:.1rem}
+  .ov-help{margin-top:1rem;padding:.9rem 1.15rem}.ov-help summary{cursor:pointer;font-weight:800}.ov-help ul{color:var(--muted);font-size:.9rem;padding-left:1.1rem;display:grid;gap:.3rem;margin-top:.7rem}.ov-help li b{color:var(--ink)}
+  /* audit */
+  .au-v{display:inline-flex;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;margin-bottom:1rem;max-width:100%}
+  .au-v button{all:unset;cursor:pointer;padding:.5rem .9rem;border-radius:8px;font-weight:800;font-size:.86rem;color:var(--muted);white-space:nowrap}.au-v button[aria-selected=true]{background:var(--yellow);color:#0a0a0c}.au-v button:focus-visible{outline:2px solid var(--yellow)}
+  .au-f{display:flex;gap:.55rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem}.au-f label{display:grid;gap:.2rem;font-size:.72rem;font-weight:800;color:var(--muted)}.au-f label.grow{flex:1;min-width:190px}
+  .au-f input,.au-f select{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:.55rem .65rem;font:inherit;font-size:.88rem;min-width:0;width:100%;color-scheme:dark}.au-b{display:flex;gap:.45rem;flex-wrap:wrap}
+  .au-t small{display:block;color:var(--muted);font-size:.76rem}.au-t td.t{white-space:nowrap;color:var(--muted)}.au-t td:nth-child(2) b{white-space:nowrap}.au-t .d{color:var(--muted);font-size:.8rem;word-break:break-word}.au-t tr.warn td:nth-child(3){color:#ffb3b3}
+  @media(max-width:760px){.au-v{display:flex}.au-v button{flex:1;text-align:center;padding:.5rem .3rem;font-size:.8rem;white-space:normal}.au-f label{flex:1 1 44%}.au-f label.grow{flex-basis:100%}
+    table.au-t thead{display:none}table.au-t,table.au-t tbody,table.au-t tr,table.au-t td{display:block}table.au-t tr{padding:.65rem 0;border-bottom:1px solid var(--line)}table.au-t td{border:0;padding:.08rem 0}table.au-t td.t{font-size:.76rem}table.au-t td:empty{display:none}
+    table.au-t td:nth-child(2) small,table.au-t td:nth-child(3) small{display:inline;margin-left:.4rem}table.au-t td:nth-child(4):not(:empty)::before{content:'→ ';color:var(--muted)}}
   table.sd-t{width:100%;border-collapse:collapse;font-size:.86rem}
   .sd-t th{text-align:left;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.5rem .55rem;border-bottom:1px solid var(--line)}
   .sd-t td{padding:.6rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
@@ -71,13 +106,15 @@
 <script src="assets/appbar.js"></script>
 <script src="assets/staff.js"></script>
 <script src="assets/demodesk.js"></script>
+<script src="assets/filmflow.js"></script>
+<script src="assets/filmdesk.js"></script>
 <script src="assets/teamlook.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('staff');
 const E = GFN.esc, $ = s => document.querySelector(s), P = document.getElementById('page');
 const when = t => t ? new Date(t).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : '—';
-const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
-let tab = (location.hash || '#home').slice(1).split('/')[0], data = { cases: [], leads: [], users: [], pages: {}, music: [] };
+const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
+let tab = (location.hash || '#home').slice(1).split('/')[0], data = { cases: [], leads: [], users: [], pages: {}, music: [], film: null, health: null, chat: 0, act: null };
 
 /* ---------- sign in / first-time setup ---------- */
 function authView(ready){
@@ -99,7 +136,7 @@ function authView(ready){
     e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; $('#er').textContent = '';
     const p = ready ? GFNStaff.login($('#em').value, $('#pw').value)
       : GFNStaff.setup({ code: $('#sc').value.trim(), name: $('#nm').value, email: $('#em').value, password: $('#pw').value });
-    p.then(() => { document.getElementById('hdr').innerHTML = GFN.header('staff'); desk(); }, err => { b.disabled = false; $('#er').textContent = err.message; });
+    p.then(() => { document.getElementById('hdr').innerHTML = GFN.header('staff'); P.innerHTML = '<p style="color:var(--muted);text-align:center;margin-top:3rem">Loading…</p>'; return loadAll().then(desk); }, err => { b.disabled = false; $('#er').textContent = err.message; });
   };
 }
 
@@ -118,7 +155,7 @@ function desk(){
       <div style="display:flex;gap:.5rem"><button class="btn btn-ghost" id="rf">↻ Refresh</button>${box ? '' : '<button class="btn btn-ghost" id="so">Sign out</button>'}</div></div>
     <nav class="sd-tabs">${tabs.map(t => `<button data-t="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}${t[0] === 'cases' && open ? `<span class="ct">${open}</span>` : ''}</button>`).join('')}</nav>
     <section id="body"></section>`;
-  P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const away = { film: 'film.html', teams: 'team-setup.html', cutter: 'play-cutter.html' }[b.dataset.t]; if (away) return location.href = away; tab = b.dataset.t; history.replaceState(null, '', '#' + tab); desk(); });
+  P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const away = { film: 'film.html', teams: 'team-setup.html', cutter: 'play-cutter.html' }[b.dataset.t]; if (away) return location.href = away; tab = b.dataset.t; history.replaceState(null, '', '#' + tab); desk(); if (tab === 'home') loadAll().then(() => { if (tab === 'home') home(); }); }); // the Overview catches up on what was just done
   if ($('#so')) $('#so').onclick = () => { GFNStaff.signOut(); document.getElementById('hdr').innerHTML = GFN.header('staff'); start(); };
   $('#rf').onclick = () => loadAll().then(desk);
   ({ home, cases, customers, live, chat, audit, leads, accounts, pages, looks, music, me })[tab]();
@@ -131,34 +168,162 @@ function loadAll(){
   if (u.can.includes('accounts')) jobs.push(GFNStaff.api('/auth', { body: { action: 'list' } }).then(r => data.users = r.users, () => {}));
   if (u.can.includes('content')) jobs.push(GFNStaff.api('/content?all=1').then(r => data.pages = r.pages, () => {}));
   if (u.can.includes('music')) jobs.push(GFNStaff.api('/music').then(r => data.music = r.tracks, () => {}));
+  /* for the Overview: the film desk (an uploader only gets their own games), what's connected, chat reports waiting, the latest activity */
+  jobs.push(GFNStaff.api('/film').then(r => data.film = r, () => { data.film = null; }));
+  if (u.can.includes('accounts')) jobs.push(GFNStaff.api('/auth?health=1').then(r => data.health = r.health, () => { data.health = null; }));
+  if (u.can.includes('cases')) jobs.push(GFNStaff.api('/live', { body: { action: 'chat_queue' } }).then(r => data.chat = (r.reports || []).filter(x => x.status === 'open').length, () => { data.chat = 0; }),
+    GFNStaff.api('/auth?log=1&limit=30').then(r => data.act = r.rows.filter(x => !/^sign/.test(x.action)).slice(0, 6), () => { data.act = null; })); // sign-ins are in the Audit tab, not on the Overview
   return Promise.all(jobs);
 }
 
+/* ---------- overview: what needs you, teams getting started, film, what's connected ---------- */
+const FILM0 = { teams: {}, games: [], crew: [], links: {} }, STEPS6 = ['Questions in', 'Team set up', 'Links sent', 'Schedule in', 'First film in', 'First film posted'];
+let needAll = false;
+/* jump to a tab of the desk ("cases/C-1009"), another page ("film.html#g=…"), or a spot on this page ("@conn") */
+function go(to){
+  if (to[0] === '@') { const m = to.match(/^@sched:(.+)$/); if (m) { sessionStorage.setItem('gfn_sched', JSON.stringify({ team: m[1], text: '' })); return location.href = 'film.html#sched'; } const el = document.getElementById(to.slice(1)); return el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  if (/\.html/.test(to)) return location.href = to;
+  const p = to.split('/'); tab = p[0]; if (tab === 'cases') caseSel = p[1] || null; history.replaceState(null, '', '#' + to); desk(); scrollTo(0, 0);
+}
+/* the team that was made from a new-team request: same name and squad, or the same coach */
+function teamOfReq(c, T){
+  const fm = c.form || {}, nm = [fm.name, fm.squad].filter(Boolean).join(' '), em = String(fm.coachEmail || '').toLowerCase();
+  return T[GFNFlow.slug(nm)] || Object.values(T).find(t => GFNFlow.label(t).toLowerCase() === nm.toLowerCase() || em && String(t.squad || '').toLowerCase() === String(fm.squad || '').toLowerCase() && (t.people || []).some(p => p.email === em)) || null; // same coach and squad: the name was fixed at set-up
+}
+/* everything that is waiting on us, most urgent first */
+function needs(){
+  const u = GFNStaff.user(), can = w => u.can.includes(w), F = GFNFlow, now = Date.now(), f = data.film || FILM0, T = f.teams || {}, L = [];
+  const add = (score, tag, cls, title, sub, to, btn) => L.push({ score, tag, cls, title, sub, to, btn }), cut = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > 80 ? s.slice(0, 78) + '…' : s; };
+  if (can('accounts') && data.health) {
+    if (!data.health.signin) add(96, 'Safety', 'r', 'Set the staff sign-in secret', 'Until it\'s set, staff sign-ins and private team links aren\'t safe.', '@conn', 'See how');
+    if (data.health.database === 'down') add(94, 'Down', 'r', 'The customer database isn\'t answering', 'Sign-ups, purchases and live chat are stuck until it\'s back.', '@conn', 'See more');
+    if (data.health.setupCode) add(35, 'Tidy up', '', 'Take out the setup code', 'The Owner account exists, so the code isn\'t needed any more.', '@conn', 'See how');
+  }
+  if (can('cases')) {
+    data.cases.filter(c => c.status !== 'resolved').forEach(c => {
+      const lt = late(c), k = c.kind || 'help', who = c.name || c.email, asked = 'asked ' + ago(c.createdAt), hot = 100 + Math.min(40, (now - c.createdAt) / DAYMS);
+      if (k === 'team' && c.form && !teamOfReq(c, T)) return add(lt ? hot : 80, lt ? 'Late' : 'New team', lt ? 'r' : 'y', 'Set up ' + [c.form.name, c.form.squad].filter(Boolean).join(' '), 'Their answers are in · ' + (c.form.coach ? 'Coach ' + c.form.coach + ' · ' : '') + asked, 'team-setup.html#from=' + c.id, 'Set up');
+      if (c.topic === 'Team look') return add(lt ? hot : 55, lt ? 'Late' : 'Team look', lt ? 'r' : 'b', who + ' asked for a new team look', 'Look it over and publish it · ' + asked, 'cases/' + c.id, 'Open');
+      if (k === 'player' && c.form && !lt && c.status === 'new') return add(75, 'Player Pass', 'y', who + ' wants a Player Pass' + (c.form.player ? ' for ' + c.form.player : ''), [c.form.teamName, asked].filter(Boolean).join(' · '), 'cases/' + c.id, 'Open');
+      const what = { help: 'asked for help', buy: 'has a purchase problem', team: 'signed up a new team', change: 'asked for a team change', player: 'asked for a Player Pass' }[k] || 'asked for help';
+      if (lt) return add(hot, 'Late', 'r', who + ' is still waiting', KIND[k] + ' · ' + asked + ' · ' + cut(c.message), 'cases/' + c.id, 'Answer');
+      if (c.status === 'new') add(50, 'New', 'y', who + ' ' + what, asked + ' · ' + cut(c.message), 'cases/' + c.id, 'Answer');
+    });
+    if (data.chat) add(65, 'Live chat', 'r', data.chat + ' reported chat message' + (data.chat === 1 ? ' is' : 's are') + ' waiting', 'The AI check couldn\'t decide. You do.', 'chat', 'Decide');
+  }
+  if (data.film) (f.games || []).forEach(g => {
+    const t = T[g.team]; if (!t) return; const s = F.stage(g, now), ttl = F.title(g, t), to = 'film.html#g=' + g.id;
+    if (!can('film')) return;
+    if (!can('cases')) { const w = F.turn(g, t, f.me || { kind: 'crew' }, now); if (w.mine) add(70, 'Your turn', 'y', w.do + ': ' + ttl, 'Played ' + ago(F.kickoff(g)), 'crew.html', 'Open'); return; } // a film uploader: only their own games
+    const w = F.turn(g, t, { kind: 'staff' }, now), due = (ts, by) => ts ? (now > ts ? 'Was due ' : by || 'Due ') + when(ts) : 'Due soon';
+    if (s === 'working') { const lt = !g.run && g.due && g.due.film && now > g.due.film; add(lt ? 90 : 70, lt ? 'Late' : 'Film', lt ? 'r' : 'b', 'Cut the plays: ' + ttl, due(g.due && g.due.film, 'Film study is due '), to, 'Open'); }
+    else if (s === 'review' && w.who === 'gfn') add(72, 'Film', 'b', w.do + ': ' + ttl, g.fix && g.back ? 'The team asked: ' + cut(g.back.note) : 'The plays are cut. It\'s our turn.', to, 'Check');
+    else if (s === 'posted' && w.who === 'gfn') { const lt = g.due && g.due.rec && now > g.due.rec; add(lt ? 88 : 60, lt ? 'Late' : 'Film', lt ? 'r' : 'b', w.do + ': ' + ttl, due(g.due && g.due.rec, 'The recording is due '), to, 'Open'); }
+    else if (s === 'film' && now > F.kickoff(g) + DAYMS) add(45, 'No film yet', '', 'Still no film: ' + ttl, (w.who === 'team' ? 'The team sends this one in' : 'Our crew sends this one in') + ' · played ' + ago(F.kickoff(g)), to, 'Remind them');
+  });
+  if (can('leads')) {
+    const hot = data.leads.filter(l => (l.notes || []).some(n => n.by === 'them') && (l.status || 'new') === 'new');
+    hot.slice(0, 3).forEach(l => add(60, 'Hot lead', 'y', (l.name || l.email) + ' asked us to reach out', [l.org, l.who, ago(l.lastSeen || l.createdAt)].filter(Boolean).join(' · '), 'leads', 'Open'));
+    const cold = data.leads.filter(l => (l.status || 'new') === 'new' && !hot.includes(l) && now - l.createdAt > DAYMS).length;
+    if (cold) add(30, 'Leads', '', cold + ' demo lead' + (cold === 1 ? '' : 's') + ' not contacted yet', 'They opened the demo or joined a waitlist more than a day ago.', 'leads', 'Open');
+  }
+  return L.sort((a, b) => b.score - a.score);
+}
+/* each team, from "they answered the questions" to "their first film is up" */
+function starting(){
+  const F = GFNFlow, f = data.film || FILM0, T = f.teams || {}, now = Date.now(), rows = []; let set = 0;
+  const reqs = data.cases.filter(c => c.kind === 'team' && c.form), day = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  reqs.filter(c => c.status !== 'resolved' && !teamOfReq(c, T)).forEach(c => rows.push({ name: [c.form.name, c.form.squad].filter(Boolean).join(' '), t: { name: c.form.name, c1: c.form.c1, c2: c.form.c2, logo: c.form.logo }, at: 1, since: c.createdAt,
+    sub: [c.form.coach && 'Coach ' + c.form.coach, c.form.city, 'asked ' + ago(c.createdAt)].filter(Boolean).join(' · '), next: 'Their answers are in. Set the team up from them.', to: 'team-setup.html#from=' + c.id, btn: 'Set up this team' }));
+  Object.values(T).filter(t => t.on !== false).forEach(t => {
+    const G = (f.games || []).filter(g => g.team === t.id), ppl = t.people || [], linked = Object.keys((f.links || {})[t.id] || {}).length;
+    const sent = G.find(g => g.src), posted = G.find(g => g.posted && g.posted.film), wait = G.filter(g => F.stage(g, now) === 'film').sort((a, b) => a.date.localeCompare(b.date))[0], rev = G.find(g => g.stage === 'review'), work = G.find(g => g.stage === 'working'),
+      soon = G.filter(g => F.stage(g, now) === 'scheduled').sort((a, b) => a.date.localeCompare(b.date))[0];
+    if (posted) { set++; return; }
+    const at = [true, true, linked > 0, G.length > 0, !!sent, false].indexOf(false); let nx;
+    if (at === 2) nx = ppl.length ? ['Send ' + (ppl.length === 1 ? ppl[0].name + ' their' : 'the team\'s people their') + ' private link. It\'s how they get in without a password.', 'team-setup.html#t=' + t.id, 'Get the links'] : ['Add the team\'s people, then send each one their private link.', 'team-setup.html#t=' + t.id, 'Add people'];
+    else if (at === 3) nx = ['Add their games so the crew and the team know what\'s coming.', '@sched:' + t.id, 'Add games'];
+    else if (at === 4) nx = wait ? ['No film yet from ' + F.title(wait, t) + '. ' + (t.uploads === 'team' ? 'The team sends it in.' : 'Our crew sends it in.'), 'film.html#g=' + wait.id, 'Remind them'] : [soon ? 'First game is ' + day(soon.date) + '. The film comes in after.' : 'Waiting for the first game.', 'film.html', 'See games'];
+    else nx = rev ? (F.turn(rev, t, { kind: 'staff' }, now).who === 'team' ? ['The plays are cut. Waiting on the team to check and post.', 'film.html#g=' + rev.id, 'Open'] : ['The plays are cut. Check them and post the first film.', 'film.html#g=' + rev.id, 'Check it']) : ['The first film is being cut.', 'film.html#g=' + (work || sent).id, 'Open'];
+    rows.push({ name: F.label(t), t, at, since: t.since || 0, sub: [(F.PLANS[t.plan] || {}).name, ppl.length + (ppl.length === 1 ? ' person' : ' people'), G.length + (G.length === 1 ? ' game' : ' games')].filter(Boolean).join(' · '), next: nx[0], to: nx[1], btn: nx[2] });
+  });
+  return { rows: rows.sort((a, b) => a.at - b.at || b.since - a.since), set };
+}
+const CONN = [ // [key, name, what it unlocks, the Vercel setting, what to say when it's missing]
+  ['database', 'Customer database', 'Sign-ups, purchases, Player Passes, live chat and the customer audit.', 'DATABASE_URL', 'Not connected yet'],
+  ['storage', 'File storage', 'Staff accounts, requests, the film desk, site words and music.', '', ''],
+  ['signin', 'Staff sign-in secret', 'Keeps staff sign-ins and private team links safe.', 'AUTH_SECRET', 'Needs setting: a long random phrase'],
+  ['setupCode', 'Setup code', 'Only needed once, to make the Owner account.', 'SETUP_CODE', ''],
+  ['followup', 'Follow-up messages (GoHighLevel)', 'New requests, leads and film updates go out as emails and texts by themselves.', 'GHL_WEBHOOK_URL', 'Not connected yet'],
+  ['ai', 'AI helper', 'Checks reported chat messages and answers "Ask Coach".', 'ANTHROPIC_API_KEY', 'Not connected yet'],
+  ['payments', 'Payments (Stripe)', 'Real checkout. Until then, Buy buttons save a spot on the waitlist.', 'STRIPE_SECRET_KEY', 'Not connected yet'],
+  ['video', 'Video hosting (Bunny)', 'Private video for recordings and lives. Until then film plays from YouTube.', 'BUNNY_…', 'Not connected yet'],
+  ['email', 'Email sending', 'Receipts and "your film is up" emails straight from the site.', 'RESEND_API_KEY or POSTMARK_…', 'Not connected yet']
+];
+function connections(){
+  const h = data.health; if (!h) return '';
+  const row = ([k, name, unlocks, env, miss]) => { let ok = !!h[k], say = ok ? 'Connected' : miss;
+    if (k === 'database') { ok = h.database === 'ok'; say = ok ? 'Connected' : h.database === 'down' ? 'Set up, but not answering right now' : miss; }
+    if (k === 'storage') say = 'Working';
+    if (k === 'signin' && ok) say = 'Set';
+    if (k === 'setupCode') { ok = !h.setupCode; say = ok ? 'Taken out' : 'Still there. Take it out in Vercel, it\'s done its job'; }
+    if (ok && (k === 'payments' || k === 'video' || k === 'email')) { ok = false; say = 'The key is in. The site still has to be hooked up to it'; }
+    return { ok, html: `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true"></i><div><b>${name}</b><span>${say}</span><small>${unlocks}</small>${!ok && env ? `<small class="mono">In Vercel: ${env}</small>` : ''}</div></li>` }; };
+  const L = CONN.map(row), n = L.filter(x => x.ok).length;
+  return `<section class="sd-card ov-c" id="conn"><div class="ov-h"><h2>Connections</h2><span class="fd-tag ${n === L.length ? 'g' : ''}">${n} of ${L.length} ready</span></div><ul class="cn">${L.map(x => x.html).join('')}</ul>
+    <p class="sd-help" style="margin:.8rem 0 0">Green is ready. Amber still needs doing in Vercel. The full list, in order, is in <span class="mono">docs/LAUNCH-CHECKLIST.md</span>.${GFNStaff.demo() ? ' (Sample answers. This is the demo.)' : ''}</p></section>`;
+}
 function home(){
-  const u = GFNStaff.user(), B = $('#body');
+  const u = GFNStaff.user(), B = $('#body'), can = w => u.can.includes(w), F = GFNFlow, now = Date.now(), f = data.film || FILM0, T = f.teams || {}, G = (f.games || []).filter(g => T[g.team]);
+  const N = needs(), shown = needAll ? N : N.slice(0, 7), S = can('cases') ? starting() : { rows: [], set: 0 };
   const nc = data.cases.filter(c => c.status === 'new').length, oc = data.cases.filter(c => c.status !== 'resolved').length;
-  const week = Date.now() - 7 * 864e5, nl = data.leads.filter(l => l.createdAt > week).length, calls = data.leads.filter(l => (l.notes || []).some(n => n.by === 'them') && l.status !== 'done').length;
-  B.innerHTML = `<div class="sd-kpis">
-      ${u.can.includes('cases') ? `<div class="sd-kpi"><b>${nc}</b><small>new requests</small></div><div class="sd-kpi"><b>${oc}</b><small>requests still open</small></div>` : ''}
-      ${u.can.includes('leads') ? `<div class="sd-kpi"><b>${nl}</b><small>demo leads this week</small></div><div class="sd-kpi"><b>${calls}</b><small>asked us to reach out</small></div>` : ''}
-      ${u.can.includes('accounts') ? `<div class="sd-kpi"><b>${data.users.length}</b><small>staff accounts</small></div>` : ''}
-      ${u.can.includes('content') ? `<div class="sd-kpi"><b>${Object.values(data.pages).reduce((a, b) => a + b, 0)}</b><small>words changed on the site</small></div>` : ''}
+  const week = now - 7 * DAYMS, nl = data.leads.filter(l => l.createdAt > week).length, calls = data.leads.filter(l => (l.notes || []).some(n => n.by === 'them') && l.status !== 'done').length;
+  const stages = ['scheduled', 'film', 'working', 'review', 'posted'], count = {}; G.forEach(g => { const s = F.stage(g, now); count[s] = (count[s] || 0) + 1; });
+  const lateFilm = G.filter(g => g.stage === 'working' && !g.run && g.due && g.due.film && now > g.due.film).length;
+  const kpi = (n, label, to) => `<button class="sd-kpi" data-go="${to}"><b>${n}</b><small>${label}</small></button>`;
+  B.innerHTML = `<div class="ov">
+    <div class="ov-col">
+      <section class="sd-card ov-c"><div class="ov-h"><h2>Needs you now</h2>${N.length ? `<span class="fd-tag ${N[0].score >= 88 ? 'r' : 'y'}">${N.length}</span>` : ''}</div>
+        ${N.length ? `<div class="nd-l">${shown.map(n => `<button class="nd" data-go="${E(n.to)}"><span class="fd-tag ${n.cls}">${E(n.tag)}</span><span class="nd-t"><b>${E(n.title)}</b><small>${E(n.sub)}</small></span><span class="nd-go">${E(n.btn)} →</span></button>`).join('')}</div>
+          ${N.length > shown.length ? `<button class="btn btn-ghost sd-sm" id="ndAll" style="margin-top:.7rem">Show ${N.length - shown.length} more</button>` : ''}`
+        : '<div class="sd-empty">Nothing is waiting on you. You\'re caught up. ✅</div>'}</section>
+      ${can('cases') ? `<section class="sd-card ov-c"><div class="ov-h"><h2>Teams getting started</h2><a class="btn btn-ghost sd-sm" href="team-setup.html">All teams</a></div>
+        ${S.rows.length ? S.rows.slice(0, 6).map(r => `<div class="tg"><div class="tg-h">${GFNDesk.badge(r.t)}<div class="tg-n"><b>${E(r.name)}</b><small>${E(r.sub)}</small></div><button class="btn ${r.at < 4 || /Check|Remind/.test(r.btn) ? 'btn-primary' : 'btn-ghost'} sd-sm" data-go="${E(r.to)}">${E(r.btn)}</button></div>
+          <ol class="tg-s" aria-label="Step ${r.at + 1} of 6: ${STEPS6[r.at]}">${STEPS6.map((s, i) => `<li class="${i < r.at ? 'ok' : i === r.at ? 'on' : ''}">${s}</li>`).join('')}</ol><p class="tg-x"><b>Step ${r.at + 1} of 6.</b> ${E(r.next)}</p></div>`).join('') + (S.rows.length > 6 ? `<p class="sd-help" style="margin:.8rem 0 0">And ${S.rows.length - 6} more. Open <a href="team-setup.html">Teams</a> to see them all.</p>` : '')
+        : `<div class="sd-empty">${data.film ? 'No team is in the middle of getting started.' : 'The film desk didn\'t load. Press Refresh.'}</div>`}
+        <p class="sd-help" style="margin:.8rem 0 0">${S.set ? `<b style="color:var(--green)">${S.set} team${S.set === 1 ? ' is' : 's are'} up and running</b> with film posted. ` : ''}New team? Send the coach <button class="fd-link" id="obCopy">the new team link</button>. Their answers land here. <a href="academy.html#watch-staff" data-walk="staff" style="color:var(--yellow);font-weight:700;white-space:nowrap">▶ Watch: set up a new team (1 min)</a></p></section>` : ''}
+      ${data.act && data.act.length ? `<section class="sd-card ov-c"><div class="ov-h"><h2>Latest activity</h2><button class="btn btn-ghost sd-sm" data-go="audit">See it all</button></div>
+        <ul class="la">${data.act.map(r => `<li><span>${ago(r.at)}</span><div><b>${E(r.who)}</b> ${E((ACT[r.action] || r.action).replace(/^./, c => c.toLowerCase()))}${r.target && r.target !== r.who ? ` · <span style="color:var(--muted)">${E(toName(r))}</span>` : ''}</div></li>`).join('')}</ul></section>` : ''}
     </div>
-    <div class="sd-card"><h3 style="margin-bottom:.4rem">What you can do here</h3>
-      <ul style="color:var(--muted);font-size:.9rem;padding-left:1.1rem;display:grid;gap:.3rem">
-        ${u.can.includes('cases') ? '<li><b style="color:var(--ink)">Requests</b> — help, wrong purchases, new teams and team changes, all in one list. Anything older than a day without an answer turns red.</li>' : ''}
-        ${u.can.includes('leads') ? '<li><b style="color:var(--ink)">Demo leads</b> — everyone who opened the demo, joined a checkout waitlist, or asked us to reach out.</li>' : ''}
-        ${u.can.includes('accounts') ? '<li><b style="color:var(--ink)">Accounts</b> — add staff, film uploaders and (Owner only) Admins. Reset passwords. Switch people off.</li>' : ''}
-        ${u.can.includes('content') ? '<li><b style="color:var(--ink)">Site words</b> — open any page with the <b>✏️ Edit page</b> button, click the words, Save. Everyone sees it.</li>' : ''}
-        ${u.can.includes('music') ? '<li><b style="color:var(--ink)">Music library</b> — upload instrumentals players can put behind their highlight tapes.</li>' : ''}
-        ${u.can.includes('film') ? '<li><b style="color:var(--ink)">Film</b> — every game from "needs film" to "posted".</li>' : ''}
-        <li><b style="color:var(--ink)">Demo mode</b> — to show the product to someone, <a href="demo.html" style="color:var(--yellow)">open the demo</a> (it's a sandbox; your staff sign-in stays).</li>
-      </ul></div>`;
+    <div class="ov-col">
+      ${can('film') ? `<section class="sd-card ov-c"><div class="ov-h"><h2>${can('cases') ? 'Film' : 'Your games'}</h2><a class="btn btn-ghost sd-sm" href="${can('cases') ? 'film.html' : 'crew.html'}">Open film</a></div>
+        ${data.film ? `<div class="pl">${stages.map(s => `<a href="${can('cases') ? 'film.html' : 'crew.html'}" class="pl-s ${s}${count[s] ? '' : ' none'}"><b>${count[s] || 0}</b><small>${F.STAGES[s]}</small></a>`).join('')}</div>
+          ${can('cases') ? '' : `<ul class="la" style="margin-top:.8rem">${G.filter(g => F.stage(g, now) === 'scheduled').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4).map(g => `<li><span>${new Date(g.date + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span><div><b>${E(F.title(g, T[g.team]))}</b>${g.time || g.place ? `<br><span style="color:var(--muted)">${E([g.time, g.place].filter(Boolean).join(' · '))}</span>` : ''}</div></li>`).join('')}</ul>`}
+          <p class="sd-help" style="margin:.7rem 0 0">${G.length ? `${lateFilm && can('cases') ? `<b style="color:#ffb3b3">${lateFilm} running late.</b> ` : ''}Every game moves left to right: scheduled, film comes in, we cut it, someone checks, it's posted.` : can('cases') ? 'No games yet. They show up here once a team has a schedule.' : 'No games are assigned to you yet. Your jobs show up in <a href="crew.html" style="color:var(--yellow);font-weight:700">My film jobs</a>. <a href="academy.html#watch-crew" data-walk="crew" style="color:var(--yellow);font-weight:700;white-space:nowrap">▶ Watch how to send in film</a>'}</p>` : '<div class="sd-empty">The film desk didn\'t load. Press Refresh.</div>'}</section>` : ''}
+      ${can('cases') || can('leads') || can('accounts') ? `<section class="sd-card ov-c"><div class="ov-h"><h2>At a glance</h2></div><div class="sd-kpis${can('leads') ? '' : ' two'}">
+        ${can('cases') ? kpi(nc, 'new requests', 'cases') + kpi(oc, 'requests still open', 'cases') + kpi(Object.keys(T).length, 'teams set up', 'team-setup.html') : ''}
+        ${can('leads') ? kpi(nl, 'demo leads this week', 'leads') + kpi(calls, 'asked us to reach out', 'leads') : ''}
+        ${can('accounts') ? kpi(data.users.length, 'staff accounts', 'accounts') : ''}</div></section>` : ''}
+      ${can('accounts') ? connections() : ''}
+    </div></div>
+    <details class="sd-card ov-help"><summary>What you can do here</summary>
+      <ul>
+        ${can('cases') ? '<li><b>Requests</b>: help, wrong purchases, new teams and team changes, all in one list. Anything older than a day without an answer turns red.</li><li><b>Teams</b>: set up a team from the coach\'s answers, give each person their private link, add the schedule.</li><li><b>Customers</b>: look anyone up. Owners and Admins can fix their info, give or take back a purchase, and reset a password.</li><li><b>Audit</b>: who did what and when. Staff activity, customer account changes and purchases.</li>' : ''}
+        ${can('leads') ? '<li><b>Demo leads</b>: everyone who opened the demo, joined a checkout waitlist, or asked us to reach out.</li>' : ''}
+        ${can('accounts') ? '<li><b>Accounts</b>: add staff, film uploaders and (Owner only) Admins. Reset passwords. Switch people off.</li>' : ''}
+        ${can('content') ? '<li><b>Site words</b>: open any page with the <b>✏️ Edit page</b> button, click the words, Save. Everyone sees it.</li>' : ''}
+        ${can('music') ? '<li><b>Music library</b>: upload instrumentals players can put behind their highlight tapes.</li>' : ''}
+        ${can('film') ? '<li><b>Film</b>: every game from "needs film" to "posted". <b>Play Cutter</b> finds the plays in a game video.</li>' : ''}
+        <li><b>Demo mode</b>: to show the product to someone, <a href="demo.html">open the demo</a>. It's a sandbox. Your staff sign-in stays.</li>
+      </ul></details>`;
+  B.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  if ($('#ndAll')) $('#ndAll').onclick = () => { needAll = true; home(); };
+  if ($('#obCopy')) $('#obCopy').onclick = e => { const url = new URL('onboard.html', location.href).href; navigator.clipboard.writeText(url).then(() => { e.target.textContent = 'the new team link (copied)'; }, () => prompt('Copy this link:', url)); };
 }
 
 /* ---------- requests: everything people ask us for, in one place ---------- */
 let caseSel = (location.hash.match(/^#cases\/([\w-]+)/) || [])[1] || null, caseFilter = 'active', caseKind = '';
-const KIND = { help: 'Help', buy: 'Purchase', team: 'New team', change: 'Team change' }, DAYMS = 864e5;
+const KIND = { help: 'Help', buy: 'Purchase', team: 'New team', change: 'Team change', player: 'Player sign-up' }, DAYMS = 864e5;
 const answered = c => !!c.answeredAt || c.status === 'resolved' || c.status === 'waiting', late = c => !answered(c) && Date.now() - c.createdAt > DAYMS;
 function cases(){
   const B = $('#body'), kindOf = c => c.kind || 'help';
@@ -178,11 +343,15 @@ function cases(){
 }
 function caseView(c){
   const subj = encodeURIComponent('GameFilmNow · ' + c.id), k = c.kind || 'help';
-  const next = k === 'team' && c.form ? `<a class="btn btn-primary sd-sm" href="team-setup.html#from=${c.id}">Set up this team</a>` : k === 'change' ? `<a class="btn btn-ghost sd-sm" href="${E(/#t=([\w-]+)/.test(c.page) ? 'team-setup.html#' + c.page.split('#')[1] : 'team-setup.html')}">Open team setup</a>` : '';
+  const pp = k === 'player' && c.form ? c.form : null, ppLink = pp ? new URL('consent.html?p=' + encodeURIComponent(pp.slug || ''), location.href).href : '';
+  const ppMail = pp ? 'mailto:' + E(c.email) + '?subject=' + encodeURIComponent((pp.player || 'Your player') + '\'s Player Pass is on') + '&body=' + encodeURIComponent('Hi ' + (c.name || '').split(' ')[0] + ',\n\n' + (pp.player || 'Your player') + '\'s Player Pass is switched on. One thing left: your OK on the permission form. It takes two minutes:\n\n' + ppLink + '\n\nSign in with ' + c.email + '. As soon as you sign, the film opens.\n\nGameFilmNow') : '';
+  const next = pp ? (GFNStaff.user().can.includes('accounts') ? `<button class="btn btn-primary sd-sm" id="ppGive">Switch on the Player Pass</button>` : '') + `<a class="btn btn-ghost sd-sm" id="ppMail" href="${ppMail}">Email them the form link</a>` : k === 'team' && c.form ? `<a class="btn btn-primary sd-sm" href="team-setup.html#from=${c.id}">Set up this team</a>` : k === 'change' ? `<a class="btn btn-ghost sd-sm" href="${E(/#t=([\w-]+)/.test(c.page) ? 'team-setup.html#' + c.page.split('#')[1] : 'team-setup.html')}">Open team setup</a>` : '';
   return `<div class="sd-card sd-case"><div class="fd-between"><h3>${E(c.name || 'No name')}</h3><small style="color:var(--muted)">${c.id}</small></div>
     <div class="meta">${when(c.createdAt)}${c.who ? ' · ' + E(c.who) : ''}</div>
     <div class="msg">${E(c.message)}</div>
-    ${c.form ? `<details class="tr" open><summary>Their answers</summary><dl class="fd-facts">${[['Coach', c.form.coach], ['Films', c.form.films === 'gfn' ? 'GameFilmNow' : 'The team' + (c.form.filmer ? ': ' + c.form.filmer : '')], ['Tag players', c.form.tags === 'no' ? 'No' : 'Yes'], ['Who posts', { gfn: 'GameFilmNow', team: 'The team', both: 'We check, then the team' }[c.form.check]], ['Schedule', c.form.schedule], ['Field', c.form.places], ['Players', c.form.players], ['Also', c.form.more]].filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd style="white-space:pre-wrap;color:var(--ink)">${E(r[1])}</dd>`).join('')}</dl></details>` : ''}
+    ${pp ? `<dl class="fd-facts" style="margin-top:.8rem">${[['Player', pp.player + (pp.num ? ' #' + pp.num : '')], ['Team', pp.teamName || pp.team], ['Pass', (pp.pass || '') + (pp.price ? ' · $' + pp.price : '')], ['On the roster', pp.listed === 'no' ? 'Not yet. Check with the coach first.' : 'Yes']].map(r => `<dt>${r[0]}</dt><dd style="color:var(--ink)">${E(r[1])}</dd>`).join('')}</dl>
+      <p class="sd-help" style="margin:.7rem 0 0"><b>What to do:</b> ① Reach the parent and take payment. ② Switch on the Player Pass${GFNStaff.user().can.includes('accounts') ? '' : ' (an Owner or Admin does this)'}. ③ Email them the form link. When they sign, the film opens for them. <span id="ppState"></span></p>`
+    : c.form ? `<details class="tr" open><summary>Their answers</summary><dl class="fd-facts">${[['Coach', c.form.coach], ['Films', c.form.films === 'gfn' ? 'GameFilmNow' : 'The team' + (c.form.filmer ? ': ' + c.form.filmer : '')], ['Tag players', c.form.tags === 'no' ? 'No' : 'Yes'], ['Who posts', { gfn: 'GameFilmNow', team: 'The team', both: 'We check, then the team' }[c.form.check]], ['Schedule', c.form.schedule], ['Field', c.form.places], ['Players', c.form.players], ['Also', c.form.more]].filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd style="white-space:pre-wrap;color:var(--ink)">${E(r[1])}</dd>`).join('')}</dl></details>` : ''}
     ${c.page && k !== 'team' ? `<div style="font-size:.8rem;margin-top:.6rem">They were on: <a href="${E(/^https?:/.test(c.page) ? c.page : '#')}" target="_blank" rel="noopener" style="color:var(--yellow);word-break:break-all">${E(c.page)}</a></div>` : ''}
     ${c.transcript && c.transcript.length ? `<details class="tr"><summary>Chat before they asked for a person (${c.transcript.length})</summary>${c.transcript.map(m => `<div><b>${E(m.by)}:</b> ${E(m.text)}</div>`).join('')}</details>` : ''}
     <div class="sd-row" style="margin:1rem 0 .4rem">${next}<a class="btn btn-ghost sd-sm" href="mailto:${E(c.email)}?subject=${subj}">Email</a>${c.phone ? `<a class="btn btn-ghost sd-sm" href="tel:${E(c.phone)}">Call</a><a class="btn btn-ghost sd-sm" href="sms:${E(c.phone)}">Text</a>` : ''}<button class="btn btn-ghost sd-sm" id="cust">Open their account</button></div>
@@ -200,20 +369,32 @@ function wireCase(c){
       .then(r => { Object.assign(c, r.case); desk(); }, e => { b.disabled = false; $('#cerr').textContent = e.message; }); };
   $('#cdone').onclick = e => save(e.target, true); if ($('#csave')) $('#csave').onclick = e => save(e.target, false);
   $('#cust').onclick = () => { custQ = c.email; custRes = null; tab = 'customers'; history.replaceState(null, '', '#customers'); desk(); $('#cf').requestSubmit(); };
+  /* a parent's Player Pass request: find their account, switch the pass on, then they sign the permission form */
+  if ($('#ppGive')) { const f = c.form, key = /^playerpass_[\w-]+$/.test(f.key || '') ? f.key : '', b = $('#ppGive'), say = (t, bad) => { $('#ppState').innerHTML = `<br><b style="color:${bad ? '#ff6b6b' : 'var(--green,#2ee06f)'}">${E(t)}</b>`; };
+    const acct = () => GFNStaff.api('/account', { body: { action: 'staff_find', q: c.email } }).then(r => (r.accounts || []).find(a => a.email.toLowerCase() === c.email.toLowerCase()));
+    const state = a => { if (!a) return; const pl = a.players.find(x => x.slug === f.slug); if (pl && pl.status === 'active') { say('The pass is on and the parent has signed. All done.'); b.hidden = true; } else if (a.owned.includes(key)) { say('The pass is on. Waiting on the parent to sign the form.'); b.hidden = true; } };
+    acct().then(state, () => {});
+    b.onclick = () => { if (!key) return say('This request has no pass on it. Use Open their account → Purchases.', true);
+      b.disabled = true; acct().then(a => { if (!a) throw new Error('No account uses ' + c.email + ' yet. Ask them to create one with that email, then try again.');
+          if (a.owned.includes(key)) return a;
+          if (!confirm('Switch on the ' + (f.pass || '') + ' Player Pass for ' + (f.player || 'this player') + '?\n\nOnly do this once ' + (c.name || 'the parent') + ' has paid' + (f.price ? ' $' + f.price : '') + '. This doesn\'t charge a card.')) { b.disabled = false; return null; }
+          return GFNStaff.api('/account', { body: { action: 'staff_grant', id: a.id, key, note: 'Player sign-up ' + c.id } }).then(r => GFNStaff.api('/cases', { method: 'PATCH', body: { id: c.id, status: 'waiting', assignee: c.assignee || GFNStaff.user().name, note: 'Switched on the Player Pass for ' + (f.player || f.slug) + '. Waiting on the parent to sign the permission form.' } }).then(x => { Object.assign(c, x.case); return r.account; })); })
+        .then(a => { if (!a) return; state(a); $('#ppMail').className = 'btn btn-primary sd-sm'; }, e => { b.disabled = false; say(e.message, true); }); }; }
 }
 
 /* ---------- leads ---------- */
 function leads(){
   const B = $('#body');
   const src = { demo: 'Opened the demo', 'checkout-waitlist': 'Checkout waitlist' };
-  B.innerHTML = `<p class="sd-help">People who opened the demo, tried to buy before checkout opened, or asked us to reach out. <b>Hot</b> = they asked for contact. <button class="btn btn-ghost" id="csv" style="padding:.3rem .7rem;font-size:.8rem;margin-left:.4rem">⬇ Download CSV</button></p>
+  B.innerHTML = `<p class="sd-help">People who opened the demo, tried to buy before checkout opened, or asked us to reach out. <b>Hot</b> = they asked for contact. <b>Checkout waitlist</b> = they saved a spot to buy: take payment, then <b>Add it to their account</b>. <button class="btn btn-ghost" id="csv" style="padding:.3rem .7rem;font-size:.8rem;margin-left:.4rem">⬇ Download CSV</button></p>
     ${data.leads.length ? `<table class="sd-t"><thead><tr><th>Name</th><th>Contact</th><th>League / org</th><th>Source</th><th>Status</th><th>Last seen</th></tr></thead><tbody>
     ${data.leads.map(l => { const hot = (l.notes || []).some(n => n.by === 'them');
       return `<tr><td><b>${E(l.name || '—')}</b>${hot ? ' <span class="sd-pill st-new">🔥 hot</span>' : ''}<div style="color:var(--muted);font-size:.78rem">${E(l.who || '')}</div></td>
       <td><a href="mailto:${E(l.email)}" style="color:var(--yellow)">${E(l.email)}</a>${l.phone ? `<div><a href="tel:${E(l.phone)}">${E(l.phone)}</a></div>` : ''}</td>
-      <td>${E(l.org || '—')}</td><td>${E(src[l.source] || l.source)}${(l.notes || []).filter(n => n.by === 'them').map(n => `<div style="font-size:.76rem;color:var(--muted)">“${E(n.text)}”</div>`).join('')}</td>
+      <td>${E(l.org || '—')}</td><td>${E(src[l.source] || l.source)}${(l.notes || []).filter(n => n.by === 'them').map(n => `<div style="font-size:.76rem;color:var(--muted)">“${E(n.text)}”</div>`).join('')}${l.source === 'checkout-waitlist' && GFNStaff.user().can.includes('cases') ? `<div><button class="btn btn-ghost sd-sm" data-lacct="${E(l.email)}" style="margin-top:.3rem">Add it to their account</button></div>` : ''}</td>
       <td><select data-l="${l.id}">${['new', 'contacted', 'call booked', 'customer', 'not a fit', 'done'].map(s => `<option${s === l.status ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
       <td style="white-space:nowrap">${ago(l.lastSeen || l.createdAt)}</td></tr>`; }).join('')}</tbody></table>` : '<div class="sd-empty">No leads yet. Share <span class="mono">app.mygamefilmnow.com/demo.html</span>.</div>'}`;
+  B.querySelectorAll('[data-lacct]').forEach(b => b.onclick = () => { custQ = b.dataset.lacct; custRes = null; tab = 'customers'; history.replaceState(null, '', '#customers'); desk(); $('#cf').requestSubmit(); });
   B.querySelectorAll('[data-l]').forEach(s => s.onchange = () => GFNStaff.api('/leads', { method: 'PATCH', body: { id: s.dataset.l, status: s.value } }).then(r => Object.assign(data.leads.find(l => l.id === s.dataset.l), r.lead)));
   $('#csv').onclick = () => {
     const rows = [['name', 'email', 'phone', 'org', 'role', 'source', 'status', 'created', 'notes']].concat(data.leads.map(l => [l.name, l.email, l.phone, l.org, l.who, l.source, l.status, new Date(l.createdAt).toISOString(), (l.notes || []).map(n => n.text).join(' | ')]));
@@ -285,11 +466,19 @@ function customers(){
   const set = (id, o) => GFNStaff.api('/account', { body: Object.assign({ action: 'staff_set', id }, o) }).then(r => { custRes.accounts = custRes.accounts.map(a => a.id === id ? r.account : a); show(custRes); return r; }, er => alert(er.message));
   const byId = id => custRes.accounts.find(a => a.id === id);
   function wire(){
-    B.querySelectorAll('[data-crole]').forEach(s => s.onchange = () => { const a = byId(s.dataset.crole); let coachOf = a.coachOf, title;
-      if (s.value === 'coach' || s.value === 'league') { const t = prompt('Which team(s) does ' + a.name + (s.value === 'league' ? ' run as league director' : ' coach') + '? Team IDs, comma-separated:\n' + Object.keys(GFN.teams).join(', '), a.coachOf.join(', '));
-        if (t === null) { s.value = a.role; return; } coachOf = t.split(',').map(x => x.trim()).filter(Boolean);
-        const t0 = GFN.teams[coachOf[0]]; title = s.value === 'league' ? 'League director' + (t0 ? ' · ' + t0.league : '') : t0 ? 'Coach · ' + t0.name + ' ' + t0.squad : 'Coach'; }
-      set(a.id, { role: s.value, coachOf, title }); });
+    B.querySelectorAll('[data-crole]').forEach(s => s.onchange = () => { const a = byId(s.dataset.crole);
+      if (s.value === 'scout') return pop(`<h2>Make ${E(a.name)} a scout</h2><form class="fd-form"><p class="fd-hint" style="margin:0">Only after you've checked their program and taken payment. Parents see this as "✓ Verified scout".</p><label>School, club or camp<input name="org" required></label><label>Their role there<input name="job" required placeholder="Assistant coach"></label><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Make them a scout</button></div></form>`, d => {
+        d.addEventListener('close', () => { s.value = byId(a.id).role; }, { once: true });
+        d.querySelector('form').onsubmit = e => { e.preventDefault(); const f = e.target; set(a.id, { role: 'scout', coachOf: [], title: f.job.value.trim() + ' · ' + f.org.value.trim() }).then(() => d.close()); }; });
+      if (s.value !== 'coach' && s.value !== 'league') return set(a.id, { role: s.value, coachOf: a.coachOf });
+      /* a coach or league director: tick their team(s) from the list (the teams we set up come first) */
+      const TT = allTeams(), lg = s.value === 'league';
+      pop(`<h2>${lg ? 'Which teams does ' + E(a.name) + ' run?' : 'Which team does ' + E(a.name) + ' coach?'}</h2><form class="fd-form"><div style="max-height:46vh;overflow:auto;display:grid;gap:.3rem">${TT.map(t => `<label class="fd-check"><input type="checkbox" name="tm" value="${E(t.id)}" ${a.coachOf.includes(t.id) ? 'checked' : ''}><span>${E(t.label)}<small>${E([t.league, t.real ? '' : 'sample team'].filter(Boolean).join(' · '))}</small></span></label>`).join('') || '<p class="fd-none">No teams yet. Set one up first.</p>'}</div>
+        <p class="fd-hint" style="margin:0">${lg ? 'They get the league page for these teams.' : 'They get Coach Tools and their team\'s film with their own sign-in.'}</p><p class="fd-err" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>`, d => {
+        d.addEventListener('close', () => { s.value = byId(a.id).role; }, { once: true });
+        d.querySelector('form').onsubmit = e => { e.preventDefault(); const coachOf = [...d.querySelectorAll('[name=tm]:checked')].map(x => x.value), er = d.querySelector('.fd-err');
+          if (!coachOf.length) { er.textContent = 'Tick at least one team.'; er.hidden = false; return; }
+          const t0 = TT.find(t => t.id === coachOf[0]); set(a.id, { role: s.value, coachOf, title: lg ? 'League director' + (t0 && t0.league ? ' · ' + t0.league : '') : 'Coach · ' + t0.label }).then(() => d.close()); }; }); });
     B.querySelectorAll('[data-cpw]').forEach(b => b.onclick = () => { const a = byId(b.dataset.cpw), pw = genPw();
       if (confirm(`Give ${a.name} this temporary password?\n\n${pw}\n\nThey sign in with it, then change it on their account page. (Copy it first.)`)) set(a.id, { password: pw }).then(r => r && alert('Done. Temporary password for ' + a.email + ':\n' + pw)); });
     B.querySelectorAll('[data-cfix]').forEach(b => b.onclick = () => fixInfo(byId(b.dataset.cfix), set));
@@ -299,10 +488,13 @@ function customers(){
   }
   if (custRes) show(custRes);
 }
+/* every team: the ones set up for real (from the film desk) first, then the store's sample teams */
+function allTeams(){ const real = Object.values((data.film && data.film.teams) || {}).map(t => ({ id: t.id, label: (t.name + ' ' + (t.squad || '')).trim(), league: t.league || '', real: true }));
+  return real.concat(Object.values(GFN.teams).filter(t => !real.some(r => r.id === t.id)).map(t => ({ id: t.id, label: (t.name + ' ' + (t.squad || '')).trim(), league: t.league || '', real: !!t.added }))); }
 /* what a purchase is called, in words */
 function itemName(k){
-  const team = id => { const t = GFN.teams[id]; return t ? t.name + ' ' + t.squad : id; }, game = id => { const g = GFN.games[id]; return g ? team(g.home) + ' vs ' + g.awayName : id; }, m = k.match(/^(rec|stream|bundle|pass|playerpass|tpass)_(.+)$/); if (!m) return k;
-  return m[1] === 'rec' ? 'Recording: ' + game(m[2]) : m[1] === 'stream' ? 'Live stream: ' + game(m[2]) : m[1] === 'bundle' ? 'Stream and recording: ' + game(m[2]) : m[1] === 'pass' ? 'Team Pass: ' + team(m[2]) : m[1] === 'tpass' ? 'Tournament Pass: ' + team(m[2].split('_').pop()) : 'Player Pass: ' + (m[2].split('_')[1] || '').split('-').map(w => w[0] ? w[0].toUpperCase() + w.slice(1) : '').join(' ') + ' (' + team(m[2].split('_')[0]) + ')';
+  const team = id => { const t = GFN.teams[id] || ((data.film && data.film.teams) || {})[id]; return t ? (t.name + ' ' + (t.squad || '')).trim() : id; }, game = id => { const g = GFN.games[id]; return g ? team(g.home) + ' vs ' + g.awayName : id; }, m = k.match(/^(rec|stream|bundle|pass|playerpass|tpass)_(.+)$/); if (!m) return k;
+  return m[1] === 'rec' ? 'Recording: ' + game(m[2]) : m[1] === 'stream' ? 'Live stream: ' + game(m[2]) : m[1] === 'bundle' ? 'Stream and recording: ' + game(m[2]) : m[1] === 'pass' ? 'Team Pass: ' + team(m[2]) : m[1] === 'tpass' ? 'Tournament Pass: ' + team(m[2].split('_').pop()) : 'Player Pass: ' + (m[2].split('_').pop() || '').replace(/-p\d{4}$/, '').split('-').map(w => w[0] ? w[0].toUpperCase() + w.slice(1) : '').join(' ') + ' (' + team(m[2].split('_').slice(-2)[0]) + ')';
 }
 function pop(html, wire){ let d = $('#sdPop'); if (!d) { d = document.createElement('dialog'); d.id = 'sdPop'; d.className = 'fd-dialog'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); } d.innerHTML = html; d.showModal(); wire(d); }
 function fixInfo(a){
@@ -316,10 +508,14 @@ function fixInfo(a){
 function purchases(a, done){
   const G = Object.values(GFN.games), T = Object.values(GFN.teams), opts = [['Recordings', G.filter(g => g.status !== 'upcoming').map(g => 'rec_' + g.id)], ['Live streams', G.filter(g => g.status === 'upcoming' || g.status === 'live').map(g => 'stream_' + g.id)], ['Team Passes', T.map(t => 'pass_' + t.id)]];
   const send = (key, remove, note) => GFNStaff.api('/account', { body: { action: 'staff_grant', id: a.id, key, remove, note } }).then(r => { a = r.account; done(a); draw(); });
+  const ppKey = f => { const n = f.ppName.value.replace(/\s+/g, ' ').trim(); if (n.split(' ').length < 2) throw new Error('Type the player\'s first and last name.'); return 'playerpass_' + f.ppTeam.value + '_' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) + '-p' + Math.floor(1000 + Math.random() * 9000); };
   const draw = () => pop(`<h2>Purchases</h2><p>${E(a.name)}</p><div class="fd-list">${a.owned.map(k => `<div class="fd-card fd-between"><span>${E(itemName(k))}</span><button class="btn btn-ghost btn-sm" data-rm="${E(k)}">Take back</button></div>`).join('') || '<p class="fd-none">Nothing yet.</p>'}</div>
-    <form class="fd-form" style="margin-top:1.2rem"><label>Give them<select name="key">${opts.map(o => `<optgroup label="${o[0]}">${o[1].filter(k => !a.owned.includes(k)).map(k => `<option value="${E(k)}">${E(itemName(k).replace(/^[^:]+: /, ''))}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Why<input name="why" placeholder="Bought the wrong game" required></label><p class="fd-hint" style="margin:0">This changes what they can watch. It doesn't charge or refund a card.</p><p class="fd-err" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Done</button><button class="btn btn-primary">Give it</button></div></form>`, d => {
+    <form class="fd-form" style="margin-top:1.2rem"><label>Give them<select name="key">${opts.map(o => `<optgroup label="${o[0]}">${o[1].filter(k => !a.owned.includes(k)).map(k => `<option value="${E(k)}">${E(itemName(k).replace(/^[^:]+: /, ''))}</option>`).join('')}</optgroup>`).join('')}<option value="__pp">Player Pass (pick the team and player)</option></select></label>
+      <div id="ppNew" hidden><label>Team<select name="ppTeam">${allTeams().map(t => `<option value="${E(t.id)}">${E(t.label)}${t.real ? '' : ' (sample)'}</option>`).join('')}</select></label><label>Player's first and last name<input name="ppName" autocomplete="off"></label><p class="fd-hint" style="margin:0">The parent then signs the permission form from My Players on their account.</p></div>
+      <label>Why<input name="why" placeholder="Bought the wrong game" required></label><p class="fd-hint" style="margin:0">This changes what they can watch. It doesn't charge or refund a card.</p><p class="fd-err" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Done</button><button class="btn btn-primary">Give it</button></div></form>`, d => {
     const er = d.querySelector('.fd-err'), fail = x => { er.textContent = x.message; er.hidden = false; }; d.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => { if (confirm('Take back ' + itemName(b.dataset.rm) + '? They won\'t be able to watch it.')) send(b.dataset.rm, true, '').catch(fail); }; });
-    const f = d.querySelector('form'); f.onsubmit = e => { e.preventDefault(); send(f.key.value, false, f.why.value).catch(fail); }; });
+    const f = d.querySelector('form'); f.key.onchange = () => { d.querySelector('#ppNew').hidden = f.key.value !== '__pp'; }; f.key.onchange();
+    f.onsubmit = e => { e.preventDefault(); er.hidden = true; let key = f.key.value; try { if (key === '__pp') key = ppKey(f); } catch (x) { return fail(x); } send(key, false, f.why.value).catch(fail); }; });
   draw();
 }
 /* ---------- live games: Go Live / End (camera operators, Admins, Owner) ---------- */
@@ -370,27 +566,74 @@ function chat(){
   const load = () => GFNStaff.api('/live', { body: { action: 'chat_queue' } }).then(draw, er => $('#chL').innerHTML = `<div class="sd-card">${E(er.message)}</div>`);
   load();
 }
-/* ---------- audit: who bought what, who changed what ---------- */
-let audQ = '', audView = 'buys';
+/* ---------- audit: who did what. Staff activity (always on), customer account changes and purchases (need the database) ---------- */
+const ACT = {
+  'signed-in': 'Signed in', 'signin-failed': 'Sign-in failed', 'owner-created': 'Made the Owner account', 'own-password-changed': 'Changed their own password', 'staff-added': 'Added a staff account', 'role-changed': 'Changed a role',
+  'staff-switched-off': 'Switched off a staff account', 'staff-switched-on': 'Switched a staff account back on', 'password-reset': 'Gave a new password', 'staff-removed': 'Removed a staff account',
+  'request-new': 'Set a request back to new', 'request-open': 'Started on a request', 'request-waiting': 'Set a request to waiting on them', 'request-resolved': 'Finished a request', 'request-answered': 'Answered a request', 'request-note': 'Left a note on a request', 'request-assigned': 'Changed who has a request',
+  'lead-status': 'Updated a demo lead', 'lead-note': 'Left a note on a demo lead', 'words-saved': 'Changed words on a page', 'words-undone': 'Put a page\'s words back', 'look-published': 'Published a team look', 'look-reset': 'Put a team look back to the default',
+  'track-added': 'Added a music track', 'track-removed': 'Removed a music track', 'game-added': 'Added a game', 'game-changed': 'Changed a game', 'game-removed': 'Removed a game', 'film-sent-in': 'Sent in film', 'film-step': 'Moved the cutting along',
+  'plays-added': 'Added the plays', 'film-sent-back': 'Sent film back', 'film-checked': 'Checked the film', 'reminder-sent': 'Sent a reminder', 'recording-ready': 'Finished the full recording', 'film-posted': 'Posted film', 'film-taken-down': 'Took film down',
+  'team-added': 'Set up a new team', 'team-saved': 'Changed a team', 'crew-saved': 'Saved a crew member', 'howto-saved': 'Changed the how-to videos', 'link-made': 'Made a private link', 'live-started': 'Went live', 'live-ended': 'Ended a live',
+  'live-link-saved': 'Saved a live link', 'live-changed': 'Changed a live game', 'chat-kept': 'Kept a chat message', 'chat-removed': 'Removed a chat message', 'chat-unmuted': 'Un-paused someone\'s chat', 'customer-changed': 'Changed a customer account', 'purchase-given': 'Gave a purchase', 'purchase-taken-back': 'Took back a purchase'
+};
+const AREA = { accounts: 'Staff accounts', requests: 'Requests', leads: 'Demo leads', 'site words': 'Site words', 'team looks': 'Team looks', music: 'Music', film: 'Film', teams: 'Teams', live: 'Live', 'live chat': 'Live chat', customers: 'Customers' };
+const ROLE = { owner: 'Owner', admin: 'Admin', staff: 'Support staff', uploader: 'Film uploader', crew: 'Film uploader', team: 'Team' };
+let audQ = '', audView = 'staff', audF = { who: '', area: '', from: '', to: '', q: '' }, audN = 100;
+const csvOut = (name, rows) => { const csv = rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; a.click(); };
+const detailOf = d => d ? Object.entries(d).map(([k, v]) => k + ': ' + v).join(' · ') : '';
+/* what a line is about, in words: a page by its name, a team look by the team's name */
+function toName(x){
+  if (x.area === 'site words') { const m = String(x.target).match(/^(\w+):(.+)$/), st = m && SITE_PAGES.find(p => p[0] === m[1]), pg = st && st[2].find(p => p[0] === m[2]); return st ? st[1] + ' · ' + (pg ? pg[1] : m[2].replace(/^\//, '')) : x.target; }
+  if (x.area === 'team looks') { const t = GFN.teams[x.target] || ((data.film || {}).teams || {})[x.target]; return t ? [t.name, t.squad].filter(Boolean).join(' ') : x.target; }
+  return x.target;
+}
 function audit(){
-  const B = $('#body');
-  B.innerHTML = `<p class="sd-help">Every purchase (when, who, what) and every account or team change. Search by name, email, team ID or pass. Each league sees the same list for its own teams on its League Dashboard.</p>
-    <form id="af" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem;max-width:720px"><input id="aq" placeholder="Name, email, team ID or pass" value="${E(audQ)}" style="flex:1;min-width:200px">
-      <select id="av"><option value="buys"${audView === 'buys' ? ' selected' : ''}>🛒 Purchases</option><option value="log"${audView === 'log' ? ' selected' : ''}>📝 Changes</option></select><button class="btn btn-primary">Show</button></form>
+  const B = $('#body'), boss = GFNStaff.user().can.includes('accounts');
+  B.innerHTML = `<div class="au-v" role="tablist" aria-label="Which list">${[['staff', 'Staff activity'], ['log', 'Customer accounts'], ['buys', 'Purchases']].map(v => `<button role="tab" aria-selected="${v[0] === audView}" data-av="${v[0]}">${v[1]}</button>`).join('')}</div><div id="auB"></div>`;
+  B.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { audView = b.dataset.av; audit(); });
+  if (audView === 'staff') auditStaff($('#auB'), boss); else auditCust($('#auB'));
+}
+function auditStaff(box, boss){
+  const stamp = (d, end) => d ? +new Date(d + (end ? 'T23:59:59' : 'T00:00:00')) : '', url = (lim, off) => '/auth?log=1&' + new URLSearchParams({ who: audF.who, area: audF.area, from: stamp(audF.from), to: stamp(audF.to, true), q: audF.q, limit: lim, offset: off || 0 });
+  const full = d => new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  box.innerHTML = '<p style="color:var(--muted)">Loading…</p>'; const $ = q => box.querySelector(q);
+  GFNStaff.api(url(audN)).then(r => {
+    const filtered = Object.values(audF).some(Boolean);
+    box.innerHTML = `<p class="sd-help">${boss ? 'Everything the team does here: sign-ins, requests, teams, film, site words, accounts. Newest first.' : 'What you have done here, newest first. The Owner and Admins see everyone\'s.'}</p>
+      <form id="af" class="au-f">${boss ? `<label>Person<select name="who"><option value="">Everyone</option>${r.people.map(p => `<option value="${E(p.email || p.name.toLowerCase())}"${(p.email || p.name.toLowerCase()) === audF.who ? ' selected' : ''}>${E(p.name)}</option>`).join('')}</select></label>` : ''}
+        <label>Part of the desk<select name="area"><option value="">All of it</option>${r.areas.map(a => `<option value="${E(a)}"${a === audF.area ? ' selected' : ''}>${E(AREA[a] || a)}</option>`).join('')}</select></label>
+        <label>From<input type="date" name="from" value="${E(audF.from)}"></label><label>To<input type="date" name="to" value="${E(audF.to)}"></label>
+        <label class="grow">Search<input name="q" value="${E(audF.q)}" placeholder="A name, a team, a request number"></label>
+        <div class="au-b"><button class="btn btn-primary">Show</button>${filtered ? '<button type="button" class="btn btn-ghost" id="aClr">Clear</button>' : ''}<button type="button" class="btn btn-ghost" id="aCsv">⬇ Download CSV</button></div></form>
+      ${r.rows.length ? `<table class="sd-t au-t"><thead><tr><th>When</th><th>Who</th><th>What</th><th>To</th><th>Details</th></tr></thead><tbody>${r.rows.map(x => `<tr${x.action === 'signin-failed' ? ' class="warn"' : ''}>
+          <td class="t">${full(x.at)}</td><td><b>${E(x.who)}</b>${x.role ? `<small>${E(ROLE[x.role] || x.role)}</small>` : ''}</td><td>${E(ACT[x.action] || x.action)}<small>${E(AREA[x.area] || x.area)}</small></td><td>${x.target === x.who ? '' : E(toName(x))}</td><td class="d">${E(detailOf(x.detail))}</td></tr>`).join('')}</tbody></table>
+        <p class="sd-help" style="margin-top:.8rem">Showing ${r.rows.length} of ${r.total}.${r.total > r.rows.length ? ' <button class="btn btn-ghost sd-sm" id="aMore">Show more</button>' : ''} The list keeps the newest 3,000 lines.</p>`
+        : `<div class="sd-empty">${filtered ? 'Nothing matches. Try a wider search.' : 'Nothing yet. It fills in as people work.'}</div>`}`;
+    const f = $('#af'); f.onsubmit = e => { e.preventDefault(); audF = { who: f.who ? f.who.value : '', area: f.area.value, from: f.from.value, to: f.to.value, q: f.q.value.trim() }; audN = 100; audit(); };
+    if ($('#aClr')) $('#aClr').onclick = () => { audF = { who: '', area: '', from: '', to: '', q: '' }; audN = 100; audit(); };
+    if ($('#aMore')) $('#aMore').onclick = () => { audN += 200; audit(); };
+    $('#aCsv').onclick = e => { e.target.disabled = true; GFNStaff.api(url(3000)).then(a => { e.target.disabled = false;
+      csvOut('gamefilmnow-staff-activity.csv', [['when', 'who', 'email', 'role', 'part', 'what', 'to', 'details']].concat(a.rows.map(x => [new Date(x.at).toISOString(), x.who, x.email, ROLE[x.role] || x.role, AREA[x.area] || x.area, ACT[x.action] || x.action, toName(x), detailOf(x.detail)]))); }, er => { e.target.disabled = false; alert(er.message); }); };
+  }, er => { box.innerHTML = `<div class="sd-card">${E(er.message)}</div>`; });
+}
+function auditCust(box){
+  const buys = audView === 'buys', full = d => new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  box.innerHTML = `<p class="sd-help">${buys ? 'Every purchase: when, who, what, how much. Staff gifts and take-backs are here too.' : 'Every change to a customer account: sign-ups, new passwords, devices, roles, consent. Staff changes show who made them.'} Each league sees the same list for its own teams on its League Dashboard.</p>
+    <form id="af" class="au-f"><label class="grow">Search<input id="aq" placeholder="Name, email, team ID or pass" value="${E(audQ)}"></label><div class="au-b"><button class="btn btn-primary">Show</button><button type="button" class="btn btn-ghost" id="aCsv">⬇ Download CSV</button></div></form>
     <div id="aL"><p style="color:var(--muted)">Loading…</p></div>`;
-  const when = d => new Date(d).toLocaleString();
-  const th = 'text-align:left;font-size:.7rem;text-transform:uppercase;color:var(--muted);padding:.45rem;border-bottom:1px solid var(--line)', td = 'padding:.45rem;border-bottom:1px solid var(--line);vertical-align:top';
-  const table = (heads, rows) => `<div style="overflow:auto"><table style="width:100%;font-size:.86rem;border-collapse:collapse"><thead><tr>${heads.map(h => `<th style="${th}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="${td}">${c}</td>`).join('')}</tr>`).join('') || `<tr><td style="${td}" colspan="${heads.length}">Nothing yet.</td></tr>`}</tbody></table></div>`;
-  const draw = r => {
-    $('#aL').innerHTML = audView === 'buys'
-      ? table(['When', 'Who', 'What', 'How', 'Amount'], r.purchases.map(p => [when(p.at), `<b>${E(p.name)}</b><br><small style="color:var(--muted)">${E(p.email)}</small>`,
-          `<code>${E(p.product_key)}</code>${p.refunded_at ? ' · <b style="color:#ff7a7a">refunded</b>' : ''}`, E(p.source) + (p.created_by ? ' · ' + E(p.created_by) : ''), '$' + ((p.amount_cents || 0) / 100).toFixed(2)]))
-      : table(['When', 'Who did it', 'What', 'To', 'Details'], r.entries.map(x => [when(x.at), E(x.who_name || x.who || 'system') + (x.who_email ? `<br><small style="color:var(--muted)">${E(x.who_email)}</small>` : ''),
-          `<b>${E(x.action)}</b>`, E(x.target_name || x.target || ''), `<small style="color:var(--muted)">${E(x.detail ? JSON.stringify(x.detail).slice(0, 160) : '')}</small>`]));
-  };
-  $('#af').onsubmit = e => { e.preventDefault(); audQ = $('#aq').value.trim(); audView = $('#av').value; audit(); };
+  let got = null; const $ = q => box.querySelector(q), out = $('#aL');
+  const table = (heads, rows) => rows.length ? `<table class="sd-t au-t"><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i ? '' : ' class="t"'}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<div class="sd-empty">Nothing yet.</div>';
+  const draw = r => { got = r;
+    out.innerHTML = buys
+      ? table(['When', 'Who', 'What', 'How', 'Amount'], r.purchases.map(p => [full(p.at), `<b>${E(p.name)}</b><small>${E(p.email)}</small>`, `${E(itemName(p.product_key))}${p.refunded_at ? ' · <b style="color:#ff7a7a">refunded</b>' : ''}<small class="mono">${E(p.product_key)}</small>`, E(p.source) + (p.created_by ? ' · ' + E(p.created_by) : ''), '$' + ((p.amount_cents || 0) / 100).toFixed(2)]))
+      : table(['When', 'Who did it', 'What', 'To', 'Details'], r.entries.map(x => [full(x.at), `<b>${E(x.who_name || String(x.who || 'system').replace(/^staff:/, ''))}</b>${x.who_email ? `<small>${E(x.who_email)}</small>` : /^staff:/.test(x.who || '') ? '<small>Staff</small>' : ''}`, E(x.action), E(x.target_name || x.target || ''), `<span class="d">${E(x.detail ? detailOf(x.detail).slice(0, 160) : '')}</span>`])); };
+  $('#af').onsubmit = e => { e.preventDefault(); audQ = $('#aq').value.trim(); audit(); };
+  $('#aCsv').onclick = () => { if (!got) return; csvOut(buys ? 'gamefilmnow-purchases.csv' : 'gamefilmnow-customer-changes.csv', buys
+    ? [['when', 'name', 'email', 'what', 'how', 'by', 'amount', 'refunded']].concat(got.purchases.map(p => [new Date(p.at).toISOString(), p.name, p.email, p.product_key, p.source, p.created_by, ((p.amount_cents || 0) / 100).toFixed(2), p.refunded_at ? 'yes' : '']))
+    : [['when', 'who', 'email', 'what', 'to', 'details']].concat(got.entries.map(x => [new Date(x.at).toISOString(), x.who_name || x.who, x.who_email, x.action, x.target_name || x.target, x.detail ? JSON.stringify(x.detail) : '']))); };
   GFNStaff.api('/account', { body: { action: 'staff_audit', q: audQ } }).then(draw,
-    er => $('#aL').innerHTML = `<div class="sd-card">${E(er.status === 503 ? 'The audit list needs customer accounts switched on (database in Vercel — docs/DATABASE-PLAN.md).' : er.message)}</div>`);
+    er => out.innerHTML = `<div class="sd-card">${E(er.status === 503 ? 'This list needs the customer database, and it isn\'t connected yet (see Connections on the Overview, and docs/DATABASE-PLAN.md). Staff activity works without it.' : er.message)}</div>`);
 }
 function genPw(){ const w = ['Eagle', 'Blitz', 'Huddle', 'Snap', 'Field', 'Rally', 'Rocket', 'Tiger', 'Hustle', 'Goal']; const a = new Uint32Array(3); crypto.getRandomValues(a); return w[a[0] % 10] + '-' + w[a[1] % 10] + '-' + (1000 + a[2] % 9000); }
 
@@ -462,6 +705,7 @@ function start(){
   GFNStaff.status().then(r => authView(r.ready), e => { P.innerHTML = `<div class="sd-auth sd-card"><h1>Can't reach the server</h1><p>${E(e.message)}</p></div>`; });
 }
 start();
+addEventListener('pageshow', e => { if (e.persisted && GFNStaff.user()) loadAll().then(desk); }); // back from the film or team pages: show what changed
 </script>
 <script src="assets/links.js"></script>
 </body>

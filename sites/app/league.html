@@ -117,7 +117,7 @@ function render() {
   const earn = t.sales * tier.rate / 100, ix = T.indexOf(tier);
   page.innerHTML = `
   <div class="lg-top"><h1>🏟️ ${E(leagueName)}</h1>
-    <p class="lg-sub">${TEAMS.length} teams on GameFilmNow. Sales, families and changes for your teams only. Buyers show as first name + last initial.${demo ? ' <b>Demo numbers.</b>' : ''}</p></div>
+    <p class="lg-sub">${TEAMS.length} teams on GameFilmNow. Sales, families and changes for your teams only. Buyers show as first name + last initial.${demo ? ' <b class="demo-only">Demo numbers.</b>' : ''} <a href="academy.html#watch-league" data-walk="league" style="color:var(--yellow);font-weight:700;white-space:nowrap">▶ Watch a short tour</a></p></div>
   <div class="lg-kpis">
     <div class="lg-kpi"><b>${money(t.sales)}</b><small>Season sales</small></div>
     <div class="lg-kpi money"><b>${money(earn)}</b><small>Your league's share so far (estimate)</small></div>

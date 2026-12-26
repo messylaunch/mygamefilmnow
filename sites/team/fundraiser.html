@@ -44,6 +44,7 @@
 .fd-toggle{display:flex;gap:.8rem;align-items:flex-start;justify-content:space-between}.fd-toggle input{width:42px;height:24px;accent-color:#2ee06f;flex:none}
 .lb{width:100%;border-collapse:collapse;font-size:.88rem}.lb th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:.4rem .5rem;border-bottom:1px solid var(--line)}.lb td{padding:.55rem .5rem;border-bottom:1px solid var(--line)}
 .lb .bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;min-width:70px}.lb .bar i{display:block;height:100%;background:var(--acc)}
+@media(max-width:560px){.lb{font-size:.84rem}.lb th,.lb td{padding:.5rem .28rem}.lb th{letter-spacing:.02em}.lb .bar{min-width:42px}.lb .lb-w{display:none}}
 .fd-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#101218;border:1px solid var(--acc);color:var(--ink);padding:.6rem 1rem;border-radius:12px;font-weight:700;font-size:.85rem;z-index:500;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 </style>
 </head>
@@ -247,7 +248,7 @@ function teamView(){
   document.getElementById('tb').innerHTML = `<p class="fd-note"><b style="color:var(--ink)">${done} of ${rows.length} players</b> have all 20 listed · ${total} people on the team's lists. Nudge the stragglers' parents — and celebrate effort, not dollar amounts.</p>
     <table class="lb"><thead><tr><th>#</th><th>Player</th><th>Top 20</th><th>Watching</th><th></th></tr></thead><tbody>
     ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><b>${E(r.p.name)}</b> <small style="color:var(--muted)">#${r.p.num}</small></td><td><div class="bar"><i style="width:${r.listed / 20 * 100}%"></i></div><small style="color:var(--muted)">${r.listed}/20</small></td><td><b>${r.yes}</b></td>
-      <td>${r.listed < 20 ? `<button class="fd-btn" data-nudge="${E(r.p.name)}" style="padding:.28rem .55rem;font-size:.74rem">📲 Nudge parent</button>` : '<span style="color:#2ee06f;font-weight:800;font-size:.8rem">✓ Done</span>'}</td></tr>`).join('')}</tbody></table>`;
+      <td>${r.listed < 20 ? `<button class="fd-btn" data-nudge="${E(r.p.name)}" style="padding:.28rem .55rem;font-size:.74rem;white-space:nowrap">📲 Nudge<span class="lb-w"> parent</span></button>` : '<span style="color:#2ee06f;font-weight:800;font-size:.8rem">✓ Done</span>'}</td></tr>`).join('')}</tbody></table>`;
   document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => { b.disabled = true; b.textContent = '✓ Sent'; toast('📲 Sent to ' + b.dataset.nudge.split(' ')[0] + '\'s parent: "Help finish the Top 20 — it takes 10 minutes"'); });
 }
 render();

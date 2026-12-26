@@ -41,7 +41,15 @@
   .dm-sec{margin-top:4rem}.dm-sec>h2{font-size:clamp(1.8rem,4.4vw,2.5rem);display:block;margin:0}.dm-sec>p{color:var(--muted);margin:.5rem 0 1.4rem;max-width:44em}
   .dm-fold summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.7rem;min-height:48px}.dm-fold summary::-webkit-details-marker{display:none}.dm-fold h2{font-size:clamp(1.8rem,4.4vw,2.5rem);margin:0}.dm-fold summary::after{content:"";width:11px;height:11px;border:solid var(--yellow);border-width:0 3px 3px 0;transform:rotate(45deg);margin-top:-6px;transition:transform .2s}.dm-fold[open] summary::after{transform:rotate(-135deg);margin-top:4px}
   .dm-doors{display:grid;grid-template-columns:repeat(2,1fr);gap:0 2rem;border-top:1px solid var(--line)}.dm-doors a,.dm-doors button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:block;padding:1rem 0;border-bottom:1px solid var(--line)}.dm-doors b{display:block;font-size:1.08rem}.dm-doors small{display:block;color:var(--muted);font-size:.96rem}.dm-doors a:hover b,.dm-doors a:focus-visible b,.dm-doors button:hover b,.dm-doors button:focus-visible b{color:var(--yellow)}
-  .dm-vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.2rem}.dm-vids figure{margin:0}.dm-vids video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}.dm-vids figcaption{padding:.5rem 0;font-weight:700}.dm-vids small{color:var(--muted);font-weight:400}
+  .dm-path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:none}
+  .dm-path li{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem .95rem 1.05rem;display:flex;flex-direction:column;gap:.3rem}
+  .dm-path li:first-child{border-color:var(--yellow)}
+  .dm-path i{font-style:normal;font-family:var(--display);font-size:1.5rem;line-height:1;color:var(--yellow)}
+  .dm-path em{position:absolute;top:.9rem;right:.8rem;font-style:normal;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:.15rem .45rem;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+  .dm-path li:first-child em{background:var(--yellow);border-color:var(--yellow);color:#0a0a0c}
+  .dm-path b{font-size:1.02rem;line-height:1.25;margin-top:.2rem}.dm-path small{color:var(--muted);font-size:.86rem;line-height:1.45;flex:1}
+  .dm-path a{color:var(--yellow);font-weight:700;font-size:.88rem;padding:.45rem 0 0;min-height:32px}
+  @media(max-width:980px){.dm-path{grid-template-columns:1fr}.dm-path li{padding:.9rem 1rem 1rem 3.4rem}.dm-path i{position:absolute;left:1rem;top:.95rem}}
   .dm-login{margin-top:3rem;border-top:1px solid var(--line);padding-top:1rem}.dm-login summary{cursor:pointer;color:var(--muted);font-weight:700}.dm-login form{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem;max-width:620px}.dm-login input{flex:1;min-width:180px}
   @media(max-width:820px){.dm{padding-top:1.6rem}.dm-top,.dm-book{grid-template-columns:minmax(0,1fr);gap:1.6rem}.dm-doors{grid-template-columns:1fr}.dm-q{padding:1.15rem}.dm-book{padding:1.2rem}.dm-list button{grid-template-columns:34px minmax(0,1fr) auto;gap:.6rem}}
   @media(max-width:420px){.dm-two{grid-template-columns:1fr}.dm-list em{display:none}}
@@ -58,9 +66,11 @@
 <script src="assets/appbar.js"></script>
 <script src="assets/staff.js"></script>
 <script src="assets/guide.js"></script>
+<script src="assets/walk.js"></script>
 <script>
-/* The demo: questions → the course (guide.js runs the lessons on the real pages) → book the call.
-   Behind the counter and the videos are always here too, for anyone who'd rather look around. */
+/* The demo: questions → the course (guide.js runs the lessons on the real pages) → book the call, or sign the team up for real.
+   "The whole path" shows where the practice copy ends and the real site starts. Behind the counter and the videos
+   (walk.js) are always here too, for anyone who'd rather look around. */
 document.getElementById('hdr').innerHTML = GFN.header('demo');
 const E = GFN.esc, $ = s => document.querySelector(s), LEAD = 'gfn_demo_lead';
 const lead = () => { try { return JSON.parse(localStorage.getItem(LEAD)) || {}; } catch (e) { return {}; } };
@@ -68,8 +78,14 @@ const keep = o => { const L = Object.assign(lead(), o); localStorage.setItem(LEA
 const WHO = [['coach', 'I coach a team'], ['league', 'I run a league or club'], ['parent', 'My kid plays'], ['player', 'I play'], ['fan', 'I\'m a fan or family']];
 const WANT = [['film', 'Game film', 'Filmed, cut into plays, and up fast'], ['kids', 'Getting players better', 'Film study, homework, and being seen by scouts'], ['money', 'Raising money', 'Sales, fundraising, and emails to your fans']];
 const COLORS = ['#c8102e', '#7f1d1d', '#ea580c', '#ca8a04', '#15803d', '#0e7490', '#1d4ed8', '#6d28d9', '#4b5563'];
-/* the older walk-*.mp4 recordings show the previous menu and team name, so they stay off the page until they're recorded again */
-const VIDS = [['basics', 'The basics', '1 min']];
+/* which how-to videos to show, by who they said they are (walk.js has the list) */
+const VIDS = { coach: ['coach', 'crew', 'parent', 'player', 'basics'], league: ['league', 'coach', 'crew', 'parent', 'basics'], parent: ['parent', 'basics', 'player'], player: ['player', 'basics'], fan: ['basics', 'parent'], '': ['basics', 'coach', 'parent', 'player', 'crew', 'league'] };
+/* the whole path, from the practice copy to families watching: [title, what happens, link words, where it goes or which video] */
+const PATH = [['Try it', 'You\'re here. Sample games with your team\'s name on them. Press anything, nothing is real.', '', ''],
+  ['Sign up your team', 'Five minutes of questions: your team, who films, your schedule. This part is real.', 'Set up my team', 'onboard.html'],
+  ['We set you up', 'We build your team page and send each coach and helper a private link. The link is their sign-in.', 'Watch: what a coach does', 'coach'],
+  ['Film goes up', 'Someone films and sends in the link. We cut every play. The coach checks it and posts it.', 'Watch: send in the film', 'crew'],
+  ['Families watch', 'Parents add their player, fans buy the game, and the team earns from every sale.', 'Watch: add your player', 'parent']];
 const track = () => GFNCourse.plan[lead().who] || null;
 
 /* ---------- 1. the questions ---------- */
@@ -105,7 +121,7 @@ function start() {
       <p class="dm-lead" style="font-size:1rem">No account, no card. About five minutes.</p>
       <button class="dm-watch" type="button" id="wb">Rather watch first? One minute</button></div>
     <div class="dm-q" id="q"></div></div>`;
-  $('#wb').onclick = () => { const v = $('#videos video'); $('#videos').scrollIntoView(); v.play().catch(() => {}); };
+  $('#wb').onclick = () => { if (!(window.GFNWalk && GFNWalk.open('basics'))) $('#videos').scrollIntoView(); };
   ask();
 }
 
@@ -132,7 +148,7 @@ function book() {
       <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem"><button class="btn btn-primary btn-lg" id="real" type="button">Find my team</button><a class="btn btn-ghost btn-lg" href="contact.html">Ask us to film them</a></div></section>`;
   while (days.length < 5) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 && !['1/1', '7/4', '12/24', '12/25', '12/31'].includes((d.getMonth() + 1) + '/' + d.getDate())) days.push(new Date(d)); } // weekdays, not holidays
   if (sent) return `<section class="dm-book" id="book"><div><h2>We'll be in touch</h2><p>You asked for ${E(sent)}. A person will text or email you to lock in the time.</p></div><div><button class="dm-link" id="again" type="button">Ask for a different time</button></div></section>`;
-  return `<section class="dm-book" id="book"><div><h2>Book the call</h2><p>Fifteen minutes. Bring your schedule and your roster size, and you'll leave knowing what filming your season costs and what your ${L.who === 'league' ? 'league' : 'team'} would earn.</p><p>Pick what works and we'll text you to lock in the time.</p></div>
+  return `<section class="dm-book" id="book"><div><h2>Book the call</h2><p>Fifteen minutes. Bring your schedule and your roster size, and you'll leave knowing what filming your season costs and what your ${L.who === 'league' ? 'league' : 'team'} would earn.</p><p>Pick what works and we'll text you to lock in the time.</p><p>Ready now? <a href="onboard.html" data-real style="color:var(--yellow);font-weight:700">Set up your team</a>. That's the real sign-up, about five minutes.</p></div>
     <form id="call" novalidate>
       <fieldset class="dm-days"><legend>Day</legend>${days.map((x, i) => `<label><input type="radio" name="day" value="${x.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}" ${i ? '' : 'checked'}><span>${x.toLocaleDateString('en-US', { weekday: 'short' })}<small>${x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></span></label>`).join('')}</fieldset>
       <fieldset class="dm-days three"><legend>Time</legend>${['Morning', 'Afternoon', 'Evening'].map((t, i) => `<label><input type="radio" name="time" value="${t.toLowerCase()}" ${i === 2 ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>
@@ -167,12 +183,17 @@ function end() { $('#ask').innerHTML = book(); wire(); }
 const DOORS = [['film.html?demo=admin', 'Film board', 'Every game, who has it, and what\'s late. Check it and send it from here.'], ['film.html?demo=admin#g=d110', 'Your real game', 'The Bartow game from YouTube, waiting to be cut.'], ['cutter/index.html#sample', 'Play Cutter', 'Finds the plays and drops the dead time. Drag the start or end of any play.'], ['team-setup.html?demo=admin', 'Team setup', 'Who films, who checks, who gets messages, and how long they can watch.'], ['staff.html?demo=admin#cases', 'Requests', 'Everything people ask for, with late ones on top.'], ['staff.html?demo=admin#customers', 'Customers', 'Fix an email, a player\'s name or a purchase.'], ['team-setup.html?demo=admin#crew', 'Crew and how-to videos', 'Who films for you and what they need to know.'], ['onboard.html?demo=visitor', 'New team questions', 'What you send a coach who wants to sign up.']];
 const st = GFNDemo.on() ? GFNCourse.state() : null;
 $('#page').innerHTML = `<section id="lead"></section><div id="ask"></div>
+  <section class="dm-sec" id="path"><h2>The whole path</h2><p>The demo is a practice copy: sample teams, a pretend card, nothing saved. The real site starts when a team signs up.</p>
+    <ol class="dm-path">${PATH.map((x, i) => `<li><i>${i + 1}</i><em>${i ? 'Real' : 'Demo'}</em><b>${x[0]}</b><small>${x[1]}</small>${x[2] ? (x[3].indexOf('.html') > 0 ? `<a href="${x[3]}" data-real>${x[2]} →</a>` : `<a href="academy.html#watch-${x[3]}" data-walk="${x[3]}">▶ ${x[2]}</a>`) : ''}</li>`).join('')}</ol></section>
   <details class="dm-sec dm-fold" id="counter"${location.hash === '#counter' ? ' open' : ''}><summary><h2>Behind the counter</h2></summary><p>How GameFilmNow runs a game day. Go in and look at the games. It's all sample data, so press anything.</p>
     <div class="dm-doors">${DOORS.map(d => `<a href="${d[0]}"><b>${d[1]}</b><small>${d[2]}</small></a>`).join('')}<button type="button" id="over"><b>Start the demo over</b><small>Puts every sample game back the way it was.</small></button></div></details>
-  <section class="dm-sec" id="videos"><h2>Rather watch?</h2><p>One minute, on the real site. Fine to share with your families.</p>
-    <div class="dm-vids">${VIDS.map(v => `<figure><video src="assets/walk/${v[0]}.mp4" poster="assets/walk/${v[0]}.jpg" controls preload="none" playsinline></video><figcaption>${v[1]} <small>${v[2]}</small></figcaption></figure>`).join('')}</div></section>
+  <section class="dm-sec" id="videos"><h2>Rather watch?</h2><p>A minute or two each. A voice walks you through the real pages, and on a phone you get the phone version. Fine to share with your families.</p>
+    <div id="vids"></div></section>
   <details class="dm-login"><summary>Have a demo login?</summary><form id="dl" novalidate><input type="email" name="e" placeholder="Email" aria-label="Demo email" autocomplete="username"><input type="password" name="p" placeholder="Password" aria-label="Demo password" autocomplete="current-password"><button class="btn btn-ghost">Sign in</button></form><p class="dm-err" role="alert"></p></details>`;
 if (st) { course(st); end(); } else start();
+if (window.GFNWalk) GFNWalk.tiles($('#vids'), VIDS[lead().who || ''] || VIDS['']);
+/* a link to the real site from inside the practice copy: leave the demo first, so they land on the real page */
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-real]'); if (a && GFNDemo.on()) { e.preventDefault(); GFNDemo.exit(a.getAttribute('href')); } });
 $('#over').onclick = e => { GFNCourse.fresh(); const s = GFNCourse.state(); e.currentTarget.querySelector('small').textContent = 'Done. Everything is back to the start.'; if (s) { GFNCourse.set(s.track, lead().want); course(GFNCourse.state()); } };
 $('#dl').onsubmit = e => { e.preventDefault(); const f = e.target; if (GFNDemo.isDemoLogin(f.e.value, f.p.value)) GFNDemo.enter('coach', 'demo.html'); else document.querySelector('.dm-login .dm-err').textContent = 'That isn\'t the demo login.'; };
 /* old links: #talk, #tour, #start */

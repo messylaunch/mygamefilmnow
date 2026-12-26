@@ -55,6 +55,7 @@ module.exports = async (req, res) => {
         on: (Array.isArray(x.on) ? x.on : []).filter(w => w === 'store' || w === 'room'), by: me.name, at: Date.now() };
     }
     await L.writeDoc('brands', all);
+    await L.audit(me, 'team looks', all[team] ? 'look-published' : 'look-reset', team, all[team] ? { shows: all[team].on.join(' + ') || 'nowhere yet', logo: all[team].logo ? 'yes' : '', picture: all[team].photo ? 'yes' : '', video: all[team].video ? 'yes' : '' } : null);
     for (const k of ['photo', 'video']) { const old = ours(was[k], team); if (old && was[k] !== (all[team] || {})[k]) await L.del('brand/' + old).catch(() => {}); }
     return L.send(res, 200, { ok: true });
   } catch (e) { console.error(e); return L.send(res, 500, { error: 'Server error — try again.' }); }

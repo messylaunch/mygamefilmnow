@@ -5,20 +5,34 @@
    GET             (staff / crew / team)  → { me, teams, games, crew, howto }  only what that person may see
    POST {act,…}    (staff / crew / team)  → the same, plus { ok, id?, mail:[{subject,to}] }
    POST {act:'person_link', team, person}  (staff) → { url }  a private link for one person on a team, no password needed
+   Staff also get links: { <team>: { <person>: when their link was last made } } (the Staff Desk's "do people have their links?").
+   What people do here goes in the staff activity log (L.audit), except saving plays while checking.
 
    Who's calling: a staff sign-in, a person's private link, or a customer account that staff made a coach. */
 const L = require('./_lib');
 const D = require('./_db');
 const F = require('../assets/filmflow');
 const SITE = 'https://app.mygamefilmnow.com';
-const EMPTY = () => ({ teams: {}, games: [], crew: [], howto: [] });
+const EMPTY = () => ({ teams: {}, games: [], crew: [], howto: [], links: {} });
+/* one line for the activity log: what was done, to what */
+const SAY = { game_new: 'game-added', game_edit: 'game-changed', game_drop: 'game-removed', film_link: 'film-sent-in', film_step: 'film-step', film_plays: 'plays-added', film_back: 'film-sent-back', film_ok: 'film-checked',
+  film_nudge: 'reminder-sent', film_rec: 'recording-ready', film_post: 'film-posted', film_down: 'film-taken-down', team_save: 'team-saved', crew_save: 'crew-saved', howto_save: 'howto-saved' };
+function logLine(b, r, st, about) {
+  const g = st.games.find(x => x.id === (r.id || b.game)), t = g ? st.teams[g.team] : st.teams[r.id || b.team];
+  if (b.act === 'team_save') return [b.create ? 'team-added' : 'team-saved', t ? F.label(t) : about, t && { plan: (F.PLANS[t.plan] || {}).name, people: t.people.length }];
+  if (b.act === 'crew_save') return ['crew-saved', L.clean((b.data || {}).name, 60), null];
+  if (b.act === 'howto_save') return ['howto-saved', '', { videos: st.howto.length }];
+  const more = b.act === 'film_plays' ? { plays: g.plays.length } : b.act === 'film_post' ? { film: b.film ? 'yes' : '', recording: b.rec ? 'yes' : '' } : b.act === 'film_back' ? { note: L.cleanText(b.note, 80), again: b.what === 'film' ? 'asked for the film again' : '' }
+    : b.act === 'film_step' ? { step: (F.steps(t)[g.step] || {}).name } : b.act === 'film_rec' ? { ready: b.on !== false ? 'yes' : 'reopened' } : b.act === 'game_new' ? { date: g.date } : null;
+  return [SAY[b.act] || b.act, g && t ? F.title(g, t) : about, more];
+}
 
 async function who(req, st) {
   const staff = await L.caller(req);
   if (staff) {
-    if (staff.role !== 'uploader') return { kind: 'staff', name: staff.name, email: staff.email };
+    if (staff.role !== 'uploader') return { kind: 'staff', name: staff.name, email: staff.email, role: staff.role };
     const c = st.crew.find(x => x.email === String(staff.email).toLowerCase());
-    return { kind: 'crew', id: c ? c.id : '-', name: staff.name, email: staff.email };
+    return { kind: 'crew', id: c ? c.id : '-', name: staff.name, email: staff.email, role: 'uploader' };
   }
   const key = L.verify(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
   if (key && key.k === 'f') { // a private link: works as long as that person is still on the team
@@ -63,9 +77,12 @@ module.exports = async (req, res) => {
     if (b.act === 'person_link') {
       const t = st.teams[b.team], p = t && t.people.find(x => x.id === b.person);
       if (me.kind !== 'staff' || !p) return L.send(res, 403, { error: 'Save the person first, then get their link.' });
+      (st.links[t.id] = st.links[t.id] || {})[p.id] = Date.now(); await L.writeDoc('filmdesk', st);
+      await L.audit(me, 'teams', 'link-made', p.name + ' · ' + F.label(t));
       return L.send(res, 200, { url: `${SITE}/film.html#k=${L.sign({ k: 'f', team: t.id, p: p.id, exp: Date.now() + 400 * F.DAY })}` });
     }
     delete b.run; // the sped-up clock is for the demo only
+    const old = st.games.find(x => x.id === b.game), about = old && st.teams[old.team] ? F.title(old, st.teams[old.team]) : ''; // a removed game still gets its name in the log
     const r = F.apply(st, b, me);
     if (r.error) return L.send(res, 400, { error: r.error });
     await Promise.all(r.mail.map(async m => {
@@ -73,6 +90,7 @@ module.exports = async (req, res) => {
       m.how = !done.length ? 'no-email' : done.every(x => x === 'sent') ? 'sent' : done.includes('off') ? 'off' : 'failed';
     }));
     await L.writeDoc('filmdesk', st);
+    if (b.act !== 'film_save') { const line = logLine(b, r, st, about); await L.audit(me, /^(team|crew|howto)_/.test(b.act) ? 'teams' : 'film', line[0], line[1], line[2]); }
     return L.send(res, 200, answer({ ok: true, id: r.id, families: r.families, mail: r.mail.map(m => ({ subject: m.subject, how: m.how, to: m.to.map(p => ({ name: p.name })) })) }));
   } catch (e) { console.error(e); return L.send(res, 500, { error: 'Something went wrong on our side. Try again.' }); }
 };

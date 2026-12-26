@@ -202,6 +202,9 @@ const GFN = {
   },
 
   openAuth(reason, then, mode, what){ // what = {t, s, p}: the thing being bought, kept in view while they sign up
+    /* a few pages (watch, film, crew, onboard…) don't load the form checker themselves: get it, then open */
+    if(!window.GFNForm){ if(this._formsAsked) return; this._formsAsked=true; const sc=document.createElement('script'); sc.src='assets/forms.js';
+      sc.onload=()=>{ this._formsAsked=false; if(window.GFNForm) this.openAuth(reason,then,mode,what); }; sc.onerror=()=>{ this._formsAsked=false; location.href='account.html?signin=1'; }; document.head.appendChild(sc); return; }
     mode = mode || 'signup';
     const back=this.modal(), E=this.esc;
     back.innerHTML=`<div class="modal auth-modal">
@@ -265,11 +268,13 @@ const GFN = {
         GFNDemo.enter('coach', 'demo.html#start'); return;
       }
       if(localStorage.getItem('gfn_demo_on')!=='1' && GFNAcct.server){
-        server(email, pw.value).then(x=>{ if(x==='ok') done(); else if(x==='local') local(); });
+        server(email, pw.value).then(x=>{ if(x==='ok'){ fresh(); done(); } else if(x==='local') local(); });
         return;
       }
       local();
     };
+    /* brand-new account and not in the middle of buying something → the next screen asks what they came for */
+    const fresh=()=>{ if(mode==='signup' && !what) try{ sessionStorage.setItem('gfn_welcome','1'); }catch(e){} };
     const local=()=>{ // demo mode (or no database yet): the account lives in this browser
       const pw=form.querySelector('#auPass'), email=form.querySelector('#auEmail').value.trim().toLowerCase();
       let u;
@@ -279,7 +284,7 @@ const GFN = {
         u=GFNAcct.lookup(email) || { name:email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()), email, phone:'', role:'fan' };
       }
       GFNAcct.signIn(u);
-      done();
+      fresh(); done();
     };
     setTimeout(()=>{ const f=form.querySelector('input'); if(f) f.focus(); },50);
   },
@@ -331,6 +336,9 @@ const GFN = {
       <span class="tc-name">${n.town?`<small>${E(n.town)}</small>`:''}<b>${E(n.nick)} <em>${E(t.squad)}</em></b><small>${k?`${k} game${k===1?'':'s'}`:E(t.city||t.league||'')}</small></span></a>`; },
 
   /* ---- checkout modal ---- */
+  /* live, until online payment is switched on: the spots this person saved (kept in this browser; the request itself is in Staff Desk) */
+  waitlist(){ const u=this.user(); let l=[]; try{ l=JSON.parse(localStorage.getItem('gfn_waitlist'))||[]; }catch(e){} return u?l.filter(w=>w.email===u.email&&!this.owned(w.key)):[]; },
+  waitNext(u,title){ return `<ol class="ap-next" style="margin-top:1rem"><li>We have your name down for <b>${title}</b>.</li><li>We email <b>${this.esc(u.email)}</b> your secure link to pay. A person sends it, so give us a day.</li><li>Once you've paid, it's in <b>My Games</b> on any device you sign in on.</li></ol>`; },
   openCheckout(title, sub, price, key, onDone, opts){
     opts=opts||{};
     if(!this.user()) return this.openAuth('One quick step, then you pay and watch. Your games stay saved on your account.', ()=>this.openCheckout(title,sub,price,key,onDone,opts), 'signup', {t:title, s:sub, p:price});
@@ -342,7 +350,7 @@ const GFN = {
         <a class="btn btn-primary btn-block" href="account.html">Go to My Games</a></div></div>`;
       back.classList.add('open'); return;
     }
-    const u=this.user(), demo=window.GFNDemo && GFNDemo.on();
+    const u=this.user(), demo=window.GFNDemo && GFNDemo.on(), saved=!demo&&this.waitlist().some(w=>w.key===key);
     back.innerHTML=`<div class="modal">
       <div class="modal-head"><div><h3>${title}</h3><small>${sub}</small></div><button class="modal-x" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
       <div class="modal-body">
@@ -354,17 +362,27 @@ const GFN = {
         <p class="stripe-note" style="margin:-.3rem 0 .8rem;color:#ffd200">🎬 Demo: card already filled in — just tap Pay. Nothing is charged.</p>
         <button class="btn btn-primary btn-block btn-lg" id="gfnPay">Pay $${price.toFixed(2)}${opts.now?' and watch now':''}</button>
         <p class="stripe-note">🔒 Demo checkout — a sandbox, nothing is charged.</p>`
-        :`<p style="margin:1rem 0 .8rem;font-size:.92rem;color:var(--muted)">Online checkout is opening for this team very soon. Tap below and we'll email <b>${this.esc(u.email)}</b> your secure pay-and-watch link the moment it's ready — you'll be first in.</p>
+        :(saved?`<p style="margin:1rem 0 .6rem;font-size:.95rem"><b>✓ Your spot is saved.</b> Nothing was charged.</p>${this.waitNext(u,title)}
+        <a class="btn btn-primary btn-block" href="account.html">See it in My Games</a>
+        <p class="stripe-note">Changed your mind, or a question? <a href="help.html?new=1" style="color:var(--yellow)">Message us</a>.</p>`
+        :`<p style="margin:1rem 0 .8rem;font-size:.92rem;color:var(--muted)">Paying online isn't switched on yet. Save your spot and we'll email <b>${this.esc(u.email)}</b> your secure pay-and-watch link as soon as it is. <b style="color:var(--ink)">Nothing is charged today.</b></p>
         <button class="btn btn-primary btn-block btn-lg" id="gfnWait">Save my spot — email me the link</button>
-        <p class="stripe-note">🔒 Payments are handled by Stripe. We never see or store your card.</p>`}
+        <p class="stripe-note">🔒 Payments will be handled by Stripe. We never see or store your card.</p>`)}
       </div></div>`;
     back.classList.add('open');
     const wait=back.querySelector('#gfnWait');
+    if(!demo&&!wait) return;
     if(wait){ wait.onclick=()=>{ wait.disabled=true; wait.textContent='Saving…';
-      const done=ok=>{ back.querySelector('.modal-body').innerHTML=`<div style="text-align:center;padding:1rem 0"><div class="success-check">✓</div><h3>${ok?'You\'re on the list':'Almost — try again'}</h3>
-        <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">${ok?`We'll email <b>${this.esc(u.email)}</b> your link for <b>${this.esc(title)}</b> as soon as checkout opens.`:'We couldn\'t save that just now. Check your connection and try once more.'}</p>
-        <button class="btn btn-primary btn-block" onclick="document.getElementById('gfnModal').classList.remove('open')">OK</button></div>`; };
-      (window.GFNApi?GFNApi.call('/leads',{body:{name:u.name,email:u.email,phone:u.phone||'',source:'checkout-waitlist',note:title+' · $'+price.toFixed(2),page:location.href}}):Promise.reject()).then(()=>done(true),()=>done(false)); };
+      const done=ok=>{ if(ok){ const l=this.waitlist().filter(w=>w.key!==key); l.push({key, title:String(title).replace(/<[^>]*>/g,''), price, email:u.email, at:Date.now()}); try{ localStorage.setItem('gfn_waitlist', JSON.stringify(l.slice(-30))); }catch(e){} }
+        back.querySelector('.modal-body').innerHTML=ok?`<div style="text-align:center;padding:.6rem 0 0"><div class="success-check">✓</div><h3>Your spot is saved</h3>
+          <p style="color:var(--muted);font-size:.92rem;margin:.4rem 0 0">Nothing was charged.</p></div>${this.waitNext(u,title)}
+          <a class="btn btn-primary btn-block" href="account.html">See it in My Games</a>
+          <button class="btn btn-ghost btn-block" style="margin-top:.5rem" onclick="document.getElementById('gfnModal').classList.remove('open')">Keep looking</button>`
+        :`<div style="text-align:center;padding:1rem 0"><div class="success-check">!</div><h3>That didn't save</h3>
+          <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">Check your connection and try once more. Still stuck? <a href="help.html?new=1" style="color:var(--yellow)">Message us</a> and we'll save it for you.</p>
+          <button class="btn btn-primary btn-block" id="gfnAgain">Try again</button></div>`;
+        const ag=back.querySelector('#gfnAgain'); if(ag) ag.onclick=()=>this.openCheckout(title,sub,price,key,onDone,opts); };
+      (window.GFNApi?GFNApi.call('/leads',{body:{name:u.name,email:u.email,phone:u.phone||'',source:'checkout-waitlist',note:String(title).replace(/<[^>]*>/g,'')+' · $'+price.toFixed(2)+' · '+key,page:location.href}}):Promise.reject()).then(()=>done(true),()=>done(false)); };
       return; }
     back.querySelector('#gfnPay').onclick=()=>{
       GFN.buy(key);
@@ -422,12 +440,13 @@ const GFN = {
     this._active=active;
     const u=this.user(), A=GFNAcct.access(u), owned=this.ownedList().length, E=this.esc;
     const staff=(window.GFNStaff&&GFNStaff.user())||localStorage.getItem('gfn_staff')||A.admin;
+    let staffRole=''; try{ staffRole=(staff&&staff.role)||((JSON.parse(localStorage.getItem('gfn_staff')||'{}')||{}).user||{}).role||''; }catch(e){}
     active={crm:'coach',teams:staff?'staff':'coach',watch:'account',tournaments:'browse',admin:'staff'}[active]||active;
     const link=(k,href,label)=>`<a href="${href}"${active===k?' class="active" aria-current="page"':''}>${label}</a>`;
     const main=[link('browse','index.html',u||staff?'Games':'Find a game'),
       u&&(u.role==='fan'||u.role==='player')?link('account','account.html',`My games${owned?` (${owned})`:''}`):'',
-      A.crew?link('crew','crew.html','My film jobs'):'',
-      A.film||staff?link('film','film.html','Film'):'',
+      A.crew||staffRole==='uploader'?link('crew','crew.html','My film jobs'):'',
+      A.film||staff?link('film','film.html','Film'):localStorage.getItem('gfn_film_key')?link('film','film.html','My team\'s film'):'',
       A.coach&&!A.admin?link('coach','coach.html','My team'):'',
       A.league&&!A.admin?link('league','league.html','My league'):'',
       A.scout&&!A.admin?link('scout','scout.html','Scout desk'):'',
@@ -438,7 +457,7 @@ const GFN = {
       A.filmRoom&&!A.admin?`<a href="https://team.mygamefilmnow.com/index.html">Open the player app ↗</a>`:'',
       u?`<button type="button" onclick="GFN.signOut()">Sign out</button>`:''].filter(Boolean);
     const say="GFN.openAuth('Browse free. An account keeps your games, passes and receipts in one place.',null,'signin')";
-    return `<div class="demo-banner">Demo. Sample games, and nothing gets charged.${u?` You're ${E(u.name.split(' ')[0])} (${E(GFNAcct.roleLabel(u))}).`:''}</div>
+    return `<div class="demo-banner">Demo. Sample games, and nothing gets charged.${u?` You're ${E(u.name.split(' ')[0])} (${E(GFNAcct.roleLabel(u))}).`:''} <button type="button" onclick="if(window.GFNDemo)GFNDemo.exit('index.html')">Leave the demo</button></div>
     <header class="site-header app-nav"><div class="container nav">
       <a class="logo" href="index.html"><span class="logo-mark">▶</span>GameFilm<small>Now</small></a>
       ${u||staff?'':`<button class="btn btn-primary nav-signin" type="button" onclick="${say}">Sign in</button>`}
@@ -454,44 +473,165 @@ const GFN = {
   /* ---- Player Pass: pick the player + season or tournament → pay → parent consent → activated ----
      Activation gives the player a public profile and opens the Film Room on the SAME account. */
   playerPassOptions(teamId){
+    const t=this.teams[teamId]||{};
+    if(t.added) return [{kind:'season', label:'Season', sub:'Every game this season, cut play by play', price:75}]; // a team we set up for real: no sample season name
     const opts=[{kind:'season', label:'Fall Season 2026', sub:'Every game this season, play-by-play in 24h', price:75}];
     const T=this.tournament;
-    if(T.passes.some(p=>p.team===teamId) && new Date(T.ends+'T23:59:59')>Date.now()) opts.push({kind:'tournament', label:T.name, sub:T.dates+' · every '+this.teams[teamId].name+' game in the tournament', price:25});
+    if(T.passes.some(p=>p.team===teamId) && new Date(T.ends+'T23:59:59')>Date.now()) opts.push({kind:'tournament', label:T.name, sub:T.dates+' · every '+t.name+' game in the tournament', price:25});
     return opts;
   },
-  openPlayerPass(teamId, preSlug){
-    const t=this.teams[teamId], back=this.modal(), E=this.esc, u=this.user()||{}; // anyone can see what it costs; the account comes at checkout
-    const mine=(u.players||[]).map(p=>p.slug);
-    const roster=GFNPlayers.team(teamId);
-    const opts=this.playerPassOptions(teamId);
-    back.innerHTML=`<div class="modal"><div class="modal-head"><div><h3>🎓 Player Pass — ${E(t.name)} ${t.squad}</h3><small>Film room + public profile for one player · parent consent required</small></div>
-      <button class="modal-x" aria-label="Close" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
-      <form class="modal-body" id="ppForm" novalidate>
-        <div class="field"><label for="ppPlayer">Which player?</label>
-          <select id="ppPlayer" required data-msg="Pick your player from the roster">
-            <option value="">Choose from the roster</option>
-            ${roster.map(p=>`<option value="${p.slug}" ${p.slug===preSlug?'selected':''} ${mine.includes(p.slug)?'disabled':''}>#${p.num} ${E(p.name)} · ${p.pos}${mine.includes(p.slug)?' — already on your account':''}</option>`).join('')}
-          </select><div class="hint">Not listed? Ask your coach to add your player to the roster first.</div></div>
-        <div class="field" data-require-one data-msg="Pick the season or a tournament"><label>Which pass?</label>
-          <div class="pp-opts">${opts.map((o,i)=>`<label class="pp-opt"><input type="radio" name="ppKind" value="${o.kind}" ${i===0?'checked':''}><span><b>${E(o.label)}</b><small>${E(o.sub)}</small></span><em>$${o.price}</em></label>`).join('')}</div></div>
-        <button class="btn btn-primary btn-block btn-lg" type="submit">Continue to Checkout →</button>
-        <p class="stripe-note">🛡️ Right after checkout we text + email you the parent consent form. The pass turns on only when it's signed — unsigned after 7 days = automatic full refund.</p>
-      </form></div>`;
-    back.classList.add('open');
-    const form=back.querySelector('#ppForm'); GFNForm.live(form);
-    form.onsubmit=e=>{
-      e.preventDefault();
-      if(!GFNForm.check(form, form.querySelector('[type=submit]'))) return;
-      const p=GFNPlayers.get(form.querySelector('#ppPlayer').value);
-      const o=opts.find(x=>x.kind===form.querySelector('input[name=ppKind]:checked').value);
-      const key=`playerpass_${o.kind==='season'?teamId:this.tournament.id+'_'+teamId}_${p.slug}`;
-      const via=`${o.label} Player Pass`;
-      this.openCheckout(`Player Pass — ${p.name} #${p.num}`, `${t.name} ${t.squad} · ${o.label}`, o.price, key, ()=>{
-        GFNAcct.addPlayerPass(p.slug, teamId, via, key);
-        this.consentStep(p, via);
-      }, {noSuccess:true});
+  openPlayerPass(teamId, preSlug){ this.addPlayer(teamId, preSlug); },
+
+  /* requests a parent sent that we haven't switched on yet (this browser remembers them, the request itself is in Staff Desk) */
+  playerRequests(){ const u=this.user(); let L=[]; try{ L=JSON.parse(localStorage.getItem('gfn_player_reqs'))||[]; }catch(e){}
+    return u?L.filter(r=>r.email===u.email && !(u.owned||[]).includes(r.key)):[]; },
+
+  /* Add my player: team → player (or "not on the list") → pass → pay (demo) or send the request (live, until checkout opens)
+     → the parent's OK → film opens. One path from the account, a team page or a player page. */
+  addPlayer(teamId, preSlug){
+    const back=this.modal(), E=this.esc, demo=!!(window.GFNDemo&&GFNDemo.on());
+    const close=`<button class="modal-x" aria-label="Close" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button>`;
+    const S={ team:this.teams[teamId]?teamId:'', slug:preSlug||'', name:'', num:'' };
+    const head=(n,h,sub)=>`<div class="modal-head"><div><small class="ap-step">Step ${n} of 3</small><h3>${h}</h3>${sub?`<small>${sub}</small>`:''}</div>${close}</div>`;
+    const mine=()=>GFNAcct.myPlayers(this.user()).map(p=>p.slug).concat(this.playerRequests().map(r=>r.slug));
+    const tname=t=>`${t.name} ${t.squad}`.trim();
+
+    const pickTeam=()=>{
+      /* live: once a real team is set up, the sample teams stay out of this list, so nobody asks for a pass on a made-up team */
+      const every=Object.values(this.teams), real=demo?[]:every.filter(t=>t.added);
+      const all=(real.length?real:every).sort((a,b)=>(b.added?1:0)-(a.added?1:0)||tname(a).localeCompare(tname(b)));
+      back.innerHTML=`<div class="modal">${head(1,'Which team?','Pick the team your player is on.')}
+        <div class="modal-body">
+          ${all.length>6?`<div class="field"><input id="apQ" type="search" placeholder="Search teams" aria-label="Search teams"></div>`:''}
+          <div class="ap-list" id="apTeams">${all.map(t=>`<button type="button" class="ap-row" data-t="${E(t.id)}" data-n="${E((tname(t)+' '+(t.city||'')+' '+(t.league||'')).toLowerCase())}"><span class="ap-logo">${GFX.logo(t)}</span><span><b>${E(tname(t))}</b><small>${E([t.city,t.league].filter(Boolean).join(' · '))}</small></span><i>›</i></button>`).join('')}</div>
+          <p class="ap-none" id="apNo" hidden>No team by that name.</p>
+          <details class="ap-more"><summary>My team isn't here</summary>
+            <p>Then your team hasn't joined GameFilmNow yet. Two ways to fix that:</p>
+            <div class="ap-two"><button type="button" class="btn btn-ghost" id="apShare">Send my coach the sign-up link</button><button type="button" class="btn btn-ghost" id="apTell">Tell GameFilmNow about my team</button></div>
+          </details>
+        </div></div>`;
+      back.classList.add('open');
+      const q=back.querySelector('#apQ'); if(q) q.oninput=()=>{ const v=q.value.trim().toLowerCase(); let n=0; back.querySelectorAll('.ap-row').forEach(r=>{ const on=!v||r.dataset.n.includes(v); r.hidden=!on; n+=on; }); back.querySelector('#apNo').hidden=!!n; };
+      back.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ S.team=b.dataset.t; S.slug=''; pickPlayer(); });
+      back.querySelector('#apShare').onclick=e=>this.share(e.target,'Set up our team on GameFilmNow','onboard.html');
+      back.querySelector('#apTell').onclick=()=>{ back.classList.remove('open'); if(window.GFNHelp&&GFNHelp.human) GFNHelp.human('My player\'s team isn\'t on GameFilmNow yet. Team name and coach: ', (this.user()||{}).email); else location.href='help.html?new=1'; };
     };
+
+    const pickPlayer=()=>{
+      const t=this.teams[S.team], roster=GFNPlayers.team(S.team).filter(p=>!p.stub), have=mine();
+      back.innerHTML=`<div class="modal">${head(2,'Who\'s your player?',E(tname(t)))}
+        <form class="modal-body" id="apForm" novalidate>
+          ${roster.length?`<div class="ap-list ap-roster">${roster.map(p=>`<label class="ap-row"><input type="radio" name="apP" value="${E(p.slug)}" ${p.slug===S.slug?'checked':''} ${have.includes(p.slug)?'disabled':''}><span><b>${p.num!==''?'#'+E(p.num)+' ':''}${E(p.name)}</b><small>${have.includes(p.slug)?'Already on your account':E(p.pos||'')}</small></span></label>`).join('')}
+            <label class="ap-row"><input type="radio" name="apP" value="" ${S.slug?'':S.name?'checked':''}><span><b>My player isn't on this list</b><small>Type the name and we'll check it with the coach</small></span></label></div>`:`<p class="ap-note">We don't have this team's roster yet, so type your player's name. We check it with the coach before the pass turns on.</p>`}
+          <div id="apNew" ${roster.length&&!(!S.slug&&S.name)?'hidden':''}>
+            <div class="field"><label for="apName">Player's first and last name</label><input id="apName" autocomplete="off" value="${E(S.name)}"></div>
+            <div class="field"><label for="apNum">Jersey number <span style="font-weight:400;color:var(--muted)">(if you know it)</span></label><input id="apNum" inputmode="numeric" maxlength="2" style="max-width:110px" value="${E(S.num)}"></div>
+          </div>
+          <div class="auth-err" id="apErr" role="alert" hidden></div>
+          <div class="ap-end"><button type="button" class="btn btn-ghost" id="apBack">Back</button><button class="btn btn-primary" type="submit">Next</button></div>
+        </form></div>`;
+      back.classList.add('open');
+      const f=back.querySelector('#apForm'), nw=back.querySelector('#apNew'), er=back.querySelector('#apErr');
+      f.querySelectorAll('[name=apP]').forEach(r=>r.onchange=()=>{ nw.hidden=r.value!==''; if(!nw.hidden) back.querySelector('#apName').focus(); });
+      back.querySelector('#apBack').onclick=pickTeam;
+      f.onsubmit=e=>{ e.preventDefault(); er.hidden=true; const r=f.querySelector('[name=apP]:checked');
+        if(roster.length && !r){ er.textContent='Pick your player, or choose "My player isn\'t on this list".'; er.hidden=false; return; }
+        if(r && r.value){ S.slug=r.value; S.name=''; return pickPass(); }
+        const name=back.querySelector('#apName').value.replace(/\s+/g,' ').trim(), num=back.querySelector('#apNum').value.replace(/\D/g,'').slice(0,2);
+        if(name.split(' ').length<2 || name.length<4){ er.textContent='Type your player\'s first and last name.'; er.hidden=false; back.querySelector('#apName').focus(); return; }
+        S.slug=''; S.name=name; S.num=num; pickPass(); };
+    };
+
+    const pickPass=()=>{
+      const t=this.teams[S.team], opts=this.playerPassOptions(S.team), p=S.slug?GFNPlayers.get(S.slug):null, who=p?p.name:S.name;
+      back.innerHTML=`<div class="modal">${head(3,'Pick the pass',E(who)+' · '+E(tname(t)))}
+        <form class="modal-body" id="apForm" novalidate>
+          <div class="pp-opts">${opts.map((o,i)=>`<label class="pp-opt"><input type="radio" name="ppKind" value="${o.kind}" ${i===0?'checked':''}><span><b>${E(o.label)}</b><small>${E(o.sub)}</small></span><em>$${o.price}</em></label>`).join('')}</div>
+          <ul class="ap-gets"><li>Every play ${E(who.split(' ')[0])} is in, cut out and easy to find</li><li>The team's film on your phone, laptop and TV</li><li>You stay in charge: nothing turns on until you sign the permission form</li></ul>
+          <div class="auth-err" id="apErr" role="alert" hidden></div>
+          <div class="ap-end"><button type="button" class="btn btn-ghost" id="apBack">Back</button><button class="btn btn-primary" type="submit">${demo?'Continue to checkout':'Continue'}</button></div>
+        </form></div>`;
+      back.classList.add('open');
+      back.querySelector('#apBack').onclick=pickPlayer;
+      back.querySelector('#apForm').onsubmit=e=>{ e.preventDefault();
+        const o=opts.find(x=>x.kind===back.querySelector('input[name=ppKind]:checked').value);
+        if(!this.user()) return this.openAuth('One quick step: a free account, so the pass and the permission form are in your name.', ()=>finish(o), 'signup', {t:'Player Pass — '+who, s:tname(t)+' · '+o.label, p:o.price});
+        finish(o); };
+    };
+
+    const finish=o=>{
+      const t=this.teams[S.team], u=this.user();
+      let p=S.slug?GFNPlayers.get(S.slug):null;
+      if(!p && demo) p=GFNPlayers.add(S.name, S.num||0, '', S.team);   // the demo adds them to the sample roster on the spot
+      const slug=p?p.slug:(S.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28)+'-p'+String(Math.floor(1000+Math.random()*9000)));
+      const who=p?p.name:S.name, num=p?p.num:S.num;
+      const key=`playerpass_${o.kind==='season'?S.team:this.tournament.id+'_'+S.team}_${slug}`, via=`${o.label} Player Pass`, title=`Player Pass — ${who}${num!==''&&num!=null?' #'+num:''}`;
+      if(demo) return this.openCheckout(title, `${tname(t)} · ${o.label}`, o.price, key, ()=>{ GFNAcct.addPlayerPass(slug, S.team, via, key); this.consentStep(p, via); }, {noSuccess:true});
+      if((u.owned||[]).includes(key)){ back.classList.remove('open'); location.href='consent.html?p='+encodeURIComponent(slug); return; }
+      /* live, before online checkout: the request goes to Staff Desk → Requests. Staff take payment, switch the pass on, and the parent signs. */
+      back.innerHTML=`<div class="modal"><div class="modal-head"><div><h3>${E(title)}</h3><small>${E(tname(t))} · ${E(o.label)}</small></div>${close}</div>
+        <div class="modal-body">
+          <div class="summary-line total"><span>${E(o.label)} Player Pass</span><span>$${o.price.toFixed(2)}</span></div>
+          <p class="ap-note" style="margin-top:.9rem">Paying online opens soon. For now, send your request and GameFilmNow will reach you at <b>${E(u.email)}</b>${u.phone?' or <b>'+E(u.phone)+'</b>':''} to finish, usually within a day. <b>Nothing is charged today.</b></p>
+          <div class="auth-err" id="apErr" role="alert" hidden></div>
+          <button class="btn btn-primary btn-block btn-lg" id="apSend">Send my request</button>
+          <div class="signed-as" style="margin-top:.8rem">Signed in as <b>${E(u.name)}</b> <button type="button" onclick="GFN.signOut()">Not you?</button></div>
+        </div></div>`;
+      back.classList.add('open');
+      const send=back.querySelector('#apSend'), er=back.querySelector('#apErr');
+      send.onclick=()=>{ send.disabled=true; send.textContent='Sending…'; er.hidden=true;
+        (window.GFNApi?GFNApi.call('/cases',{body:{ kind:'player', name:u.name, email:u.email, phone:u.phone||'', who:'parent', topic:'Player Pass', page:location.href,
+            message:`Player Pass for ${who}${num!==''&&num!=null?' (#'+num+')':''} on ${tname(t)}. ${o.label}, $${o.price}.${p?'':' This player isn\'t on the roster yet: check with the coach.'}`,
+            form:{ team:S.team, teamName:tname(t), player:who, num:String(num==null?'':num), slug, pass:o.label, price:String(o.price), key, listed:p?'yes':'no' } }}):Promise.reject(new Error('offline')))
+        .then(r=>{ let L=[]; try{ L=JSON.parse(localStorage.getItem('gfn_player_reqs'))||[]; }catch(e){}
+            L.push({ id:r.id, email:u.email, team:S.team, slug, name:who, num, pass:o.label, price:o.price, key, at:Date.now() }); try{ localStorage.setItem('gfn_player_reqs', JSON.stringify(L.slice(-20))); }catch(e){}
+            back.innerHTML=`<div class="modal"><div class="modal-body" style="padding:1.6rem 1.4rem">
+              <div style="text-align:center"><div class="success-check">✓</div><h3>Request sent</h3><p style="color:var(--muted);font-size:.9rem;margin:.3rem 0 1rem">Your number is <b style="color:var(--ink)">${E(r.id||'')}</b>. Here's what happens next:</p></div>
+              <ol class="ap-next"><li><b>We reach out</b> at ${E(u.email)} to take payment${p?'':' and check '+E(who.split(' ')[0])+' with the coach'}. Usually within a day.</li><li><b>We switch the pass on.</b> It shows up in My Players on this account.</li><li><b>You sign the permission form.</b> Two minutes, on your phone.</li><li><b>${E(who.split(' ')[0])}'s film opens.</b></li></ol>
+              <a class="btn btn-primary btn-block" href="account.html#players" id="apDone">See it in My Players</a>
+              <button type="button" class="btn btn-ghost btn-block" style="margin-top:.5rem" id="apAgain">Add another player</button></div></div>`;
+            back.querySelector('#apAgain').onclick=()=>this.addPlayer(S.team);
+            back.querySelector('#apDone').onclick=e=>{ if(/account\.html$/.test(location.pathname)){ e.preventDefault(); location.hash='#players'; location.reload(); } };
+          }, ()=>{ send.disabled=false; send.textContent='Send my request'; er.textContent='We couldn\'t send that just now. Check your connection and try once more.'; er.hidden=false; }); };
+    };
+
+    const start=()=>{ if(!S.team && teamId && this.teams[teamId]) S.team=teamId;
+      if(S.team && S.slug && GFNPlayers.get(S.slug)) pickPass(); else if(S.team) pickPlayer(); else pickTeam(); };
+    if(demo || S.team) return start();
+    /* live: get the teams we've set up for real before showing the list (the saved copy can be a page behind) */
+    back.innerHTML=`<div class="modal"><div class="modal-body" style="padding:2.4rem 1.4rem;text-align:center;color:var(--muted)">Getting the teams…</div></div>`; back.classList.add('open');
+    this.loadTeams().then(start);
   },
+  loadTeams(){ if((window.GFNDemo&&GFNDemo.on())||!window.fetch) return Promise.resolve();
+    return this._teamsP || (this._teamsP = fetch((window.GFNApi?GFNApi.base:'/api')+'/film?status=1').then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.teams){ try{ localStorage.setItem('gfn_teams_more', JSON.stringify(j.teams)); }catch(e){} this.addTeams(j.teams); } },()=>{})); },
+
+  /* right after sign-up: one question, so nobody is left looking at a page wondering what to do */
+  welcome(){
+    const u=this.user(); if(!u) return;
+    const back=this.modal(), E=this.esc;
+    const rows=[['kid','👪','My kid plays on a team','Add your player and see their film'],['fan','🎟️','I\'m here to watch games','Find a team and pick a game'],['coach','📋','I coach or help run a team','Get your team set up, or get into your team'],['scout','🔭','I\'m a scout or recruiter','See the scout desk']];
+    const first=()=>{ back.innerHTML=`<div class="modal"><div class="modal-head"><div><h3>You're in, ${E(u.name.split(' ')[0])} 👋</h3><small>What brings you here? We'll take you to the right spot.</small></div>
+        <button class="modal-x" aria-label="Close" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
+      <div class="modal-body"><div class="ap-list">${rows.map(r=>`<button type="button" class="ap-row" data-w="${r[0]}"><span class="ap-ic">${r[1]}</span><span><b>${r[2]}</b><small>${r[3]}</small></span><i>›</i></button>`).join('')}</div>
+        <p class="ap-foot"><a href="academy.html#watch-basics" data-walk="basics">▶ Watch the 1-minute tour</a><button type="button" class="ap-skip" onclick="document.getElementById('gfnModal').classList.remove('open')">Skip for now</button></p></div></div>`;
+      back.classList.add('open');
+      back.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const w=b.dataset.w;
+        if(w==='kid') return this.addPlayer();
+        if(w==='fan'){ back.classList.remove('open'); if(!/index\.html$|\/$/.test(location.pathname)) location.href='index.html'; else { const s=document.querySelector('#teamSearch,input[type=search]'); if(s) s.focus(); } return; }
+        if(w==='scout'){ location.href='scout.html'; return; }
+        coach(); }); };
+    const coach=()=>{ back.innerHTML=`<div class="modal"><div class="modal-head"><div><h3>Coaches and team staff</h3><small>Pick the one that fits.</small></div>
+        <button class="modal-x" aria-label="Close" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
+      <div class="modal-body"><div class="ap-list">
+        <a class="ap-row" href="onboard.html"><span class="ap-ic">🆕</span><span><b>My team is new to GameFilmNow</b><small>Answer a few questions, about five minutes. We set everything up.</small></span><i>›</i></a>
+        <button type="button" class="ap-row" id="wlLink"><span class="ap-ic">🔑</span><span><b>My team is already here</b><small>Ask us for your private film link and coach tools</small></span><i>›</i></button>
+        <a class="ap-row" href="demo.html"><span class="ap-ic">🎬</span><span><b>I'm still deciding</b><small>Take the demo: see what coaches, players and parents get</small></span><i>›</i></a></div>
+        <p class="ap-foot"><button type="button" class="ap-skip" id="wlBack">← Back</button></p></div></div>`;
+      back.querySelector('#wlBack').onclick=first;
+      back.querySelector('#wlLink').onclick=()=>{ back.classList.remove('open'); if(window.GFNHelp&&GFNHelp.human) GFNHelp.human('I coach (or help run) a team that already uses GameFilmNow and I need my private film link and coach tools. My team: ', u.email); else location.href='help.html?new=1'; }; };
+    first();
+  },
+
   consentStep(p, via){
     const back=this.modal(), E=this.esc;
     back.innerHTML=`<div class="modal"><div class="modal-body" style="text-align:center;padding:2rem 1.4rem">
@@ -505,13 +645,33 @@ const GFN = {
   /* page-level lock for role pages (coach tools, admin) */
   requireRole(kind, what){
     const A=GFNAcct.access();
-    if(A[kind]) return true;
     const page=document.getElementById('page')||document.querySelector('main .container')||document.querySelector('main');
+    if(A[kind]){
+      /* live: a coach of a team we set up for real. The dashboard pages still carry the sample team's numbers,
+         so show them their own team's tools instead of somebody else's season. */
+      const u=this.user()||{}, co=(u.coachOf||[]).filter(Boolean), E=this.esc;
+      if(kind!=='coach' || (window.GFNDemo&&GFNDemo.on()) || A.admin || !co.length || co.some(id=>this.teams[id]&&!this.teams[id].added)) return true;
+      const name=id=>{ const t=this.teams[id]; return t?(t.name+' '+t.squad).trim():''; };
+      const draw=()=>{ page.innerHTML=`<h1 class="page-title" style="font-size:1.6rem">${E(co.map(name).filter(Boolean).join(' · ')||'Your team')}</h1>
+        <p class="page-sub">Signed in as ${E(u.name)}. Here's what you can do for your team today.</p>
+        <div class="ap-list" style="max-width:640px;margin-top:1.2rem">
+          <a class="ap-row" href="film.html"><span class="ap-ic">🎞️</span><span><b>Film: send it in, check it, post it</b><small>Your games, and what each one is waiting on</small></span><i>›</i></a>
+          <a class="ap-row" href="watch.html"><span class="ap-ic">▶️</span><span><b>Watch posted film</b><small>What your players and families see</small></span><i>›</i></a>
+          <a class="ap-row" href="team-setup.html#t=${E(co[0])}"><span class="ap-ic">👥</span><span><b>Your people and fields</b><small>Who sends film, who checks it, who gets the updates</small></span><i>›</i></a>
+          <a class="ap-row" href="academy.html#watch"><span class="ap-ic">📚</span><span><b>Coach guide and videos</b><small>Short how-tos, start to finish</small></span><i>›</i></a>
+        </div>
+        <p style="max-width:640px;margin-top:1.2rem;color:var(--muted);font-size:.9rem">The store page, team look and fundraising tools aren't switched on for your team yet. Want them? <a href="help.html?new=1" style="color:var(--yellow);font-weight:700">Message us</a>.</p>`; };
+      draw(); if(co.some(id=>!this.teams[id])) this.loadTeams().then(draw);
+      return false;
+    }
     page.innerHTML=`<div class="card" style="max-width:540px;margin:3rem auto;text-align:center;padding:2.4rem 1.6rem">
       <div class="success-check">🔒</div><h2 style="font-size:1.5rem">${what} is for ${kind==='admin'?'GameFilmNow staff':kind==='league'?'league directors':'coaches'}</h2>
-      <p style="margin:.6rem 0 1.4rem">${A.signedIn?'Your account doesn\'t have access to this page.':'Sign in with a '+(kind==='admin'?'staff':kind==='league'?'league':'coach')+' account to open it.'}</p>
-      ${A.signedIn?'<a class="btn btn-primary btn-lg" href="index.html">Back to Games</a>':`<button class="btn btn-primary btn-lg" onclick="GFN.openAuth('Sign in to continue.',()=>location.reload(),'signin')">Sign In</button>`}
+      <p style="margin:.6rem 0 1.4rem">${A.signedIn?(kind==='admin'?'Your account doesn\'t have access to this page.':'Your account isn\'t set up as a '+(kind==='league'?'league director':'coach')+' yet. GameFilmNow switches that on for you. Ask us and we\'ll do it, usually within a day.'):'Sign in with a '+(kind==='admin'?'staff':kind==='league'?'league':'coach')+' account to open it.'}</p>
+      ${A.signedIn?(kind==='admin'?'':`<button class="btn btn-primary btn-lg" id="rrAsk">Ask for ${kind==='league'?'league':'coach'} access</button> `)+'<a class="btn btn-ghost btn-lg" href="index.html">Back to Games</a>':`<button class="btn btn-primary btn-lg" onclick="GFN.openAuth('Sign in to continue.',()=>location.reload(),'signin')">Sign In</button>`}
+      ${kind==='admin'?'':`<p style="margin-top:1.1rem;font-size:.88rem">${A.signedIn?'':(kind==='league'?'New league? ':'New team? ')+'<a href="'+(kind==='league'?'contact.html':'onboard.html')+'" style="color:var(--yellow);font-weight:700">Start here</a> · '}<a href="academy.html#watch" style="color:var(--yellow);font-weight:700">▶ Watch how it works</a></p>`}
       ${window.GFNDemo&&GFNDemo.on()?`<div class="gd-skip"><span>🚧 Demo — skip sign-in</span><button onclick="GFNDemo.here('${kind==='admin'?'admin':kind==='league'?'league':'coach'}')">Open as ${kind==='admin'?'🛠️ Admin':kind==='league'?'🏟️ League Pat':'📋 Coach Mike'}</button></div>`:''}</div>`;
+    const ask=page.querySelector('#rrAsk'); if(ask) ask.onclick=()=>{ const u=this.user()||{}, m='I\'m a '+(kind==='league'?'league director':'coach')+' and need '+(kind==='league'?'league':'coach')+' access on my account. My '+(kind==='league'?'league':'team')+': ';
+      if(window.GFNHelp&&GFNHelp.human) GFNHelp.human(m, u.email); else location.href='help.html?new=1'; };
     return false;
   }
 };
@@ -550,6 +710,12 @@ if (window.GFNDemo && GFNDemo.on()) Object.values(GFN.games).forEach(g => { if (
     g.date = by(g.streamStart); ['streamStart', 'streamEnd'].forEach(k => { if (g[k]) g[k] = by(g[k]) + g[k].slice(10); });
   });
 })();
+
+/* first page after sign-up: ask what they came for (skipped on pages where they're already doing one specific thing) */
+addEventListener('load', () => { let w = null; try { w = sessionStorage.getItem('gfn_welcome'); sessionStorage.removeItem('gfn_welcome'); } catch (e) {}
+  if (!w || !GFN.user() || /\/(scout|consent|watch|staff|film|crew|onboard|team-setup|game|league|coach|crm|admin|help|contact)\.html$/.test(location.pathname) || /[?&]return=/.test(location.search)) return;
+  const m = document.getElementById('gfnModal'); if (m && m.classList.contains('open')) return; // a checkout or another step is already up
+  setTimeout(() => GFN.welcome(), 350); });
 
 /* a page change that can't be animated just happens */
 ['pageswap', 'pagereveal'].forEach(k => addEventListener(k, e => { const v = e.viewTransition; if (v) [v.ready, v.finished, v.updateCallbackDone].forEach(p => p && p.catch(() => {})); }));

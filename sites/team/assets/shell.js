@@ -52,21 +52,56 @@ const FRShell = {
 
   /* who is holding the phone: a family account is used by the player AND the parent.
      Demo: a switch. Phase 1: the player signs in on their own phone; the parent's login opens parent mode. */
-  mode(){ const me=FR.me; if(me.coach) return 'coach'; if(!me.parent) return 'kid'; return localStorage.getItem('gfn_fr_mode')||'kid'; },
+  mode(){ const me=FR.me; if(me.coach) return 'coach'; if(!me.parent) return 'kid';
+    if(/[?&]as=parent\b/.test(location.search)) localStorage.setItem('gfn_fr_mode','parent'); // came in from "Parent page" on the account
+    return localStorage.getItem('gfn_fr_mode')||'kid'; },
+  /* the sample teams this app has film for. A team we set up for real has its film on the store site (watch.html) for now. */
+  sample(id){ return /^(eagles12u|eagles10u|storm12u|rams10u|allstars|cardinals12u)$/.test(id||''); },
+  realTeam(){ const u=window.GFNAcct&&GFNAcct.user(); if(!u || (window.GFNDemo&&GFNDemo.on())) return null;
+    if(FR.me.parent) return this.sample(FR.me.teamId) ? null : { id:FR.me.teamId, kid:FR.me.name, family:true };
+    const co=(u.coachOf||[]).filter(Boolean); return u.role==='coach' && co.length && !co.some(id=>this.sample(id)) ? { id:co[0], coach:true } : null; },
+  /* live, real team: send them to their real film instead of showing another team's sample film */
+  handoff(R){
+    const app='https://app.mygamefilmnow.com/', first=GFN_esc(String(R.kid||'').split(' ')[0]||'Your player');
+    document.title='Your team\'s film — GameFilmNow';
+    document.body.innerHTML=`<main class="fr-gate"><div class="fr-gate-card">
+      <a class="fr-brand" href="${app}index.html" style="justify-content:center"><span class="rec-dot"></span>Film<small>Room</small></a>
+      ${R.coach ? `<h1>Your team's film is one tap away</h1>
+        <p>Send in film, check it and post it for <b id="hoTeam">your team</b> from your film page.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="${app}film.html">Open my team's film</a>
+        <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="${app}coach.html">Coach tools</a>`
+      : `<h1>${first}'s film is on your account</h1>
+        <p>Every game <b id="hoTeam">your team</b> posts shows up there, cut play by play. Watch on your phone, laptop or TV.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="${app}watch.html">Watch the team's film</a>
+        <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="${app}account.html#players">My Players</a>`}
+      <p style="margin-top:1rem;font-size:.86rem"><a href="${app}academy.html#watch-parent" data-walk="parent">▶ Watch how it works</a> · <a href="${app}help.html">Get help</a></p>
+      <p class="fr-gate-safe">This player app (homework, reels and the team board) isn't switched on for your team yet. Your film doesn't need it.</p>
+    </div></main>`;
+    if(window.GFNLinks) GFNLinks.rewrite(document.body);
+    /* the team's real name, if we can get it */
+    try{ fetch((window.GFNApi?GFNApi.base:'/api')+'/film?status=1').then(r=>r.ok?r.json():null).then(j=>{ const t=j&&(j.teams||[]).find(x=>x.id===R.id), el=document.getElementById('hoTeam'); if(t&&el) el.textContent=(t.name+' '+(t.squad||'')).trim(); },()=>{}); }catch(e){}
+  },
   setMode(m){ localStorage.setItem('gfn_fr_mode',m); location.href = m==='parent' ? 'parent.html' : 'index.html'; },
 
   /* The Film Room opens only for accounts with access: an ACTIVE Player Pass
      (season or tournament), a coach, or staff. Everyone else gets this screen. */
   gate(A){
     const here=(location.pathname.split('/').pop()||'index.html')+location.search;
+    const wait=A.signedIn && GFNAcct.myPlayers ? GFNAcct.myPlayers().find(p=>p.status!=='active') : null; // pass is on, form not signed yet
     document.title='Film Room — GameFilmNow';
     document.body.innerHTML=`<div class="demo-banner">Demo. This is the player app.</div>
     <main class="fr-gate"><div class="fr-gate-card">
       <a class="fr-brand" href="https://start.mygamefilmnow.com/index.html" style="justify-content:center"><span class="rec-dot"></span>Film<small>Room</small></a>
       ${A.signedIn ? `
+${wait ? `
+        <h1>One thing left: your OK</h1>
+        <p>The Player Pass is on. Sign the permission form (two minutes) and the film opens.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/consent.html?p=${encodeURIComponent(wait.slug)}">Sign the permission form</a>` : `
         <h1>This app is for players and coaches</h1>
-        <p>You have a <b>fan</b> account, which is all you need to watch games. If your kid is on the team, a <b>Player Pass</b> opens this app for them.</p>
-        <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/team.html?id=eagles12u">Get a Player Pass</a>`
+        <p>Your account is all you need to watch games. If your kid is on a team, add them and a <b>Player Pass</b> opens their film.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/account.html#addplayer">Add my player</a>
+        <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="https://app.mygamefilmnow.com/index.html">Watch games in the store</a>`}
+        <p style="margin-top:1rem;font-size:.86rem"><a href="https://app.mygamefilmnow.com/academy.html#watch-parent" data-walk="parent">▶ Watch how it works</a></p>`
       : `
         <h1>The player app</h1>
         <p>For players and coaches on a GameFilmNow team. A parent turns it on for their player.</p>
@@ -83,6 +118,8 @@ const FRShell = {
       window.onerror = () => true; // the page's own scripts no longer have their elements — keep the console quiet
       return false;
     }
+    const R=this.realTeam();
+    if(R && !(opts && opts.public)){ this.handoff(R); window.onerror = () => true; return false; }
     document.documentElement.classList.add('fr-shell');
     if(window.GFNBrand) GFNBrand.paint(this.team().id,'room');
     if(FR.me.parent) document.documentElement.classList.add('has-mode');
@@ -166,7 +203,7 @@ const FRShell = {
           <p>Parents don't see the team's play-by-play film, homework answers or the team board — that's for players and coaches. You still get every heads-up: homework that isn't done, coach notes, the calendar and scout messages.</p>
           <div class="fb-acts"><a class="btn btn-primary" href="parent.html">Go to your parent home</a><button class="btn btn-ghost" data-mode2="kid">Switch to ${GFN_esc(kidFirst)}'s view</button></div>`
         :`<div class="fb-ic">👪</div><h1>This page is for ${GFN_esc(parFirst)}</h1><p>The parent page has scout messages, privacy and pass settings. Ask your parent to open it on their phone.</p>
-          <div class="fb-acts"><a class="btn btn-primary" href="index.html">Back to Home</a><button class="btn btn-ghost" data-mode2="parent">Demo: switch to ${GFN_esc(parFirst)}</button></div>`}
+          <div class="fb-acts"><a class="btn btn-primary" href="index.html">Back to Home</a><button class="btn btn-ghost" data-mode2="parent">${window.GFNDemo&&GFNDemo.on()?'Demo: switch to '+GFN_esc(parFirst):'I\'m '+GFN_esc(parFirst)+': open my page'}</button></div>`}
       </div></div></div>`;
       document.querySelectorAll('[data-mode2]').forEach(b=>b.onclick=()=>FRShell.setMode(b.dataset.mode2));
       window.onerror=()=>true;

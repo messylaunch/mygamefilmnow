@@ -53,6 +53,11 @@ function board() {
     ${wait.length ? sect('Waiting', wait.map(x => card(x, `<span class="fd-tag">${E(x.s === 'film' ? 'Needs film' : 'Being checked')}</span>`, `<p class="fd-sub" style="margin-top:.5rem">${x.s === 'film' ? `Waiting on ${E(who(x))} to send in the film.` : `Waiting on ${E(who(x))}${x.w.who === 'team' ? ' to post it' : ' to check it'}.`}</p>`))) : ''}
     ${sect('Coming up', next.map(x => card(x, `<span class="fd-tag">${E(D.days(x.g))}</span>`, me.kind === 'staff' && x.t.films === 'gfn' && !x.g.crew.length ? '<p class="fd-sub" style="margin-top:.5rem;color:#ff9a9a">No camera crew yet</p>' : '')), 'No games on the schedule.')}
     ${sect('Posted', done.slice(0, 12).map(x => card(x, `<span class="fd-tag g">${x.g.posted.rec ? 'Film and recording' : 'Film'}</span>`, x.w.mine ? `<p class="fd-sub" style="margin-top:.5rem">${E(x.w.do)}</p>` : '')), 'Nothing posted yet.')}`;
+  D.you(P.querySelector('.fd-top > div'));
+  /* a team was just created from a request: the next job is telling its people (nothing is sent by itself) */
+  { let nt = ''; try { nt = sessionStorage.getItem('gfn_newteam') || ''; } catch (e) {} const t = nt && T[nt];
+    if (t && me.kind === 'staff') { P.querySelector('.fd-top').insertAdjacentHTML('afterend', `<div class="fd-note" id="nt" style="border-color:var(--yellow)"><b>${E(F.label(t))} is set up. Next: send their links</b>The team doesn't know yet. Each person needs their private link once. <div class="fd-row" style="margin:.7rem 0 0"><a class="btn btn-primary btn-sm" href="team-setup.html#t=${E(t.id)}">Send their links</a><button class="btn btn-ghost btn-sm" id="ntx">Done</button></div></div>`);
+      P.querySelector('#ntx').onclick = () => { sessionStorage.removeItem('gfn_newteam'); P.querySelector('#nt').remove(); }; } }
   const o = P.querySelector('#only'), a = P.querySelector('#add'), sc = P.querySelector('#sch'); if (sc) sc.onclick = () => pasteSchedule(only); if (o) o.onchange = () => { only = o.value; board(); }; if (a) a.onclick = () => gameForm();
 }
 const sect = (h, items, none) => items.length || none ? `<h2>${h}</h2><div class="fd-list">${items.join('') || `<p class="fd-none">${none}</p>`}</div>` : '';

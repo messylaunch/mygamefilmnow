@@ -324,3 +324,52 @@ html:has(#gfnModal.open) :is(.gh-fab,.gd-fab){visibility:hidden}
 @media(max-width:760px){.side-nav{flex-flow:row nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px .2rem}.side-nav::-webkit-scrollbar{display:none}.side-nav a{flex:none;white-space:nowrap;font-size:.85rem}.side-nav .demo-switch{display:none}
   .tabs{flex-wrap:nowrap;scrollbar-width:none;border:0;padding-bottom:.3rem}.tabs::-webkit-scrollbar{display:none}.tab{flex:none}
   .stat-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.stat-card{padding:.9rem}.stat-card b{font-size:1.35rem}}
+
+/* ---------- add my player + the "what brings you here" step ---------- */
+.ap-step{display:block;color:var(--yellow);font-weight:800;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.15rem}
+.ap-list{display:grid;gap:.45rem}
+.ap-roster{max-height:44vh;overflow-y:auto;padding-right:2px;margin-bottom:.9rem}
+.ap-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:.75rem;width:100%;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:.7rem .85rem;min-height:56px;color:var(--ink)}
+.ap-row:hover,.ap-row:focus-visible{border-color:var(--yellow)}
+.ap-row:has(input:checked){border-color:var(--yellow);background:rgba(255,210,0,.07)}
+.ap-row:has(input:disabled){opacity:.5;cursor:default}
+.ap-row[hidden]{display:none}
+.ap-row input{width:18px!important;height:18px;flex:none;accent-color:var(--yellow)}
+.ap-row>span:not(.ap-logo):not(.ap-ic){flex:1;min-width:0}
+.ap-row b{display:block;font-size:.95rem;line-height:1.25}
+.ap-row small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3;margin-top:.1rem}
+.ap-row>i{font-style:normal;color:var(--muted);font-size:1.3rem;line-height:1}
+.ap-logo{width:40px;height:40px;flex:none}.ap-logo svg{width:100%;height:100%;display:block}
+.ap-ic{font-size:1.5rem;width:40px;text-align:center;flex:none}
+.ap-none,.ap-note{color:var(--muted);font-size:.9rem;line-height:1.45;margin:0 0 .9rem}
+.ap-more{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem;font-size:.9rem}
+.ap-more summary{cursor:pointer;color:var(--yellow);font-weight:700}
+.ap-more p{color:var(--muted);margin:.6rem 0}
+.ap-two{display:grid;gap:.5rem}
+.ap-end{display:flex;gap:.6rem;justify-content:space-between;margin-top:1rem}
+.ap-end .btn-primary{flex:1;max-width:240px}
+.ap-gets{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.4rem;font-size:.88rem;color:var(--muted)}
+.ap-gets li{padding-left:1.4rem;position:relative}.ap-gets li::before{content:"✓";position:absolute;left:0;color:var(--green,#2ee06f);font-weight:800}
+.ap-next{margin:0 0 1.2rem;padding-left:1.25rem;display:grid;gap:.55rem;font-size:.9rem;color:var(--muted);line-height:1.4}
+.ap-next b{color:var(--ink)}
+.ap-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:1rem 0 0;font-size:.88rem}
+.ap-foot a{color:var(--yellow);font-weight:700}
+.ap-skip{all:unset;cursor:pointer;color:var(--muted);font-weight:700;padding:.4rem 0}
+.ap-skip:hover{color:var(--ink)}
+.modal #apErr[hidden]{display:none}
+.modal #apErr{background:rgba(255,77,77,.1);border:1px solid var(--red,#ff4d4d);border-radius:10px;padding:.65rem .8rem;font-size:.88rem;margin:.8rem 0}
+/* my players on the account page */
+.mp-row{display:flex;align-items:center;gap:.8rem;padding:.9rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.05);flex-wrap:wrap}
+.mp-row>div:first-of-type{flex:1;min-width:150px}
+.mp-row b{font-size:.95rem}.mp-row small{color:var(--muted);display:block}
+.mp-acts{display:flex;gap:.4rem;flex-wrap:wrap}
+.mp-acts .btn{padding:.45rem .85rem;font-size:.8rem}
+.mp-wait{padding:0 1.2rem .9rem;font-size:.82rem;color:var(--yellow);margin:-.3rem 0 0}
+.mp-add{padding:1rem 1.2rem;display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mp-add p{color:var(--muted);font-size:.86rem;margin:0;flex:1;min-width:180px}
+.mp-empty{padding:1.8rem 1.2rem;text-align:center}
+.mp-empty p{color:var(--muted);margin:.3rem auto 1.1rem;max-width:34rem;font-size:.92rem}
+
+/* the way out of the practice copy, in the yellow demo banner */
+.demo-banner button{all:unset;cursor:pointer;margin-left:.35rem;padding:.2rem .1rem;font-weight:800;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.demo-banner button:focus-visible{outline:2px solid #0a0a0c;outline-offset:2px;border-radius:4px}

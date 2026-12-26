@@ -102,6 +102,7 @@ module.exports = async (req, res) => {
       } else if (b.state === 'pre' && g.state !== 'ended') g.state = 'pre';
       all[game] = g;
       await L.writeDoc('live', all);
+      await L.audit(st, 'live', b.state === 'live' ? 'live-started' : b.state === 'ended' ? 'live-ended' : b.url !== undefined ? 'live-link-saved' : 'live-changed', g.title || game, { game });
       if (D.configured()) await D.q(`INSERT INTO audit_log(who, action, target, detail) VALUES($1,$2,$3,$4)`, ['staff:' + st.name, 'live-' + g.state, game, { team: g.team || null }]).catch(() => {});
       return L.send(res, 200, { game: g });
     }
@@ -131,6 +132,7 @@ module.exports = async (req, res) => {
         await D.q(`UPDATE chat_reports SET status='removed', decided_by=$2, decided_at=now() WHERE message_id=$1`, [r.message_id, st.name]);
       }
       await D.q(`INSERT INTO audit_log(who, action, target, detail) VALUES($1,$2,$3,$4)`, ['staff:' + st.name, b.keep ? 'chat-kept' : b.unmute ? 'chat-unmuted' : 'chat-removed', r.account_id, { message: r.message_id }]);
+      await L.audit(st, 'live chat', b.keep ? 'chat-kept' : b.unmute ? 'chat-unmuted' : 'chat-removed', 'Report ' + r.id);
       return L.send(res, 200, { ok: true });
     }
 

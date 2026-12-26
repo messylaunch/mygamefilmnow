@@ -134,9 +134,14 @@ const load=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e
 const privacy=()=>Object.assign({pub:true,scouts:true},load('gfn_privacy',{}));
 let tab=location.hash==='#messages'?'msgs':location.hash==='#how'?'how':'players', openThread=null;
 
+/* live: nobody makes themselves a scout. They ask, we check the program and take payment, then staff switch the account to Scout
+   (Staff Desk → Customers). That switch is the verification. The demo keeps its instant pretend path. */
+const LIVE = !(window.GFNDemo && GFNDemo.on());
+const REQ = 'gfn_scout_req', asked = u => { const r = load(REQ, null); return r && u && r.email === u.email ? r : null; };
 function render(){
   const u=GFNAcct.user(), A=GFNAcct.access(u);
   if(!u || !A.scout) return landing(u);
+  if(LIVE){ u.verified=true; u.scoutPlan=u.scoutPlan||'once'; if(!u.org) u.org=(u.title||'').split(' · ')[1]||''; return desk(u); }
   if(!A.scoutPaid) return choosePlan(u);
   if(!u.verified) return verify(u);
   desk(u);
@@ -148,18 +153,47 @@ function landing(u){
       <h1 style="margin-top:.6rem">Scout <span style="color:var(--yellow)">youth film</span>, the safe way</h1>
       <p>Pay once and watch every public player's film across every game on GameFilmNow. See something you like? Message the parent — they decide.</p></div>
     <div class="skip-box demo-only"><b>🚧 Demo</b><button class="btn btn-primary" id="tryScout">Skip sign-up → open the Scout Desk</button><button class="btn btn-ghost" id="tryMsgs">See a scout ↔ parent message thread</button><small>Signs you in as a demo scout (T. Alvarez, Kathleen HS) — plan and verification already done.</small></div></div>
-    <div class="steps"><div><b>1</b><span>Pay once ($199) and verify you're with a real program.</span></div><div><b>2</b><span>Search every player by name, team and position. Watch all their film.</span></div><div><b>3</b><span>Message the parent. It never goes to the player.</span></div></div>
-    ${plansHTML(false)}${RULES}`;
+    ${LIVE && asked(u) ? waitHTML(asked(u), u) : ''}
+    <div class="steps"${LIVE && asked(u) ? ' hidden' : ''}>${LIVE ? `<div><b>1</b><span>Tell us your program. We check you're really with it, by staff email or ID. That takes 1 to 2 business days.</span></div><div><b>2</b><span>Pay once ($199). We send you how. Then we switch your account on.</span></div><div><b>3</b><span>Search players, watch their film, and message the parent. It never goes to the player.</span></div>` : `<div><b>1</b><span>Pay once ($199) and verify you're with a real program.</span></div><div><b>2</b><span>Search every player by name, team and position. Watch all their film.</span></div><div><b>3</b><span>Message the parent. It never goes to the player.</span></div>`}</div>
+    ${LIVE && asked(u) ? '' : plansHTML(false)}${RULES}`;
   document.getElementById('tryScout').onclick=()=>{ GFNAcct.signInDemo('scout'); location.hash=''; location.reload(); };
   document.getElementById('tryMsgs').onclick=()=>{ GFNAcct.signInDemo('scout'); location.hash='messages'; location.reload(); };
   page.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
-    if(!u) return GFN.openAuth('Create your account first — then pick a scout plan and verify your program.',()=>location.reload());
+    if(!u) return GFN.openAuth(LIVE?'Create your account first. Then tell us your program and we check it.':'Create your account first — then pick a scout plan and verify your program.',()=>location.reload());
+    if(LIVE) return askAccess(u);
     const x=GFNAcct.user(); x.role='scout'; GFNAcct.save(x); location.reload(); });
+  const again=document.getElementById('scAgain'); if(again) again.onclick=()=>{ localStorage.removeItem(REQ); askAccess(u); };
+}
+/* live: the wait, said plainly */
+function waitHTML(r, u){
+  return `<div class="card" style="margin:1.2rem 0;border-color:var(--yellow)"><h2 style="font-size:1.25rem">⏳ We're checking your program</h2>
+    <p style="color:var(--muted);margin:.4rem 0 .8rem">Request <b style="color:var(--ink)">${E(r.id||'')}</b> for <b style="color:var(--ink)">${E(r.org)}</b>, sent ${new Date(r.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}. A person does this by hand, so it takes <b style="color:var(--ink)">1 to 2 business days</b>.</p>
+    <ol style="margin:0 0 1rem;padding-left:1.2rem;line-height:1.7;color:var(--muted)"><li>We check ${E(r.mail)} against ${E(r.org)}. We may ask for an ID.</li><li>We email ${E(u.email)} with how to pay the $199. Nothing is charged before that.</li><li>We switch your account to Scout. Come back to this page and it opens as your Scout Desk.</li></ol>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap"><a class="btn btn-ghost" href="help.html?new=1">Message us about it</a><button class="btn btn-ghost" id="scAgain">Send it again with changes</button></div></div>`;
+}
+/* live: ask for access → a request in Staff Desk */
+function askAccess(u){
+  page.innerHTML=`<div class="card" style="max-width:560px;margin:2rem auto">
+    <h2>Ask for Scout Access</h2><p style="color:var(--muted);margin:.4rem 0 1.2rem">Tell us where you coach or recruit. We check it by hand before any parent hears from you, so families can trust the “✓ Verified scout” badge. <b style="color:var(--ink)">Nothing is charged today.</b></p>
+    <form id="vf" novalidate><div class="field"><label for="vOrg">School, club or camp</label><input id="vOrg" required></div>
+    <div class="field"><label for="vRole">Your role</label><input id="vRole" required placeholder="Assistant coach, recruiting coordinator…"></div>
+    <div class="field"><label for="vMail">Your email at that program</label><input id="vMail" type="email" required placeholder="you@school.edu"><div class="hint">A school or club address is the fastest check. No staff email? Use your own and we'll ask for an ID.</div></div>
+    <p id="vErr" role="alert" style="color:#ff6b6b;font-size:.9rem;margin:0 0 .8rem" hidden></p>
+    <button class="btn btn-primary btn-block">Send my request</button>
+    <p style="font-size:.84rem;color:var(--muted);margin-top:.8rem;text-align:center">Signed in as ${E(u.name)} · ${E(u.email)} · <a href="scout.html">Back</a></p></form></div>`;
+  const f=document.getElementById('vf'), er=document.getElementById('vErr');
+  f.onsubmit=e=>{ e.preventDefault(); er.hidden=true; const org=vOrg.value.trim(), role=vRole.value.trim(), mail=vMail.value.trim(), b=f.querySelector('button');
+    if(!org||!role||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){ er.textContent='Fill in your program, your role and an email we can check.'; er.hidden=false; return; }
+    b.disabled=true; b.textContent='Sending…';
+    GFNApi.call('/cases',{body:{ kind:'buy', topic:'Scout Access', who:'scout', name:u.name, email:u.email, phone:u.phone||'', page:location.href,
+        message:`Scout Access request ($199, one time). Program: ${org}. Role: ${role}. Email to check: ${mail}. To approve: check the program, take payment, then Customers → set their role to Scout.` }})
+      .then(r=>{ localStorage.setItem(REQ, JSON.stringify({ id:r.id, email:u.email, org, role, mail, at:Date.now() })); render(); scrollTo(0,0); },
+            ()=>{ b.disabled=false; b.textContent='Send my request'; er.textContent='We couldn\'t send that just now. Check your connection and try once more.'; er.hidden=false; }); };
 }
 function plansHTML(pick){
   return `<div class="plans one">${PLANS.map(p=>`<div class="plan${p.best?' best':''}"><span class="sc-badge warn" style="align-self:flex-start">Pay once · yours to keep</span><h3>${p.name}</h3>
     <div class="price">$${p.price}<small> ${p.per}</small></div><ul>${p.feats.map(f=>`<li>${f}</li>`).join('')}</ul>
-    <button class="btn ${p.best?'btn-primary':'btn-ghost'} btn-block" data-plan="${p.id}">${'Get '+p.name+' — $'+p.price}</button></div>`).join('')}</div>`;
+    <button class="btn ${p.best?'btn-primary':'btn-ghost'} btn-block" data-plan="${p.id}">${LIVE?'Ask for '+p.name:'Get '+p.name+' — $'+p.price}</button>${LIVE?'<p style="font-size:.8rem;color:var(--muted);margin-top:.6rem;text-align:center">Nothing is charged today. We check your program first.</p>':''}</div>`).join('')}</div>`;
 }
 function choosePlan(u){
   page.innerHTML=`<div class="sc-hero"><div><h1>Get Scout Access</h1><p>One payment and you're in for good — no subscription. Demo checkout: no card is charged.</p></div></div>${plansHTML(true)}${RULES}`;
@@ -187,8 +221,8 @@ function players(){
 }
 function desk(u){
   const plan=PLANS.find(x=>x.id===u.scoutPlan)||PLANS[0], TH=GFNScoutMsg.all(), board=load(SK,[]), unread=TH.filter(t=>t.unread.scout).length;
-  page.innerHTML=`<div class="sc-hero"><div><span class="sc-badge">✓ Verified scout · ${E(u.org||'')}</span>
-      <h1 style="margin-top:.6rem">Scout Desk</h1><p>${E(u.name)} · ${E(u.title||'')} · <b>${plan.name}</b> · paid once ($${plan.price}) · full access to all player film</p></div>
+  page.innerHTML=`<div class="sc-hero"><div><span class="sc-badge">✓ Verified scout${u.org?' · '+E(u.org):''}</span>
+      <h1 style="margin-top:.6rem">Scout Desk</h1><p>${[E(u.name), E(u.title||''), '<b>'+plan.name+'</b>', 'paid once ($'+plan.price+')', 'full access to all player film'].filter(Boolean).join(' · ')}</p></div>
     <button class="btn btn-ghost demo-only" id="cancelPlan"  style="font-size:.82rem" title="Demo only">🚧 Demo: remove access</button></div>
     <div class="sc-tabs" id="tabs">${[['players','Players',''],['board','My board',board.length],['msgs','Messages',unread||TH.length],['how','How messages work',''],['rules','Rules','']].map(([k,l,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}${n!==''?`<em>${n}</em>`:''}</button>`).join('')}</div>
     <div id="pane"></div>`;

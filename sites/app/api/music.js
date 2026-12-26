@@ -37,6 +37,7 @@ module.exports = async (req, res) => {
       await L.put(path, buf, { access: 'private', addRandomSuffix: false, contentType: type });
       const t = { id, path, type, size: buf.length, title: L.clean(q.get('title'), 80) || 'Untitled beat', by: L.clean(q.get('by'), 60), mood: L.clean(q.get('mood'), 30), bpm: parseInt(q.get('bpm'), 10) || null, addedBy: me.name, at: Date.now() };
       lib.unshift(t); await L.writeDoc('music', lib);
+      await L.audit(me, 'music', 'track-added', t.title, { by: t.by, mood: t.mood });
       return L.send(res, 200, { track: { id, title: t.title } });
     }
     if (req.method === 'DELETE') {
@@ -44,6 +45,7 @@ module.exports = async (req, res) => {
       if (!t) return L.send(res, 404, { error: 'No such track.' });
       try { await L.del(t.path); } catch (e) {}
       await L.writeDoc('music', lib.filter(x => x.id !== t.id));
+      await L.audit(me, 'music', 'track-removed', t.title);
       return L.send(res, 200, { ok: true });
     }
     return L.send(res, 405, { error: 'Method not allowed' });

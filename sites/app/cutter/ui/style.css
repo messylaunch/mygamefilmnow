@@ -62,6 +62,7 @@ h1,h2{font-family:var(--show);font-weight:400;letter-spacing:.01em;line-height:1
 .stage{grid-area:stage;display:flex;flex-direction:column;min-height:0;padding:12px 14px 10px}
 .screen{position:relative;flex:1;min-height:0;background:#000;border-radius:8px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .screen:fullscreen{border-radius:0}
+.screen:fullscreen .snd{top:14px;right:14px;max-height:calc(100vh - 110px)}
 .screen.idle{cursor:none}
 .screen video{width:100%;height:100%;object-fit:contain;display:block}
 .tag{position:absolute;left:12px;top:12px;font-family:var(--show);font-size:1.15rem;letter-spacing:.02em;padding:.22rem .6rem;border-radius:5px;background:var(--play);color:#14130a}
@@ -116,7 +117,9 @@ h1,h2{font-family:var(--show);font-weight:400;letter-spacing:.01em;line-height:1
 #sndBtn.lit{color:var(--play)}
 
 /* ---------- sound clean-up ---------- */
-.snd{position:absolute;right:12px;bottom:74px;z-index:3;width:min(430px,calc(100% - 24px));max-height:calc(100% - 84px);overflow:auto;overscroll-behavior:contain;background:rgba(20,22,25,.97);border:1px solid var(--line);border-radius:12px;padding:.55rem .95rem .7rem;font-size:.9rem;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+/* The sound panel sits over the play list, beside the video, so the picture and the controls stay in view while you tune it.
+   It's fixed to the window (not the video box), so a short screen never cuts it off. Phones get a bottom sheet (below). */
+.snd{position:fixed;right:10px;top:var(--snd-top,60px);z-index:30;width:352px;max-height:calc(100vh - var(--snd-top,60px) - 10px);max-height:calc(100dvh - var(--snd-top,60px) - 10px);overflow:auto;overscroll-behavior:contain;background:rgba(20,22,25,.97);border:1px solid var(--line);border-radius:12px;padding:.55rem .95rem .7rem;font-size:.9rem;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .snd header{display:flex;align-items:center;gap:.7rem}
 .snd header small{flex:1;color:var(--soft);font-size:.76rem;line-height:1.2}
 .snd header .ic{height:30px;min-width:30px;font-size:1.3rem;line-height:1}
@@ -237,7 +240,7 @@ dialog code{color:var(--play);font-size:.92em}
   .trim .btn{padding:.7rem .2rem;flex:1}
   .trim .ic{min-width:40px;height:44px}
   .deck>.btn:last-child{flex:1 1 100%;padding:.7rem}
-  .snd{position:fixed;inset:auto 0 0 0;width:auto;max-height:72vh;border-radius:14px 14px 0 0;border-width:1px 0 0;padding-bottom:max(.9rem,env(safe-area-inset-bottom));z-index:20}
+  .snd,.screen:fullscreen .snd{position:fixed;inset:auto 0 0 0;width:auto;max-height:72vh;border-radius:14px 14px 0 0;border-width:1px 0 0;padding-bottom:max(.9rem,env(safe-area-inset-bottom));z-index:20}
   .add-row{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

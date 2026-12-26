@@ -12,8 +12,8 @@
    The demo wears the visitor's own team name and colors when they gave them.
 
    Load it right AFTER account.js (before the page's own scripts). It also
-   loads staff.js (staff sign-in + page editing), help.js (the help bubble)
-   and tips.js (page walkthroughs, only when someone asks).
+   loads staff.js (staff sign-in + page editing), walk.js (the how-to videos),
+   help.js (the help bubble) and tips.js (page walkthroughs, only when someone asks).
    ============================================================ */
 /* which of our three sites is this? Works on the real addresses, on Vercel's (previews too) and in a local copy */
 window.GFNSite = (function () {
@@ -203,9 +203,9 @@ window.GFNSite = (function () {
     p.querySelector('#gdExit').onclick = function () { if (!confirm('Leave demo mode? Everything you did in the sandbox is cleared.')) return; GFNDemo.exit(); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') p.classList.remove('open'); });
   }
-  function load(f) { if (!BASE || document.querySelector('script[data-kit="' + f + '"]')) return; var s = document.createElement('script'); s.src = BASE + f + '?v=10'; s.defer = true; s.dataset.kit = f; document.head.appendChild(s); }
+  function load(f) { if (!BASE || document.querySelector('script[data-kit="' + f + '"]')) return; var s = document.createElement('script'); s.src = BASE + f + '?v=11'; s.defer = true; s.dataset.kit = f; document.head.appendChild(s); }
   function ui() {
-    load('staff.js'); load('help.js'); load('tips.js');
+    load('staff.js'); load('walk.js'); load('help.js'); load('tips.js');
     if (!isOn() || document.querySelector('.gd-fab')) return;
     css(); if (!/\/cutter\//.test(location.pathname)) panel(); load('guide.js');
   }

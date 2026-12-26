@@ -73,6 +73,8 @@ function form() {
     <div class="fd-line" style="flex-wrap:nowrap" id="ttop">${D.badge(T, 'fd-badge')}<div><h1 style="font-size:clamp(1.6rem,4.5vw,2.3rem)">${creating ? 'New team' : E(F.label(T))}</h1></div></div>
     ${fromReq ? `<div class="fd-note"><b>Filled in from ${E(fromReq.id)}, sent by ${E(fromReq.name || fromReq.email)}</b>Look it over, pick the plan, then save. Nothing is live until you do.</div>` : ''}
     <p class="ts-sum" id="sum">${E(F.summary(T))}</p>
+    ${staff() && !creating && T.people.some(p => p.id && saved(p.id)) ? `<section id="links" style="border:1.5px solid var(--yellow);border-radius:14px;padding:1rem 1.1rem"><h2 style="margin-top:0">Send each person their link</h2><p class="fd-hint">Nothing goes out by itself. Each person needs their own private link once. They tap it and they're in, no password. <b style="color:var(--ink)">This is how the team finds out their page is ready.</b></p>
+      <div class="fd-list">${T.people.filter(p => p.id && saved(p.id)).map(p => `<div class="fd-card fd-between" style="gap:.8rem;flex-wrap:wrap"><div style="min-width:0"><b>${E(p.name || 'No name')}</b><p class="fd-sub" style="margin:0;word-break:break-word">${E([p.job, p.email].filter(Boolean).join(' · ') || 'No email yet')}${sent(p.id) ? ' · <span style="color:var(--green,#2ee06f)">link sent ' + E(D.ago(sent(p.id))) + '</span>' : ''}</p></div><div class="fd-row" style="margin:0"><button class="btn btn-ghost btn-sm" data-pl="${E(p.id)}">Copy link</button>${p.email ? `<button class="btn btn-primary btn-sm" data-pm="${E(p.id)}">Email it</button>` : ''}</div></div>`).join('')}</div></section>` : ''}
     ${staff() ? '' : '<p class="fd-hint">Your plan: <b style="color:var(--ink)">' + F.PLANS[T.plan].name + '</b>. You can change your people and your fields here. <button class="fd-link" id="ask">Ask us to change something</button></p>'}
     ${staff() ? `<section><h2>The team</h2><div class="fd-form"><div class="fd-two"><label>Team name<input data-k="name" value="${E(T.name)}" placeholder="Lakeland Lumberjacks"></label><label>Squad<input data-k="squad" value="${E(T.squad)}" placeholder="12U"></label></div><div class="fd-two"><label>City<input data-k="city" value="${E(T.city)}" placeholder="Lakeland, FL"></label><label>League<input data-k="league" value="${E(T.league)}"></label></div>
       <div class="fd-between"><div class="ts-logo"><span id="lg">${D.badge(T)}</span><label class="btn btn-ghost btn-sm" style="cursor:pointer">${T.logo || GFX.logoFor(T.name) ? 'Change logo' : 'Add logo'}<input type="file" id="lf" accept="image/*" hidden></label></div><div class="ts-color"><label>Main color<input type="color" data-k="c1" value="${E(T.c1)}"></label><label>Second color<input type="color" data-k="c2" value="${E(T.c2)}"></label></div></div></div></section>` : ''}
@@ -91,9 +93,22 @@ function form() {
   people(); fields(); mark(); wire();
 }
 const saved = id => (D.state.teams[T.id] || { people: [] }).people.some(p => p.id === id);
+/* which links this staff member has handed out, remembered on this computer (a nudge, not a record) */
+const sentAll = () => { try { return JSON.parse(localStorage.getItem('gfn_links_sent')) || {}; } catch (e) { return {}; } };
+const sent = id => sentAll()[T.id + '/' + id] || 0, markSent = id => { const a = sentAll(); a[T.id + '/' + id] = Date.now(); try { localStorage.setItem('gfn_links_sent', JSON.stringify(a)); } catch (e) {} };
 async function signInLink(b) {
   if (D.demo()) return D.toast('Live, this copies a private link for this person. They tap it and they\'re in, no password.');
-  D.press(b, async () => { const r = await D.act({ act: 'person_link', team: T.id, person: b.dataset.pl }); try { await navigator.clipboard.writeText(r.url); D.toast('Copied. Send it only to them. Anyone with this link can open their film page.'); } catch (e) { prompt('Copy this link and send it only to them:', r.url); } });
+  D.press(b, async () => { const r = await D.act({ act: 'person_link', team: T.id, person: b.dataset.pl }); markSent(b.dataset.pl); try { await navigator.clipboard.writeText(r.url); D.toast('Copied. Send it only to them. Anyone with this link can open their film page.'); } catch (e) { prompt('Copy this link and send it only to them:', r.url); } });
+}
+/* the "your page is ready" email, written for them, opened in the staff member's own mail app */
+async function mailLink(b) {
+  const p = T.people.find(x => x.id === b.dataset.pm); if (!p) return;
+  if (D.demo()) return D.toast('Live, this opens an email to ' + (p.name || 'them') + ' with their private link in it.');
+  D.press(b, async () => { const r = await D.act({ act: 'person_link', team: T.id, person: p.id }), first = (p.name || '').split(' ')[0];
+    const jobs = [p.can.includes('upload') && 'After each game, send in the film there.', p.can.includes('review') && 'When the plays are cut, you check them and post them.', p.can.includes('news') && 'You get a message when film is ready.'].filter(Boolean);
+    const body = `Hi ${first || 'there'},\n\n${F.label(T)} is set up on GameFilmNow. This is your private link. Tap it and you're in, no password:\n\n${r.url}\n\nKeep it to yourself. Anyone with this link can open your team's film page.\n\n${jobs.join('\n')}\n\nSee how it works: ${new URL('academy.html#watch', location.href).href}\n\nGameFilmNow`;
+    markSent(p.id); location.href = 'mailto:' + p.email.replace(/[^\w.@+-]/g, '') + '?subject=' + encodeURIComponent(F.label(T) + ' is ready on GameFilmNow') + '&body=' + encodeURIComponent(body);
+    setTimeout(() => { const y = scrollY; form(); scrollTo(0, y); }, 400); });
 }
 function people() {
   P.querySelector('#ppl').innerHTML = T.people.map((p, i) => `<div class="ts-item"><div class="fd-two"><label>Name<input data-p="${i},name" value="${E(p.name)}"></label><label>What they do<input data-p="${i},job" value="${E(p.job)}" placeholder="Head coach"></label></div><div class="fd-two"><label>Email<input type="email" data-p="${i},email" value="${E(p.email)}"></label><label>Phone<input type="tel" data-p="${i},phone" value="${E(p.phone)}"></label></div>
@@ -117,7 +132,7 @@ function wire() {
   box.onclick = e => { const b = e.target.closest('button'); if (!b || !T) return; const s = b.dataset;
     if (b.id === 'addp') { T.people.push({ id: 'p' + Math.random().toString(36).slice(2, 8), name: '', job: '', email: '', phone: '', can: ['news'] }); people(); P.querySelector(`[data-p="${T.people.length - 1},name"]`).focus(); }
     else if (b.id === 'addf') { T.places.push({ name: '', address: '', notes: '' }); fields(); P.querySelector(`[data-f="${T.places.length - 1},name"]`).focus(); }
-    else if (s.pl) return signInLink(b); else if (s.px != null) { T.people.splice(+s.px, 1); people(); } else if (s.fx != null) { T.places.splice(+s.fx, 1); fields(); }
+    else if (s.pl) return signInLink(b); else if (s.pm) return mailLink(b); else if (s.px != null) { T.people.splice(+s.px, 1); people(); } else if (s.fx != null) { T.places.splice(+s.fx, 1); fields(); }
     else if (s.more) { T.access.extra = (T.access.extra || 0) + +s.more; P.querySelector('[data-acc=extra]').value = T.access.extra; P.querySelector('#acc').innerHTML = accessLine(); }
     else if (b.id === 'un') { T = JSON.parse(was); const y = scrollY; form(); scrollTo(0, y); return; } else if (b.id === 'sv') return save(b); else if (b.id === 'ask') return ask(); else return; mark(); };
 }
@@ -126,7 +141,7 @@ function save(b) {
   const er = P.querySelector('#er'); er.hidden = true; const bad = T.people.find(p => p.email && !F.emailOk(p.email)); if (bad) { er.textContent = `Check ${bad.name || 'this person'}'s email: "${bad.email}" doesn't look right.`; er.hidden = false; return; }
   D.press(b, async () => { const mk = creating, r = await D.act({ act: 'team_save', create: mk, team: mk ? undefined : T.id, data: T });
     if (mk && fromReq) { try { await GFNStaff.api('/cases', { method: 'PATCH', body: { id: fromReq.id, status: 'resolved', note: 'Team created: ' + F.label(T) } }); } catch (e) {} }
-    const sch = mk && fromReq && fromReq.form.schedule; T = null; if (sch) { sessionStorage.setItem('gfn_sched', JSON.stringify({ team: r.id, text: sch })); location.href = 'film.html#sched'; return; } D.toast(mk ? 'Team created.' : 'Saved.'); if (mk) { creating = false; fromReq = null; location.hash = 't=' + r.id; } else { const y = scrollY; load(r.id); scrollTo(0, y); } }, er).then(() => { if (T) mark(); });
+    const sch = mk && fromReq && fromReq.form.schedule; T = null; if (sch) { sessionStorage.setItem('gfn_sched', JSON.stringify({ team: r.id, text: sch })); sessionStorage.setItem('gfn_newteam', r.id); location.href = 'film.html#sched'; return; } D.toast(mk ? 'Team created.' : 'Saved.'); if (mk) { creating = false; fromReq = null; location.hash = 't=' + r.id; } else { const y = scrollY; load(r.id); scrollTo(0, y); } }, er).then(() => { if (T) mark(); });
 }
 function ask() { D.dialog(`<h2>Ask us to change something</h2><div class="fd-form"><label>What would you like changed?<textarea id="aq" placeholder="We'd like to post our own film from now on"></textarea></label></div><p class="fd-err" role="alert" hidden></p><div class="fd-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="go">Send</button></div>`, d => { d.querySelector('#go').onclick = e => D.press(e.target, async () => { const m = d.querySelector('#aq').value.trim(); if (!m) throw new Error('Tell us what to change.'); await GFNStaff.api('/cases', { body: { name: D.me.name, email: D.me.email, who: 'coach', kind: 'change', topic: F.label(T), page: location.href.split('#')[0] + '#t=' + T.id, message: m } }); d.close(); D.toast('Sent. We\'ll get back to you.'); }, d.querySelector('.fd-err')); }); }
 function load(id) { const t = D.state.teams[id]; if (!t) return false; creating = false; fromReq = null; T = JSON.parse(JSON.stringify(t)); T.note = T.note || ''; was = JSON.stringify(T); form(); return true; }
