@@ -1,5 +1,10 @@
 # Putting the Templates on Your SiteGround Subdomains (Test Mode)
 
+> **Out of date (Dec 26, 2026).** The three sites are hosted on **Vercel** now, and the store needs Vercel for
+> its server (accounts, requests, the Staff Desk). Don't upload the pages to SiteGround. SiteGround's only job
+> is DNS: pointing `start.`, `app.` and `team.mygamefilmnow.com` at Vercel. The steps for that are in
+> [`LAUNCH-CHECKLIST.md`](LAUNCH-CHECKLIST.md), step 4. The rest of this page is kept for the record.
+
 Goal: get `start.` / `app.` / `team.` live for **your eyes only** to click through on desktop and phone. **Nothing here touches www.mygamefilmnow.com.**
 
 Time: ~20 minutes total.

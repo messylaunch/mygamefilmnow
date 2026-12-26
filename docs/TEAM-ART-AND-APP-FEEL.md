@@ -51,6 +51,6 @@ Each one did their main job on a phone-size screen. What got fixed:
 - **My Games** comes first in the account and lists every game a pass covers.
 - **Film Room** opens on the plays the player is in, with a switch to all plays. The highlight builder goes watch, add, arrange, music.
 - **Coach page on a phone:** each game is a card, and a new team picture slides into view with Save under it.
-- **Demo page:** only the current one-minute video. The older `walk-*.mp4` files show the old menu and team name; they're kept but off the page until they're recorded again. "Behind the counter" is folded.
+- **Demo page:** the how-to videos for whoever they said they are (eight exist now, each with a voice and a phone version; the older `walk-*.mp4` files were removed Dec 26). "Behind the counter" is folded.
 
 `sites/start` still has the earlier copies of `help.js` and `forms.js`, because the homepage wasn't to be touched. Copy them over from `sites/app/assets` the next time it's opened for changes.

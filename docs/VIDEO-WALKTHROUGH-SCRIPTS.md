@@ -1,6 +1,12 @@
 # Walkthrough Video Scripts
 ### Exactly which screens to record and what to say
 
+> **Dec 26, 2026:** eight how-to videos now exist and are on the site, recorded from the real pages with a
+> voice and a phone version: the basics, add your player, the Film Room, check and post a game, send in the
+> film, the league dashboard, set up a new team, and Play Cutter. See [TUTORIAL-VIDEOS.md](TUTORIAL-VIDEOS.md).
+> They cover V1, V5 and V7 below. The rest of this page is still useful as scripts for **selling** videos you
+> record yourself (V2 to V4, V6, V8, V9). Some screens named here have changed since it was written.
+
 Nine short videos (30–90 sec each — short beats long; people rewatch short). Record with a guided-demo tool (Arcade / Storylane / Supademo) or plain screen recording. Scripts are word-for-word; screens are in order.
 
 ---

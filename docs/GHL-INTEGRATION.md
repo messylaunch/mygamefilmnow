@@ -1,6 +1,6 @@
 # GoHighLevel Integration Map
 
-Per your instruction, **nothing is wired to GHL yet** — the templates mark every connection point. This doc is the full map plus ready-to-paste message templates, so hooking it up later is checkbox work.
+**What's wired today (Dec 26, 2026):** one thing. When `GHL_WEBHOOK_URL` is set in Vercel (`gamefilmnow-app`), every new request, demo lead and film update is sent to that GoHighLevel webhook, and GHL can email or text from there. It is **not set yet** (see [`LAUNCH-CHECKLIST.md`](LAUNCH-CHECKLIST.md), step 7). Everything else below (tags, Top-20 sends, quotas, the automations) is the map for hooking up the rest, plus ready-to-paste message templates.
 
 ## 1. The tag system (the heart of it)
 

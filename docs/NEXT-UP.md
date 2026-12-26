@@ -2,6 +2,18 @@
 
 What's done, what's next, and the notes to carry into the pitch deck.
 
+## Done — end-to-end pass: every role in, staff dashboard, voiced videos (Dec 26)
+
+- **Play Cutter:** a normal player (scrub, speed, keys), **Mark play** while the game keeps rolling, drag starts and ends, and sound clean-up: noise gate with a sensitivity knob + volume normalizer, heard before export.
+- **Staff Desk Overview:** needs-you-now list, each new team's six steps with **Set up this team**, film pipeline, Connections (what's on in Vercel). **Audit** tab: who did what, when.
+- **Parent sign-up:** card after sign-up ("What brings you here?"), **Add my player** in three steps, request to staff when payments aren't connected, staff switch the pass on, permission form, watch. Walked end to end.
+- **Every role gets in:** fixes from walking eight kinds of person on phone and computer (sign-in, menus, dead ends, links between the store and the player app).
+- **How-to videos:** eight, each with a voice and a phone version, recorded from the real pages (`tools/tutorials/`). In the help bubble, the Academy (`#watch`), and next to the page each is about.
+- **Demo page:** *The whole path* shows where the demo ends and the real sign-up starts; **Leave the demo** in the banner.
+- **Guides:** install checklist rewritten from what's really in Vercel, handbook staff/parent/crew sections, Higgsfield shot list, tutorial how-to.
+
+Open after this pass, in order: connect the customer database, put the newest version on `main`, your web addresses, email, Stripe (all in [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md)). Then wire the emails and checkout to them. Not built: recording a voice-over onto a game in Play Cutter; refunds from the Staff Desk; the player app's Film Room on real film.
+
 ## Done — Customer accounts on the server, Phase 1 (Dec 17)
 Real accounts (Postgres on Neon): one login on every device and site, device limits enforced by the server, one-time codes between
 sites, change password, Staff Desk → Customers (temporary passwords, make a coach, comp a game, sign out devices).

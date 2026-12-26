@@ -3,10 +3,12 @@
 Try it: `app…/demo.html`. Answer the questions as a coach and the lessons follow one game from the camera to the families. **Behind the counter** on the same page opens the film board, team setup, requests and Play Cutter directly.
 
 1. **Send it in.** `crew.html`. The camera crew (or the team, if that's their plan) pastes a YouTube link on the game. Unlisted is fine, Private isn't. The team gets "we have your film".
-2. **Cut it.** A staff member starts Play Cutter on their computer (get it at `app…/play-cutter.html`), opens the same link in it, fixes anything flagged, and exports. On the game's page in `film.html`, press **Add playlist.json**. There are no clips to upload: the site plays the YouTube video from each play's start to its end. The progress bar follows the promised time, and staff can set the step.
+2. **Cut it.** A staff member starts Play Cutter on their computer (get it at `app…/play-cutter.html`), opens the same link in it, fixes anything flagged (or marks plays by hand while watching), cleans up the commentary sound if it needs it, and exports. On the game's page in `film.html`, press **Add playlist.json**. There are no clips to upload: the site plays the YouTube video from each play's start to its end. The progress bar follows the promised time, and staff can set the step.
 3. **Check it.** `film.html`. Flagged plays come first. Take out bad ones, move a start or end, add player numbers.
 4. **Post it.** Depends on the team: GameFilmNow posts, the coach posts, or we check and then the coach posts.
 5. **Watch it.** `watch.html`. Families with a player or a pass on that team, until the date set in Team setup.
+
+Where each team is in all this: **Staff Desk → Overview**. *Teams getting started* shows a new team's six steps and what's next, *Film pipeline* shows every game and what's late, and the **Audit** tab shows who did each step and when. Short videos of steps 1 to 4: [TUTORIAL-VIDEOS.md](TUTORIAL-VIDEOS.md).
 
 ## Changing how a team works (no code)
 
@@ -34,6 +36,7 @@ The demo team is the Lakeland Lumberjacks (team id is still `eagles12u`). Their 
 
 ## Not built yet
 
-- The player app's Film Room still uses its sample plays. Real posted film plays on `watch.html`.
+- The player app's Film Room still uses its sample plays. Real posted film plays on `watch.html`, and that's where real families and coaches are sent.
+- The cleaned-up sound is in the clips Play Cutter exports. A game that plays from its YouTube link on `watch.html` has YouTube's sound, unless the cleaned video is uploaded in its place.
 - Cutting runs on a staff computer, not on the website.
 - "Purchases" in the Staff Desk changes what someone can watch. It doesn't refund a card.
