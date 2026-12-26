@@ -39,6 +39,22 @@ The slider button on the player opens **Sound clean-up**. What you hear in the e
 
 This cleans the clips and `all-plays.mp4` that Play Cutter exports. A game that is already on YouTube keeps the sound it was streamed with. For live streams, put the same two filters on the mic in OBS (see `docs/LAUNCH-CHECKLIST.md`).
 
+## Record your own voice
+
+The microphone button on the player opens **Voice-over**. Use it to talk over the film: call the play, name the kid who made the block, tell the team what to fix.
+
+1. Go to where you want to start talking and press **Record my voice** (or **R**). The first time, the browser asks to use the microphone. Say yes.
+2. It counts 3, 2, 1, then the game plays and you talk. Press the button again, or pause, to stop.
+3. Play it back. Your voice is the purple strip under the film.
+
+- **Didn't like a line?** Go back to that spot and record again. The new take replaces the old one just there. **Undo** brings the old one back.
+- **Watching "Plays only"?** Keep talking. When the game skips to the next play, your voice is split to match, one piece per play.
+- **Game sound while I talk** turns the game down under your voice, leaves it, or turns it off. **My voice** sets how loud you are. Every take is evened out to the same speaking level when it's saved.
+- Each stretch of voice is listed in the panel. Click one to hear it, or the × to delete it.
+- Wear headphones if you can. Without them the microphone hears the game from your speakers.
+
+Your voice goes into the clips and `all-plays.mp4` that Play Cutter exports. Only plays are exported, so anything you said between plays stays out (the panel tells you when that's the case). A game that plays from its YouTube link on the website keeps YouTube's sound.
+
 ## How it decides
 
 No single sign decides on its own. It looks at players going from still to moving, the camera chasing the ball, the whistle, crowd noise, and the scoreboard on the video. If there was no whistle, or it couldn't hear one, the play still counts. When it isn't sure, it keeps the play and marks it blue. It never throws one away quietly.
@@ -55,4 +71,4 @@ Only pull games you own or have the rights to.
 
 After changing anything here, run `python3 play-cutter/tests/make_download.py`. It rebuilds the zip people download from the website (a test checks it's up to date).
 
-`play_cutter.py` is the local web server and jobs, `media.py` is ffmpeg and YouTube, `detect.py` finds the plays, `ui/` is the editor. Nothing listens outside this computer. Games are saved in `GameFilmNow Play Cutter` in your home folder. Tests: see the first line of `tests/test_play_cutter.py`.
+`play_cutter.py` is the local web server and jobs, `media.py` is ffmpeg and YouTube, `detect.py` finds the plays, `ui/` is the editor. Nothing listens outside this computer. Games are saved in `GameFilmNow Play Cutter` in your home folder; a game's voice takes are in its `voice` folder. Tests: see the first line of `tests/test_play_cutter.py`.

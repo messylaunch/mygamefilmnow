@@ -30,7 +30,9 @@ LOCK = threading.RLock()
 JOBS = {}     # game id -> {what, words, part, cancel, error}
 PLAY_KEYS = {"id", "start", "end", "snap", "sure", "why", "look", "out", "mine", "q", "down", "clock", "gain", "pts", "kind", "label", "players", "hand"}
 SOUND = {"gate": False, "sens": 45.0, "cut": 24, "norm": False, "target": -16}   # sound clean-up, off until someone turns it on
+VOICE = {"takes": [], "vol": 1.0, "under": "duck"}   # your own voice, recorded over the film: where each piece sits, how loud, and what the game sound does under it
 KINDS = {"run": "Run", "pass": "Pass", "def": "Defense", "sweep": "Sweep", "deep": "Deep ball", "kick": "Kick"}
+mimetypes.add_type("audio/mp4", ".m4a")   # some computers call it something browsers won't play
 
 
 # ---------------------------------------------------------------- games on disk
@@ -153,7 +155,10 @@ def export(gid, height, movie):
         if sound["norm"] and "loud" not in g and g["info"].get("acodec"):
             job["words"] = "Listening to how loud the game is"
             loud = change(gid, loud=media.loudness(source_of(g)))["loud"]
-        media.cut_all(source_of(g), g["info"], plays, out, height, movie, step, job["cancel"], sound, loud)
+        voice = tidy_voice(g.get("voice"), folder(gid), g["info"]["duration"])
+        for t in voice["takes"]:
+            t["path"] = folder(gid) / "voice" / t["file"]
+        media.cut_all(source_of(g), g["info"], plays, out, height, movie, step, job["cancel"], sound, loud, voice)
         write_playlist(g, plays, out)
         change(gid, exported={"at": time.time(), "plays": len(plays), "movie": movie})
     start(gid, "export", work)
@@ -198,6 +203,29 @@ def tidy_sound(d):
             return float(SOUND[key])
     return {"gate": bool(d.get("gate")), "sens": round(number("sens", 0, 100), 1), "cut": min((12, 24, 60), key=lambda c: abs(c - number("cut", 0, 99))),
             "norm": bool(d.get("norm")), "target": min((-20, -16, -14), key=lambda c: abs(c - number("target", -40, 0)))}
+
+
+def tidy_voice(d, where, duration):
+    """The voice-over, with only what the editor offers: pieces whose sound file really is in this game's folder, inside the game, never on top of each other."""
+    d = d if isinstance(d, dict) else {}
+    takes = []
+    for t in (d.get("takes") if isinstance(d.get("takes"), list) else [])[:1000]:
+        try:
+            name = str(t["file"])
+            if not re.fullmatch(r"[0-9a-f]{8}\.m4a", name) or not (where / "voice" / name).is_file():
+                continue
+            at = min(max(0.0, float(t["at"])), duration)
+            takes.append({"id": str(t.get("id") or name[:8])[:20], "file": name, "at": round(at, 3), "off": round(max(0.0, float(t["off"])), 3), "len": round(min(float(t["len"]), duration - at), 3)})
+        except (KeyError, TypeError, ValueError):
+            continue
+    takes.sort(key=lambda t: t["at"])
+    for a, b in zip(takes, takes[1:]):     # the editor never saves two on the same spot. If something else did, the later one wins.
+        a["len"] = round(min(a["len"], b["at"] - a["at"]), 3)
+    try:
+        vol = min(1.0, max(0.0, float(d.get("vol", VOICE["vol"]))))
+    except (TypeError, ValueError):
+        vol = VOICE["vol"]
+    return {"takes": [t for t in takes if t["len"] >= .2], "vol": round(vol, 2), "under": d["under"] if d.get("under") in ("duck", "keep", "mute") else VOICE["under"]}
 
 
 def tidy(plays, duration):
@@ -310,6 +338,8 @@ class Web(BaseHTTPRequestHandler):
         if method == "GET":
             if what is None:
                 found = folder(gid) / "found.json"
+                if g.get("voice") and g.get("info"):     # a take whose sound file has been deleted from the folder is not offered
+                    g["voice"] = tidy_voice(g["voice"], folder(gid), g["info"]["duration"])
                 return self.reply({**g, "found": json.loads(found.read_text(encoding="utf-8")) if found.exists() else None, "job": self.job(gid), "folder": str(folder(gid))})
             if what == "job":
                 return self.reply(self.job(gid) or {"done": True, "error": None})
@@ -319,6 +349,11 @@ class Web(BaseHTTPRequestHandler):
                 if "loud" not in g:
                     g = change(gid, loud=media.loudness(source_of(g)) if g["info"].get("acodec") else None)
                 return self.reply({"loud": g["loud"]})
+            if what == "voice":      # one recorded take, to play back in the editor
+                name = parts[3] if len(parts) > 3 else ""
+                if not re.fullmatch(r"[0-9a-f]{8}\.m4a", name):
+                    return self.reply({"error": "Not found"}, 404)
+                return self.send_path(folder(gid) / "voice" / name, "max-age=86400")
             if what == "strip":
                 return self.send_path(folder(gid) / f"strip-{int(parts[3]):03d}.jpg", "max-age=600")
             if what == "thumb":
@@ -328,6 +363,27 @@ class Web(BaseHTTPRequestHandler):
                 if not f.exists():
                     media.thumbnail(source_of(g), t, f)
                 return self.send_path(f, "max-age=86400")
+        if method == "PUT" and what == "voice":     # a take straight from the microphone, exactly as the browser recorded it
+            size, ext = int(self.headers.get("Content-Length") or 0), (ask.get("ext") or ["webm"])[0]
+            if ext not in ("webm", "ogg", "mp4", "m4a", "wav") or not 0 < size <= 800_000_000:
+                self.close_connection = True
+                raise media.Problem("That recording didn't come through. Try again.")
+            where, name = folder(gid) / "voice", secrets.token_hex(4)
+            where.mkdir(exist_ok=True)
+            raw = where / f"{name}.take.{ext}"
+            try:
+                with open(raw, "wb") as f:
+                    left = size
+                    while left:
+                        chunk = self.rfile.read(min(1 << 20, left))
+                        if not chunk:
+                            raise ConnectionResetError
+                        f.write(chunk)
+                        left -= len(chunk)
+                length = media.keep_voice(raw, where / f"{name}.m4a")
+            finally:
+                raw.unlink(missing_ok=True)
+            return self.reply({"file": f"{name}.m4a", "len": length})
         if method == "PUT" and what is None:
             d = self.body()
             with LOCK:
@@ -345,6 +401,8 @@ class Web(BaseHTTPRequestHandler):
                     g["clear"] = [float(x) for x in d["clear"]][:2000]
                 if "audio" in d:
                     g["audio"] = tidy_sound(d["audio"])
+                if "voice" in d:
+                    g["voice"] = tidy_voice(d["voice"], folder(gid), g["info"]["duration"])
                 write_json(folder(gid) / "game.json", g)
             return self.reply({"plays": g["plays"], "title": g["title"]})
         if method == "POST":

@@ -184,27 +184,89 @@ def gate_db(sens):
     return -60 + min(100.0, max(0.0, float(sens))) * .45
 
 
-def sound_chain(sound, loud, length):
-    """ffmpeg arguments for one clip's sound. Same three steps as the editor's preview (ui/app.js): the gate, the level, a limiter.
-    The gate listens only to where voices live (150 to 4000 Hz), so wind and bumps don't open it."""
+VOICE_LEVEL = -16    # every voice take is brought to this level (LUFS) when it's saved, so the volume slider means the same thing on every take
+DUCK = .22           # how much of the game sound is left while your voice is on ("turn it down"). The editor's preview uses the same number.
+DUCK_FADE = .25      # seconds the game sound takes to step back, and to come back
+
+
+def sound_length(path):
+    text = run(["-i", str(path)]).stderr.decode("utf-8", "replace")
+    dur = re.search(r"Duration: (\d+):(\d+):([\d.]+)", text)
+    return int(dur[1]) * 3600 + int(dur[2]) * 60 + float(dur[3]) if dur else 0.0
+
+
+def keep_voice(raw, out):
+    """A voice take as the browser recorded it, made ready to play back and mix: rumble off, brought to a normal speaking level,
+    and saved as a small file every browser can jump around in. Returns how long it is."""
+    loud = loudness(raw)
+    if loud is None:
+        raise Problem("That recording came out silent. Check that the right microphone is picked and that it isn't muted, then try again.")
+    lift = min(30.0, max(-20.0, VOICE_LEVEL - loud))
+    part = Path(str(out) + ".part.m4a")
+    r = run(["-y", "-v", "error", "-i", str(raw), "-map", "0:a:0", "-vn", "-af", f"highpass=f=80,volume={lift:.2f}dB,alimiter=limit=0.794:attack=5:release=100:level=false",
+             "-ac", "2", "-ar", "48000", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(part)])   # two channels, so it sounds the same in the editor as in the clips
+    if r.returncode or not part.exists():
+        raise Problem("That recording couldn't be saved: " + (r.stderr.decode("utf-8", "replace").strip().splitlines() or ["unknown reason"])[-1][:200])
+    part.replace(out)
+    return round(sound_length(out), 3)
+
+
+def voice_for(voice, start, end):
+    """The pieces of recorded voice that land inside one play: (the sound file, seconds into that file, how long, seconds into the clip)."""
+    said = []
+    for t in (voice or {}).get("takes", []):
+        a, b = max(start, t["at"]), min(end, t["at"] + t["len"])
+        if b - a > .05:
+            said.append((t["path"], t["off"] + a - t["at"], b - a, a - start))
+    return said
+
+
+def sound_chain(sound, loud, length, said=(), vol=1.0, under="duck", has_sound=True):
+    """ffmpeg arguments for one clip's sound: (extra inputs, the rest). Same steps as the editor's preview (ui/app.js): the gate, the level,
+    a limiter, then your own voice on top. The gate listens only to where voices live (150 to 4000 Hz), so wind and bumps don't open it."""
     sound = sound or {}
-    steps = []
+    level = []
     if sound.get("norm") and loud is not None:
         lift = min(30.0, max(-20.0, float(sound.get("target", -16)) - loud))
-        steps += [f"volume={lift:.2f}dB", "alimiter=limit=0.794:attack=5:release=100:level=false"]
-    steps.append(f"afade=t=in:d=0.08,afade=t=out:st={max(0, length - .12):.3f}:d=0.12")
+        level += [f"volume={lift:.2f}dB", "alimiter=limit=0.794:attack=5:release=100:level=false"]
+    fades = f"afade=t=in:d=0.08,afade=t=out:st={max(0, length - .12):.3f}:d=0.12"
     out = ["-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2"]
-    if not sound.get("gate"):
-        return ["-map", "0:a:0?", "-af", ",".join(steps), *out]
-    opens, floor = 10 ** (gate_db(sound.get("sens", 45)) / 20), 10 ** (-float(sound.get("cut", 24)) / 20)
-    graph = ("[0:a:0]asplit[raw][ear];[ear]highpass=f=150,lowpass=f=4000[voice];"
-             f"[raw][voice]sidechaingate=threshold={opens:.6f}:range={floor:.6f}:ratio=4:attack=5:release=400:knee=1:detection=peak:link=average[gated];"
-             f"[gated]{','.join(steps)}[snd]")
-    return ["-filter_complex", graph, "-map", "[snd]", *out]
+    gate = ""
+    if has_sound and sound.get("gate"):
+        opens, floor = 10 ** (gate_db(sound.get("sens", 45)) / 20), 10 ** (-float(sound.get("cut", 24)) / 20)
+        gate = ("[0:a:0]asplit[raw][ear];[ear]highpass=f=150,lowpass=f=4000[voice];"
+                f"[raw][voice]sidechaingate=threshold={opens:.6f}:range={floor:.6f}:ratio=4:attack=5:release=400:knee=1:detection=peak:link=average[gated];")
+    if not said:
+        if not has_sound:   # a silent video in a game that has voice-over somewhere: every clip still gets a sound track, so they join up
+            return ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"], ["-map", "1:a:0", *out]
+        if not gate:
+            return [], ["-map", "0:a:0?", "-af", ",".join(level + [fades]), *out]
+        return [], ["-filter_complex", f"{gate}[gated]{','.join(level + [fades])}[snd]", "-map", "[snd]", *out]
+    # the game sound first, stepping back wherever a voice piece sits
+    if has_sound:
+        bed = level + ["aresample=48000", "aformat=channel_layouts=stereo"]
+        if under != "keep":
+            on = "0"
+            for _, _, n, at in said:
+                on = f"max({on},clip(min((t-{at - DUCK_FADE:.3f})/{DUCK_FADE},({at + n + DUCK_FADE:.3f}-t)/{DUCK_FADE}),0,1))"
+            bed.append(f"volume=eval=frame:volume='1-{1 - (0 if under == 'mute' else DUCK):.3f}*{on}'")
+        graph = f"{gate}{'[gated]' if gate else '[0:a:0]'}{','.join(bed)}[bed];"
+    else:
+        graph = "anullsrc=r=48000:cl=stereo[bed];"
+    inputs, names = [], ["[bed]"]
+    for i, (path, off, n, at) in enumerate(said, 1):
+        inputs += ["-ss", f"{off:.3f}", "-t", f"{n:.3f}", "-i", str(path)]
+        graph += (f"[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,volume={vol:.3f},afade=t=in:d=0.03,afade=t=out:st={max(0, n - .06):.3f}:d=0.06,"
+                  f"adelay=delays={round(at * 1000)}:all=1[say{i}];")
+        names.append(f"[say{i}]")
+    graph += f"{''.join(names)}amix=inputs={len(names)}:normalize=0:duration=first:dropout_transition=0,alimiter=limit=0.891:attack=5:release=80:level=false,{fades}[snd]"
+    return inputs, ["-filter_complex", graph, "-map", "[snd]", *out]
 
 
-def cut_all(src, info, plays, folder, height, movie, progress, cancel=None, sound=None, loud=None):
-    """Cut every play to its own file (exact to the frame, any length). Optionally join them into one video."""
+def cut_all(src, info, plays, folder, height, movie, progress, cancel=None, sound=None, loud=None, voice=None):
+    """Cut every play to its own file (exact to the frame, any length). Optionally join them into one video.
+    `voice` is the recorded voice-over: {"takes": [{"path", "at", "off", "len"}], "vol", "under"}."""
+    talks = bool((voice or {}).get("takes"))
     clips = Path(folder) / "clips"
     clips.mkdir(parents=True, exist_ok=True)
     h = min(height, info["h"]) // 2 * 2
@@ -217,8 +279,10 @@ def cut_all(src, info, plays, folder, height, movie, progress, cancel=None, soun
             raise Cancelled()
         length = p["end"] - p["start"]
         out, part = clips / f"play-{n:03d}.mp4", clips / f"play-{n:03d}.part.mp4"
-        audio = sound_chain(sound, loud, length) if info["acodec"] else ["-an"]
-        r = run(["-y", "-v", "error", "-ss", f"{p['start']:.3f}", "-i", str(src), "-t", f"{length:.3f}",
+        more, audio = [], ["-an"]
+        if info["acodec"] or talks:
+            more, audio = sound_chain(sound, loud, length, voice_for(voice, p["start"], p["end"]), float((voice or {}).get("vol", 1)), (voice or {}).get("under", "duck"), bool(info["acodec"]))
+        r = run(["-y", "-v", "error", "-ss", f"{p['start']:.3f}", "-i", str(src), *more, "-t", f"{length:.3f}",
                  "-map", "0:v:0", "-vf", f"scale=-2:{h},fps={fps},setsar=1", "-c:v", "libx264", "-preset", "veryfast",
                  "-crf", "21", "-pix_fmt", "yuv420p", "-video_track_timescale", "90000", *audio, "-movflags", "+faststart", str(part)])
         if r.returncode or not part.exists():

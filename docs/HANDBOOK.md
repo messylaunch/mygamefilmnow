@@ -123,6 +123,7 @@ Still to come (planned, not built): refunding a card from the Staff Desk, tourna
 - **Play Cutter** runs on a staff computer (get it at `app…/play-cutter.html`). Paste the game's YouTube link or open the file. It finds the plays and drops the dead time.
 - **Watch and cut as you go:** press **Mark play** when a play starts and again when it ends; the game keeps rolling. Drag any start or end to fix it.
 - **Clean up the sound:** a noise gate with a sensitivity knob keeps side talk out when nobody is on the mic, and one switch evens out the volume. You hear it before you export.
+- **Voice-over:** the microphone button records your own voice while the game plays (press **R**). Record over a spot to redo it. The game sound turns down under you. It goes into the exported clips and `all-plays.mp4`; a game played from its YouTube link keeps YouTube's sound.
 - **Export**, then on the game in the film board press **Add playlist.json**. There's nothing to upload: the site plays the YouTube video from each play's start to its end.
 - Target: team film up within 24 hours, the public recording within 72.
 - Video: **Play Cutter: cut as you watch** (a bit over 1 minute). More: [`FILM-WORKFLOW.md`](FILM-WORKFLOW.md), [`play-cutter/README.md`](../play-cutter/README.md).

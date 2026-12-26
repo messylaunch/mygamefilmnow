@@ -1,5 +1,5 @@
 @font-face{font-family:Anton;src:url(anton.ttf);font-display:swap}
-:root{--rec:#e5382d;--bg:#0b0c0e;--panel:#141619;--lift:#1e2126;--line:#2c3037;--ink:#f4f5f6;--soft:#a0a7b1;--play:#ffd200;--look:#5ee1ff;--bad:#ff6b5e;--turf:#1d5c33;
+:root{--rec:#e5382d;--voice:#c79bff;--bg:#0b0c0e;--panel:#141619;--lift:#1e2126;--line:#2c3037;--ink:#f4f5f6;--soft:#a0a7b1;--play:#ffd200;--look:#5ee1ff;--bad:#ff6b5e;--turf:#1d5c33;
   --text:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--show:Anton,"Arial Narrow",Impact,sans-serif}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
@@ -115,6 +115,11 @@ h1,h2{font-family:var(--show);font-weight:400;letter-spacing:.01em;line-height:1
 #speed:hover{background:rgba(255,255,255,.16)}
 #speed option{background:var(--panel);color:var(--ink)}
 #sndBtn.lit{color:var(--play)}
+#voBtn.lit{color:var(--voice)}
+#voBtn.hot{color:#ff6b5e}
+.rec:not([hidden])+.rec.vo{top:46px}
+.rec.vo.wait{background:#33373d}
+.rec.vo.wait i{animation:none;background:var(--voice)}
 
 /* ---------- sound clean-up ---------- */
 /* The sound panel sits over the play list, beside the video, so the picture and the controls stay in view while you tune it.
@@ -150,6 +155,31 @@ h1,h2{font-family:var(--show);font-weight:400;letter-spacing:.01em;line-height:1
 .btn[aria-pressed=true]{background:var(--play);border-color:var(--play);color:#14130a}
 .snd-foot{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;color:var(--soft);font-size:.84rem;padding-top:.2rem}
 .snd-note,.snd-none{color:var(--soft);font-size:.78rem;margin-top:.45rem}
+
+/* ---------- voice-over (shares the sound panel's place beside the video) ---------- */
+.vo-rec{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;padding:.7rem;margin:.55rem 0 .35rem;font-size:1rem;border-color:#7a2a26;background:#2a1513}
+.vo-rec:hover{border-color:var(--rec)}
+.vo-rec i{display:block;width:14px;height:14px;border-radius:50%;background:var(--rec);transition:border-radius .15s}
+.vo-rec.on{background:var(--rec);border-color:var(--rec);color:#fff}
+.vo-rec.on i{background:#fff;border-radius:3px}
+#voMeter{display:block;width:100%;height:8px;border-radius:4px}
+#voTip{margin-top:.3rem;min-height:2.1em}
+.takes{max-height:172px;overflow:auto;overscroll-behavior:contain;margin-top:.5rem;border-top:1px solid var(--line)}
+.take{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.tk-go{flex:1;min-width:0;display:flex;align-items:baseline;gap:.5rem;background:none;border:0;text-align:left;padding:.5rem .1rem}
+.tk-go:hover{color:var(--play)}
+.tk-go span{color:var(--voice);font-size:.8rem}
+.tk-go small{margin-left:auto;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tk-x{flex:none;color:var(--soft);height:34px;min-width:34px;font-size:1.25rem;line-height:1}
+.tk-x:hover{color:var(--bad)}
+.vo-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;color:var(--soft);font-size:.84rem;padding:.35rem 0 0}
+.vo-row select{max-width:62%}
+.vo-vol{display:inline-flex;align-items:center;gap:.5rem}
+.vo-vol input{width:118px;accent-color:var(--play)}
+.vo-vol b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:2.9em;text-align:right}
+.vo-end{margin-top:.5rem;font-size:.82rem}
+.vo-end .linky{color:var(--soft)}
+.vo-end .linky:hover{color:var(--bad)}
 
 .list{grid-area:list;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
 .tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
@@ -194,7 +224,7 @@ h1,h2{font-family:var(--show);font-weight:400;letter-spacing:.01em;line-height:1
 #clock{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;min-width:9.5em}
 .key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:.35rem;vertical-align:-1px}
 .k-in{background:var(--play)}.k-look{background:var(--look)}.k-out{border:1px dashed var(--soft)}
-.key .k-w{width:3px;background:#fff}.key .k-b{width:3px;background:#6fe08d}
+.key .k-w{width:3px;background:#fff}.key .k-b{width:3px;background:#6fe08d}.key .k-v{height:5px;vertical-align:2px;background:var(--voice)}
 .time-foot input{width:4em;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:.15rem .3rem;color:var(--ink)}
 
 /* ---------- boxes ---------- */
@@ -215,6 +245,8 @@ dialog code{color:var(--play);font-size:.92em}
 #drop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(29,92,51,.93);font-family:var(--show);font-size:clamp(2rem,6vw,4rem);z-index:9}
 
 @media(max-width:900px){
+  .rec.vo,.rec:not([hidden])+.rec.vo{top:50px}     /* under the play's name, which fills the top of a small video */
+  .rec:not([hidden])+.rec.vo{top:84px}
   #edit{height:auto;grid-template:52px auto auto auto/minmax(0,1fr);grid-template-areas:"top" "stage" "time" "list"}
   .screen{flex:none;aspect-ratio:16/9}
   .list{border-left:0;border-top:1px solid var(--line)}

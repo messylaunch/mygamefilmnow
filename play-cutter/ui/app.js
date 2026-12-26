@@ -23,6 +23,7 @@ let G = null, P = [], turn = 0;   // the open game, its plays, and a counter so 
 function screen(name) { for (const s of ['home', 'work', 'edit']) $(s).hidden = s !== name; turn++; if (name !== 'edit') { v.pause(); } return turn; }
 async function route() {
   if (rec) markEnd(now(), true);
+  voStop(); if (V.saving) await V.saving;
   await flush();
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return home();
@@ -111,27 +112,27 @@ const byId = id => P.find(p => p.id === id);
 const at = t => live().find(p => t >= p.start - .02 && t < p.end);
 
 function openGame(g) {
-  screen('edit'); G = g; P = g.plays; G.clear = g.clear || []; G.audio = sound(g.audio); undo = []; redo = []; dirty = false; free = false; rec = null;
+  screen('edit'); G = g; P = g.plays; G.clear = g.clear || []; G.audio = sound(g.audio); G.voice = voice(g.voice); voReset(); undo = []; redo = []; dirty = false; free = false; rec = null;
   $('title').value = g.title; $('lead').value = g.lead; $('tail').value = g.tail; $('saved').textContent = ''; $('keyBoard').hidden = !g.found.sawBoard;
   v.src = file(g.id, 'video'); strips = [];
   view = { a: 0, span: Math.min(150, len()) }; tab = 'in'; setMode(live().length ? 'plays' : 'all');   // nothing found yet: just watch, and mark plays as they happen
   order(); sel = null; const first = live()[0]; if (first) pick(first.id, false);
-  render(); buttons(); markUI(); soundUI(); tune(); wake();
+  render(); buttons(); markUI(); soundUI(); voUI(); tune(); wake();
 }
 
 /* ---- saving + undo ---- */
-const shot = () => JSON.stringify({ P, clear: G.clear });
+const shot = () => JSON.stringify({ P, clear: G.clear, takes: G.voice.takes });
 function edit(fn, quiet) {
   undo.push(shot()); if (undo.length > 200) undo.shift(); redo = [];
   fn(); order(); touch(); if (!quiet) render(); buttons();
 }
-function step(from, to) { if (!from.length) return; to.push(shot()); const s = JSON.parse(from.pop()); P = s.P; G.clear = s.clear; if (!byId(sel)) sel = null; if (rec && !byId(rec.id)) { rec = null; markUI(); } touch(); render(); buttons(); }
+function step(from, to) { if (!from.length) return; to.push(shot()); const s = JSON.parse(from.pop()); P = s.P; G.clear = s.clear; G.voice.takes = s.takes || []; if (!byId(sel)) sel = null; if (rec && !byId(rec.id)) { rec = null; markUI(); } touch(); render(); buttons(); voUI(); }
 function buttons() { $('undo').disabled = !undo.length; }
 function touch() { dirty = true; $('saved').textContent = 'Saving…'; $('saved').className = ''; clearTimeout(timer); timer = setTimeout(flush, 500); }
 async function flush() {
   clearTimeout(timer); if (saving) await saving; if (!dirty || !G) return;
   dirty = false; const id = G.id;
-  saving = api('/' + id, 'PUT', { plays: P, title: $('title').value, lead: +$('lead').value || 0, tail: +$('tail').value || 0, clear: G.clear, audio: G.audio }).then(d => {
+  saving = api('/' + id, 'PUT', { plays: P, title: $('title').value, lead: +$('lead').value || 0, tail: +$('tail').value || 0, clear: G.clear, audio: G.audio, voice: G.voice }).then(d => {
     if (!G || G.id !== id) return;
     $('saved').textContent = dirty ? 'Saving…' : 'Saved';
     for (const s of d.plays) { const p = byId(s.id); if (p) for (const k of ['q', 'down', 'gain', 'pts']) if (!(p.hand || []).includes(k)) p[k] = s[k]; }
@@ -170,6 +171,7 @@ function render() {
   if (tab !== 'out') H.forEach(h => items.push({ t: h.a + .01, html: hole(h) }));
   items.sort((a, b) => a.t - b.t);
   $('rows').innerHTML = items.map(x => x.html).join('') || `<p class="none">${tab === 'look' ? 'Nothing left to check. Watch <b>Dead time ×4</b> once if you want to be certain no play is missing, then export.' : tab === 'out' ? 'Plays you take out land here. You can always put them back.' : 'No plays yet. Scrub to one and press <b>+ Add play</b>.'}</p>`;
+  if (!$('vo').hidden) voUI();
   draw();
 }
 const number = p => live().indexOf(p) + 1;
@@ -247,6 +249,7 @@ function tick() {
     else if (mode === 'all' && p && p.id !== sel) { sel = p.id; render(); showRow(); }
     follow(t);
   }
+  voTick();
   draw();
 }
 
@@ -331,8 +334,8 @@ addEventListener('keydown', e => {
   if ($('edit').hidden || e.metaKey || e.ctrlKey && e.key !== 'z' || e.altKey || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.closest('.snd')) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, t = now();
   const map = { ' ': DO.toggle, ArrowUp: DO.prev, ArrowDown: DO.next, ArrowLeft: () => hand(t - (e.shiftKey ? 5 : 1)), ArrowRight: () => hand(t + (e.shiftKey ? 5 : 1)), ',': () => { v.pause(); hand(t - 1 / 30); }, '.': () => { v.pause(); hand(t + 1 / 30); },
-    k: DO.toggle, j: DO.back10, l: DO.fwd10, m: () => setVol(vol, !muted), f: full, t: DO.mark, '[': DO.inBack, ']': DO.inFwd, ';': DO.outBack, "'": DO.outFwd, '<': () => faster(-1), '>': () => faster(1),
-    Escape: () => { if (rec) markDrop(); else if (!$('snd').hidden) soundPanel(false); },
+    k: DO.toggle, j: DO.back10, l: DO.fwd10, m: () => setVol(vol, !muted), f: full, t: DO.mark, r: voToggle, '[': DO.inBack, ']': DO.inFwd, ';': DO.outBack, "'": DO.outFwd, '<': () => faster(-1), '>': () => faster(1),
+    Escape: () => { if (rec) markDrop(); else if (!$('vo').hidden && !V.rec) voPanel(false); else if (!$('snd').hidden) soundPanel(false); },
     i: DO.setIn, o: DO.setOut, n: DO.add, s: DO.split, x: toggleOut, Delete: toggleOut, Backspace: toggleOut, Enter: good, z: () => e.shiftKey ? step(redo, undo) : step(undo, redo), '+': DO.zoomIn, '=': DO.zoomIn, '-': DO.zoomOut, '?': () => $('keysBox').showModal() };
   if (map[k]) { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); map[k](); wake(); }
 });
@@ -344,6 +347,7 @@ const ICON = { play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M6 5h4v14H6zm
   fwd: '<path d="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/><text x="12" y="16" font-size="7" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">10</text>',
   vol: '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>',
   mute: '<path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>',
+  mic: '<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>',
   tune: '<path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/>',
   full: '<path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>', small: '<path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>' };
 const icon = (b, name) => { if (b.dataset.ic !== name || !b.firstChild) { b.dataset.ic = name; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`; } };
@@ -353,7 +357,7 @@ v.onpause = () => { icon($('pp'), 'play'); S.classList.remove('idle'); draw(); }
 
 /* the controls step back while the game plays and nobody is touching anything */
 let idle = 0;
-function wake() { S.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (!v.paused && $('snd').hidden && !$('ctl').matches(':hover') && !scrubbing) S.classList.add('idle'); else if (!v.paused) wake(); }, 2600); }
+function wake() { S.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (!v.paused && $('snd').hidden && $('vo').hidden && !$('ctl').matches(':hover') && !scrubbing) S.classList.add('idle'); else if (!v.paused) wake(); }, 2600); }
 S.addEventListener('pointermove', wake); S.addEventListener('pointerdown', wake);
 
 /* click: play or pause. Twice quickly: full screen (on a phone, the left and right thirds jump 10 seconds instead) */
@@ -377,12 +381,13 @@ function faster(d) { const i = clamp(SPEEDS.indexOf(speed) + d, 0, SPEEDS.length
 $('speed').onchange = e => { setSpeed(+e.target.value); e.target.blur(); };
 
 /* volume. Once the sound runs through the clean-up below, the video itself stays at full and the last step does the turning down, so the gate hears the real level */
-let vol = 1, muted = false; try { vol = clamp(+(localStorage.getItem('play_cutter_vol') ?? 1), 0, 1); muted = localStorage.getItem('play_cutter_muted') === '1'; } catch {}
+let vol = 1, muted = false, bed = 1; try { vol = clamp(+(localStorage.getItem('play_cutter_vol') ?? 1), 0, 1); muted = localStorage.getItem('play_cutter_muted') === '1'; } catch {}
 function setVol(x, m) {
   vol = clamp(x, 0, 1); muted = m; try { localStorage.setItem('play_cutter_vol', vol); localStorage.setItem('play_cutter_muted', muted ? '1' : '0'); } catch {}
-  if (A.out) { v.volume = 1; v.muted = false; A.out.gain.value = muted ? 0 : vol; } else { v.volume = vol; v.muted = muted; }
+  level();
   $('vol').value = muted ? 0 : vol; icon($('mute'), muted || !vol ? 'mute' : 'vol'); $('mute').setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
 }
+function level() { if (A.out) { v.volume = 1; v.muted = false; A.out.gain.value = muted ? 0 : vol; } else { v.volume = clamp(vol * bed, 0, 1); v.muted = muted; } }   // bed: how much of the game sound is let through right now (see voice-over)
 $('vol').oninput = e => setVol(+e.target.value, +e.target.value === 0); $('vol').onchange = e => e.target.blur();
 $('mute').onclick = () => setVol(vol || .6, !muted && vol > 0);
 
@@ -401,7 +406,7 @@ scrub.onpointerleave = () => { if (!scrubbing) $('tip').hidden = true; };
 
 /* ---------------------------------------------------------------- sound: a gate for side talk, and one even volume
    The same three steps run here and in the export (media.py): gate, then level, then a limiter. Change one, change the other. */
-const A = { ctx: null, gate: null, gain: null, lim: null, out: null, level: -90, open: true, raw: false, dead: false, tap: null };
+const A = { ctx: null, gate: null, gain: null, lim: null, duck: null, out: null, level: -90, open: true, raw: false, dead: false, tap: null };
 const CUTS = [12, 24, 60], TARGETS = [-20, -16, -14];
 const gateDb = sens => -60 + sens * .45;     // the knob: 0 lets everything through, 100 cuts everything but a shout
 const sound = a => { a = a || {}; return { gate: !!a.gate, sens: Number.isFinite(+a.sens) ? Math.round(clamp(+a.sens, 0, 100) * 10) / 10 : 45, cut: CUTS.includes(+a.cut) ? +a.cut : 24, norm: !!a.norm, target: TARGETS.includes(+a.target) ? +a.target : -16 }; };
@@ -438,10 +443,10 @@ async function build() {
     const url = URL.createObjectURL(new Blob([GATE], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
     gate = new AudioWorkletNode(ctx, 'gate'); gate.port.onmessage = e => { A.level = 20 * Math.log10(e.data[0] + 1e-9); A.open = e.data[1]; if (A.tap) A.tap(A.level); };
   } catch { gate = null; }
-  const src = ctx.createMediaElementSource(v), gain = ctx.createGain(), lim = ctx.createDynamicsCompressor(), out = ctx.createGain();
+  const src = ctx.createMediaElementSource(v), gain = ctx.createGain(), lim = ctx.createDynamicsCompressor(), duck = ctx.createGain(), out = ctx.createGain();
   lim.knee.value = 0; lim.attack.value = .003; lim.release.value = .1;
-  (gate ? src.connect(gate) : src).connect(gain).connect(lim).connect(out).connect(ctx.destination);
-  Object.assign(A, { ctx, gate, gain, lim, out }); setVol(vol, muted); tune();
+  (gate ? src.connect(gate) : src).connect(gain).connect(lim).connect(duck).connect(out).connect(ctx.destination);
+  Object.assign(A, { ctx, gate, gain, lim, duck, out }); bed = 1; V.to = null; setVol(vol, muted); tune();
 }
 function tune() {
   if (!A.ctx || !G) return; const s = G.audio, on = !A.raw && !!G.info.acodec;
@@ -466,7 +471,7 @@ function soundUI() {
     : G.loud === null ? 'There\'s no sound loud enough to measure in this game.' : lift == null ? 'Brings the game up to a normal level.' : Math.abs(lift) < 1 ? 'This game is already at the right level.' : `This game is ${lift > 0 ? 'quiet' : 'loud'}. Turning it ${lift > 0 ? 'up' : 'down'} ${Math.abs(lift).toFixed(0)} dB.`);
   $('abBtn').setAttribute('aria-pressed', A.raw); $('abBtn').textContent = A.raw ? 'Hearing the original' : 'Hear the original';
 }
-function soundPanel(open) { $('snd').hidden = !open; $('sndBtn').setAttribute('aria-expanded', open); if (open) { soundUI(); wire(); if (G.audio.norm) measure(); } wake(); }
+function soundPanel(open) { if (open) voPanel(false); $('snd').hidden = !open; $('sndBtn').setAttribute('aria-expanded', open); if (open) { soundUI(); wire(); if (G.audio.norm) measure(); } wake(); }
 $('sndBtn').onclick = () => soundPanel($('snd').hidden); $('sndX').onclick = () => soundPanel(false);
 $('gateOn').onchange = e => setSound({ gate: e.target.checked }); $('normOn').onchange = e => setSound({ norm: e.target.checked });
 $('cut').onchange = e => setSound({ cut: +e.target.value }); $('target').onchange = e => setSound({ target: +e.target.value });
@@ -498,8 +503,143 @@ function meter() {
 }
 setVol(vol, muted);
 
+/* ---------------------------------------------------------------- voice-over: your own commentary, recorded while the game plays
+   One recording is one sound file. Where it sits on the game is kept as pieces: { id, file, at (seconds into the game), off (seconds into the file), len }.
+   Talking while you watch "Plays only" makes one piece per play, because the game jumps between them. Recording over a spot replaces what was there.
+   The export (media.py) mixes in the same pieces with the same step-back of the game sound: change one, change the other. */
+const DUCK = .22, HUSH = .3;     // how much game sound is left under your voice; and while you record, so the microphone hears less of it
+const V = { rec: null, stream: null, chunks: [], t0: 0, cur: null, pieces: [], els: {}, saving: null, starting: false, count: 0, was: 1, ctx: null, an: null, buf: null, peak: -90, quiet: 0, to: null };
+const voice = d => { d = d || {}; return { takes: (Array.isArray(d.takes) ? d.takes : []).filter(k => k && k.file && +k.len > 0).map(k => ({ id: String(k.id), file: String(k.file), at: +k.at, off: +k.off, len: +k.len })).sort((a, b) => a.at - b.at),
+  vol: d.vol != null && Number.isFinite(+d.vol) ? clamp(+d.vol, 0, 1) : 1, under: ['duck', 'keep', 'mute'].includes(d.under) ? d.under : 'duck' }; };
+const takeAt = t => G.voice.takes.find(k => t >= k.at && t < k.at + k.len);
+const onPlay = k => live().find(p => k.at < p.end && k.at + k.len > p.start);
+const voAll = () => V.rec ? [...G.voice.takes, ...V.pieces.map(k => ({ ...k, live: true })), ...(V.cur ? [{ ...V.cur, live: true }] : [])] : G.voice.takes;   // what's saved, plus what is being said right now
+function voEl(k) { let a = V.els[k.file]; if (!a) { a = V.els[k.file] = new Audio(file(G.id, 'voice/' + k.file)); a.preload = 'auto'; } return a; }
+function voReady() { if (!G || V.rec) return; for (const k of G.voice.takes) { const a = voEl(k); if (!a.ready && a.paused) { a.ready = true; const go = a.play(); a.pause(); if (go) go.catch(() => {}); } } }
+addEventListener('click', voReady, true); addEventListener('keydown', voReady, true); addEventListener('touchend', voReady, true);
+function voReset() { for (const f in V.els) { V.els[f].pause(); V.els[f].removeAttribute('src'); } V.els = {}; V.to = null; if (bed !== 1) { bed = 1; level(); } }
+/* every frame: play the take that sits here, in step with the picture, and move the game sound out of its way */
+function voSync() {
+  const t = v.currentTime, rolling = !v.paused && !v.seeking && want == null && mode !== 'dead' && !V.rec, k = rolling ? takeAt(t) : null, on = k && voEl(k);
+  for (const f in V.els) if (V.els[f] !== on && !V.els[f].paused) V.els[f].pause();
+  if (on) {
+    const spot = k.off + (t - k.at); on.volume = muted ? 0 : clamp(vol * G.voice.vol, 0, 1); if (on.playbackRate !== v.playbackRate) on.playbackRate = v.playbackRate;
+    if (on.paused) { on.currentTime = spot; on.play().catch(() => {}); } else if (Math.abs(on.currentTime - spot) > .18) on.currentTime = spot;
+  } else if (rolling) { const next = G.voice.takes.find(q => q.at > t && q.at - t < 1.5); if (next) { const a = voEl(next); if (a.paused && !a.seeking && Math.abs(a.currentTime - next.off) > .05) a.currentTime = next.off; } }   // line the next one up so it starts on time
+  const to = V.rec ? HUSH : k && G.voice.under !== 'keep' ? (G.voice.under === 'mute' ? 0 : DUCK) : 1;
+  if (A.duck) { if (to !== V.to) { V.to = to; A.duck.gain.setTargetAtTime(to, A.ctx.currentTime, .07); } }
+  else if (Math.abs(bed - to) > .004) { bed += (to - bed) * .16; level(); } else if (bed !== to) { bed = to; level(); }
+}
+function voTick() {
+  if (V.rec) {
+    const ft = (performance.now() - V.t0) / 1000, t = v.currentTime;     // seconds into the recording, and where the game is
+    if (v.paused || v.ended || t >= len() - .06) voStop();
+    else {
+      if (v.playbackRate !== 1) v.playbackRate = 1;
+      if (v.seeking || want != null) voClose();                                                                  // mid-jump: this piece is done
+      else if (!V.cur) V.cur = { at: t, off: ft, len: 0 };
+      else if (Math.abs(t - (V.cur.at + ft - V.cur.off)) > .3) { voClose(); V.cur = { at: t, off: ft, len: 0 }; }   // the game jumped (the next play, or you moved it): a new piece starts here
+      else V.cur.len = ft - V.cur.off;
+      if (V.an) { V.an.getFloatTimeDomainData(V.buf); let m = 0; for (let i = 0; i < V.buf.length; i++) m = Math.max(m, Math.abs(V.buf[i])); const db = 20 * Math.log10(m + 1e-6); V.peak = Math.max(db, V.peak - 1.2); V.quiet = db > -48 ? 0 : V.quiet + 1; }
+      put($('voWords'), `Recording your voice · ${time(ft)}`);
+      put($('voTip'), V.quiet > 240 ? 'Not hearing you. Check that the right microphone is picked and that it isn\'t muted.' : 'Talk as the game plays. Press the button again, or pause, to stop.');
+    }
+  }
+  if (G) voSync();
+}
+function voClose() { const c = V.cur; V.cur = null; if (c && c.len >= .4) V.pieces.push(c); }
+function voPunch(a, b) {     // make room for a new take: older voice on that stretch is trimmed, split or dropped
+  const out = [];
+  for (const k of G.voice.takes) { const e = k.at + k.len;
+    if (e <= a || k.at >= b) { out.push(k); continue; }
+    if (k.at < a) out.push({ ...k, len: +(a - k.at).toFixed(3) });
+    if (e > b) out.push({ ...k, id: k.at < a ? newId() : k.id, at: +b.toFixed(3), off: +(k.off + b - k.at).toFixed(3), len: +(e - b).toFixed(3) }); }
+  G.voice.takes = out.filter(k => k.len >= .2);
+}
+const voMime = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+async function voStart() {
+  if (V.rec || V.starting || V.saving || !G) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return say('This browser can\'t record sound. Open Play Cutter in Chrome, Edge, Firefox or Safari.');
+  if (now() > len() - 1.5) return say('You\'re at the end of the game. Go back to where you want to start talking.');
+  let picked = ''; try { picked = localStorage.getItem('play_cutter_mic') || ''; } catch {}
+  const get = id => navigator.mediaDevices.getUserMedia({ audio: Object.assign({ echoCancellation: true, noiseSuppression: true, autoGainControl: true }, id ? { deviceId: { exact: id } } : {}) });
+  V.starting = true; voUI(); let stream, R;
+  const drop = words => { V.count = 0; if (stream) stream.getTracks().forEach(x => x.stop()); if (V.ctx) { V.ctx.close().catch(() => {}); V.ctx = V.an = null; } V.starting = false; voUI(); if (words) say(words); };
+  try { stream = await get(picked).catch(e => picked && e.name !== 'NotAllowedError' ? get('') : Promise.reject(e)); }     // the microphone picked last time may be unplugged: fall back to whichever is there
+  catch (e) { return drop(e.name === 'NotAllowedError' || e.name === 'SecurityError' ? 'The browser didn\'t let Play Cutter use the microphone. Click the lock or microphone icon in the address bar, allow it, then press Record again.'
+    : e.name === 'NotFoundError' ? 'No microphone found. Plug one in, then press Record again.' : 'The microphone wouldn\'t start. Close other apps that are using it, then try again.'); }
+  if ($('edit').hidden || !G) return drop();
+  voMics(stream);
+  try { const m = voMime(); R = new MediaRecorder(stream, m ? { mimeType: m } : undefined); } catch { return drop('This browser can\'t record sound here. Try Chrome or Edge.'); }
+  try { const AC = window.AudioContext || window.webkitAudioContext; V.ctx = new AC(); V.an = V.ctx.createAnalyser(); V.an.fftSize = 1024; V.ctx.createMediaStreamSource(stream).connect(V.an); V.buf = new Float32Array(V.an.fftSize); } catch { V.an = null; }   // only listens, for the level bar. Nothing is played back into your ears.
+  if (mode === 'dead') setMode('all');
+  v.pause();
+  for (V.count = 3; V.count > 0; V.count--) { voUI(); wake(); await new Promise(r => setTimeout(r, 650)); if (!V.starting || $('edit').hidden || !G) break; }   // 3, 2, 1: time to get ready. The game waits on the spot.
+  if (V.count) { V.count = 0; return drop(); }
+  V.was = speed; setSpeed(1);
+  try { await v.play(); } catch {}
+  if (v.paused || $('edit').hidden) { setSpeed(V.was); return drop('The video didn\'t start. Press play, then Record.'); }
+  V.stream = stream; V.chunks = []; V.pieces = []; V.quiet = 0; V.peak = -90; V.starting = false;
+  R.ondataavailable = e => { if (e.data && e.data.size) V.chunks.push(e.data); };
+  R.start(1000); V.t0 = performance.now(); V.cur = { at: v.currentTime, off: 0, len: 0 }; V.rec = R;
+  voUI(); wake();
+}
+function voStop() {
+  const R = V.rec; if (!R) return; V.rec = null; voClose();
+  const id = G.id, pieces = V.pieces, stream = V.stream, mime = R.mimeType || '', ran = (performance.now() - V.t0) / 1000, total = pieces.reduce((s, p) => s + p.len, 0); V.pieces = []; V.stream = null;
+  setSpeed(V.was); if (V.ctx) { V.ctx.close().catch(() => {}); V.ctx = V.an = null; }
+  V.saving = new Promise(done => { R.onstop = done; try { R.stop(); } catch { done(); } setTimeout(done, 4000); }).then(async () => {
+    stream.getTracks().forEach(x => x.stop()); const blob = new Blob(V.chunks, { type: mime }); V.chunks = [];
+    if (total < 1 || !blob.size) return say(ran > 3 && blob.size ? 'The video wasn\'t moving, so there was nowhere to put your voice. Check that it plays, then record again.' : 'That was too short to keep. Press Record and talk for a second or more.');
+    let r; try { r = await ask('/games/' + id + '/voice?ext=' + (/mp4/.test(mime) ? 'mp4' : /ogg/.test(mime) ? 'ogg' : 'webm'), { method: 'PUT', headers: { 'X-Play-Cutter': '1' }, body: blob }); }
+    catch { throw Error('Play Cutter isn\'t running, so that recording wasn\'t saved. Open it again with the Start file, then record again.'); }
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw Error(d.error || 'That recording didn\'t save. Try again.');
+    if (!G || G.id !== id) return;
+    const fresh = pieces.map(p => ({ id: newId(), file: d.file, at: +p.at.toFixed(3), off: +p.off.toFixed(3), len: +Math.min(p.len, d.len - p.off).toFixed(3) })).filter(p => p.len >= .4);
+    if (!fresh.length) return say('That recording came out empty. Try again.');
+    edit(() => { for (const p of fresh) voPunch(p.at, p.at + p.len); G.voice.takes.push(...fresh); G.voice.takes.sort((a, b) => a.at - b.at); }, true);
+    say(d.note ? `Your voice is on the film: ${time(total)}. ${d.note}` : `Your voice is saved: ${time(total)}${fresh.length > 1 ? `, in ${fresh.length} pieces` : ''}. Click to undo.`, () => step(undo, redo));
+  }).catch(e => say(e.message)).finally(() => { V.saving = null; voUI(); draw(); });
+  voUI();
+}
+function voToggle() { if (V.rec) voStop(); else if (V.count) V.starting = false; else voStart(); }     // pressed during the count-in: never mind
+async function voMics(stream) {     // once the browser has said yes, it tells us the microphones' names
+  try {
+    const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId), tr = stream.getAudioTracks()[0], using = tr && tr.getSettings && tr.getSettings().deviceId;
+    $('voMic').innerHTML = all.map(d => `<option value="${esc(d.deviceId)}" ${d.deviceId === using ? 'selected' : ''}>${esc(d.label || 'Microphone')}</option>`).join(''); $('voMicRow').hidden = all.length < 2;
+  } catch {}
+}
+function voUI() {
+  if (!G) return; const K = G.voice.takes, on = !!V.rec, b = $('voRec'), dead = K.filter(k => !onPlay(k)).length;
+  b.classList.toggle('on', on); b.disabled = (V.starting && !V.count) || !!V.saving;
+  put(b.lastElementChild, on ? 'Stop recording' : V.saving ? 'Saving your voice…' : V.count ? `Get ready… ${V.count}` : V.starting ? 'Starting the microphone…' : K.length ? 'Record more' : 'Record my voice');
+  $('voBadge').hidden = !on && !V.count; $('voBadge').classList.toggle('wait', !on); if (V.count) put($('voWords'), `Get ready… ${V.count}`); $('voBtn').classList.toggle('lit', K.length > 0 && !on); $('voBtn').classList.toggle('hot', on); $('keyVoice').hidden = !K.length; $('voMeter').hidden = !on;
+  if (!on) put($('voTip'), V.count ? 'Recording starts when the game starts moving. Press the button again to cancel.' : K.length ? 'Record over a spot again and the new take replaces the old one there.' : 'Press it and talk while the game plays. Headphones keep the game sound out of your microphone.');
+  $('voUnder').value = G.voice.under; $('voVol').value = G.voice.vol; put($('voVolNum'), Math.round(G.voice.vol * 100) + '%'); $('voSet').hidden = !K.length; $('voAll').hidden = K.length < 2;
+  const html = K.map(k => { const p = onPlay(k); return `<div class="take" data-id="${esc(k.id)}"><button class="tk-go" title="Hear it"><span>▶</span><b>${p ? 'Play ' + number(p) : 'Between plays'}</b><small>${time(k.at)} · ${k.len < 59.5 ? Math.round(k.len) + 's' : time(k.len)}</small></button><button class="ic tk-x" title="Delete this take" aria-label="Delete this take">×</button></div>`; }).join('');
+  const box = $('voTakes'); if (box.dataset.was !== html) { box.innerHTML = html; box.dataset.was = html; } box.hidden = !K.length;
+  $('voNote').hidden = !dead; put($('voNote'), dead ? `${dead === K.length ? (dead === 1 ? 'This take sits' : 'These takes sit') : dead + (dead === 1 ? ' take sits' : ' takes sit')} between plays. Only plays are exported, so ${dead === 1 ? 'it' : 'they'} won't be in the clips.` : '');
+}
+function voMeter() {     // how loud the microphone hears you, while recording
+  if (!V.rec) return; const [g, w, h] = fit($('voMeter')), x = clamp((V.peak + 60) / 60, 0, 1) * w;
+  g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, w, h); g.fillStyle = V.peak > -3 ? C.rec : V.peak > -48 ? '#6fe08d' : '#6b7480'; g.fillRect(0, 0, x, h);
+}
+function voPanel(open) { if (open && !$('snd').hidden) soundPanel(false); $('vo').hidden = !open; $('voBtn').setAttribute('aria-expanded', open); if (open) voUI(); wake(); }
+$('voBtn').onclick = () => voPanel($('vo').hidden); $('voX').onclick = () => voPanel(false);
+$('voRec').onclick = e => { voToggle(); e.currentTarget.blur(); };
+$('voUnder').onchange = e => { G.voice.under = e.target.value; touch(); e.target.blur(); };
+$('voVol').oninput = e => { G.voice.vol = clamp(+e.target.value, 0, 1); put($('voVolNum'), Math.round(G.voice.vol * 100) + '%'); touch(); };
+$('voVol').onchange = e => e.target.blur();     // so Space and R work again straight after
+$('voMic').onchange = e => { try { localStorage.setItem('play_cutter_mic', e.target.value); } catch {} e.target.blur(); };
+$('voTakes').onclick = e => {
+  const row = e.target.closest('.take'), k = row && G.voice.takes.find(q => q.id === row.dataset.id); if (!k) return;
+  if (e.target.closest('.tk-x')) { edit(() => { G.voice.takes = G.voice.takes.filter(q => q !== k); }, true); voUI(); draw(); return say('Take deleted. Click to undo.', () => step(undo, redo)); }
+  if (V.rec) return; if (mode === 'dead') setMode('all'); hand(k.at); v.play().catch(() => {});
+};
+$('voAll').onclick = () => { if (V.rec || !G.voice.takes.length) return; edit(() => { G.voice.takes = []; }, true); voUI(); draw(); say('All of your voice is off this game. Click to undo.', () => step(undo, redo)); };
+
 /* ---------------------------------------------------------------- timeline */
-const line = $('line'), mini = $('mini'), C = { play: '#ffd200', look: '#5ee1ff', rec: '#e5382d', ink: '#f4f5f6', soft: '#a0a7b1', line: '#2c3037', bg: '#0b0c0e' };
+const line = $('line'), mini = $('mini'), C = { play: '#ffd200', look: '#5ee1ff', rec: '#e5382d', voice: '#c79bff', ink: '#f4f5f6', soft: '#a0a7b1', line: '#2c3037', bg: '#0b0c0e' };
 const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 const RULE = 18, FILM = 78, X = t => (t - view.a) / view.span * line.clientWidth, T = x => view.a + x / line.clientWidth * view.span;
 let drag = null, queued = false;
@@ -520,11 +660,13 @@ function paint() {
       if (p.start <= t && t < p.end) { g.globalAlpha = .6; g.fillRect(x(t), 0, x(p.end) - x(t), h); } }
     g.globalAlpha = 1; }
   if (!$('snd').hidden) meter();
+  if (!$('vo').hidden) voMeter();
   const tag = $('tag'), shown = here || (cur && cur.out && t >= cur.start && t < cur.end ? cur : null);
   tag.className = 'tag' + (!shown || shown.out ? ' dead' : shown.look ? ' look' : ''); tag.textContent = !shown ? 'Dead time' : shown.out ? 'Taken out' : 'Play ' + number(shown) + (shown.down ? ' · ' + shown.down : '');
   /* whole game */
   { const [g, w, h] = fit(mini), x = s => s / len() * w; g.fillStyle = C.bg; g.fillRect(0, 0, w, h);
     for (const p of L) { g.fillStyle = rec && rec.id === p.id ? C.rec : p.look ? C.look : C.play; g.fillRect(x(p.start), 4, Math.max(1.5, x(p.end) - x(p.start)), h - 8); }
+    for (const k of voAll()) { g.fillStyle = k.live ? C.rec : C.voice; g.fillRect(x(k.at), h - 3, Math.max(1.5, x(k.len)), 3); }
     g.strokeStyle = C.ink; g.strokeRect(x(view.a) + .5, .5, Math.max(6, x(view.span)) - 1, h - 1); g.fillStyle = '#fff'; g.fillRect(x(t) - 1, 0, 2, h); }
   /* zoomed in */
   const [g, w, h] = fit(line); g.fillStyle = C.bg; g.fillRect(0, 0, w, h); g.font = '11px Inter,system-ui,sans-serif'; g.textBaseline = 'middle';
@@ -543,6 +685,7 @@ function paint() {
     g.strokeStyle = c; g.lineWidth = on ? 4 : 2; g.strokeRect(a + g.lineWidth / 2, RULE + g.lineWidth / 2, Math.max(1, b - a - g.lineWidth), FILM - g.lineWidth);
     if (on) { g.fillStyle = c; g.fillRect(a, RULE, 8, FILM); g.fillRect(b - 8, RULE, 8, FILM); }
     if (b - a > 26) { const n = String(number(p)); g.font = '15px Anton,Impact,sans-serif'; const nw = g.measureText(n).width + 12, nx = Math.max(a, 0) + (on ? 8 : 0); g.fillStyle = c; g.fillRect(nx, RULE, nw, 21); g.fillStyle = '#14130a'; g.fillText(n, nx + 6, RULE + 11); g.font = '11px Inter,system-ui,sans-serif'; } }
+  for (const k of voAll()) { const a = X(k.at), b = X(k.at + k.len); if (b > 0 && a < w) { g.fillStyle = k.live ? C.rec : C.voice; g.fillRect(a, RULE + FILM, Math.max(2, b - a), 5); } }   // your voice, as a strip under the film
   const px = X(t); g.fillStyle = '#fff'; g.fillRect(px - 1, 0, 2, h); g.beginPath(); g.moveTo(px - 6, 0); g.lineTo(px + 6, 0); g.lineTo(px, 9); g.fill();
 }
 function grabbed(e) {
@@ -572,11 +715,12 @@ addEventListener('resize', draw);
 
 /* ---------------------------------------------------------------- export */
 $('exportBtn').onclick = async () => {
-  await flush(); const L = live(), D = $('exportBox'), look = L.filter(p => p.look).length + holes().length, sum = L.reduce((s, p) => s + p.end - p.start, 0); v.pause();
+  await flush(); const L = live(), D = $('exportBox'), look = L.filter(p => p.look).length + holes().length, sum = L.reduce((s, p) => s + p.end - p.start, 0), said = L.filter(p => G.voice.takes.some(k => k.at < p.end && k.at + k.len > p.start)).length; v.pause();
   if (!L.length) return say('There are no plays to export yet.');
   D.innerHTML = `<h2>Export ${L.length} plays</h2><p>${time(sum)} of football out of a ${time(len())} video.</p>
     ${look ? `<p style="color:var(--look)">${look} ${look === 1 ? 'spot still needs' : 'spots still need'} a look. You can export now and come back to ${look === 1 ? 'it' : 'them'} later.</p>` : ''}
     ${G.info.acodec && (G.audio.gate || G.audio.norm) ? `<p>Sound clean-up is on: ${[G.audio.gate && 'side talk gated out', G.audio.norm && 'volume evened out'].filter(Boolean).join(', ')}.</p>` : ''}
+    ${G.voice.takes.length ? `<p>Voice-over: your voice is on ${said} of ${L.length} plays${said ? '' : ', so it won\'t be in the clips. Only plays are exported'}.</p>` : ''}
     <label class="opt"><input type="checkbox" checked disabled><span>One clip per play<small>Plus a picture for each, and a playlist file for the player app.</small></span></label>
     <label class="opt"><input type="checkbox" id="xMovie" checked><span>One video with every play back to back<small>No dead time. Ready to put on YouTube.</small></span></label>
     <label class="opt"><span>Quality <select id="xH"><option value="720">720p, smaller files</option>${G.info.h > 720 ? `<option value="1080">1080p, sharper</option>` : ''}</select></span></label>

@@ -122,6 +122,94 @@ def test_the_gate_and_the_level_reach_the_clips(tmp_path):
     assert heard("off", play_cutter.tidy_sound({}))[:2] == pytest.approx((mic, side), abs=.5)     # nothing switched on: nothing changes
 
 
+def test_voice_over_settings_are_kept_sane(tmp_path):
+    (tmp_path / "voice").mkdir()
+    (tmp_path / "voice" / "0123abcd.m4a").write_bytes(b"x")
+    takes = [{"id": "b", "file": "0123abcd.m4a", "at": 90, "off": -3, "len": 50}, {"id": "a", "file": "0123abcd.m4a", "at": 10, "off": 1, "len": 100, "evil": 1},
+             {"id": "c", "file": "../../game.json", "at": 0, "off": 0, "len": 5}, {"id": "d", "file": "ffffffff.m4a", "at": 0, "off": 0, "len": 5}, "nonsense"]
+    assert play_cutter.tidy_voice({"takes": takes, "vol": 9, "under": "explode"}, tmp_path, 100) == {     # only real files in this game's folder, inside the game, never overlapping
+        "takes": [{"id": "a", "file": "0123abcd.m4a", "at": 10.0, "off": 1.0, "len": 80.0}, {"id": "b", "file": "0123abcd.m4a", "at": 90.0, "off": 0.0, "len": 10.0}], "vol": 1.0, "under": "duck"}
+    assert play_cutter.tidy_voice("nonsense", tmp_path, 100) == play_cutter.tidy_voice(None, tmp_path, 100) == {"takes": [], "vol": 1.0, "under": "duck"}
+
+
+def test_your_voice_reaches_the_clips(tmp_path):
+    """An 8-second game with a steady hum (300 Hz). A voice take (a 1000 Hz note, recorded quietly) sits from 2s to 5s.
+    The clip should carry the voice there and nowhere else, at a speaking level, with the game stepped back under it."""
+    video = ["-f", "lavfi", "-i", "testsrc=s=320x180:r=30:d=8", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p"]
+    src, quiet, take = tmp_path / "game.mp4", tmp_path / "quiet.mp4", tmp_path / "0123abcd.m4a"
+    media.run(["-y", "-v", "error", *video[:4], "-f", "lavfi", "-i", "aevalsrc='0.05*sin(2*PI*300*t)':s=48000:d=8", *video[4:], "-c:a", "aac", "-b:a", "128k", "-shortest", str(src)])
+    media.run(["-y", "-v", "error", *video, str(quiet)])     # a camera with no microphone
+    media.run(["-y", "-v", "error", "-f", "lavfi", "-i", "aevalsrc='0.02*sin(2*PI*1000*t)':s=44100:d=4", str(tmp_path / "mic.wav")])
+    assert abs(media.keep_voice(tmp_path / "mic.wav", take) - 4) < .2 and abs(media.loudness(take) + 16) < 2.5     # brought up to a speaking level
+    media.run(["-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:d=3", str(tmp_path / "nothing.wav")])
+    with pytest.raises(media.Problem):
+        media.keep_voice(tmp_path / "nothing.wav", tmp_path / "ffffffff.m4a")     # a muted microphone says so instead of saving silence
+
+    def heard(name, under, vol=1.0, source=src, plays=({"start": 0.0, "end": 8.0},), movie=False):
+        voice = {"takes": [{"path": take, "at": 2.0, "off": .5, "len": 3.0}], "vol": vol, "under": under}
+        media.cut_all(source, media.probe(source), list(plays), tmp_path / name, 180, movie, lambda part: None, None, None, None, voice)
+        out = tmp_path / name / ("all-plays.mp4" if movie else "clips/play-001.mp4")
+        raw = subprocess.run([media.ffmpeg(), "-v", "error", "-i", str(out), "-map", "0:a:0", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
+        x = np.frombuffer(raw, np.int16).astype(np.float64) / 32768
+
+        def note(a, b, hz):     # how strong one note is between two times, in dB
+            part = x[int(a * 8000):int(b * 8000)]
+            return 20 * np.log10(2 * abs((part * np.exp(-2j * np.pi * hz * np.arange(len(part)) / 8000)).mean()) + 1e-9)
+        return note(.5, 1.5, 300), note(3, 4, 300), note(3, 4, 1000), note(6, 7.5, 1000), len(x) / 8000     # the game before, the game under the voice, the voice, after it, how long
+
+    before, under, voice, after, _ = heard("duck", "duck")
+    assert -19 < voice < -13 and after < -50, (voice, after)                      # there, and only there
+    assert under - before == pytest.approx(20 * np.log10(media.DUCK), abs=1.5)    # the game steps back under it
+    before, under, voice2, _, _ = heard("keep", "keep", .5)
+    assert under == pytest.approx(before, abs=.7) and voice - voice2 == pytest.approx(6, abs=1)     # left alone; and the voice slider halves the voice
+    assert heard("mute", "mute")[1] < -55                                           # game off while you talk
+    before, _, voice3, after, _ = heard("quiet", "duck", source=quiet)
+    assert before < -55 and after < -55 and voice3 == pytest.approx(voice, abs=1.5)     # a silent video gets your voice as its sound
+    two = ({"start": 0.0, "end": 4.0}, {"start": 5.0, "end": 8.0})                  # the second play has no voice on it
+    assert heard("joined", "duck", source=quiet, plays=two, movie=True)[4] == pytest.approx(7, abs=.3)     # and the clips still join into one video with sound all the way
+
+
+def test_a_voice_take_goes_in_and_comes_back(tmp_path, monkeypatch):
+    """The editor's side of it, through the local server: send a take as the browser records it, get a playable file back, keep it with the game."""
+    import urllib.error
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    monkeypatch.setattr(play_cutter, "HOME", tmp_path)
+    gid = "2026-01-01-test-abcd"
+    (tmp_path / gid).mkdir()
+    play_cutter.write_json(tmp_path / gid / "game.json", {"id": gid, "title": "Test", "made": 0, "status": "ready", "plays": [], "lead": 3.0, "tail": 2.0, "clear": [], "info": {"duration": 60.0, "acodec": "aac", "fps": 30.0}})
+    media.run(["-y", "-v", "error", "-f", "lavfi", "-i", "aevalsrc='0.05*sin(2*PI*440*t)':s=48000:d=3", "-c:a", "libopus", str(tmp_path / "mic.webm")])
+    server = ThreadingHTTPServer(("127.0.0.1", 0), play_cutter.Web)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}/games/{gid}"
+
+    def call(method, path, body=None, key=True):
+        req = urllib.request.Request(base + path, data=body, method=method, headers={"X-Play-Cutter": "1"} if key else {})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, r.read(), r.headers.get("Content-Type", "")
+        except urllib.error.HTTPError as e:
+            return e.code, e.read(), ""
+    try:
+        assert call("PUT", "/voice?ext=webm", (tmp_path / "mic.webm").read_bytes(), key=False)[0] >= 400     # only the editor's own page can send one
+        assert call("PUT", "/voice?ext=exe", b"x")[0] >= 400
+        status, body, _ = call("PUT", "/voice?ext=webm", (tmp_path / "mic.webm").read_bytes())
+        take = json.loads(body)
+        assert status == 200 and abs(take["len"] - 3) < .2 and (tmp_path / gid / "voice" / take["file"]).is_file(), take
+        assert [f.name for f in (tmp_path / gid / "voice").iterdir()] == [take["file"]]                        # the raw recording isn't left behind
+        status, sound, kind = call("GET", "/voice/" + take["file"])
+        assert status == 200 and len(sound) > 5000 and kind.startswith("audio/")
+        assert call("GET", "/voice/..%2Fgame.json")[0] == 404 and call("GET", "/voice/00000000.m4a")[0] == 404
+        say = {"voice": {"takes": [{"id": "a", "file": take["file"], "at": 10, "off": 0, "len": take["len"]}, {"id": "b", "file": "00000000.m4a", "at": 20, "off": 0, "len": 2}], "vol": .7, "under": "mute"}}
+        assert call("PUT", "", json.dumps(say).encode())[0] == 200
+        kept = json.loads(call("GET", "")[1])["voice"]
+        assert kept == {"takes": [{"id": "a", "file": take["file"], "at": 10.0, "off": 0.0, "len": take["len"]}], "vol": .7, "under": "mute"}     # the take with no sound file behind it is dropped
+        (tmp_path / gid / "voice" / take["file"]).unlink()
+        assert json.loads(call("GET", "")[1])["voice"]["takes"] == []                                           # delete the file from the folder and the editor stops offering it
+    finally:
+        server.shutdown()
+
+
 def test_the_sample_on_the_website_matches():
     """sites/app/cutter/ui is a copy of ui/. After changing the editor, copy app.js, style.css and anton.ttf over."""
     ui = Path(play_cutter.__file__).parent / "ui"

@@ -49,6 +49,7 @@
       <video id="v" playsinline preload="auto"></video>
       <div class="tag" id="tag"></div>
       <div class="rec" id="rec" hidden><i></i><span id="recWords"></span></div>
+      <div class="rec vo" id="voBadge" hidden><i></i><span id="voWords"></span></div>
       <button class="flash" id="flash" hidden></button>
       <div class="thin" aria-hidden="true"><i id="thin"></i></div>
       <div class="ctl" id="ctl">
@@ -68,6 +69,7 @@
           <span class="grow"></span>
           <button class="ic markb" data-do="mark" title="Mark a play as you watch (T)" aria-label="Mark a play"><i></i></button>
           <select id="speed" title="Speed" aria-label="Speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select>
+          <button class="ic" id="voBtn" data-ic="mic" title="Voice-over: record your own voice (R)" aria-label="Voice-over" aria-expanded="false"></button>
           <button class="ic" id="sndBtn" data-ic="tune" title="Sound clean-up" aria-label="Sound clean-up" aria-expanded="false"></button>
           <button class="ic" id="fsBtn" data-ic="full" title="Full screen (F)" aria-label="Full screen"></button>
         </div>
@@ -89,6 +91,20 @@
           </div>
           <label class="sw"><input type="checkbox" id="normOn"><span><b>Even out the volume</b><small id="normWords"></small></span></label>
           <div class="snd-foot"><label>Level <select id="target"><option value="-20">Softer</option><option value="-16">Standard</option><option value="-14">Louder</option></select></label><button class="btn sm" id="abBtn" aria-pressed="false">Hear the original</button></div>
+        </div>
+      </section>
+      <section class="snd" id="vo" hidden aria-label="Voice-over">
+        <header><h3>Voice-over</h3><small>Your own voice over the film. It goes into the clips you export.</small><button class="ic" id="voX" aria-label="Close">×</button></header>
+        <button class="btn vo-rec" id="voRec" title="Record your voice (R)"><i></i><span>Record my voice</span></button>
+        <canvas id="voMeter" hidden title="How loud the microphone hears you"></canvas>
+        <p class="snd-note" id="voTip"></p>
+        <label class="vo-row" id="voMicRow" hidden>Microphone <select id="voMic"></select></label>
+        <div class="takes" id="voTakes" hidden></div>
+        <p class="snd-note" id="voNote" hidden></p>
+        <div id="voSet" hidden>
+          <label class="vo-row">Game sound while I talk <select id="voUnder"><option value="duck">turn it down</option><option value="keep">leave it</option><option value="mute">turn it off</option></select></label>
+          <label class="vo-row">My voice <span class="vo-vol"><input type="range" id="voVol" min="0" max="1" step="0.05" aria-label="How loud your voice is"><b id="voVolNum"></b></span></label>
+          <p class="vo-end"><button class="linky" id="voAll" hidden>Take all of my voice off</button></p>
         </div>
       </section>
     </div>
@@ -119,7 +135,7 @@
     <div class="time-foot">
       <span id="clock"></span>
       <span class="key"><i class="k-in"></i>Play</span><span class="key"><i class="k-look"></i>Needs a look</span><span class="key"><i class="k-out"></i>Taken out</span>
-      <span class="key"><i class="k-w"></i>Whistle</span><span class="key" id="keyBoard"><i class="k-b"></i>Down changed</span>
+      <span class="key"><i class="k-w"></i>Whistle</span><span class="key" id="keyBoard"><i class="k-b"></i>Down changed</span><span class="key" id="keyVoice" hidden><i class="k-v"></i>Your voice</span>
       <span class="grow"></span>
       <label>Start <input type="number" id="lead" min="0" max="15" step="0.5"> s before the snap</label>
       <label>End <input type="number" id="tail" min="0" max="15" step="0.5"> s after</label>
@@ -133,7 +149,7 @@
   <h2>Keys</h2>
   <dl class="keys">
     <dt>Space, K</dt><dd>Play / pause</dd><dt>J L</dt><dd>Back / forward 10 seconds</dd><dt>← →</dt><dd>Back / forward 1 second (Shift: 5)</dd><dt>, .</dt><dd>One frame</dd><dt>&lt; &gt;</dt><dd>Slower / faster</dd><dt>M, F</dt><dd>Mute, full screen</dd>
-    <dt>T</dt><dd>Mark a play as you watch: once at the start, again at the end</dd><dt>I, O</dt><dd>Start / end this play here</dd><dt>[ ]</dt><dd>Start a half-second earlier / later</dd><dt>; '</dt><dd>End a half-second earlier / later</dd>
+    <dt>T</dt><dd>Mark a play as you watch: once at the start, again at the end</dd><dt>R</dt><dd>Record your voice over the film: once to start, again to stop</dd><dt>I, O</dt><dd>Start / end this play here</dd><dt>[ ]</dt><dd>Start a half-second earlier / later</dd><dt>; '</dt><dd>End a half-second earlier / later</dd>
     <dt>↑ ↓</dt><dd>Previous / next play</dd><dt>Enter</dt><dd>Looks good, go to the next one to check</dd><dt>X</dt><dd>Take the play out / put it back</dd>
     <dt>N</dt><dd>Add a play here</dd><dt>S</dt><dd>Split the play in two here</dd><dt>Z</dt><dd>Undo (Shift+Z: redo)</dd><dt>+ −</dt><dd>Zoom the timeline</dd>
   </dl>

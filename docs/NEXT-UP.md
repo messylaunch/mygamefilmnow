@@ -2,6 +2,12 @@
 
 What's done, what's next, and the notes to carry into the pitch deck.
 
+## Done — voice-over in Play Cutter (Dec 26)
+
+- **Record your own voice** over the film: microphone button on the player (or **R**), a 3-2-1 count, then talk while the game plays. Record over a spot to redo it; Undo brings the old take back. The game sound turns down, stays, or goes off under your voice.
+- It's mixed into the exported clips and `all-plays.mp4`. Not into a game that plays from its YouTube link.
+- Tested in Chrome's engine only. Safari and Firefox should work but haven't been tried on a real machine. The how-to video for Play Cutter doesn't show it yet.
+
 ## Done — end-to-end pass: every role in, staff dashboard, voiced videos (Dec 26)
 
 - **Play Cutter:** a normal player (scrub, speed, keys), **Mark play** while the game keeps rolling, drag starts and ends, and sound clean-up: noise gate with a sensitivity knob + volume normalizer, heard before export.
