@@ -13,7 +13,7 @@ Give it a full game. It finds every play, drops the dead time, and opens an edit
 ## Cut a game
 
 1. Paste the YouTube link (Public or Unlisted) or drop in the game file. **Find the plays.**
-2. Go to **Needs a look** first. Blue plays are ones it isn't sure about. **Looks good** keeps it, **Take it out** drops it.
+2. Go to **Needs a look** first. Blue plays are ones it isn't sure about. **Looks good** keeps it, **Take it out** drops it. Taking a play out does not jump you ahead: the video carries on from where it is, so you see whatever comes right after. **Next play** is its own button.
 3. **Missed play?** cards mark places where a play might be hiding, like when the down changed but no play was marked.
 4. Want to be certain? **Dead time ×4** fast-forwards through only the parts it left out. If a play goes by, press **T** where it starts and **T** again where it ends.
 5. Drag the yellow edges to change where a play starts or ends. There's no limit on how long a play can be.
@@ -54,6 +54,33 @@ The microphone button on the player opens **Voice-over**. Use it to talk over th
 - Wear headphones if you can. Without them the microphone hears the game from your speakers.
 
 Your voice goes into the clips and `all-plays.mp4` that Play Cutter exports. Only plays are exported, so anything you said between plays stays out (the panel tells you when that's the case). A game that plays from its YouTube link on the website keeps YouTube's sound.
+
+## Where a play starts and ends
+
+A play starts **3 seconds before the snap** and ends **2 seconds after the whistle**. Those are the two numbers under the timeline. Change them and every play follows, except an edge you dragged yourself.
+
+- No whistle? The play ends when the players stop.
+- A whistle from the next field doesn't end it. The players have to slow down after it.
+- Snap hard to see, or the camera still moving? The play starts 2 seconds earlier, to be safe.
+- Two plays close together share the gap. They never overlap.
+- A play never has less than 1 second before the snap or less than 1 second after the end. That goes for plays you mark yourself too.
+
+**How it cuts**, in the editor, shows the same rules.
+
+## Speed
+
+Anything from half speed to four times: a slider in the speed box on the video, and **1× 2× 3× 4×** buttons under it. Keys **1 2 3 4** pick those, **0** is half speed, **<** and **>** go a quarter step. **Dead time** has its own speed, so you can skim the parts between plays and still watch the plays themselves at normal speed.
+
+## Labels, without filling in a form
+
+Down and distance come off the scoreboard. Kind of play and what happened are one tap each, right on the play:
+
+- A dashed label is a guess from the scoreboard (the down reset, so it was a first down; the score went up by 6, so it was a touchdown). Tap it, or press **Y**, if it's right.
+- **A** gives a play the same labels as the play before.
+- One key each: **U** run, **P** pass, **B** punt, **C** kickoff, **G** field goal, **E** extra point, and **D W V Q H** for what happened. The letters are printed on the buttons.
+- Leave any of it empty. Nothing needs a label to export. Tagging players is done later by the team, in the player app.
+
+What the people on the microphone can say to make all of this easier: [`docs/BROADCAST-SCRIPT.md`](../docs/BROADCAST-SCRIPT.md).
 
 ## How it decides
 

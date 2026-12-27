@@ -51,7 +51,7 @@
       ['#publishBtn', 'Save it', 'Saving puts your Top 20 on your profile.'] ] },
     { id: 'fund', path: /\/fundraiser\.html$/, steps: [
       ['#copyLink', 'Your own link', 'It counts for you and your team.'],
-      ['.t20', 'Your Top 20', 'List people who\'d love to watch you play. A parent sends the invites.'],
+      ['.t20', 'Your Top 20 list', 'List people who\'d love to watch you play. A parent sends the invites.'],
       ['[data-t="scripts"]', 'Not sure what to say?', 'The words are in here. Copy and send.'] ] },
     { id: 'parent', path: /\/parent\.html$/, steps: [
       ['#todo', 'What needs you', 'Scout messages, homework and the fundraiser. Tap any card.'],

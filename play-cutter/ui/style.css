@@ -74,6 +74,7 @@ h1,h2{font-family:var(--show);font-weight:400;letter-spacing:.01em;line-height:1
 .flash button:hover{background:#000}
 .flash button:focus-visible{outline-color:#14130a}
 .deck{display:flex;align-items:center;gap:.4rem;padding-top:10px;flex-wrap:wrap}
+.brk{flex-basis:100%;height:0;margin-top:-.4rem}     /* what to watch and how fast on the first line, the cutting buttons on the second */
 .modes{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px}
 .modes button{background:none;border:0;border-radius:5px;padding:.34rem .7rem;font-weight:650;color:var(--soft)}
 .modes button:hover{color:var(--ink)}
@@ -255,14 +256,16 @@ i.maybe{font-style:normal;color:var(--soft)}
 .time canvas{display:block;width:100%;touch-action:none}
 #mini{height:20px;border-radius:4px;cursor:pointer}
 #line{height:138px;margin-top:8px;border-radius:4px}
-.time-foot{display:flex;align-items:center;gap:.3rem 1rem;flex-wrap:wrap;padding-top:6px;font-size:.84rem;color:var(--soft)}
+.time-foot{display:flex;align-items:center;gap:.3rem .8rem;flex-wrap:wrap;padding-top:6px;font-size:.84rem;color:var(--soft)}
 #clock{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;min-width:9.5em}
 .key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:.35rem;vertical-align:-1px}
 .k-in{background:var(--play)}.k-look{background:var(--look)}.k-out{border:1px dashed var(--soft)}
 .key .k-w{width:3px;background:#fff}.key .k-b{width:3px;background:#6fe08d}.key .k-v{height:5px;vertical-align:2px;background:var(--voice)}
 .time-foot input{width:4em;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:.15rem .3rem;color:var(--ink)}
-.cuts{display:inline-flex;align-items:center;gap:.3rem 1rem;flex-wrap:wrap}
+.foot-end{display:flex;align-items:center;gap:.2rem .8rem;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}     /* the two numbers and the zoom: they drop to a line of their own together when it gets tight */
+.cuts{display:inline-flex;align-items:center;gap:.3rem .8rem;flex-wrap:wrap}
 .cuts label{white-space:nowrap}
+.zooms{display:inline-flex;flex:none}
 
 /* ---------- boxes ---------- */
 dialog{margin:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:1.6rem;width:min(540px,92vw)}
@@ -309,7 +312,7 @@ dialog h3{font-size:.84rem;font-weight:700;color:var(--soft);margin:0 0 .5rem}
   .ctl-row{gap:4px}
   #pclock{margin-left:.35rem}
   .deck{gap:.5rem .4rem}
-  .deck>.grow{display:none}
+  .deck>.grow,.brk{display:none}
   .modes{width:100%}
   .modes button{flex:1;padding:.55rem .2rem}
   .speedbar{width:100%;padding:3px 10px}
@@ -318,8 +321,10 @@ dialog h3{font-size:.84rem;font-weight:700;color:var(--soft);margin:0 0 .5rem}
   .flash{bottom:58px}
   .chip{padding:.5rem .7rem}
   .extra summary{padding:.5rem 0}
-  .cuts{width:100%}
+  .foot-end{width:100%;justify-content:space-between;margin:0}
+  .cuts label{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%}
   .time-foot input{padding:.4rem .3rem}
+  #howBtn{padding:.45rem 0}
   .nav2{display:grid;place-items:center;min-width:48px;height:48px;background:var(--lift);border:1px solid var(--line)}
   .btn.mark{flex:1;justify-content:center;height:48px}
   .trim{flex:1 1 40%;justify-content:space-between}

@@ -108,7 +108,7 @@ function render(){
       return `<div title="${t.name}"><i style="width:${f * 100}%;background:${t.color}"></i></div>`; }).join('')}</div>
     <div class="fd-tl">${T.map(t => `<span>${t.name}</span>`).join('')}</div>
     <p class="fd-note">${nxt ? `<b style="color:var(--ink)">$${(nxt.from - sales).toLocaleString()} to ${nxt.name}</b> — then the team gets a bigger share of <b>every</b> sale this season.` : '🏆 Top tier — the biggest share back on every sale!'}</p></section>
-  <nav class="fd-tabs">${(isCoach ? [['team', '🏆 Team progress'], ['list', '📋 Example Top 20'], ['scripts', '💬 Scripts'], ['tips', '🎓 How to win']] : [['list', '📋 My Top 20'], ['mail', '✉️ Clip emails'], ['scripts', '💬 What to say'], ['tips', '🎓 How to win']]).map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>
+  <nav class="fd-tabs">${(isCoach ? [['team', '🏆 Team progress'], ['list', '📋 Example Top 20 list'], ['scripts', '💬 Scripts'], ['tips', '🎓 How to win']] : [['list', '📋 My Top 20 list'], ['mail', '✉️ Clip emails'], ['scripts', '💬 What to say'], ['tips', '🎓 How to win']]).map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>
   <section id="tb"></section>`;
   if (window.GFNLinks && GFNLinks.hub) GFNLinks.hub();
   const c = document.getElementById('copyLink'); if (c) c.onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(LINK) : Promise.reject()).then(() => toast('✓ Link copied'), () => prompt('Copy your link:', LINK)); };
@@ -212,10 +212,10 @@ function mailView(){
     <div class="fd-card"><h4>2. Pick a message</h4><div style="display:flex;gap:.4rem;flex-wrap:wrap">${Object.keys(TPL).map(k => `<button class="fd-btn${draft.tpl === k ? ' pri' : ''}" data-tpl="${k}">${TPL[k].i} ${TPL[k].t}</button>`).join('')}</div>
       <blockquote style="white-space:pre-line;margin-top:.6rem">${E('Subject: ' + TPL[draft.tpl].sub() + '\n\n' + TPL[draft.tpl].body('[their name]', (clips.find(c => c.id === draft.clip) || {}).label))}</blockquote></div>
     <div class="fd-card"><h4>3. Who gets it?</h4>${withEmail.length ? `<div style="display:flex;flex-wrap:wrap;gap:.35rem">${withEmail.map(x => `<label class="fd-btn" style="cursor:pointer;${draft.to.includes(x.i) ? 'border-color:var(--yellow);color:var(--yellow)' : ''}"><input type="checkbox" data-to="${x.i}" ${draft.to.includes(x.i) ? 'checked' : ''} style="margin-right:.35rem">${E(x.name)}</label>`).join('')}</div>`
-        : `<p class="fd-note" style="margin:0">No emails on your Top 20 yet. ${isParent ? 'Add an email next to a name on <b>My Top 20</b>.' : 'Ask ' + E(par) + ' to add emails to your Top 20.'}</p>`}
+        : `<p class="fd-note" style="margin:0">No emails on your Top 20 list yet. ${isParent ? 'Add an email next to a name on <b>My Top 20 list</b>.' : 'Ask ' + E(par) + ' to add emails to your Top 20 list.'}</p>`}
       <button class="fd-btn pri" id="mailGo" style="margin-top:.7rem" ${draft.to.length && draft.clip ? '' : 'disabled'}>${isParent ? `✉️ Send to ${draft.to.length} (${draft.to.length} credit${draft.to.length === 1 ? '' : 's'})` : `🙋 Send to ${E(par)} for OK`}</button></div>
     ${isParent ? `<div class="fd-card"><h4>⚡ Ready-made funnels</h4><p class="fd-note">Turn one on and it runs by itself. Each email uses credits — never more than your 100.</p>
-      ${[['week', '🏈 Game week', 'Monday: invite with last week\'s best clip → game morning: reminder → 2 days later: thank-you to buyers.'], ['big', '🔥 Big play', 'When a play of yours gets 10+ likes, we draft a "Big play!" email for your OK.'], ['wrap', '🏆 Season wrap (free)', 'Mid-season and season end: your top plays go to your Top 20 and team sponsors. Free — no credits.']].map(([k, t, d]) =>
+      ${[['week', '🏈 Game week', 'Monday: invite with last week\'s best clip → game morning: reminder → 2 days later: thank-you to buyers.'], ['big', '🔥 Big play', 'When a play of yours gets 10+ likes, we draft a "Big play!" email for your OK.'], ['wrap', '🏆 Season wrap (free)', 'Mid-season and season end: your top plays go to the people on your Top 20 list and team sponsors. Free — no credits.']].map(([k, t, d]) =>
         `<label class="cr-auto" style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;padding:.6rem 0;border-top:1px solid var(--line)"><span><b style="display:block">${t}</b><small class="fd-note">${d}</small></span><input type="checkbox" data-fn="${k}" ${S.funnels[k] ? 'checked' : ''} style="width:22px;height:22px;accent-color:#2ee06f;flex:none"></label>`).join('')}</div>` : ''}
     ${S.reqs.filter(r => r.status !== 'waiting').length ? `<h4 style="margin:1rem 0 .5rem">📬 Sent and past</h4>${S.reqs.filter(r => r.status !== 'waiting').slice(-5).reverse().map(reqCard).join('')}` : ''}`;
   const tb = document.getElementById('tb');
@@ -246,10 +246,10 @@ function teamView(){
     const yes = p.slug === slug ? bought() : Math.round(listed * [.45, .3, .5, .2, .6, .25][i % 6]); return { p, listed, yes }; }).sort((a, b) => b.yes - a.yes);
   const total = rows.reduce((a, r) => a + r.listed, 0), done = rows.filter(r => r.listed >= 20).length;
   document.getElementById('tb').innerHTML = `<p class="fd-note"><b style="color:var(--ink)">${done} of ${rows.length} players</b> have all 20 listed · ${total} people on the team's lists. Nudge the stragglers' parents — and celebrate effort, not dollar amounts.</p>
-    <table class="lb"><thead><tr><th>#</th><th>Player</th><th>Top 20</th><th>Watching</th><th></th></tr></thead><tbody>
+    <table class="lb"><thead><tr><th>#</th><th>Player</th><th>Top 20 list</th><th>Watching</th><th></th></tr></thead><tbody>
     ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><b>${E(r.p.name)}</b> <small style="color:var(--muted)">#${r.p.num}</small></td><td><div class="bar"><i style="width:${r.listed / 20 * 100}%"></i></div><small style="color:var(--muted)">${r.listed}/20</small></td><td><b>${r.yes}</b></td>
       <td>${r.listed < 20 ? `<button class="fd-btn" data-nudge="${E(r.p.name)}" style="padding:.28rem .55rem;font-size:.74rem;white-space:nowrap">📲 Nudge<span class="lb-w"> parent</span></button>` : '<span style="color:#2ee06f;font-weight:800;font-size:.8rem">✓ Done</span>'}</td></tr>`).join('')}</tbody></table>`;
-  document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => { b.disabled = true; b.textContent = '✓ Sent'; toast('📲 Sent to ' + b.dataset.nudge.split(' ')[0] + '\'s parent: "Help finish the Top 20 — it takes 10 minutes"'); });
+  document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => { b.disabled = true; b.textContent = '✓ Sent'; toast('📲 Sent to ' + b.dataset.nudge.split(' ')[0] + '\'s parent: "Help finish the Top 20 list — it takes 10 minutes"'); });
 }
 render();
 }

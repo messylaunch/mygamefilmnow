@@ -58,6 +58,7 @@ const u = GFN.user();
 const mine = u && GFNAcct.myPlayers(u).find(x => x.slug === slug);
 const P = slug && (GFNPlayers.get(slug) || (mine && GFNPlayers.ensure(slug, mine.team, mine.name))), T = mine && GFN.teams[mine.team];
 const LIVE = !(window.GFNDemo && GFNDemo.on());
+const TAPE = !!(mine && mine.kind === 'builder'); // the Highlight Builder on its own: no film room, the Top 20 opens
 const REAL = LIVE && (!T || !!T.added); // a team we set up for real: its film is on watch.html (the player app only has the sample teams)
 /* the pass may have been switched on a minute ago: when the account catches up, show the form */
 if (u && !mine) addEventListener('gfn:account', () => { if (GFNAcct.myPlayers().some(x => x.slug === slug)) location.reload(); });
@@ -117,7 +118,7 @@ function form(){
     <label class="cs-chk"><input type="checkbox" id="c3"><span>I understand I see everything on ${E(first)}'s account, and I can change the privacy setting or delete the profile any time.</span></label>
     <label for="sig">Type your full name to sign</label><input type="text" id="sig" autocomplete="off" placeholder="${E(u.name)}">
     <p class="cs-err" id="err" role="alert"></p>
-    <button class="btn btn-primary btn-lg btn-block" id="go">${REAL ? 'Sign &amp; open ' + E(first) + '\'s film' : 'Sign &amp; open ' + E(first) + '\'s Film Room'}</button>
+    <button class="btn btn-primary btn-lg btn-block" id="go">${TAPE ? 'Sign &amp; open ' + E(first) + '\'s Top 20' : REAL ? 'Sign &amp; open ' + E(first) + '\'s film' : 'Sign &amp; open ' + E(first) + '\'s Film Room'}</button>
     <p style="font-size:.8rem;color:var(--muted);margin-top:.6rem;text-align:center">${LIVE ? `Change your mind? Don't sign. Nothing about ${E(first)} is shown until you do, and you can <a href="help.html?new=1">message us</a> about the pass.` : `Change your mind? Don't sign — the Player Pass is refunded in full after 7 days, automatically.`}</p>
   </div>`;
   const yr = $('#ky');
@@ -141,12 +142,16 @@ function form(){
       GFNAcct.signConsent(slug);
       C.innerHTML = `<div class="cs-done"><div class="big">🎉</div><h1>${E(rec.name.split(' ')[0])} is in!</h1>
         <p class="lede">Signed ${new Date(rec.at).toLocaleString()} · Terms ${TERMS} · Profile: <b>${{ public: 'Public', family: 'Family only', friends: 'Approved friends' }[pv]}</b>. ${LIVE ? 'It\'s saved on your account.' : 'A copy is in your email.'}</p>
-        ${REAL ? `<div class="cs-step" style="text-align:left"><h2>What happens now</h2>
+        ${TAPE ? `<div class="cs-step" style="text-align:left"><h2>First things to do</h2>
+          <ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li><b>Get the games ${E(rec.name.split(' ')[0])} played in.</b> Every game you buy puts its plays in the builder.</li><li><b>Pick the 20 best plays.</b> Best one first. A bar fills up as you go.</li><li><b>Add the app to the home screen</b> so it opens like an app (Share → Add to Home Screen).</li></ol></div>
+        <a class="btn btn-primary btn-lg" href="https://team.mygamefilmnow.com/highlights.html">Open ${E(rec.name.split(' ')[0])}'s Top 20 →</a>
+        <p style="margin-top:1rem;font-size:.9rem"><a href="team.html?id=${encodeURIComponent(mine.team)}">Get the games</a> · <a href="account.html#players">My Players</a></p></div>`
+        : REAL ? `<div class="cs-step" style="text-align:left"><h2>What happens now</h2>
           <ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li><b>Every game the team posts is on your account.</b> Tap a game and watch it play by play.</li><li><b>Tap ${E(rec.name.split(' ')[0])}'s number</b> on a game to see just their plays.</li><li><b>Add this page to your home screen</b> so it opens like an app (Share → Add to Home Screen).</li></ol></div>
         <a class="btn btn-primary btn-lg" href="watch.html">Watch the team's film →</a>
         <p style="margin-top:1rem;font-size:.9rem"><a href="account.html#players">My Players</a> · <a href="academy.html#watch-basics" data-walk="basics">▶ Watch how it works</a></p></div>`
         : `<div class="cs-step" style="text-align:left"><h2>First things for ${E(rec.name.split(' ')[0])} to do</h2>
-          <ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li><b>Add the Film Room to the home screen</b> — it works like an app (Share → Add to Home Screen).</li><li>Take the <b>2-minute etiquette course</b> — it unlocks comments.</li><li>Watch the last game and <b>tag 3 of your plays</b>.</li><li>Pick <b>20 people</b> who'd love to watch you (the Top 20).</li></ol></div>
+          <ol style="margin:0;padding-left:1.2rem;line-height:1.7"><li><b>Add the Film Room to the home screen</b> — it works like an app (Share → Add to Home Screen).</li><li>Take the <b>2-minute etiquette course</b> — it unlocks comments.</li><li>Watch the last game and <b>tag 3 of your plays</b>.</li><li>Pick <b>20 people</b> who'd love to watch you (your Top 20 list, for the fundraiser).</li></ol></div>
         <a class="btn btn-primary btn-lg" href="https://team.mygamefilmnow.com/index.html">Open the Film Room →</a>
         <p style="margin-top:1rem;font-size:.9rem"><a href="https://team.mygamefilmnow.com/parent.html?as=parent">Your parent page</a> · <a href="academy.html#watch-player" data-walk="player">▶ Watch how the Film Room works</a></p></div>`}`;
       if (window.GFNLinks) GFNLinks.rewrite(C);

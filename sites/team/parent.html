@@ -156,7 +156,7 @@ function todo(scout){
     card(open.length, open.length?'Homework due':'Homework done', `${H.length-open.length}/${H.length} done this week`,'week',!open.length)+
     (()=>{ let L=[]; try{ L=JSON.parse(localStorage.getItem('gfn_top20_'+slug)||'[]'); }catch(e){}
       const named=L.filter(x=>x&&x.name&&x.name.trim()).length, bought=L.filter(x=>x&&x.st>=2).length;
-      return `<button class="todo ${bought>=10?'done':''}" data-href="fundraiser.html"><b>${bought}</b><div><span>Fundraiser · ${bought} of 10 bought</span><small>${named?named+' on '+first+'\'s Top 20 — send the invites':'Start '+first+'\'s Top 20 list'}</small></div><em>›</em></button>`; })();
+      return `<button class="todo ${bought>=10?'done':''}" data-href="fundraiser.html"><b>${bought}</b><div><span>Fundraiser · ${bought} of 10 bought</span><small>${named?named+' on '+first+'\'s Top 20 list — send the invites':'Start '+first+'\'s Top 20 list'}</small></div><em>›</em></button>`; })();
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
   document.querySelectorAll('[data-href]').forEach(b=>b.onclick=()=>location.href=b.dataset.href);
 }

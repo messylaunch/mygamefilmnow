@@ -109,3 +109,5 @@ html.gfn-demo:has(.rv-bar) .gd-bar,html.gfn-demo:has(.ts-save) .gd-bar{display:n
 .fd-dialog .fd-check{min-height:44px;align-items:center;padding:.2rem 0}
 .fd-dialog input[type=radio]{accent-color:var(--yellow);width:20px;height:20px;flex:none}
 .fd-pay .btn{min-height:40px}
+/* a list of cards can never be wider than the page: without this, one long line (two logos + a title + a tag) pushed the whole list off the side of a small phone */
+.fd-list{grid-template-columns:minmax(0,1fr)}

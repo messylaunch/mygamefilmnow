@@ -118,8 +118,9 @@
       <span class="speedbar" role="group" aria-label="Speed"><span class="spd-lab">Speed</span><button data-speed="1" title="Normal speed (1)">1×</button><button data-speed="2" title="Twice as fast (2)">2×</button><button data-speed="3" title="Three times as fast (3)">3×</button><button data-speed="4" title="Four times as fast (4)">4×</button><input type="range" class="spd-range" min="0.5" max="4" step="0.25" value="1" aria-label="Speed, from half speed to four times"><b class="spd-num">1×</b></span>
       <span class="grow"></span>
       <button class="ic nav2" data-do="prev" data-ic="prev" title="Previous play (↑)" aria-label="Previous play"></button>
-      <button class="btn mark" data-do="mark" id="markBtn" title="Press once when a play starts and again when it ends. The game keeps rolling. (T)"><i></i><span>Mark play</span></button>
+      <button class="btn mark" data-do="mark" id="markBtn" title="Press once at the snap and again when the play is over. The game keeps rolling. (T)"><i></i><span>Mark play</span></button>
       <button class="ic nav2" data-do="next" data-ic="next" title="Next play (↓)" aria-label="Next play"></button>
+      <span class="brk"></span>
       <span class="trim"><button class="ic" data-do="inBack" title="Start the clip a half-second earlier ([)" aria-label="Start a half-second earlier">‹</button><button class="btn" data-do="setIn" title="The snap is here. The play starts a few seconds before it (I)">Start here</button><button class="ic" data-do="inFwd" title="Start the clip a half-second later (])" aria-label="Start a half-second later">›</button></span>
       <span class="trim"><button class="ic" data-do="outBack" title="End the clip a half-second earlier (;)" aria-label="End a half-second earlier">‹</button><button class="btn" data-do="setOut" title="The play is over here. The clip runs a couple of seconds on (O)">End here</button><button class="ic" data-do="outFwd" title="End the clip a half-second later (')" aria-label="End a half-second later">›</button></span>
       <button class="btn" data-do="add" title="Add a play here (N)">+ Add play</button>
@@ -138,11 +139,10 @@
       <span id="clock"></span>
       <span class="key"><i class="k-in"></i>Play</span><span class="key"><i class="k-look"></i>Needs a look</span><span class="key"><i class="k-out"></i>Taken out</span>
       <span class="key"><i class="k-w"></i>Whistle</span><span class="key" id="keyBoard"><i class="k-b"></i>Down changed</span><span class="key" id="keyVoice" hidden><i class="k-v"></i>Your voice</span>
-      <span class="grow"></span>
-      <span class="cuts"><label>Seconds before the snap <input type="number" id="lead" min="1" max="15" step="0.5" inputmode="decimal"></label>
-        <label>Seconds after the whistle <input type="number" id="tail" min="1" max="15" step="0.5" inputmode="decimal"></label>
-        <button class="linky" id="howBtn">How it cuts</button></span>
-      <button class="ic" data-do="zoomOut" title="Zoom out (−)" aria-label="Zoom out">−</button><button class="ic" data-do="zoomIn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+      <span class="foot-end"><span class="cuts"><label>Seconds before the snap <input type="number" id="lead" min="1" max="15" step="0.5" inputmode="decimal"></label>
+          <label>Seconds after the whistle <input type="number" id="tail" min="1" max="15" step="0.5" inputmode="decimal"></label>
+          <button class="linky" id="howBtn">How it cuts</button></span>
+        <span class="zooms"><button class="ic" data-do="zoomOut" title="Zoom out (−)" aria-label="Zoom out">−</button><button class="ic" data-do="zoomIn" title="Zoom in (+)" aria-label="Zoom in">+</button></span></span>
     </div>
   </section>
 </main>

@@ -104,7 +104,11 @@
   }
   function stateOf(r, id) { var v = (read()[r] || {})[id]; return v === 'done' || v === 'skip' || v === 'open' ? v : auto(r, id) ? 'done' : ''; }
   function mark(r, id, v) { var o = read(); o[r] = o[r] || {}; if (v) o[r][id] = v; else delete o[r][id]; write(o); }
-  function tally(r) { var S = GUIDES[r].steps, n = 0; S.forEach(function (s) { var v = stateOf(r, s.id); if (v === 'done' || v === 'skip') n++; }); return { n: n, of: S.length }; }
+  /* a family whose player only has the Highlight Builder (their team isn't on GameFilmNow): there is no parent page for them, so their last step is the Top 20 */
+  var TAPE = { id: 'top20', t: 'Build the Top 20', d: 'Your player picks their 20 best plays, in order.', go: ['Open the Top 20', ROOM + 'highlights.html'], walk: 1 };
+  function tapeOnly() { var u = user(), P = u && u.players || []; return P.length > 0 && P.every(function (p) { return p.kind === 'builder'; }); }
+  function stepsOf(r) { var S = GUIDES[r].steps; return r === 'parent' && tapeOnly() ? S.slice(0, -1).concat([TAPE]) : S; }
+  function tally(r) { var S = stepsOf(r), n = 0; S.forEach(function (s) { var v = stateOf(r, s.id); if (v === 'done' || v === 'skip') n++; }); return { n: n, of: S.length }; }
 
   function css() {
     if (document.getElementById('qgCss')) return; var s = document.createElement('style'); s.id = 'qgCss';
@@ -126,7 +130,7 @@
 
   function draw(el) {
     var r = el.getAttribute('data-role'); if (!GUIDES[r]) r = role();
-    var S = GUIDES[r].steps, T = tally(r), open = el._qgOpen, now = null;
+    var S = stepsOf(r), T = tally(r), open = el._qgOpen, now = null;
     S.forEach(function (s) { var v = stateOf(r, s.id); if (!now && v !== 'done' && v !== 'skip') now = s.id; });
     if (open === undefined) open = now;
     el.innerHTML = '<section class="qg" aria-label="Quick guide"><div class="qg-top"><h3 class="qg-h">Quick guide</h3><span class="qg-n">' + (T.n >= T.of ? 'All done' : T.n + ' of ' + T.of + ' done') + '</span></div>' +
@@ -160,7 +164,7 @@
   }
   function fill(box) { css(); (box || document).querySelectorAll('[data-quick-guide]').forEach(draw); }
 
-  window.GFNQuick = { fill: fill, role: role, has: function (r) { return !!GUIDES[r]; }, guides: GUIDES, steps: function (r) { return (GUIDES[r] || GUIDES[role()]).steps; }, progress: function (r) { return tally(GUIDES[r] ? r : role()); },
+  window.GFNQuick = { fill: fill, role: role, has: function (r) { return !!GUIDES[r]; }, guides: GUIDES, steps: function (r) { return stepsOf(GUIDES[r] ? r : role()); }, progress: function (r) { return tally(GUIDES[r] ? r : role()); },
     roles: function () { return Object.keys(GUIDES).filter(function (k) { return k !== 'staff' || role() === 'staff'; }).map(function (k) { return [k, GUIDES[k].name]; }); },
     mark: function (r, id, v) { mark(r, id, v); fill(); }, reset: function () { write({}); fill(); } };
   window.GFNQuickGuide = window.GFNQuick;   // the Film Room profile calls it by this name

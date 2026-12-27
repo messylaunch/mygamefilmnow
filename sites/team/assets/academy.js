@@ -102,12 +102,12 @@ window.GFNAcademy = (function () {
     ] },
 
   /* ------------------------------------------------------------------ */
-  { id: 'fund', track: 'players', icon: '💸', title: 'Fundraising 101: the Top 20', mins: 10, level: 'Free · Players and parents',
+  { id: 'fund', track: 'players', icon: '💸', title: 'Fundraising 101: your Top 20 list', mins: 10, level: 'Free · Players and parents',
     sub: 'Your Top 20 list, what to say, and how to follow up.',
     lessons: [
       { id: 'mind', t: 'You\'re inviting them', one: 'Say your goal out loud: "I want 10 people watching my season."', h:
         '<p class="ac-big">The people who love you want to watch you play.</p><ul class="ac-big"><li>Lead with the game.</li><li>A no is fine. Say thank you.</li><li>Every yes helps your whole team.</li></ul>' },
-      { id: 'list', t: 'Build your Top 20', one: 'Sit with a parent for 10 minutes and write 20 names.', go: ['Open my Top 20', T + 'fundraiser.html'], h:
+      { id: 'list', t: 'Write your Top 20 list', one: 'Sit with a parent for 10 minutes and write 20 names.', go: ['Open my Top 20 list', T + 'fundraiser.html'], h:
         '<div data-kb="top20 fundwho" data-kid></div>' },
       { id: 'big', t: 'No family nearby?', skip: 1, one: 'Add one name that isn\'t family.', h:
         '<ul class="ac-big"><li>The pizza place, the barber, the dentist.</li><li>Church and neighborhood friends.</li><li>Teachers and old coaches.</li></ul><div class="ac-tip">Always go with a parent. Never walk into a business or a home alone.</div>' },
@@ -141,7 +141,7 @@ window.GFNAcademy = (function () {
         '<div data-kb="safe scoutnote"></div>' },
       { id: 'keep', t: 'After the season', one: 'Watch your player\'s Top 20 together.', h:
         '<div data-kb="season tapecost"></div>' },
-      { id: 'fund', t: 'Help with the fundraiser', skip: 1, one: 'Build the Top 20 together. It takes 10 minutes.', h:
+      { id: 'fund', t: 'Help with the fundraiser', skip: 1, one: 'Write the Top 20 list together: 20 people who would love to watch. It takes 10 minutes.', h:
         '<div data-kb="top20 fundparent"></div>' }
     ],
     quiz: [
@@ -188,7 +188,7 @@ window.GFNAcademy = (function () {
         '<div data-kb="promo"></div><table class="ac-t"><tr><th>When</th><th>Do this</th></tr><tr><td>7 days before</td><td>Post the game link</td></tr><tr><td>2 days before</td><td>Remind people who haven\'t bought</td></tr><tr><td>Game morning</td><td>"Kickoff at 10. Watch live."</td></tr><tr><td>After a win</td><td>Say thanks, with a clip</td></tr></table>' },
       { id: 'crm', t: 'Fans and emails', skip: 1, one: 'Send one thank-you after a win.', go: ['Open Fans and emails', A + 'crm.html'], h:
         '<div data-kb="crm emails autoemails"></div>' },
-      { id: 'fund', t: 'The team fundraiser', skip: 1, one: 'Give players 10 minutes with a parent to fill in their Top 20.', h:
+      { id: 'fund', t: 'The team fundraiser', skip: 1, one: 'Give players 10 minutes with a parent to fill in their Top 20 list.', h:
         '<div data-kb="top20 share$"></div><ul class="ac-big"><li>Set a team goal at your first practice.</li><li>Shout out the effort, not the amounts.</li></ul>' }
     ],
     quiz: [
