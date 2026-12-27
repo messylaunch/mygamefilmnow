@@ -2,7 +2,7 @@
 
 Player and team intros that run inside OBS Studio and pull everything from the website: the two teams, their rosters, lineups, and each player's intro card.
 
-Built Dec 27 on branch `claude/hopeful-newton-m5vqu6`. Not on `main` yet.
+Built Dec 27. On `main` since Dec 27. Start at `https://gamefilmnow-app.vercel.app/obs/`.
 
 ## What it does
 
@@ -31,7 +31,7 @@ Built Dec 27 on branch `claude/hopeful-newton-m5vqu6`. Not on `main` yet.
 4. **Sign in** in the dock with a staff or camera-crew login, type the two team names, click **Pull the rosters**. The dot turns green when the overlay has everything loaded.
 5. **Run it.** Click a team to open it. Click a player to play their card. Click **Play** on a lineup to run it. **Clear** (or Esc) takes everything off. The small arrow folds the dock to one line.
 
-The dock and the overlay must use the same address root (both `app.mygamefilmnow.com`, or both the same preview address). Close and reopen OBS after pasting a new address if the dot stays gray.
+The dock and the overlay must use the same address root (both `gamefilmnow-app.vercel.app`, or both the same preview address). Close and reopen OBS after pasting a new address if the dot stays gray.
 
 **If the dot never turns green:** open **Tools → WebSocket Server Settings** in OBS, turn the server on, then open "OBS connection" at the bottom of the dock and type the port and password. The dock then sends everything to the overlay through OBS itself. The dot turns amber, not green: this way the overlay can't answer back, so the dock shows what it sent, not what is on screen. Everything else works the same.
 
