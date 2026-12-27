@@ -4,7 +4,16 @@ Dec 27, 2026. The version from before this round is saved:
 
 > **Go-back point: commit `072d0d2`.** To go back, ask Claude: "put the sites back to 072d0d2".
 
-The front homepage (`sites/start`) was not touched.
+The front homepage (`sites/start`) keeps its design. Two bugs were fixed on it, see below.
+
+## Homepage fixes
+
+- **The film froze after you scrolled back up to the top.** The floating dust tried to restart with a function that didn't exist there, and that stopped the whole picture loop. Fixed in `film-scrub.js`, and one bad frame can no longer stop the loop.
+- **The page opened part way down.** Browsers return you to your last spot. Now every visit and refresh opens at the top. The Back button still returns you to where you were, and links to a section like Pricing still go there.
+
+## Music on the tapes
+
+Three new demo beats replace the AI ones: **Money Down** (DJ CRANK Beats), **Scatback** (Out The Trenches) and **Pick Six** (2 eazy). They are cut to loop on the beat, with the producers' voice tags left out, at the same volume as before. Tapes saved with an old beat move to its replacement. **They are for the demo only: swap or license them before launch** (`LAUNCH-CHECKLIST.md`). The old AI beats are kept in `tools/tutorials/music/`, where the how-to videos still use them.
 
 ## What changed
 
@@ -58,7 +67,7 @@ Play Cutter does not understand speech. Picking a play's label by listening to t
 - Add plays from: Best, I'm in, By game, Liked, My lists, My clips.
 - Hold the handle and drag, or use the arrows, to change the order. The first three matter most.
 - **Fix this play** opens one play: two handles for start and end, and **Spot me** to tap the player at the moment that matters. The tape freezes on that exact frame.
-- Music, saved versions and the share list are unchanged.
+- Saved versions and the share list are unchanged.
 - The same builder opens for a Highlight Builder player, with only three tabs at the bottom: Top 20, Profile, Help.
 
 The fundraiser's list of 20 people is now always called the **Top 20 list**, so it isn't mixed up with the Top 20 plays.

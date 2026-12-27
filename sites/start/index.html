@@ -7,7 +7,22 @@
 <meta name="description" content="Live streams, pro-quality game recordings, and play-by-play film study for youth sports. The fundraiser that actually works.">
 <link rel="stylesheet" href="assets/style.css?v=13">
 <link rel="stylesheet" href="assets/film.css?v=13">
-<script>document.documentElement.classList.add('js','has-film')</script>
+<script>document.documentElement.classList.add('js','has-film');
+/* The homepage opens at the top, on the film. Browsers drop you where you were last time, so we take that over:
+   only the Back button returns you to your spot. Links to a section (#pricing) go there and leave the address clean, so the next visit starts at the top. */
+(function(){ var root=document.documentElement, KEY='gfn_home_y', type=((performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{}).type, hash=type==='reload'?'':location.hash.slice(1), off=0;
+  if('scrollRestoration' in history) history.scrollRestoration='manual';
+  if(location.hash&&!/=/.test(location.hash)) history.replaceState(history.state,'',location.pathname+location.search);
+  function go(id,smooth){ var el=document.getElementById(id); if(!el) return false;
+    root.classList.add('going'); root.classList.remove('snap-on'); // phones: let go of the film's snapping until we get there
+    el.scrollIntoView({behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant',block:'start'});
+    clearTimeout(off); off=setTimeout(function(){ root.classList.remove('going'); },smooth?1600:300); return true; }
+  addEventListener('pagehide',function(){ try{ sessionStorage.setItem(KEY,Math.round(scrollY)); }catch(e){} });
+  addEventListener('load',function(){ var y=0; try{ y=+sessionStorage.getItem(KEY)||0; }catch(e){}
+    if(hash) go(hash); else if(type==='back_forward'&&y&&!scrollY){ root.classList.add('going'); root.classList.remove('snap-on'); scrollTo({top:y,behavior:'instant'}); setTimeout(function(){ root.classList.remove('going'); },300); } });
+  addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey) return;
+    if(go(a.getAttribute('href').slice(1),true)){ e.preventDefault(); var n=document.querySelector('.nav-links.open'); if(n){ n.classList.remove('open'); document.querySelector('.nav-toggle').setAttribute('aria-expanded','false'); } } });
+})();</script>
 </head>
 <body>
 
@@ -343,7 +358,7 @@
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script>window.FILM_FRAMES=301;window.FILM_SEAM="#2b1e18";</script>
 <script src="assets/film-content.js?v=13"></script>
-<script src="assets/film-scrub.js?v=15"></script>
+<script src="assets/film-scrub.js?v=16"></script>
 <script src="assets/demo.js"></script>
 <script src="assets/links.js"></script>
 </body>

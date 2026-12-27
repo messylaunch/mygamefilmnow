@@ -114,7 +114,7 @@ players a coach adds are saved on that browser only.
 ## Done — player portal: plays, lists, study, homework, reel builder (Dec 13, pass 3)
 
 - **Real (cheap) video.** 6 low-res AI clips (Higgsfield, 4s each, ~1 MB total) in `assets/clips/` stand in for
-  every play. Phase 1: each play is its own cut on Bunny Stream. 3 original instrumentals in `assets/music/`.
+  every play. Phase 1: each play is its own cut on Bunny Stream. 3 demo beats in `assets/music/` (swap before launch, see the launch checklist).
 - **Play library** (`assets/plays.js`, same file in app/ and team/): every cut play, who's tagged, likes,
   plus each player's likes, lists, study queue, homework answers and reel.
 - **Highlight Reel builder** (Film Room → Reel): pick plays from Tagged / Likes / any list, across teams and seasons;

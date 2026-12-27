@@ -128,6 +128,7 @@ Until this is done, staff send things by hand: the Staff Desk opens your own ema
 
 - [ ] A lawyer reads the Terms, Privacy, kids-under-13 (COPPA) and parent permission wording. Kids' data needs this before launch.
 - [ ] Your rule for who counts as a verified scout, and who on staff approves them.
+- [ ] **Swap the three demo beats** (Money Down, Scatback, Pick Six). They are other producers' type beats, picked for the demo only: DJ CRANK Beats (youtube.com/watch?v=Qpg3D_weTKg), Out The Trenches (5X5wwFTopPg), 2 eazy (YRT7T1iqA6g). Buy a license from each, or put in music we own. They are listed under `MUSIC` in `assets/plays.js` (both sites). The three we made ourselves are kept in `tools/tutorials/music/`.
 - [ ] A short written OK from whoever makes the music that players can use it on their tapes.
 - [ ] Vercel → each project → Analytics → Enable (one click), so you can see which pages sell.
 

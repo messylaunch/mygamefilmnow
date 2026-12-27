@@ -58,7 +58,7 @@
        only while you're in the film. It lets go once the next section reaches the top,
        so the rest of the page scrolls normally. */
     const HDR = 67, nextSec = document.getElementById('sidelines'), root = document.documentElement;
-    function snapState() { const t = nextSec ? nextSec.getBoundingClientRect().top : 9999; root.classList.toggle('snap-on', t > HDR + 2); }
+    function snapState() { const t = nextSec ? nextSec.getBoundingClientRect().top : 9999; root.classList.toggle('snap-on', t > HDR + 2 && !root.classList.contains('going')); } // .going = a menu link is taking you further down (index.html)
     addEventListener('scroll', snapState, { passive: true }); snapState();
     window.__ready = true;
     return;
@@ -219,7 +219,7 @@
     let t = 0;
     const dsize = () => { dustC.width = dustC.offsetWidth; dustC.height = dustC.offsetHeight; };
     dsize(); addEventListener('resize', dsize);
-    (function df() {
+    const df = () => { // named here so wakeDust can start it again when you scroll back to the top
       if (dustAlpha > 0) {
         t += .016; dctx.clearRect(0, 0, dustC.width, dustC.height);
         for (const p of parts) {
@@ -229,7 +229,8 @@
         }
         requestAnimationFrame(df);
       } else { dctx.clearRect(0, 0, dustC.width, dustC.height); dustSleeping = true; }
-    })();
+    };
+    df();
     wakeDust = () => { if (dustSleeping && dustAlpha > 0) { dustSleeping = false; requestAnimationFrame(df); } };
   }
 
@@ -237,6 +238,7 @@
   let jankLast = performance.now(), jankDeltas = [];
   let drawnFrame = 0; // the frame actually on screen (may be a stand-in while the exact one decodes)
   function tick(now) {
+    requestAnimationFrame(tick);                           // book the next one first: one bad frame can never freeze the film
     const p = progress();                                  // reads first…
     const postTop = post ? post.getBoundingClientRect().top : 1e9;
     if (Math.abs(target - current) > 0.5) dir = target > current ? 1 : -1;
@@ -250,7 +252,6 @@
     overlays(p, postTop);                                  // …then writes
     const da = Math.max(0, 1 - p / 0.06); if (da > 0 && dustAlpha <= 0) { dustAlpha = da; wakeDust(); } else dustAlpha = da;
     jankDeltas.push(now - jankLast); jankLast = now;
-    requestAnimationFrame(tick);
   }
   setInterval(() => { if (jankDeltas.length) { window.__jankMax = Math.max(...jankDeltas); jankDeltas = []; } }, 2000);
 

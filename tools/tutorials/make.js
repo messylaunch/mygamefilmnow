@@ -176,7 +176,7 @@ async function make(browser, T, shape) {
 
   /* put it together: page, words, the yard line that fills as it goes, the voice, a little music */
   const says = [{ at: .25, f: voice[0].file }, ...shown.map(i => ({ at: at(lead + run.times[i] + .15), f: voice[i + 1].file })), { at: at(lead + run.total + .5), f: voice.at(-1).file }];
-  const music = path.join(ROOT, 'sites', 'app', 'assets', 'music', T.music || 'friday-lights.mp3'), inputs = ['-i', raw], T2 = total.toFixed(2);
+  const music = path.join(__dirname, 'music', T.music || 'friday-lights.mp3'), inputs = ['-i', raw], T2 = total.toFixed(2);
   pics.forEach((p, k) => { const card = p.hard, len = k === 0 ? p.b : card ? total - p.a : total; inputs.push('-loop', '1', '-framerate', card ? '25' : '5', '-t', len.toFixed(2), '-i', p.f); });
   says.forEach(s => inputs.push('-i', s.f)); inputs.push('-stream_loop', '-1', '-i', music);
   const nP = pics.length, nS = says.length, U = S.ui; let g = `color=c=0x0a0a0c:s=${S.w}x${S.h}:r=25:d=${T2}[bg];[0:v]fps=25,scale=${U.w}:${U.h}:flags=lanczos,setsar=1[ui];[bg][ui]overlay=${U.x}:${U.y}[v0];`;

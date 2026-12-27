@@ -145,6 +145,7 @@ html.hb-open .gp-toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
 .v-row .gp-btn,.v-h .gp-btn{min-height:44px;padding:0 .9rem}
 .v-tip{font-size:.82rem;color:var(--muted);margin-top:.5rem}
 .music-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+.mtrack:has(.pv){padding-right:3.6rem} /* the words stop before the Listen button */
 .mtrack{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;min-height:52px;cursor:pointer;color:var(--ink);text-align:left;font:inherit;position:relative}
 .mtrack small{display:block;color:var(--muted);font-size:.78rem}
 .mtrack.on{border-color:var(--acc);background:var(--acc-dim)}
@@ -471,7 +472,8 @@ function songURL(){ const m=reel&&reel.music; if(m&&m.startsWith('my:')){ const 
   go();
 })();
 function renderMusic(){
-  $('music').innerHTML=P.MUSIC.map(m=>`<button class="mtrack ${m.lib?'lib':''} ${reel.music===m.id?'on':''}" data-m="${m.id}"><b>${E(m.name)}</b><small>${m.vibe}</small><span class="pv" data-pv="${m.src}" title="Listen">▶</span></button>`).join('')
+  const now=(P.beat(reel.music)||{}).id;
+  $('music').innerHTML=P.MUSIC.map(m=>`<button class="mtrack ${m.lib?'lib':''} ${now===m.id?'on':''}" data-m="${m.id}"><b>${E(m.name)}</b><small>${E(m.vibe)}${m.by?'<br>by '+E(m.by):''}</small><span class="pv" data-pv="${m.src}" title="Listen">▶</span></button>`).join('')
     + `<button class="mtrack ${!reel.music?'on':''}" data-m=""><b>No music</b><small>Game sound only</small></button>`;
   $('mySongs').innerHTML=mySongs.map(x=>`<button class="mtrack ${reel.music==='my:'+x.id?'on':''}" data-m="my:${x.id}"><b>${E(x.name)}</b><small>My song, on this phone</small><span class="pv" data-pv="${x.url}" title="Listen">▶</span><span class="rm" data-rm="${x.id}" title="Remove this song">✕</span></button>`).join('');
   $('mySongsN').textContent=mySongs.length+' / '+SONG_MAX;

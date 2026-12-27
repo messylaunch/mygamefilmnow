@@ -330,11 +330,14 @@ window.GFNPlays = (function () {
     reel(slug){
       const s=st(slug); if(s.reel && s.reel.clips && s.reel.clips.length) return s.reel;
       const pick=API.topPlays(slug,6);
-      return { clips:pick.map(p=>({ id:p.id, tin:0.2, tout:null, spot:null })), music:'game-time', musicVol:.6, gameVol:.35, published:false, auto:true };
+      return { clips:pick.map(p=>({ id:p.id, tin:0.2, tout:null, spot:null })), music:'money-down', musicVol:.6, gameVol:.35, published:false, auto:true };
     },
-    MUSIC: [ { id:'game-time', name:'Game Time', vibe:'🔥 Action', src:'assets/music/game-time.mp3' },
-             { id:'friday-lights', name:'Friday Lights', vibe:'⚡ Hype', src:'assets/music/friday-lights.mp3' },
-             { id:'stadium-brass', name:'Stadium Brass', vibe:'🎺 Classic', src:'assets/music/stadium-brass.mp3' } ],
+    /* DEMO BEATS: three producers' type beats the owner picked for the demo. We don't have the rights to use them on the real site: swap them before launch (docs/LAUNCH-CHECKLIST.md).
+       `was` = the beat each one replaced, so a tape saved with the old one still has music */
+    MUSIC: [ { id:'money-down', name:'Money Down', vibe:'🔥 Hype', by:'DJ CRANK Beats', src:'assets/music/money-down.m4a', was:'game-time' },
+             { id:'scatback', name:'Scatback', vibe:'⚡ Fast', by:'Out The Trenches', src:'assets/music/scatback.m4a', was:'friday-lights' },
+             { id:'pick-six', name:'Pick Six', vibe:'😎 Bounce', by:'2 eazy', src:'assets/music/pick-six.m4a', was:'stadium-brass' } ],
+    beat(id){ const m=id&&API.MUSIC.find(x=>x.id===id||x.was===id); return m||null; },
 
     esc:v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
 
@@ -535,7 +538,7 @@ window.GFNPlays = (function () {
     player(el, reel, opts){
       opts=opts||{};
       const items=(reel.clips||[]).filter(c=>PLAYS[c.id]);
-      const mus=API.MUSIC.find(m=>m.id===reel.music) || (reel.music && String(reel.music).indexOf('lib:')===0 ? { id:reel.music, src:(window.GFNApi?GFNApi.base:'/api')+'/music?play='+reel.music.slice(4) } : null); // staff library beat
+      const mus=API.beat(reel.music) || (reel.music && String(reel.music).indexOf('lib:')===0 ? { id:reel.music, src:(window.GFNApi?GFNApi.base:'/api')+'/music?play='+reel.music.slice(4) } : null); // staff library beat
       const dur=c=>Math.max(.5,endOf(c)-(c.tin||0)), total=items.reduce((t,c)=>t+dur(c),0);
       const fmt=x=>{ x=Math.max(0,Math.round(x)); return Math.floor(x/60)+':'+String(x%60).padStart(2,'0'); };
       el.innerHTML=`<div class="gp-reel ${items.length>20?'dense':''}" tabindex="0">
