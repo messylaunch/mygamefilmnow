@@ -33,7 +33,11 @@ Built Dec 27 on branch `claude/hopeful-newton-m5vqu6`. Not on `main` yet.
 
 The dock and the overlay must use the same address root (both `app.mygamefilmnow.com`, or both the same preview address). Close and reopen OBS after pasting a new address if the dot stays gray.
 
-**If the dot never turns green:** open **Tools → WebSocket Server Settings** in OBS, turn the server on, then open "OBS connection" at the bottom of the dock and type the port and password. The dock then talks to the overlay through OBS itself.
+**If the dot never turns green:** open **Tools → WebSocket Server Settings** in OBS, turn the server on, then open "OBS connection" at the bottom of the dock and type the port and password. The dock then sends everything to the overlay through OBS itself. The dot turns amber, not green: this way the overlay can't answer back, so the dock shows what it sent, not what is on screen. Everything else works the same.
+
+**Real teams come from Team setup.** The dock lists the teams that staff set up on the website (Staff Desk → Teams). Until a team is there, use **Try the sample teams** in the dock.
+
+**The address.** `app…` above means the app site. Today that is `gamefilmnow-app.vercel.app`; `app.mygamefilmnow.com` isn't connected yet. Private links are made with whichever address the coach was on.
 
 ## Before game day (coach or staff)
 
@@ -84,7 +88,7 @@ Tested here, in Chrome's engine:
 
 Not tested:
 
-- **Inside real OBS, on Windows or Mac.** The dock and overlay talk through the browser's own channel between two pages on the same site. That is how other OBS dock tools work, but it has not been seen working inside OBS for this build. The OBS WebSocket path is the fallback if it doesn't.
+- **Inside real OBS, on Windows or Mac.** The dock and overlay talk through the browser's own channel between two pages on the same site. That is how other OBS dock tools work, but it has not been seen working inside OBS for this build. The OBS WebSocket path is the fallback if it doesn't. That path was tested against a stand-in for OBS's WebSocket server (sign-in with a password, sending a card, clearing, adding the overlay to a scene), with the dock and overlay kept in separate browsers. It has not talked to a real OBS.
 - **Safari and iPhone recording.** The camera and microphone recording uses standard browser features. It has not been tried on a real iPhone.
 - **The family account with the parent PIN on the live site.** It needs the customer database, which isn't connected yet. Until then, the private parent link is the way parents approve.
 - **Sample media.** The sample clips and pictures are cut from game film already in this repo, and the sample name recordings are computer voices. Higgsfield hit its daily limit the day this was built, so no new clips were made there.

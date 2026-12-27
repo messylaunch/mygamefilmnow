@@ -37,7 +37,8 @@
   });
   setInterval(function () { drawStatus(); if (!connected()) bus.send('ping'); }, 1500);
   function air() { return connected() ? OV.state : assumed || { on: false }; }
-  function cmd(type, data) { bus.send(type, data); if (!connected()) { assumed = type === 'clear' ? null : (type === 'card' || type === 'run' || type === 'bumper') ? Object.assign({ on: true, assumed: true }, data) : assumed; drawAir(); } }
+  /* through OBS WebSocket the dock can't hear the overlay, so it can't tell if the overlay was reloaded: hand it the teams again now and then */
+  function cmd(type, data) { if (!connected() && bus.obs.state() === 'on' && Date.now() - lastLoad > 20000) sendLoad(); bus.send(type, data); if (!connected()) { assumed = type === 'clear' ? null : (type === 'card' || type === 'run' || type === 'bumper') ? Object.assign({ on: true, assumed: true }, data) : assumed; drawAir(); } }
 
   function drawStatus() {
     var ok = connected(), ws = bus.obs.state() === 'on', dot = $('dot'); dot.className = 'dot ' + (ok ? 'ok' : ws ? 'warn' : '');

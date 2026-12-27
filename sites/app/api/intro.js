@@ -197,7 +197,7 @@ module.exports = async (req, res) => {
         return L.send(res, 200, { ok: true });
       }
       const r = doc.roster.find(x => x.slug === slug); if (!r) return L.send(res, 404, { error: 'Save the roster first, then get the link.' });
-      const as = b.as === 'player' ? 'ik' : 'ip', host = String(req.headers['x-forwarded-host'] || req.headers.host || ''), site = /^([a-z0-9-]+\.)?mygamefilmnow\.com$|^gamefilmnow-app[a-z0-9-]*\.vercel\.app$/.test(host) ? 'https://' + host : SITE;
+      const as = b.as === 'player' ? 'ik' : 'ip', host = String(req.headers['x-forwarded-host'] || req.headers.host || ''), site = /^(app\.mygamefilmnow\.com|gamefilmnow-app\.vercel\.app|gamefilmnow-[a-z0-9-]+-messylaunchs-projects\.vercel\.app)$/.test(host) ? 'https://' + host : SITE;
       if (as === 'ip') { doc.links[slug] = Date.now(); await save(); }
       await L.audit(me, 'intros', as === 'ip' ? 'parent-link-made' : 'player-link-made', r.name + ' · ' + F.label(t));
       return L.send(res, 200, { url: `${site}/intro.html#k=${L.sign({ k: as, team, slug, exp: Date.now() + 200 * DAY })}` });
