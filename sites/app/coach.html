@@ -45,12 +45,14 @@
           <thead><tr><th>Event</th><th>Date</th><th>Time</th><th>Opponent</th><th>📡</th><th>Stream window</th><th>Stream $</th><th>Rec $</th><th>Score</th><th>Sold</th></tr></thead>
           <tbody>
             <tr><td>Fall Season 2026</td><td><input type="date" value="2026-07-10"></td><td><input type="time" value="19:00"></td><td><input type="text" class="cell-opp" value="Winter Haven Storm 12U"></td><td><input type="checkbox" checked></td><td><input type="text" value="18:50–21:30" style="max-width:95px"></td><td><input type="number" value="9.99" style="max-width:70px"></td><td><input type="number" value="7.99" style="max-width:70px"></td><td><input type="text" placeholder="—" style="max-width:80px"></td><td><b>31</b> 🎟</td></tr>
+            <tr><td>Fall Season 2026</td><td><input type="date" value="2026-07-11"></td><td><input type="time" value="18:00"></td><td><input type="text" class="cell-opp" value="Bartow Yellow Jackets 12U"></td><td><input type="checkbox"></td><td><input type="text" value="ended" style="max-width:95px"></td><td><input type="number" style="max-width:70px"></td><td><input type="number" value="7.99" style="max-width:70px"></td><td><input type="text" value="W 27–12" style="max-width:80px"></td><td><b>38</b> 🎟</td></tr>
             <tr><td>Fall Season 2026</td><td><input type="date" value="2026-07-04"></td><td><input type="time" value="18:00"></td><td><input type="text" class="cell-opp" value="Auburndale Rams 12U"></td><td><input type="checkbox"></td><td><input type="text" value="ended" style="max-width:95px"></td><td><input type="number" style="max-width:70px"></td><td><input type="number" value="7.99" style="max-width:70px"></td><td><input type="text" value="W 21–14" style="max-width:80px"></td><td><b>44</b> 🎟</td></tr>
             <tr><td>WH Classic — Rd 2</td><td><input type="date" value="2026-06-28"></td><td><input type="time" value="13:00"></td><td><input type="text" class="cell-opp" value="Plant City Raiders 12U"></td><td><input type="checkbox"></td><td><input type="text" value="ended" style="max-width:95px"></td><td><input type="number" style="max-width:70px"></td><td><input type="number" value="7.99" style="max-width:70px"></td><td><input type="text" value="W 28–7" style="max-width:80px"></td><td><b>58</b> 🎟</td></tr>
           </tbody>
         </table>
       </div>
       <p class="scroll-hint">← scroll for more columns · ticket sales on the right →</p>
+      <p class="pay-key" id="payKey" hidden><b>Sales go to:</b> when the other team isn't on GameFilmNow yet, your team gets the sales from that game. When both teams are, you split them evenly. Only you and GameFilmNow see this.</p>
     </section>
 
     <!-- TEAM PAGE EDITOR -->
@@ -229,6 +231,22 @@ const lookTab=()=>{ const to={'#look':'teamLook','#roster':'addPlayer'}[location
 <script src="assets/filmflow.js"></script>
 <script src="assets/filmdesk.js"></script>
 <script src="assets/filmstatus.js"></script>
+<script>
+/* who each game's sales go to: one line under each game. The same rule the store and the film desk use (GFN.payee).
+   Only this team's coaches and GameFilmNow staff ever get the line. */
+(function () {
+  const TEAM = 'eagles12u', rows = [...document.querySelectorAll('#tab-sched table.grid tbody tr')]; if (!rows.length || !window.GFNFlow) return;
+  const line = tr => { const opp = tr.querySelector('.cell-opp').value.trim(), day = tr.querySelector('input[type=date]').value;
+    let g = Object.values(GFN.games).find(x => x.home === TEAM && x.awayName === opp);
+    if (!g && opp) { const o = GFN.oppParts(opp, GFN.teams[TEAM].squad), real = GFN.byLabel(GFN.key(o.name + ' ' + o.squad)); g = { id: '', home: TEAM, awayName: opp, awayId: real && real.id !== TEAM ? real.id : null, date: day }; } // an opponent the coach just typed
+    if (!g || !GFN.paySee(g)) return ''; const p = GFN.payee(g); return `<b>${GFN.esc(GFNFlow.payLine(p))}</b> ${GFN.esc(GFNFlow.payWhy(p))}`; };
+  let any = false;
+  rows.forEach(tr => { const row = document.createElement('tr'), td = document.createElement('td'); row.className = 'pay-row'; td.colSpan = tr.children.length; td.dataset.l = 'Sales go to'; row.append(td); tr.after(row);
+    const fill = () => { const h = line(tr); td.innerHTML = h; row.hidden = !h; any = any || !!h; }; fill();
+    const i = tr.querySelector('.cell-opp'); i.addEventListener('change', fill); i.addEventListener('blur', () => setTimeout(fill, 250)); });
+  document.getElementById('payKey').hidden = !any;
+})();
+</script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>
 </body>

@@ -5,7 +5,13 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const time = (t, tenth) => { t = Math.max(0, t); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = tenth ? (t % 60).toFixed(1).padStart(4, '0') : String(Math.floor(t % 60)).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + s; };
-const KINDS = { '': '', run: 'Run', pass: 'Pass', def: 'Defense', sweep: 'Sweep', deep: 'Deep ball', kick: 'Kick' };
+/* what kind of play it was and how it came out. One tap or one key each, and never required: a whole game can go out with none of it filled in.
+   The chips are the short list; the kinds after them are older names a saved game may still carry. The letters are the keys. */
+const KINDS = { '': '', run: 'Run', pass: 'Pass', punt: 'Punt', kickoff: 'Kickoff', fg: 'Field goal', pat: 'Extra point', def: 'Defense', sweep: 'Sweep', deep: 'Deep ball', kick: 'Kick' };
+const RESULTS = { td: 'Touchdown', first: 'First down', turnover: 'Turnover', flag: 'Flag', good: 'Kick good' };
+const NAMES = { kind: KINDS, result: RESULTS };
+const CHIPS = { kind: [['run', 'u'], ['pass', 'p'], ['punt', 'b'], ['kickoff', 'c'], ['fg', 'g'], ['pat', 'e']], result: [['td', 'd'], ['first', 'w'], ['turnover', 'v'], ['flag', 'q'], ['good', 'h']] };
+const FLOOR = 1;   // a clip never opens less than this before its snap, or stops less than this after its end (detect.py and play_cutter.py hold the same line)
 async function api(path, method = 'GET', body) {
   let r;
   try { r = await ask('/games' + path, { method, headers: { 'X-Play-Cutter': '1' }, body: body && JSON.stringify(body) }); }
@@ -104,7 +110,7 @@ async function working(g) {
 /* ---------------------------------------------------------------- the open game */
 const v = $('v'), S = $('screen');
 let sel = null, tab = 'in', mode = 'plays', free = false, view = { a: 0, span: 150 }, undo = [], redo = [], strips = [], dirty = false, saving = null, timer = 0;
-let rec = null, speed = 1;   // the play being marked as the game rolls, and the speed the person picked
+let rec = null, details = false;   // the play being marked as the game rolls, and whether "More details" is open in the list
 const len = () => G.info.duration;
 const live = () => P.filter(p => !p.out);
 const order = () => P.sort((a, b) => a.start - b.start);
@@ -113,7 +119,8 @@ const at = t => live().find(p => t >= p.start - .02 && t < p.end);
 
 function openGame(g) {
   screen('edit'); G = g; P = g.plays; G.clear = g.clear || []; G.audio = sound(g.audio); G.voice = voice(g.voice); voReset(); undo = []; redo = []; dirty = false; free = false; rec = null;
-  $('title').value = g.title; $('lead').value = g.lead; $('tail').value = g.tail; $('saved').textContent = ''; $('keyBoard').hidden = !g.found.sawBoard;
+  G.lead = clamp(+g.lead || 3, FLOOR, 15); G.tail = clamp(+g.tail || 2, FLOOR, 15);
+  $('title').value = g.title; $('lead').value = G.lead; $('tail').value = G.tail; $('saved').textContent = ''; $('keyBoard').hidden = !g.found.sawBoard;
   v.src = file(g.id, 'video'); strips = [];
   view = { a: 0, span: Math.min(150, len()) }; tab = 'in'; setMode(live().length ? 'plays' : 'all');   // nothing found yet: just watch, and mark plays as they happen
   order(); sel = null; const first = live()[0]; if (first) pick(first.id, false);
@@ -135,7 +142,7 @@ async function flush() {
   saving = api('/' + id, 'PUT', { plays: P, title: $('title').value, lead: +$('lead').value || 0, tail: +$('tail').value || 0, clear: G.clear, audio: G.audio, voice: G.voice }).then(d => {
     if (!G || G.id !== id) return;
     $('saved').textContent = dirty ? 'Saving…' : 'Saved';
-    for (const s of d.plays) { const p = byId(s.id); if (p) for (const k of ['q', 'down', 'gain', 'pts']) if (!(p.hand || []).includes(k)) p[k] = s[k]; }
+    for (const s of d.plays) { const p = byId(s.id); if (p) { for (const k of ['q', 'down', 'gain', 'pts']) if (!(p.hand || []).includes(k)) p[k] = s[k]; p.guess = s.guess || {}; } }   // the guesses come back fresh: confirm a touchdown and the next play becomes "Extra point?"
     heads();
   }).catch(e => { dirty = true; $('saved').textContent = 'Not saved. ' + e.message; $('saved').className = 'bad'; timer = setTimeout(flush, 4000); }).finally(() => { saving = null; });
   return saving;
@@ -158,6 +165,10 @@ function holes() {
     const from = downText(x), to = downText(y);
     g.why = from && to && from !== to ? `The scoreboard went from ${from} to ${to}, but there's no play marked.` : 'The score changed, but there\'s no play marked.'; g.a2 = Math.max(g.a, x.t - 5);
   }
+  for (const m of (G.found && G.found.maybe) || []) {
+    const g = gaps.find(g => m.t >= g.a && m.end <= g.b); if (!g || g.why || G.clear.some(t => t >= g.a && t <= g.b)) continue;
+    g.why = `Players were moving at ${time(m.t)}, but there's no play marked.`; g.a2 = Math.max(g.a, m.t - 5); g.m = m;
+  }
   gaps.forEach((g, i) => { if (!g.why && i && !g.tail && g.b - g.a > tooLong) g.why = `${time(g.b - g.a)} with no play. Could be a timeout or halftime.`; });
   return gaps.filter(g => g.why && !G.clear.some(t => t >= g.a && t <= g.b));
 }
@@ -170,34 +181,50 @@ function render() {
   const items = (tab === 'out' ? out : tab === 'look' ? look : L).map(p => ({ t: p.start, html: row(p) }));
   if (tab !== 'out') H.forEach(h => items.push({ t: h.a + .01, html: hole(h) }));
   items.sort((a, b) => a.t - b.t);
-  $('rows').innerHTML = items.map(x => x.html).join('') || `<p class="none">${tab === 'look' ? 'Nothing left to check. Watch <b>Dead time ×4</b> once if you want to be certain no play is missing, then export.' : tab === 'out' ? 'Plays you take out land here. You can always put them back.' : 'No plays yet. Scrub to one and press <b>+ Add play</b>.'}</p>`;
+  $('rows').innerHTML = items.map(x => x.html).join('') || `<p class="none">${tab === 'look' ? 'Nothing left to check. Watch <b>Dead time</b> once if you want to be certain no play is missing, then export.' : tab === 'out' ? 'Plays you take out land here. You can always put them back.' : 'No plays yet. Scrub to one and press <b>+ Add play</b>.'}</p>`;
   if (!$('vo').hidden) voUI();
   draw();
 }
 const number = p => live().indexOf(p) + 1;
+/* a label somebody picked reads as plain words. A guess from the scoreboard reads lighter, with a question mark, until somebody says yes */
+const guessed = (p, f) => !p[f] && p.guess && NAMES[f][p.guess[f]] ? p.guess[f] : '';
+const said = (p, f) => p[f] && NAMES[f][p[f]] ? esc(NAMES[f][p[f]]) : guessed(p, f) ? `<i class="maybe">${esc(NAMES[f][guessed(p, f)])}?</i>` : '';
 function headHtml(p) {
-  const name = p.label || [p.down, KINDS[p.kind]].filter(Boolean).join(' · ') || 'Play';
-  const sub = [p.label && p.down, p.q, p.clock, p.gain ? (p.gain > 0 ? '+' : '') + p.gain + ' yds' : '', p.pts ? '+' + p.pts + ' pts' : '', p.players && '#' + p.players.replace(/#/g, '').trim().split(/[\s,]+/).join(' #')].filter(Boolean).join(' · ');
-  return `<div class="n">${p.out ? '–' : number(p)}</div><img loading="lazy" alt="" src="${file(G.id, 'thumb?t=' + (p.snap ?? p.start + 1).toFixed(1))}"><span><b>${esc(name)}</b><small>${esc(sub || time(p.start))}</small></span><div class="len">${rec && rec.id === p.id ? 'marking…' : (p.end - p.start).toFixed(1) + 's'}</div>`;
+  const bits = [esc(p.down || ''), said(p, 'kind'), said(p, 'result')].filter(Boolean).join(' · ');
+  const sub = [p.label && bits, esc(p.q || ''), esc(p.clock || ''), p.gain ? (p.gain > 0 ? '+' : '') + p.gain + ' yds' : '', p.pts ? '+' + p.pts + ' pts' : '', p.players && esc('#' + p.players.replace(/#/g, '').trim().split(/[\s,]+/).join(' #'))].filter(Boolean).join(' · ');
+  return `<div class="n">${p.out ? '–' : number(p)}</div><img loading="lazy" alt="" src="${file(G.id, 'thumb?t=' + (p.snap ?? p.start + 1).toFixed(1))}"><span><b>${p.label ? esc(p.label) : bits || 'Play'}</b><small>${sub || time(p.start)}</small></span><div class="len">${rec && rec.id === p.id ? 'marking…' : (p.end - p.start).toFixed(1) + 's'}</div>`;
+}
+function labels(p) {
+  const chip = (f, k, key) => { const g = guessed(p, f) === k; return `<button class="chip${g ? ' maybe' : ''}" data-set="${f}" data-val="${k}" aria-pressed="${p[f] === k}"${g ? ' title="A guess from the scoreboard. Tap it if it\'s right"' : ''}>${esc(NAMES[f][k] || k)}${g ? '?' : ''}${key ? `<kbd>${key.toUpperCase()}</kbd>` : ''}</button>`; };
+  const row = (f, name) => `<div class="chips" role="group" aria-label="${name}">${CHIPS[f].map(([k, key]) => chip(f, k, key)).join('')}${p[f] && !CHIPS[f].some(c => c[0] === p[f]) ? chip(f, p[f]) : ''}</div>`;
+  return row('kind', 'Kind of play') + row('result', 'What happened') + (guessed(p, 'kind') || guessed(p, 'result') ? '<p class="hint">Dashed is a guess from the scoreboard. Tap it or press Y if it\'s right.</p>' : '');
 }
 function row(p) {
   const on = p.id === sel; const F = (k, label, extra = '') => `<label ${extra}>${label}<input data-f="${k}" value="${esc(p[k])}"></label>`;
   return `<div class="row ${p.look && !p.out ? 'look' : ''} ${p.out ? 'out' : ''} ${on ? 'on' : ''}" data-id="${p.id}"><button class="head">${headHtml(p)}</button>${on ? `<div class="more">
     ${(p.why || []).length ? `<p class="why">${p.look ? 'Not sure about this one. ' : ''}${esc(p.why.join('. '))}.</p>` : ''}
     <div class="acts">${p.look && !p.out ? '<button class="btn go" data-act="ok">Looks good</button>' : ''}<button class="btn" data-act="out">${p.out ? 'Put it back' : 'Take it out'}</button></div>
-    <div class="fields">${F('down', 'Down')}${F('q', 'Quarter')}<label>Type<select data-f="kind">${Object.entries(KINDS).map(([k, n]) => `<option value="${k}" ${k === (p.kind || '') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      ${F('label', 'What happened', 'class="wide"')}${F('players', 'Player numbers', 'class="wide"')}</div></div>` : ''}</div>`;
+    ${p.out ? '' : `<div class="labels">${labels(p)}</div>`}
+    <details class="extra"${details ? ' open' : ''}><summary>More details</summary><div class="fields">${F('down', 'Down')}${F('q', 'Quarter')}
+      ${F('label', 'What happened, in your words', 'class="wide"')}${F('players', 'Player numbers', 'class="wide"')}</div></details></div>` : ''}</div>`;
 }
 function hole(h) {
-  return `<div class="gap" data-a="${h.a2 ?? h.a}" data-b="${h.b}" data-g="${h.a}"><b>Missed play?</b><p>${esc(h.why)}</p><div class="acts"><button class="btn" data-hole="watch">Watch it fast</button><button class="btn" data-hole="clear">Nothing here</button></div></div>`;
+  return `<div class="gap" data-a="${h.a2 ?? h.a}" data-b="${h.b}" data-g="${h.a}"${h.m ? ` data-mt="${h.m.t}" data-me="${h.m.end}"` : ''}><b>Missed play?</b><p>${esc(h.why)}</p><div class="acts">${h.m ? '<button class="btn" data-hole="add">Add it</button>' : ''}<button class="btn" data-hole="watch">Watch it fast</button><button class="btn" data-hole="clear">Nothing here</button></div></div>`;
 }
-function heads() { document.querySelectorAll('#rows .row').forEach(r => { const p = byId(r.dataset.id); if (p) { const h = r.querySelector('.head'), html = headHtml(p); if (h.dataset.was !== html) { h.innerHTML = html; h.dataset.was = html; } } }); draw(); }
+function heads() {
+  document.querySelectorAll('#rows .row').forEach(r => { const p = byId(r.dataset.id); if (!p) return;
+    const h = r.querySelector('.head'), html = headHtml(p); if (h.dataset.was !== html) { h.innerHTML = html; h.dataset.was = html; }
+    const l = r.querySelector('.labels'); if (l) { const html = labels(p); if (l.dataset.was !== html) { const at = document.activeElement && l.contains(document.activeElement) ? document.activeElement.dataset : null; l.innerHTML = html; l.dataset.was = html; if (at) { const b = l.querySelector(`[data-set="${at.set}"][data-val="${at.val}"]`); if (b) b.focus(); } } } });
+  draw();
+}
 $('rows').onclick = e => {
   const h = e.target.closest('[data-hole]');
   if (h) { const g = h.closest('.gap'), a = +g.dataset.a, b = +g.dataset.b;
-    if (h.dataset.hole === 'clear') return edit(() => G.clear.push((+g.dataset.g + b) / 2));
+    if (h.dataset.hole === 'clear') { edit(() => G.clear.push((+g.dataset.g + b) / 2)); return say('Marked as nothing here.', ['Undo', () => step(undo, redo)]); }   // the video stays where it is
+    if (h.dataset.hole === 'add') return addPlay(+g.dataset.mt, +g.dataset.me, { look: true, why: ['Players were moving here, with no snap to see'] }, 'Added. It\'s blue until you say it looks good.');
     setMode('dead'); seek(a); follow(a, true); return v.play(); }
-  const r = e.target.closest('.row'); if (!r) return; const act = e.target.closest('[data-act]');
+  const r = e.target.closest('.row'); if (!r) return; const act = e.target.closest('[data-act]'), chip = e.target.closest('[data-set]');
+  if (chip) return label(byId(r.dataset.id), chip.dataset.set, chip.dataset.val);
   if (act) return act.dataset.act === 'ok' ? good() : toggleOut();
   if (e.target.closest('.head')) pick(r.dataset.id, true);
 };
@@ -205,7 +232,25 @@ $('rows').addEventListener('change', e => {
   const f = e.target.dataset.f; if (!f) return; const p = byId(e.target.closest('.row').dataset.id);
   edit(() => { p[f] = e.target.value.trim(); p.hand = [...new Set([...(p.hand || []), f])]; }, true); heads();
 });
+$('rows').addEventListener('toggle', e => { if (e.target.matches('.extra')) details = e.target.open; }, true);
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; render(); } };
+
+/* ---- labels: one tap or one key, on the play that's picked. Nothing here moves the video ---- */
+function label(p, f, val) {
+  if (!p || p.out) return say('Pick a play first.');
+  const off = p[f] === val; edit(() => { p[f] = off ? '' : val; }, true); heads();
+  say(`Play ${number(p)}: ${off ? 'not ' + NAMES[f][val].toLowerCase() + ' any more' : NAMES[f][val].toLowerCase()}`);
+}
+function yes() {      // the guesses on this play are right
+  const p = byId(sel); if (!p || p.out) return say('Pick a play first.'); const g = ['kind', 'result'].filter(f => guessed(p, f));
+  if (!g.length) return say('There\'s no guess on this play.');
+  const words = g.map(f => NAMES[f][p.guess[f]].toLowerCase()).join(', '); edit(() => { for (const f of g) p[f] = p.guess[f]; }, true); heads(); say(`Play ${number(p)}: ${words}`);
+}
+function same() {     // the same labels as the play before
+  const p = byId(sel); if (!p || p.out) return say('Pick a play first.'); const L = live(), q = L[L.indexOf(p) - 1];
+  if (!q || !(q.kind || q.result)) return say('The play before has no labels to copy.');
+  edit(() => { p.kind = q.kind || ''; p.result = q.result || ''; }, true); heads(); say(`Play ${number(p)}: ${[KINDS[q.kind], RESULTS[q.result]].filter(Boolean).join(', ').toLowerCase()}, same as the play before`);
+}
 
 /* ---- choosing + watching ---- */
 function pick(id, play) {
@@ -223,7 +268,7 @@ const now = () => want ?? v.currentTime;
 function hand(t) { seek(t); free = !at(t); follow(t); }          // the person moved the playhead: let them watch from right there
 function setMode(m) {
   if (rec && m !== 'all') markEnd(now(), true);
-  mode = m; free = false; v.playbackRate = m === 'dead' ? 4 : speed;
+  mode = m; free = false; speedUI();
   document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-checked', b.dataset.mode === m));
 }
 document.querySelector('.modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; setMode(b.dataset.mode); if (mode === 'dead') { const p = at(now()); if (p) seek(p.end); } v.play().catch(() => {}); };
@@ -257,62 +302,108 @@ function tick() {
 const newId = () => Math.random().toString(16).slice(2, 10);
 const wall = p => Math.min(len(), ...live().filter(q => q !== p && q.start > p.start).map(q => q.start));   // a marked play stops where the next one starts
 function markUI() { const on = !!rec; document.querySelectorAll('[data-do=mark]').forEach(b => b.classList.toggle('on', on)); $('markBtn').lastElementChild.textContent = on ? 'End play' : 'Mark play'; $('rec').hidden = !on; }
-function markStart(t, exact) {
+const before = p => Math.max(0, ...live().filter(q => q !== p && q.start < p.start).map(q => q.end)), after = p => Math.min(len(), ...live().filter(q => q !== p && q.start > p.start).map(q => q.start));
+const newPlay = (snap, start, end, more) => ({ id: newId(), start: +start.toFixed(3), end: +end.toFixed(3), snap: +snap.toFixed(3), look: false, out: false, mine: true, why: [], kind: '', result: '', label: '', players: '', q: '', down: '', hand: [], ...more });
+const secs = x => +x.toFixed(1) + (Math.abs(x - 1) < .05 ? ' second' : ' seconds');
+/* T is pressed when the ball is snapped, so the clip opens G.lead seconds before that (or right after the play before, if that's closer) */
+function markStart(t, from) {
   const inside = at(t); if (inside) return say(`You're already inside play ${number(inside)}. "End here" ends it at this spot.`);
   if (mode !== 'all') setMode('all');
-  const id = newId(), prev = Math.max(0, ...live().filter(p => p.end <= t + .01).map(p => p.end)), start = exact || v.paused ? t : Math.max(prev, t - G.lead);
-  edit(() => { P.push({ id, start: +start.toFixed(3), end: +Math.min(len(), t + .5).toFixed(3), snap: +t.toFixed(3), look: false, out: false, mine: true, why: [], kind: '', label: '', players: '', q: '', down: '', hand: ['start', 'end'] }); }, true);
-  rec = { id }; sel = id; tab = 'in'; render(); showRow(); markUI();
-  say(v.paused ? 'This play starts here. Go to where it ends and press T again.' : exact || start === t ? 'Marking. Press T again when the play ends.' : `Marking from ${(t - start).toFixed(1)}s back. Press T again when the play ends.`);
+  const prev = Math.max(0, ...live().filter(p => p.end <= t + .01).map(p => p.end)), start = from ?? Math.max(prev, t - G.lead), p = newPlay(t, start, Math.min(len(), t + .5));
+  edit(() => { P.push(p); }, true);
+  rec = { id: p.id }; sel = p.id; tab = 'in'; render(); showRow(); markUI();
+  say(t - start > .05 ? `Marking from ${secs(t - start)} back. Press T again when the play is over.` : 'Marking. Press T again when the play is over.');
 }
-function markEnd(t, quiet) {
+/* ...and again when it's over, so the clip runs G.tail seconds past that (or up to the next play) */
+function markEnd(t, quiet, to) {
   const p = byId(rec && rec.id); rec = null; markUI(); if (!p) return;
-  p.end = +clamp(t, p.start + .5, wall(p)).toFixed(3); order(); touch(); render(); showRow(); free = !at(now());
-  if (!quiet) say(`Play ${number(p)} marked, ${(p.end - p.start).toFixed(1)}s. Click to undo.`, () => step(undo, redo));
+  p.end = +clamp(to ?? t + G.tail, p.start + .5, wall(p)).toFixed(3); p.stop = +clamp(to == null ? t : to - FLOOR, Math.min(p.snap, p.end), p.end).toFixed(3);
+  order(); touch(); render(); showRow(); free = !at(now());
+  if (!quiet) say(`Play ${number(p)} marked, ${secs(p.end - p.start)}.`, ['Undo', () => step(undo, redo)]);
 }
 function markGrow() {
   const p = byId(rec.id); if (!p) { rec = null; return markUI(); }
   const t = now(), w = wall(p);
-  if (!v.paused && t >= w - .03) { markEnd(w, true); return say('Stopped where the next play starts.'); }
+  if (!v.paused && t >= w - .03) { markEnd(w, true, w); return say('Stopped where the next play starts.'); }
   p.end = +clamp(t + .3, p.start + .5, w).toFixed(3);
   put($('recWords'), `Marking play ${number(p)} · ${Math.max(0, t - p.start).toFixed(1)}s`);
 }
 function markDrop() { const i = P.findIndex(p => p.id === rec.id); rec = null; if (i >= 0) { P.splice(i, 1); undo.pop(); } sel = null; markUI(); touch(); render(); buttons(); say('Not marked.'); }
 
 /* ---- changing plays ---- */
-function say(text, fn) { const f = $('flash'); f.textContent = text; f.hidden = false; f.onclick = () => { f.hidden = true; if (fn) fn(); }; clearTimeout(say.t); say.t = setTimeout(() => { f.hidden = true; }, 3800); }
-function mark(p, side, t) { p[side] = +t.toFixed(3); p.hand = [...new Set([...(p.hand || []), side])]; }
+function say(text, ...acts) {      // a line of words over the video, with a button or two when there is something to do about it: say('Taken out.', ['Undo', fn], ['Next play', fn])
+  const f = $('flash'); acts = acts.filter(Boolean);
+  f.innerHTML = `<span>${esc(text)}</span>` + acts.map((a, i) => `<button data-i="${i}">${esc(a[0])}</button>`).join(''); f.hidden = false;
+  f.onclick = e => { const b = e.target.closest('button'); if (!b && acts.length) return; f.hidden = true; if (b) acts[+b.dataset.i][1](); };
+  clearTimeout(say.t); say.t = setTimeout(() => { f.hidden = true; }, acts.length ? 8000 : 3800);
+}
+function mark(p, side, t) { p[side] = +t.toFixed(3); p.hand = [...new Set([...(p.hand || []), side])]; }   // an edge the person put exactly here: the two numbers under the timeline leave it alone
+const unhand = (p, side) => { p.hand = (p.hand || []).filter(x => x !== side); };
+/* Taking a play out leaves the video right where it is, still rolling. Nothing skips ahead: what comes next may be the very thing you wanted to see. */
 function toggleOut() {
-  const p = byId(sel); if (!p) return; const L = live(), i = L.indexOf(p), n = number(p);
+  const p = byId(sel); if (!p) return; const n = number(p);
   edit(() => { p.out = !p.out; if (!p.out) p.look = false; }, true);
-  if (p.out) { const next = L[i + 1] || L[i - 1]; say(`Play ${n} taken out. Click to undo.`, () => step(undo, redo)); if (next && tab !== 'out') return pick(next.id, !v.paused); }
-  else { tab = 'in'; say('Back in.'); }
+  if (p.out) { free = true; say(`Play ${n} taken out.`, ['Undo', () => step(undo, redo)], live().length ? ['Next play', () => go(1)] : null); }
+  else { tab = 'in'; free = !at(now()); say('Back in.'); }
   render(); showRow();
 }
+/* Same for "Looks good": the play is checked and the video carries on. Going to the next one to check is its own button. */
 function good() {
-  const p = byId(sel); if (!p || p.out) return; const next = live().find(q => q.look && q.start > p.start) || live().find(q => q.look && q !== p);
-  if (p.look) edit(() => { p.look = false; }, true);
-  if (next) { tab = tab === 'look' ? 'look' : 'in'; pick(next.id, true); } else { render(); say(holes().length ? 'Every play is checked. A few gaps are left to look at.' : 'All checked. Ready to export.'); }
+  const p = byId(sel); if (!p || p.out) return; const n = number(p), was = p.look;
+  if (was) edit(() => { p.look = false; }, true);
+  render(); showRow();
+  const left = live().filter(q => q.look), next = left.find(q => q.start > p.start) || left[0];
+  if (next) say(`Play ${n} looks good. ${left.length} more to check.`, ['Next to check', () => pick(next.id, true)], was ? ['Undo', () => step(undo, redo)] : null);
+  else say(holes().length ? 'Every play is checked. A few gaps are left to look at.' : 'All checked. Ready to export.');
+}
+/* a new play around a snap and an end: the buffer goes on, and it never runs into the plays beside it */
+function addPlay(snap, stop, more, words) {
+  const L = live(), prev = Math.max(0, ...L.filter(p => p.end <= snap).map(p => p.end)), next = Math.min(len(), ...L.filter(p => p.start > snap).map(p => p.start));
+  const end = Math.max(Math.min(next, stop + G.tail), snap + .5), p = newPlay(snap, Math.max(prev, snap - G.lead), end, { stop: +Math.min(stop, end).toFixed(3), ...more });
+  edit(() => { P.push(p); }, true);
+  if (mode === 'dead') setMode('plays'); tab = p.look && tab === 'look' ? 'look' : 'in'; pick(p.id, false); say(words);
+}
+/* plays that got pushed into each other (the numbers under the timeline grew) meet in the gap: each keeps its second, and an edge a person placed isn't moved */
+function apart() {
+  const L = live().sort((a, b) => a.start - b.start);
+  for (let i = 0; i + 1 < L.length; i++) {
+    const a = L[i], b = L[i + 1]; if (a.end <= b.start) continue;
+    const ha = (a.hand || []).includes('end'), hb = (b.hand || []).includes('start'), lo = a.stop != null ? a.stop + FLOOR : a.start + .5, hi = b.snap != null ? b.snap - FLOOR : b.end - .5;
+    const m = ha && !hb ? a.end : hb && !ha ? b.start : lo <= hi ? clamp((a.end + b.start) / 2, lo, hi) : (lo + hi) / 2;
+    a.end = b.start = +clamp(m, a.start + .5, b.end - .5).toFixed(3);
+  }
 }
 const DO = {
   toggle() { if (v.paused) { if (mode === 'plays') { const p = byId(sel); if (p && !free && now() >= p.end - .05 && now() < p.end + .3 && p === live().at(-1)) seek(p.start); } v.play().catch(() => {}); } else v.pause(); },
   prev: () => go(-1), next: () => go(1),
-  setIn() { const p = byId(sel), t = now(); if (!p) return say('Pick a play first.'); if (t > p.end - .5) return say('That\'s past the end of this play. Press T to mark a new play here.'); edit(() => { mark(p, 'start', t); p.look = false; }); say(`Play ${number(p)} starts here now.`); },
+  /* "Start here" means the snap is here: the clip opens G.lead seconds before it, so it never starts right on the ball. For an exact edge there are the arrows and the timeline. */
+  setIn() {
+    const p = byId(sel), t = now(); if (!p) return say('Pick a play first.'); if (t > p.end - .5) return say('That\'s past the end of this play. Press T to mark a new play here.');
+    const start = clamp(t - G.lead, before(p), p.end - .5);
+    edit(() => { p.snap = +t.toFixed(3); p.start = +start.toFixed(3); unhand(p, 'start'); p.look = false; }); if (!at(now())) free = true;
+    say(t - start > .05 ? `Play ${number(p)} starts ${secs(t - start)} before this spot now.` : `Play ${number(p)} starts here now, right after the play before.`);
+  },
   /* ending a play no longer jumps anywhere: the game keeps rolling from where you are */
-  setOut() { if (rec) return markEnd(now()); const p = byId(sel), t = now(); if (!p) return say('Pick a play first.'); if (t < p.start + .5) return say('That\'s before this play starts. Press T to mark a new play here.'); edit(() => { mark(p, 'end', t); p.look = false; }); free = true; say(mode === 'plays' && !v.paused ? `Play ${number(p)} ends here now. Still rolling: ↓ jumps to the next play.` : `Play ${number(p)} ends here now.`); },
+  setOut() {
+    if (rec) return markEnd(now()); const p = byId(sel), t = now(); if (!p) return say('Pick a play first.'); if (t < p.start + .5) return say('That\'s before this play starts. Press T to mark a new play here.');
+    const end = clamp(t + G.tail, p.start + .5, after(p));
+    edit(() => { p.stop = +t.toFixed(3); p.end = +end.toFixed(3); unhand(p, 'end'); p.look = false; }); free = !at(now());
+    say(end - t > .05 ? `Play ${number(p)} ends ${secs(end - t)} after this spot now.` : `Play ${number(p)} ends here now, right before the next play.`);
+  },
   mark() { if (rec) markEnd(now()); else markStart(now()); },
   inBack: () => nudge('start', -.5), inFwd: () => nudge('start', .5), outBack: () => nudge('end', -.5), outFwd: () => nudge('end', .5),
   back10: () => hand(now() - 10), fwd10: () => hand(now() + 10),
-  add() {
-    const t = now(); if (at(t)) return say('You\'re already inside a play. Press S to split it.'); v.pause(); const id = Math.random().toString(16).slice(2, 10);
-    const L = live(), prev = Math.max(0, ...L.filter(p => p.end <= t).map(p => p.end)), next = Math.min(len(), ...L.filter(p => p.start > t).map(p => p.start));
-    edit(() => { P.push({ id, start: +Math.max(prev, t - 3).toFixed(3), end: +Math.max(Math.min(next, t + 8), t + .5).toFixed(3), snap: +t.toFixed(3), look: false, out: false, mine: true, why: [], kind: '', label: '', players: '', q: '', down: '', hand: ['start', 'end'] }); }, true);
-    if (mode === 'dead') setMode('plays'); tab = 'in'; pick(id, false); say('Play added. Drag its edges to fit, or press I and O as you watch.');
-  },
+  add() { const t = now(); if (at(t)) return say('You\'re already inside a play. Press S to split it.'); v.pause(); addPlay(t, t + 6, {}, `Play added, starting ${secs(Math.min(G.lead, t))} before this spot. Press I and O as you watch to fit it.`); },
+  /* the second play starts a second before the spot, so pressing S right on its snap still leaves it a run-up */
   split() {
-    if (rec) { const t = now(); markEnd(t, true); return markStart(t, true); }   // while marking: this play ends and the next one starts right here
-    const p = byId(sel), t = now(); if (!p || t < p.start + .5 || t > p.end - .5) return say('Put the playhead inside the play, then split.');
-    edit(() => { const q = { ...p, id: Math.random().toString(16).slice(2, 10), start: +t.toFixed(3), snap: +t.toFixed(3), clock: '', hand: ['start', 'end'], why: [] }; mark(p, 'end', t); P.push(q); }); say('Split in two.');
+    if (rec) { const t = now(), cut = Math.max(byId(rec.id).start + .5, t - FLOOR); markEnd(t, true, cut); return markStart(t, cut); }   // while marking: this play ends and the next one starts
+    const p = byId(sel), t = now(); if (!p || t < p.start + 1.5 || t > p.end - .5) return say('Put the playhead inside the play, then split.');
+    const cut = +(t - FLOOR).toFixed(3);
+    edit(() => {
+      const q = { ...p, id: newId(), start: cut, snap: +t.toFixed(3), clock: '', why: [], guess: {}, hand: (p.hand || []).filter(x => x !== 'start') }; if (q.stop != null && q.stop <= t) delete q.stop;
+      p.end = cut; unhand(p, 'end'); p.stop = +clamp(p.stop ?? cut, Math.min(p.snap ?? p.start, cut), Math.max(p.start, cut - FLOOR)).toFixed(3); P.push(q);
+    });
+    say('Split in two. The second play starts 1 second before this spot.');
   },
   zoomIn: () => zoom(.6), zoomOut: () => zoom(1 / .6)
 };
@@ -325,19 +416,29 @@ function nudge(side, d) {
 }
 document.querySelectorAll('[data-do]').forEach(b => { b.onclick = () => { DO[b.dataset.do](); b.blur(); wake(); }; });
 $('undo').onclick = () => step(undo, redo);
+/* The two numbers: seconds before the snap, seconds after the whistle. Never under one. A new number goes on every play, except an edge somebody dragged into place. */
 $('lead').onchange = $('tail').onchange = () => {
-  const a = clamp(+$('lead').value || 0, 0, 15), b = clamp(+$('tail').value || 0, 0, 15), dl = a - G.lead, dt = b - G.tail; $('lead').value = a; $('tail').value = b;
-  edit(() => { for (const p of P) { const h = p.hand || []; if (!h.includes('start')) p.start = +clamp(p.start - dl, 0, p.end - .5).toFixed(3); if (!h.includes('end')) p.end = +clamp(p.end + dt, p.start + .5, len()).toFixed(3); } });
-  G.lead = a; G.tail = b; undo = []; buttons(); say('Changed on every play you haven\'t trimmed by hand.');
+  const a = clamp(+$('lead').value || FLOOR, FLOOR, 15), b = clamp(+$('tail').value || FLOOR, FLOOR, 15), dl = a - G.lead, dt = b - G.tail; $('lead').value = a; $('tail').value = b; if (!dl && !dt) return;
+  edit(() => {
+    for (const p of P) { const h = p.hand || [];
+      if (!h.includes('start')) p.start = +clamp(Math.min(p.start - dl, p.snap != null ? p.snap - a : Infinity), 0, p.end - .5).toFixed(3);      // moved by the difference, and never later than the snap minus the new number
+      if (!h.includes('end')) p.end = +clamp(Math.max(p.end + dt, p.stop != null ? p.stop + b : 0), p.start + .5, len()).toFixed(3); }
+    G.lead = a; G.tail = b; apart();
+  });
+  undo = []; buttons(); howUI(); say(`Every play now starts ${secs(a)} before the snap and ends ${secs(b)} after the whistle. Edges you dragged stay put.`);
 };
+function howUI() { put($('howLead'), String(G ? G.lead : 3)); put($('howTail'), String(G ? G.tail : 2)); }
+$('howBtn').onclick = () => { howUI(); $('howBox').showModal(); };
 addEventListener('keydown', e => {
   if ($('edit').hidden || e.metaKey || e.ctrlKey && e.key !== 'z' || e.altKey || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.closest('.snd')) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, t = now();
   const map = { ' ': DO.toggle, ArrowUp: DO.prev, ArrowDown: DO.next, ArrowLeft: () => hand(t - (e.shiftKey ? 5 : 1)), ArrowRight: () => hand(t + (e.shiftKey ? 5 : 1)), ',': () => { v.pause(); hand(t - 1 / 30); }, '.': () => { v.pause(); hand(t + 1 / 30); },
     k: DO.toggle, j: DO.back10, l: DO.fwd10, m: () => setVol(vol, !muted), f: full, t: DO.mark, r: voToggle, '[': DO.inBack, ']': DO.inFwd, ';': DO.outBack, "'": DO.outFwd, '<': () => faster(-1), '>': () => faster(1),
-    Escape: () => { if (rec) markDrop(); else if (!$('vo').hidden && !V.rec) voPanel(false); else if (!$('snd').hidden) soundPanel(false); },
+    1: () => setSpeed(1), 2: () => setSpeed(2), 3: () => setSpeed(3), 4: () => setSpeed(4), 0: () => setSpeed(.5), y: yes, a: same,
+    Escape: () => { if (!$('spdPop').hidden) { $('spdPop').hidden = true; $('spdBtn').setAttribute('aria-expanded', false); } else if (rec) markDrop(); else if (!$('vo').hidden && !V.rec) voPanel(false); else if (!$('snd').hidden) soundPanel(false); },
     i: DO.setIn, o: DO.setOut, n: DO.add, s: DO.split, x: toggleOut, Delete: toggleOut, Backspace: toggleOut, Enter: good, z: () => e.shiftKey ? step(redo, undo) : step(undo, redo), '+': DO.zoomIn, '=': DO.zoomIn, '-': DO.zoomOut, '?': () => $('keysBox').showModal() };
-  if (map[k]) { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); map[k](); wake(); }
+  for (const f of ['kind', 'result']) for (const [val, key] of CHIPS[f]) map[key] = () => label(byId(sel), f, val);      // u p b c g e · d w v q h
+  if (map[k]) { e.preventDefault(); if (e.target.tagName === 'BUTTON' && !e.target.closest('.chips')) e.target.blur(); map[k](); wake(); }
 });
 $('keysBtn').onclick = () => $('keysBox').showModal();
 
@@ -357,7 +458,7 @@ v.onpause = () => { icon($('pp'), 'play'); S.classList.remove('idle'); draw(); }
 
 /* the controls step back while the game plays and nobody is touching anything */
 let idle = 0;
-function wake() { S.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (!v.paused && $('snd').hidden && $('vo').hidden && !$('ctl').matches(':hover') && !scrubbing) S.classList.add('idle'); else if (!v.paused) wake(); }, 2600); }
+function wake() { S.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (!v.paused && $('snd').hidden && $('vo').hidden && $('spdPop').hidden && !$('ctl').matches(':hover') && !scrubbing) S.classList.add('idle'); else if (!v.paused) wake(); }, 2600); }
 S.addEventListener('pointermove', wake); S.addEventListener('pointerdown', wake);
 
 /* click: play or pause. Twice quickly: full screen (on a phone, the left and right thirds jump 10 seconds instead) */
@@ -374,11 +475,30 @@ function full() {
 $('fsBtn').onclick = full;
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { icon($('fsBtn'), document.fullscreenElement || document.webkitFullscreenElement ? 'small' : 'full'); draw(); });
 
-/* speed */
-const SPEEDS = [.5, .75, 1, 1.25, 1.5, 2, 4];
-function setSpeed(x) { speed = x; $('speed').value = String(x); if (mode !== 'dead') v.playbackRate = x; }
-function faster(d) { const i = clamp(SPEEDS.indexOf(speed) + d, 0, SPEEDS.length - 1); setSpeed(SPEEDS[i]); say(`${SPEEDS[i]}× speed`); }
-$('speed').onchange = e => { setSpeed(+e.target.value); e.target.blur(); };
+/* speed: anywhere from half speed to four times, on a slider, with 1× 2× 3× 4× one tap away. There are two numbers, one for watching
+   and one for racing through dead time, and both are remembered until the tab is closed. A voice recording always runs at 1×. */
+const SP = { play: 1, dead: 4 }; try { const was = JSON.parse(sessionStorage.getItem('play_cutter_speed') || '{}'); for (const k of ['play', 'dead']) if (was[k] >= .5 && was[k] <= 4) SP[k] = +was[k]; } catch {}
+const which = () => mode === 'dead' ? 'dead' : 'play', rate = () => V.one ? 1 : SP[which()], times = x => +x.toFixed(2) + '×';
+function speedUI() {
+  const x = rate(); if (v.playbackRate !== x) v.playbackRate = x;
+  document.querySelectorAll('[data-speed]').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.speed === x); b.disabled = !!V.one; });
+  document.querySelectorAll('.spd-range').forEach(r => { r.value = x; r.disabled = !!V.one; r.setAttribute('aria-valuetext', times(x)); r.style.setProperty('--at', (x - .5) / 3.5 * 100 + '%'); });
+  document.querySelectorAll('.spd-num').forEach(n => put(n, times(x)));
+  put($('deadBtn'), 'Dead time ×' + +SP.dead.toFixed(2)); $('spdBtn').title = V.one ? 'A recording runs at normal speed' : 'Speed (keys 1 2 3 4, or < >)';
+}
+function setSpeed(x, quiet) {
+  if (V.one) return say('A recording runs at normal speed. Stop recording to change it.');
+  SP[which()] = clamp(Math.round(x * 4) / 4, .5, 4); try { sessionStorage.setItem('play_cutter_speed', JSON.stringify(SP)); } catch {}
+  speedUI(); if (!quiet) say(times(SP[which()]) + (mode === 'dead' ? ' through dead time' : ' speed'));
+}
+const faster = d => setSpeed(SP[which()] + d * .25);
+document.addEventListener('click', e => {      // the little speed box on the video: its button opens and shuts it, a pick shuts it, the slider doesn't
+  const b = e.target.closest('[data-speed]'), pop = $('spdPop'), open = e.target.closest('#spdBtn') ? pop.hidden : !pop.hidden && pop.contains(e.target) && !b;
+  if (b) { setSpeed(+b.dataset.speed, true); b.blur(); wake(); }
+  if (pop.hidden === open) { pop.hidden = !open; $('spdBtn').setAttribute('aria-expanded', open); wake(); }
+});
+document.addEventListener('input', e => { if (e.target.matches('.spd-range')) { setSpeed(+e.target.value, true); wake(); } });
+document.addEventListener('change', e => { if (e.target.matches('.spd-range')) e.target.blur(); });
 
 /* volume. Once the sound runs through the clean-up below, the video itself stays at full and the last step does the turning down, so the gate hears the real level */
 let vol = 1, muted = false, bed = 1; try { vol = clamp(+(localStorage.getItem('play_cutter_vol') ?? 1), 0, 1); muted = localStorage.getItem('play_cutter_muted') === '1'; } catch {}
@@ -508,7 +628,7 @@ setVol(vol, muted);
    Talking while you watch "Plays only" makes one piece per play, because the game jumps between them. Recording over a spot replaces what was there.
    The export (media.py) mixes in the same pieces with the same step-back of the game sound: change one, change the other. */
 const DUCK = .22, HUSH = .3;     // how much game sound is left under your voice; and while you record, so the microphone hears less of it
-const V = { rec: null, stream: null, chunks: [], t0: 0, cur: null, pieces: [], els: {}, saving: null, starting: false, count: 0, was: 1, ctx: null, an: null, buf: null, peak: -90, quiet: 0, to: null };
+const V = { rec: null, stream: null, chunks: [], t0: 0, cur: null, pieces: [], els: {}, saving: null, starting: false, count: 0, one: false, ctx: null, an: null, buf: null, peak: -90, quiet: 0, to: null };
 const voice = d => { d = d || {}; return { takes: (Array.isArray(d.takes) ? d.takes : []).filter(k => k && k.file && +k.len > 0).map(k => ({ id: String(k.id), file: String(k.file), at: +k.at, off: +k.off, len: +k.len })).sort((a, b) => a.at - b.at),
   vol: d.vol != null && Number.isFinite(+d.vol) ? clamp(+d.vol, 0, 1) : 1, under: ['duck', 'keep', 'mute'].includes(d.under) ? d.under : 'duck' }; };
 const takeAt = t => G.voice.takes.find(k => t >= k.at && t < k.at + k.len);
@@ -576,9 +696,9 @@ async function voStart() {
   v.pause();
   for (V.count = 3; V.count > 0; V.count--) { voUI(); wake(); await new Promise(r => setTimeout(r, 650)); if (!V.starting || $('edit').hidden || !G) break; }   // 3, 2, 1: time to get ready. The game waits on the spot.
   if (V.count) { V.count = 0; return drop(); }
-  V.was = speed; setSpeed(1);
+  V.one = true; speedUI();
   try { await v.play(); } catch {}
-  if (v.paused || $('edit').hidden) { setSpeed(V.was); return drop('The video didn\'t start. Press play, then Record.'); }
+  if (v.paused || $('edit').hidden) { V.one = false; speedUI(); return drop('The video didn\'t start. Press play, then Record.'); }
   V.stream = stream; V.chunks = []; V.pieces = []; V.quiet = 0; V.peak = -90; V.starting = false;
   R.ondataavailable = e => { if (e.data && e.data.size) V.chunks.push(e.data); };
   R.start(1000); V.t0 = performance.now(); V.cur = { at: v.currentTime, off: 0, len: 0 }; V.rec = R;
@@ -587,7 +707,7 @@ async function voStart() {
 function voStop() {
   const R = V.rec; if (!R) return; V.rec = null; voClose();
   const id = G.id, pieces = V.pieces, stream = V.stream, mime = R.mimeType || '', ran = (performance.now() - V.t0) / 1000, total = pieces.reduce((s, p) => s + p.len, 0); V.pieces = []; V.stream = null;
-  setSpeed(V.was); if (V.ctx) { V.ctx.close().catch(() => {}); V.ctx = V.an = null; }
+  V.one = false; speedUI(); if (V.ctx) { V.ctx.close().catch(() => {}); V.ctx = V.an = null; }
   V.saving = new Promise(done => { R.onstop = done; try { R.stop(); } catch { done(); } setTimeout(done, 4000); }).then(async () => {
     stream.getTracks().forEach(x => x.stop()); const blob = new Blob(V.chunks, { type: mime }); V.chunks = [];
     if (total < 1 || !blob.size) return say(ran > 3 && blob.size ? 'The video wasn\'t moving, so there was nowhere to put your voice. Check that it plays, then record again.' : 'That was too short to keep. Press Record and talk for a second or more.');
@@ -598,7 +718,7 @@ function voStop() {
     const fresh = pieces.map(p => ({ id: newId(), file: d.file, at: +p.at.toFixed(3), off: +p.off.toFixed(3), len: +Math.min(p.len, d.len - p.off).toFixed(3) })).filter(p => p.len >= .4);
     if (!fresh.length) return say('That recording came out empty. Try again.');
     edit(() => { for (const p of fresh) voPunch(p.at, p.at + p.len); G.voice.takes.push(...fresh); G.voice.takes.sort((a, b) => a.at - b.at); }, true);
-    say(d.note ? `Your voice is on the film: ${time(total)}. ${d.note}` : `Your voice is saved: ${time(total)}${fresh.length > 1 ? `, in ${fresh.length} pieces` : ''}. Click to undo.`, () => step(undo, redo));
+    say(d.note ? `Your voice is on the film: ${time(total)}. ${d.note}` : `Your voice is saved: ${time(total)}${fresh.length > 1 ? `, in ${fresh.length} pieces` : ''}.`, d.note ? null : ['Undo', () => step(undo, redo)]);
   }).catch(e => say(e.message)).finally(() => { V.saving = null; voUI(); draw(); });
   voUI();
 }
@@ -633,10 +753,10 @@ $('voVol').onchange = e => e.target.blur();     // so Space and R work again str
 $('voMic').onchange = e => { try { localStorage.setItem('play_cutter_mic', e.target.value); } catch {} e.target.blur(); };
 $('voTakes').onclick = e => {
   const row = e.target.closest('.take'), k = row && G.voice.takes.find(q => q.id === row.dataset.id); if (!k) return;
-  if (e.target.closest('.tk-x')) { edit(() => { G.voice.takes = G.voice.takes.filter(q => q !== k); }, true); voUI(); draw(); return say('Take deleted. Click to undo.', () => step(undo, redo)); }
+  if (e.target.closest('.tk-x')) { edit(() => { G.voice.takes = G.voice.takes.filter(q => q !== k); }, true); voUI(); draw(); return say('Take deleted.', ['Undo', () => step(undo, redo)]); }
   if (V.rec) return; if (mode === 'dead') setMode('all'); hand(k.at); v.play().catch(() => {});
 };
-$('voAll').onclick = () => { if (V.rec || !G.voice.takes.length) return; edit(() => { G.voice.takes = []; }, true); voUI(); draw(); say('All of your voice is off this game. Click to undo.', () => step(undo, redo)); };
+$('voAll').onclick = () => { if (V.rec || !G.voice.takes.length) return; edit(() => { G.voice.takes = []; }, true); voUI(); draw(); say('All of your voice is off this game.', ['Undo', () => step(undo, redo)]); };
 
 /* ---------------------------------------------------------------- timeline */
 const line = $('line'), mini = $('mini'), C = { play: '#ffd200', look: '#5ee1ff', rec: '#e5382d', voice: '#c79bff', ink: '#f4f5f6', soft: '#a0a7b1', line: '#2c3037', bg: '#0b0c0e' };
@@ -684,6 +804,10 @@ function paint() {
     if (p.out) { g.setLineDash([4, 4]); g.strokeStyle = on ? C.ink : C.soft; g.lineWidth = 1; g.strokeRect(a + .5, RULE + .5, b - a - 1, FILM - 1); g.setLineDash([]); continue; }
     g.strokeStyle = c; g.lineWidth = on ? 4 : 2; g.strokeRect(a + g.lineWidth / 2, RULE + g.lineWidth / 2, Math.max(1, b - a - g.lineWidth), FILM - g.lineWidth);
     if (on) { g.fillStyle = c; g.fillRect(a, RULE, 8, FILM); g.fillRect(b - 8, RULE, 8, FILM); }
+    /* on the play that's picked: where the snap and the end are, so the buffer on each side can be seen */
+    if (on && b - a > 110) for (const [k, word] of [['snap', 'snap'], ['stop', 'end']]) if (p[k] != null && p[k] > p.start + .05 && p[k] < p.end - .05) {
+      const x = X(p[k]); g.font = '700 10px Inter,system-ui,sans-serif'; const tw = g.measureText(word).width + 8, lx = k === 'snap' ? x : x - tw;
+      g.fillStyle = c; g.fillRect(x - 1, RULE + FILM - 20, 2, 20); g.fillRect(lx, RULE + FILM - 18, tw, 14); g.fillStyle = '#14130a'; g.fillText(word, lx + 4, RULE + FILM - 10.5); g.font = '11px Inter,system-ui,sans-serif'; }
     if (b - a > 26) { const n = String(number(p)); g.font = '15px Anton,Impact,sans-serif'; const nw = g.measureText(n).width + 12, nx = Math.max(a, 0) + (on ? 8 : 0); g.fillStyle = c; g.fillRect(nx, RULE, nw, 21); g.fillStyle = '#14130a'; g.fillText(n, nx + 6, RULE + 11); g.font = '11px Inter,system-ui,sans-serif'; } }
   for (const k of voAll()) { const a = X(k.at), b = X(k.at + k.len); if (b > 0 && a < w) { g.fillStyle = k.live ? C.rec : C.voice; g.fillRect(a, RULE + FILM, Math.max(2, b - a), 5); } }   // your voice, as a strip under the film
   const px = X(t); g.fillStyle = '#fff'; g.fillRect(px - 1, 0, 2, h); g.beginPath(); g.moveTo(px - 6, 0); g.lineTo(px + 6, 0); g.lineTo(px, 9); g.fill();

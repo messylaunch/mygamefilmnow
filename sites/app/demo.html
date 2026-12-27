@@ -16,7 +16,7 @@
   .dm{max-width:1080px;margin:0 auto;padding:2.4rem 1.2rem 5rem}.dm section{scroll-margin-top:84px}.dm .btn{padding:.8rem 1.4rem;font-size:1rem}
   .dm-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:3rem;align-items:start}
   .dm-top h1,.dm-h{font-size:clamp(2.3rem,6.4vw,4rem);line-height:1.02}.dm-lead{color:var(--muted);font-size:1.1rem;margin:1rem 0 0;max-width:36em}
-  .dm-watch{all:unset;cursor:pointer;display:inline-block;margin-top:1.2rem;font-weight:700;color:var(--yellow);padding:.4rem 0}.dm-watch:hover,.dm-watch:focus-visible{text-decoration:underline;text-underline-offset:4px}
+  .dm-watch{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin-top:1rem;font-weight:700;color:var(--yellow)}.dm-watch:hover,.dm-watch:focus-visible{text-decoration:underline;text-underline-offset:4px}
   /* the questions */
   .dm-q{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.5rem}.dm-q h2{font-size:1.7rem;margin:0 0 1rem;display:block}
   .dm-pick{display:grid;gap:.5rem}.dm-pick button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:700;font-size:1.05rem}
@@ -26,16 +26,17 @@
   .dm-q form{display:grid;gap:1.1rem}.dm label{display:grid;gap:.35rem;font-weight:700;font-size:1rem}.dm input[type=text],.dm input[type=email],.dm input[type=tel],.dm input[type=password]{font:inherit;font-size:16px;font-weight:400;padding:.85rem .95rem;border-radius:10px;width:100%;color:var(--ink);background:var(--bg);border:1px solid #3a3c45}.dm input:focus{outline:2px solid var(--yellow);outline-offset:-1px}
   .dm-sw{display:flex;flex-wrap:wrap;gap:.55rem}.dm-sw label{display:block;position:relative;cursor:pointer}.dm-sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.dm-sw i{display:block;width:40px;height:40px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.22)}.dm-sw input:checked+i{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--yellow)}.dm-sw input:focus-visible+i{outline:3px solid #fff;outline-offset:6px}
   .dm-bug{display:grid;grid-template-columns:1fr auto;align-items:center;background:#08080a;border-radius:12px;overflow:hidden;border:1px solid var(--line)}.dm-bug div{display:flex;align-items:center;gap:.7rem;padding:.65rem .8rem;min-width:0;border-left:8px solid var(--c)}.dm-bug div+b{border-bottom:1px solid var(--line)}.dm-bug img{width:38px;height:38px;object-fit:contain;flex:none}.dm-bug span{font:400 1.25rem/1.1 var(--display);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-bug b{font:400 1.7rem/1 var(--display);padding:0 1.1rem}
-  .dm-foot{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin-top:1.1rem}.dm-link{all:unset;cursor:pointer;color:var(--muted);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:.4rem 0}.dm-link:hover,.dm-link:focus-visible{color:var(--ink)}
+  .dm-foot{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin-top:1.1rem}.dm-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font-weight:700;text-decoration:underline;text-underline-offset:3px}.dm-link:hover,.dm-link:focus-visible{color:var(--ink)}
   /* the course */
   .dm-you{display:flex;gap:1.1rem;align-items:center}.dm-you img{width:clamp(64px,12vw,92px);flex:none}
-  .dm-go{display:flex;flex-wrap:wrap;gap:1rem 1.4rem;align-items:center;margin:1.4rem 0 1.8rem}.dm .fd-field.big{height:52px;margin:1.6rem 0 0}
+  .dm-go{display:flex;flex-wrap:wrap;gap:1rem 1.4rem;align-items:center;margin:1.4rem 0 1.8rem}.dm .fd-field.big{height:52px;margin:.5rem 0 0}.dm-count{margin:1.4rem 0 0;font-weight:800;font-size:1rem;color:var(--yellow)}
   .dm-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.dm-list button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:.9rem;align-items:center;padding:1rem .2rem;border-bottom:1px solid var(--line)}
   .dm-list i{font:400 1.7rem/1 var(--display);color:var(--muted);text-align:center;font-style:normal}.dm-list b{display:block;font-size:1.1rem}.dm-list small{display:block;color:var(--muted);font-size:.96rem}.dm-list em{font-style:normal;font-weight:700;color:var(--muted);white-space:nowrap}
-  .dm-list button:hover b,.dm-list button:focus-visible b{color:var(--yellow)}.dm-list .done i{color:var(--green)}.dm-list .now{background:var(--surface);border-radius:12px;border-color:transparent;padding-left:.5rem;padding-right:.9rem}.dm-list .now i,.dm-list .now em{color:var(--yellow)}
+  .dm-list button:hover b,.dm-list button:focus-visible b{color:var(--yellow)}.dm-list .done i{color:var(--green)}.dm-list .now{background:var(--surface);border-radius:12px;border-color:transparent;padding-left:.5rem;padding-right:.9rem}.dm-list .now i,.dm-list .now em{color:var(--yellow)}.dm-list .skip b{color:var(--muted)}.dm-list em{font-size:.9rem}
   /* the call */
   .dm-book{margin-top:3.2rem;border:2px solid var(--yellow);border-radius:18px;padding:1.8rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2.4rem;align-items:start}.dm-book h2{font-size:clamp(1.9rem,4.4vw,2.7rem);display:block;margin:0}.dm-book p{color:var(--muted);margin-top:.7rem}.dm-book form{display:grid;gap:1.1rem}
   .dm-days{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;border:0;padding:0;margin:0}.dm-days.three{grid-template-columns:repeat(3,1fr)}.dm-days legend{font-weight:700;padding:0 0 .4rem}.dm-days label{position:relative;display:block;cursor:pointer}.dm-days input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}.dm-days span{display:block;text-align:center;padding:.6rem .2rem;border:1px solid #3a3c45;border-radius:10px;font-weight:700;line-height:1.25}.dm-days small{display:block;font-weight:400;color:var(--muted)}.dm-days input:checked+span{background:var(--yellow);border-color:var(--yellow);color:#0a0a0c}.dm-days input:checked+span small{color:#3d3500}.dm-days input:focus-visible+span{outline:3px solid #fff}
+  .dm-book p a{display:inline-block;padding:.75rem 0;margin:-.75rem 0}
   .dm-two{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}.dm-err{color:#ff8080!important;font-weight:700;margin:0!important}.dm-err:empty{display:none}
   /* behind the counter + videos */
   .dm-sec{margin-top:4rem}.dm-sec>h2{font-size:clamp(1.8rem,4.4vw,2.5rem);display:block;margin:0}.dm-sec>p{color:var(--muted);margin:.5rem 0 1.4rem;max-width:44em}
@@ -45,14 +46,15 @@
   .dm-path li{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem .95rem 1.05rem;display:flex;flex-direction:column;gap:.3rem}
   .dm-path li:first-child{border-color:var(--yellow)}
   .dm-path i{font-style:normal;font-family:var(--display);font-size:1.5rem;line-height:1;color:var(--yellow)}
-  .dm-path em{position:absolute;top:.9rem;right:.8rem;font-style:normal;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:.15rem .45rem;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+  .dm-path em{position:absolute;top:.9rem;right:.8rem;font-style:normal;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:.15rem .45rem;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
   .dm-path li:first-child em{background:var(--yellow);border-color:var(--yellow);color:#0a0a0c}
   .dm-path b{font-size:1.02rem;line-height:1.25;margin-top:.2rem}.dm-path small{color:var(--muted);font-size:.86rem;line-height:1.45;flex:1}
-  .dm-path a{color:var(--yellow);font-weight:700;font-size:.88rem;padding:.45rem 0 0;min-height:32px}
+  .dm-path a{color:var(--yellow);font-weight:700;font-size:.95rem;display:inline-flex;align-items:center;align-self:flex-start;min-height:44px}
   @media(max-width:980px){.dm-path{grid-template-columns:1fr}.dm-path li{padding:.9rem 1rem 1rem 3.4rem}.dm-path i{position:absolute;left:1rem;top:.95rem}}
-  .dm-login{margin-top:3rem;border-top:1px solid var(--line);padding-top:1rem}.dm-login summary{cursor:pointer;color:var(--muted);font-weight:700}.dm-login form{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem;max-width:620px}.dm-login input{flex:1;min-width:180px}
+  .dm-login{margin-top:3rem;border-top:1px solid var(--line);padding-top:1rem}.dm-login summary{cursor:pointer;color:var(--muted);font-weight:700;padding:.65rem 0}.dm-login form{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem;max-width:620px}.dm-login input{flex:1;min-width:180px}
   @media(max-width:820px){.dm{padding-top:1.6rem}.dm-top,.dm-book{grid-template-columns:minmax(0,1fr);gap:1.6rem}.dm-doors{grid-template-columns:1fr}.dm-q{padding:1.15rem}.dm-book{padding:1.2rem}.dm-list button{grid-template-columns:34px minmax(0,1fr) auto;gap:.6rem}}
-  @media(max-width:420px){.dm-two{grid-template-columns:1fr}.dm-list em{display:none}}
+  @media(max-width:520px){.dm-list button{grid-template-columns:34px minmax(0,1fr)}.dm-list em{grid-column:2;margin-top:-.45rem}.dm-list em:empty{display:none}}
+  @media(max-width:420px){.dm-two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -68,7 +70,7 @@
 <script src="assets/guide.js"></script>
 <script src="assets/walk.js"></script>
 <script>
-/* The demo: questions → the course (guide.js runs the lessons on the real pages) → book the call, or sign the team up for real.
+/* The demo: questions → the course (guide.js runs the steps on the real pages) → book the call, or sign the team up for real.
    "The whole path" shows where the practice copy ends and the real site starts. Behind the counter and the videos
    (walk.js) are always here too, for anyone who'd rather look around. */
 document.getElementById('hdr').innerHTML = GFN.header('demo');
@@ -127,14 +129,15 @@ function start() {
 
 /* ---------- 2. the course ---------- */
 function course(st) {
-  const L = lead(), n = st.list.length, did = st.done.length, end = !!st.end, P = GFNCourse.plan[st.track], T = GFNDemo.team(), nm = L.name ? E(L.name.split(' ')[0]) : '', org = E(L.org || ''), now = st.list[st.i];
+  const skips = st.skip || [], L = lead(), n = st.list.length, did = st.list.filter(id => st.done.includes(id) || skips.includes(id)).length, end = !!st.end, P = GFNCourse.plan[st.track], T = GFNDemo.team(), nm = L.name ? E(L.name.split(' ')[0]) : '', org = E(L.org || ''), now = st.list[st.i];
   const mins = Math.max(2, Math.ceil(n * .6));
   $('#lead').innerHTML = `<div class="dm-you">${L.org || L.color ? `<img src="${GFNDemo.crest({ full: L.org ? (L.who === 'league' ? L.org : T.full) : 'You', c1: L.color })}" alt="">` : ''}
       <h1 class="dm-h">${end ? (nm ? `That's it, ${nm}` : 'That\'s the whole thing') : nm ? `${nm}, here's your demo` : 'Here\'s your demo'}</h1></div>
-    <p class="dm-lead">${end ? (P.call ? 'You\'ve seen a game go from the camera to the families. Next, let\'s work out what it looks like for ' + (org || 'your team') + '.' : 'That\'s everything you\'ll use. Go find your team.') : `${n} short lessons, about ${mins} minutes. In each one you're a different person${org && L.who !== 'league' ? ', and the team is ' + org : ''}. Press anything. None of it is real.`}</p>
-    <div class="fd-field big" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${did}" aria-label="${did} of ${n} lessons done"><i style="width:${Math.max(3, 100 * did / n)}%"></i></div>
-    <div class="dm-go">${end ? (P.call ? '<a class="btn btn-primary btn-lg" href="#book">Book the call</a>' : '<a class="btn btn-primary btn-lg" href="#next">What\'s next</a>') : `<button class="btn btn-primary btn-lg" id="go">${did || st.i ? 'Keep going' : 'Start lesson 1'}</button>`}<button class="dm-link" id="redo">Change my answers</button></div>
-    <ol class="dm-list">${st.list.map((id, i) => { const l = GFNCourse.lessons[id], d = st.done.includes(id), c = !end && id === now; return `<li><button type="button" data-i="${i}" class="${d ? 'done' : ''} ${c ? 'now' : ''}"><i>${d ? '✓' : i + 1}</i><span><b>${E(l.t)}</b><small>${E(l.p)}</small></span><em>${d ? 'Again' : c ? 'Start' : ''}</em></button></li>`; }).join('')}</ol>`;
+    <p class="dm-lead">${end ? (P.call ? 'You\'ve seen a game go from the camera to the families. Next, let\'s work out what it looks like for ' + (org || 'your team') + '.' : 'That\'s everything you\'ll use. Go find your team.') : `${n} short steps, about ${mins} minutes. In each one you're a different person${org && L.who !== 'league' ? ', and the team is ' + org : ''}. Press anything. None of it is real.`}</p>
+    <p class="dm-count">${end ? `All ${n} steps done` : `Step ${Math.min(st.i + 1, n)} of ${n}`}</p>
+    <div class="fd-field big" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${did}" aria-label="${did} of ${n} steps done"><i style="width:${Math.max(3, 100 * did / n)}%"></i></div>
+    <div class="dm-go">${end ? (P.call ? '<a class="btn btn-primary btn-lg" href="#book">Book the call</a>' : '<a class="btn btn-primary btn-lg" href="#next">What\'s next</a>') : `<button class="btn btn-primary btn-lg" id="go">${did || st.i ? 'Keep going' : 'Start step 1'}</button>`}<button class="dm-link" id="redo">Change my answers</button></div>
+    <ol class="dm-list">${st.list.map((id, i) => { const l = GFNCourse.lessons[id], d = st.done.includes(id), k = !d && skips.includes(id), c = !end && id === now; return `<li><button type="button" data-i="${i}" class="${d ? 'done' : k ? 'skip' : ''} ${c ? 'now' : ''}"><i>${d ? '✓' : i + 1}</i><span><b>${E(l.t)}</b><small>${E(l.p)}</small></span><em>${c ? 'Start' : d ? 'Again' : k ? 'Skipped' : l.opt ? 'You can skip this' : ''}</em></button></li>`; }).join('')}</ol>`;
   const g = $('#go'); if (g) g.onclick = () => GFNCourse.play();
   $('#redo').onclick = () => { GFNCourse.end(); step = 0; $('#ask').innerHTML = ''; start(); scrollTo(0, 0); };
   document.querySelectorAll('.dm-list [data-i]').forEach(b => b.onclick = () => GFNCourse.play(+b.dataset.i));
@@ -171,7 +174,7 @@ function wire() {
     const L = keep({ name: o.name, org: o.org, email: o.email }), st = GFNCourse.state(), when = `${o.day}, ${o.time}`, P = track();
     try {
       await GFNApi.call('/cases', { body: { kind: 'team', topic: 'Wants a call', name: o.name, email: o.email, phone: o.phone, who: P ? P.label : 'Coach or league', website: o.website, page: location.origin + location.pathname,
-        message: ['Best time: ' + when, o.org && 'Team or league: ' + o.org, L.want && L.want.length && 'Cares most about: ' + WANT.filter(w => L.want.includes(w[0])).map(w => w[1]).join(', '), st && `Demo: finished ${st.done.length} of ${st.list.length} lessons`].filter(Boolean).join('\n') } });
+        message: ['Best time: ' + when, o.org && 'Team or league: ' + o.org, L.want && L.want.length && 'Cares most about: ' + WANT.filter(w => L.want.includes(w[0])).map(w => w[1]).join(', '), st && `Demo: finished ${st.done.length} of ${st.list.length} steps${(st.skip || []).length ? ', skipped ' + st.skip.length : ''}`].filter(Boolean).join('\n') } });
       GFNApi.call('/leads', { body: { name: o.name, email: o.email, phone: o.phone, org: o.org, who: P ? P.label : '', source: 'demo', note: 'Wants a call: ' + when, page: location.origin + location.pathname } }).catch(() => {});
       localStorage.setItem('gfn_demo_call', when); end(); $('#book').scrollIntoView();
     } catch (x) { b.disabled = false; b.textContent = 'Ask for this time'; er.textContent = x.message; }

@@ -45,7 +45,11 @@ window.GFNPlayers = (function () {
     'leo-baptiste':   { name:'Leo Baptiste',   num:33, pos:'RB', team:'eagles10u' },
     'owen-pratt':     { name:'Owen Pratt',     num:52, pos:'LB', team:'eagles10u' },
     /* ---- Auburndale Rams 10U ---- */
-    'eli-turner':     { name:'Eli Turner',     num:9,  pos:'WR', team:'rams10u' }
+    'eli-turner':     { name:'Eli Turner',     num:9,  pos:'WR', team:'rams10u' },
+    /* ---- Bartow Yellow Jackets 12U: NOT on GameFilmNow (a guest team). Johnny's parent bought the Highlight Builder
+            on its own ($40, one time) and the one game his team played against the Lumberjacks ---- */
+    'johnny-reed':    { name:'Johnny Reed',    num:5,  pos:'LB', team:'bartow-yellow-jackets-12u', teamName:'Bartow Yellow Jackets 12U', photo:null, builder:true,
+                        bio:'Linebacker. I find the ball.', stats:[['Tackles','41'],['Sacks','3']], tagged:5, views:37, followers:3, seasons:1, reel:null }
   };
   /* players a coach added in Coach Tools (demo: saved in this browser) */
   try { var add = JSON.parse(localStorage.getItem('gfn_roster_add') || '{}'); Object.keys(add).forEach(function (k) { if (!P[k]) P[k] = add[k]; }); } catch (e) {}
@@ -66,7 +70,7 @@ window.GFNPlayers = (function () {
   Object.keys(P).forEach(function (k) { P[k].slug = k; });
 
   function activated() { // Player Passes activated on this device's account (demo)
-    try { var s = JSON.parse(localStorage.getItem('gfn_state') || '{}'); return (s.user && s.user.players || []).filter(function (p) { return p.status === 'active'; }).map(function (p) { return p.slug; }); }
+    try { var s = JSON.parse(localStorage.getItem('gfn_state') || '{}'); return (s.user && s.user.players || []).filter(function (p) { return /^(active|builder|ended)$/.test(p.status); }).map(function (p) { return p.slug; }); } // a builder or a finished season still has a profile
     catch (e) { return []; }
   }
 
@@ -85,7 +89,9 @@ window.GFNPlayers = (function () {
     get: function (slug) { return P[slug] || null; },
     ensure: ensure, nameOf: nameOf,
     team: function (teamId) { return Object.keys(P).map(function (k) { return P[k]; }).filter(function (p) { return p.team === teamId; }).sort(function (a, b) { return (+a.num || 0) - (+b.num || 0); }); },
-    hasProfile: function (p) { return !!(p && !p.stub && (p.pass || activated().indexOf(p.slug) >= 0)); },
+    hasProfile: function (p) { return !!(p && !p.stub && (p.pass || p.builder || activated().indexOf(p.slug) >= 0)); },
+    /* what a profile says under the name: the pass it came with, or the Highlight Builder on its own */
+    passLabel: function (p) { return p && p.pass ? p.pass + ' Player Pass' : 'Highlight Builder'; },
     initials: function (p) { return String(p.name || '?').split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); },
     /* round avatar: film photo if there is one, else an initials placeholder */
     avatar: function (p, size, colors) {

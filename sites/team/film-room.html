@@ -47,6 +47,7 @@
         <div class="play-controls">
           <div class="pc-title" id="playTitle"></div>
           <button class="act-btn auto-tog" id="autoBtn" title="Roll straight into the next play">⟳ Auto-play</button>
+          <button class="act-btn auto-tog" id="speedBtn" title="Slow it down to study a play, or speed it up to skim">Speed 1×</button>
           <button class="btn btn-ghost" onclick="step(-1)">← Prev</button>
           <button class="btn btn-primary" onclick="step(1)">Next Play →</button>
         </div>
@@ -55,7 +56,7 @@
           <button class="act-btn" id="likeBtn" title="Like this play">❤ <span id="likeCount">0</span></button>
           <button class="act-btn" id="listBtn" title="Save to one of your lists">⊕ Save to list</button>
           <button class="act-btn" id="studyBtn" title="Studying it, need help, or a question for coach">📚 Study</button>
-          <button class="act-btn" id="tagBtn" title="You're in this play — it goes in your reel">🏷️ Tag me</button>
+          <button class="act-btn" id="tagBtn" title="You're in this play — it can go in your Top 20">🏷️ Tag me</button>
         </div>
         <div id="hwSlot"></div>
 
@@ -133,7 +134,7 @@ function seedThread(p){
   if(hw) t.push({ coach:true, who:'Coach Mike', role:'COACH · film homework 📌', text:hw.q+' Due '+hw.due+'.' });
   else if(p.coachQ) t.push({ coach:true, who:'Coach Mike', role:'COACH · pinned', text:'Watch your eyes on this one — what did you see pre-snap?' });
   if(p.id==='g2-14') t.push({ who:'DeShawn Willis', role:'#23 WR', text:'@ZachRiddle you need to make sure you go to the two hole instead of the four hole 😤' });
-  else if(mates[0]) t.push({ who:mates[0].name, role:'#'+mates[0].num+' '+mates[0].pos, text: p.likes>12?'This one goes on the reel 🔥':'I could have finished that block better' });
+  else if(mates[0]) t.push({ who:mates[0].name, role:'#'+mates[0].num+' '+mates[0].pos, text: p.likes>12?'This one goes in the Top 20 🔥':'I could have finished that block better' });
   const sd=P.study(p.id,slug); if(sd && sd.note && /help|question/.test(sd.s)) t.push({ me:true, who:FR.me.name, role:'you · '+P.STUDY[sd.s].label, text:sd.note });
   const rep=sd && /help|question/.test(sd.s) && P.coachReply(slug,p.id); if(rep) t.push({ coach:true, who:'Coach Mike', role:'COACH · reply to you', text:rep });
   return t.concat(comments(p));
@@ -165,7 +166,7 @@ function renderActions(p){
   document.getElementById('listBtn').innerHTML=inLists.length?`⊕ In ${inLists.length===1?E(inLists[0].emoji+' '+inLists[0].name):inLists.length+' lists'}`:'⊕ Save to list';
   document.getElementById('listBtn').classList.toggle('on',!!inLists.length);
   const sd=s.study[p.id]; const sb=document.getElementById('studyBtn'); sb.innerHTML=sd?`${P.STUDY[sd.s].icon} ${P.STUDY[sd.s].label}`:'📚 Study'; sb.classList.toggle('study-on',!!sd);
-  const tagged=P.isTagged(p,slug,s), tb=document.getElementById('tagBtn'); tb.classList.toggle('tagged',tagged); tb.innerHTML=tagged?'🏷️ Tagged — on your reel':'🏷️ Tag me';
+  const tagged=P.isTagged(p,slug,s), tb=document.getElementById('tagBtn'); tb.classList.toggle('tagged',tagged); tb.innerHTML=tagged?'🏷️ Tagged. Add it to your Top 20':'🏷️ Tag me';
 }
 /* auto-play: when a play ends, roll straight into the next one (same page, no reload).
    Off = study mode: the play repeats until you move on. */
@@ -173,6 +174,12 @@ let auto=localStorage.getItem('gp_autoplay')!=='0';
 const autoBtn=document.getElementById('autoBtn');
 function drawAuto(){ autoBtn.classList.toggle('on',auto); autoBtn.textContent=auto?'⟳ Auto-play on':'⟳ Auto-play off'; }
 autoBtn.onclick=()=>{ auto=!auto; localStorage.setItem('gp_autoplay',auto?'1':'0'); drawAuto(); P.toast(auto?'⟳ Auto-play on — plays roll one into the next':'Study mode — each play repeats until you hit Next'); };
+/* speed: slow a play down to study it, or speed it up to skim. It stays as you move from play to play. */
+const SPEEDS=[1,.5,.25,2], speedBtn=document.getElementById('speedBtn'), speedVid=document.getElementById('vid'); let speed=+localStorage.getItem('gp_speed')||1; if(!SPEEDS.includes(speed)) speed=1;
+function drawSpeed(){ speedVid.defaultPlaybackRate=speed; speedVid.playbackRate=speed; speedBtn.classList.toggle('on',speed!==1);
+  speedBtn.textContent = speed===1 ? 'Speed 1×' : speed<1 ? '🐢 Slow-mo '+(speed===.5?'½':'¼')+'×' : '⏩ '+speed+'×'; speedBtn.setAttribute('aria-label','Playback speed '+speed+' times. Tap to change.'); }
+speedBtn.onclick=()=>{ speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]; localStorage.setItem('gp_speed',speed); drawSpeed(); P.toast(speed===1?'Normal speed':speed<1?'🐢 Slow motion, '+(speed===.5?'half':'quarter')+' speed':'⏩ Double speed'); };
+speedVid.addEventListener('loadedmetadata',drawSpeed); drawSpeed();
 drawAuto();
 vid.addEventListener('ended',()=>{
   if(auto && after(1)!==undefined){ const box=vid.parentNode; box.classList.add('swap'); setTimeout(()=>{ step(1); setTimeout(()=>box.classList.remove('swap'),60); },180); }
@@ -197,7 +204,7 @@ const refresh=()=>{ renderActions(cur()); renderStrip(); renderThread(cur()); };
 document.getElementById('likeBtn').onclick=()=>{ const on=P.toggleLike(cur().id,slug); P.toast(on?'❤ Liked — find it in My Plays → Likes':'Unliked'); refresh(); };
 document.getElementById('listBtn').onclick=e=>P.listMenu(e.currentTarget,cur().id,slug,refresh);
 document.getElementById('studyBtn').onclick=e=>P.studyMenu(e.currentTarget,cur().id,slug,refresh);
-document.getElementById('tagBtn').onclick=()=>{ const on=P.toggleTag(cur(),slug); P.toast(on?'🏷️ Tagged — this play can go on your reel':'Tag removed'); refresh(); };
+document.getElementById('tagBtn').onclick=()=>{ const on=P.toggleTag(cur(),slug); P.toast(on?'🏷️ Tagged. This play can go in your Top 20':'Tag removed'); refresh(); };
 window.postComment=function(){
   const inp=document.getElementById('cInput'), v=inp.value.trim(); if(!v) return;
   const p=cur(), list=comments(p); list.push({ me:true, who:FR.me.name, role:(FR.me.num?'#'+FR.me.num+' ':'')+FR.me.pos+' · you', text:v });

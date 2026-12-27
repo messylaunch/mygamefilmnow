@@ -44,7 +44,11 @@ window.GFNAcct = (function () {
               coachOf:['eagles12u','eagles10u','storm12u','rams10u'], players:[], follows:[], owned:[] },
     grandma:{ name:'Rosa Riddle',  email:'rosa@demo.gfn', phone:'(505) 555-0121', role:'fan', players:[], follows:['zach-riddle'], owned:[] }, // hasn't bought anything yet (demo course)
     crew:   { name:'Dre Wallace',  email:'crew@demo.gfn', phone:'(863) 555-0166', role:'crew', title:'Camera crew · Lakeland', players:[], follows:[], owned:[] },
-    admin:  { name:'GFN Admin',    email:'admin@demo.gfn', phone:'', role:'admin', players:[], follows:[], owned:[] }
+    admin:  { name:'GFN Admin',    email:'admin@demo.gfn', phone:'', role:'admin', players:[], follows:[], owned:[] },
+    /* a family whose team is NOT on GameFilmNow: the Highlight Builder on its own ($40, one time) + one game bought in the store */
+    guest:  { name:'Dana Reed',    email:'dana@demo.gfn', phone:'(863) 555-0142', role:'player',
+              players:[{ slug:'johnny-reed', team:'bartow-yellow-jackets-12u', status:'builder', kind:'builder', via:'Highlight Builder', key:'builder_johnny-reed' }],
+              follows:['johnny-reed'], owned:['builder_johnny-reed','rec_g11'] }
   };
 
   function fresh(u) {
@@ -193,6 +197,8 @@ window.GFNAcct = (function () {
       return {
         signedIn: !!u,
         filmRoom: !!u && (r === 'coach' || r === 'admin' || (u.players || []).some(function (p) { return p.status === 'active'; })),
+        /* the highlight tape + profile. It comes with a Player Pass and stays after the season ends; on its own it is a one-time buy */
+        builder: !!u && (r === 'coach' || r === 'admin' || (u.players || []).some(function (p) { return /^(active|builder|ended)$/.test(p.status); })),
         coach: r === 'coach' || r === 'admin',
         admin: r === 'admin',
         crew: r === 'crew', // films games for us (demo — live crew use their staff sign-in)
@@ -220,9 +226,18 @@ window.GFNAcct = (function () {
       if (u.owned.indexOf(key) < 0) u.owned.push(key);
       save(u);
     },
+    /* Highlight Builder on its own: for a player whose team isn't on GameFilmNow (or who only wants the tape).
+       One time, per player, for good: a new season never asks for it again. Games are bought separately. */
+    addBuilder: function (slug, team, name) {
+      var u = api.user(); if (!u) return; var key = 'builder_' + slug;
+      if (!u.players.some(function (p) { return p.slug === slug; })) u.players.push({ slug: slug, team: team, name: name, status: 'consent-pending', kind: 'builder', via: 'Highlight Builder', key: key });
+      if (u.owned.indexOf(key) < 0) u.owned.push(key);
+      save(u);
+    },
+    hasBuilder: function (slug) { var u = api.user(); return !!u && (u.owned.indexOf('builder_' + slug) >= 0 || (u.players || []).some(function (p) { return p.slug === slug && /^(active|builder|ended)$/.test(p.status); })); },
     signConsent: function (slug) {
       var u = api.user(); if (!u) return;
-      u.players.forEach(function (p) { if (p.slug === slug) p.status = 'active'; });
+      u.players.forEach(function (p) { if (p.slug === slug) p.status = p.kind === 'builder' ? 'builder' : 'active'; });
       if (u.role === 'fan') u.role = 'player';
       save(u);
     },
@@ -266,6 +281,12 @@ window.GFNAcct = (function () {
     /* the ?gfn= token links.js adds to cross-site links */
     token: function () { return enc(state()); }
   };
+  /* demo link: ?demo=guest signs in the family whose team is NOT on GameFilmNow (Johnny, Bartow Yellow Jackets).
+     demo.js handles every other ?demo= name; it doesn't know this one, so it is done here, before the page builds. */
+  try { var gq = new URLSearchParams(location.search);
+    if (gq.get('demo') === 'guest') { localStorage.setItem('gfn_demo_on', '1'); api.signInDemo('guest'); localStorage.setItem('gfn_fr_mode', 'kid'); localStorage.removeItem('gfn_kid');
+      gq.delete('demo'); history.replaceState(null, '', location.pathname + (gq.toString() ? '?' + gq : '') + location.hash); }
+  } catch (e) {}
   return api;
 })();
 
@@ -304,11 +325,16 @@ window.GFNBrand = (function () {
   function paint(id, where) {
     if (!painted.some(function (x) { return x[0] === id && x[1] === where; })) painted.push([id, where]);
     var b = get(id); if (!b || !b.on || b.on.indexOf(where) < 0 || !b.c1) return false;
-    var a = bright(b.c1), c = rgb(a), r = document.documentElement.style;
+    var a = bright(b.c1), c = rgb(a), r = document.documentElement.style, c2 = b.c2 || b.c1;
+    /* both team colors, as picked: the main one drives buttons and what's switched on, the second is the trim.
+       A near-black second color would vanish on our dark screens, so it shows as a dark grey there. */
+    r.setProperty('--team1', b.c1); r.setProperty('--team2', lum(c2) < .03 ? '#59606e' : c2);
     if (where === 'room') { r.setProperty('--acc', a); r.setProperty('--acc-dim', 'rgba(' + c.join(',') + ',.14)'); }
     else { r.setProperty('--yellow', a); r.setProperty('--gold', a); r.setProperty('--yellow-dim', 'rgba(' + c.join(',') + ',.14)'); }
     document.documentElement.classList.add('team-branded');
     return true;
   }
-  return { all: all, get: get, set: set, team: team, paint: paint, bright: bright, published: function (id) { return srv()[id] || null; }, sync: sync };
+  /* is the team's own look switched on for this place ('store' | 'room')? A logo alone is enough; colors are optional */
+  function on(id, where) { var b = get(id); return !!(b && b.on && b.on.indexOf(where) >= 0); }
+  return { all: all, get: get, set: set, team: team, paint: paint, bright: bright, on: on, published: function (id) { return srv()[id] || null; }, sync: sync };
 })();

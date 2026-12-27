@@ -103,13 +103,18 @@ const teamOf = k => { // which of our teams a product belongs to
 const what = k => /^pass_/.test(k) ? 'Team Pass' : /^playerpass_/.test(k) ? 'Player Pass' : /^tpass_/.test(k) ? 'Tournament / season pass' : /^stream_/.test(k) ? 'Live stream' : /^rec_/.test(k) ? 'Game film' : /^bundle_/.test(k) ? 'Live + film' : k;
 const ACT = { 'roster-updated': 'Roster changed', 'game-uploaded': 'Game film added', 'team-colors': 'Team look changed', granted: 'Pass given free (staff)', revoked: 'Pass taken back (staff)', 'live-watch': 'Watched live', 'chat-removed': 'Chat message removed', 'profile-updated': 'Profile changed', consent: 'Parent set up player' };
 
+/* A game's sales go to whoever that game pays (GFN.payee): one team, both teams split evenly, or the league itself.
+   So a team's sales here are its share, and a game two of our teams played is never counted twice. */
 function totals() {
   const by = {}; TEAMS.forEach(t => by[t] = { sales: 0, passes: 0, players: 0, tickets: 0 });
-  const fam = new Set();
+  const fam = new Set(), split = new Set(); let own = 0, tickets = 0;
   data.purchases.filter(p => !p.refunded_at).forEach(p => { const t = teamOf(p.product_key); if (!by[t]) return; by[t].sales += p.amount_cents / 100; fam.add(p.name); if (/^playerpass_/.test(p.product_key)) by[t].players++; else by[t].passes++; });
-  (data.tickets || []).forEach(x => { const t = teamOf(x.product_key); if (!by[t]) return; by[t].sales += x.cents / 100; by[t].tickets += x.n; });
-  const sales = Object.values(by).reduce((s, x) => s + x.sales, 0);
-  return { by, sales, fam: fam.size, tickets: Object.values(by).reduce((s, x) => s + x.tickets, 0) };
+  (data.tickets || []).forEach(x => { const m = /^(?:stream|rec|bundle)_(.+)$/.exec(x.product_key), g = m && GFN.games[m[1]]; if (!g) return;
+    const share = GFN.payShare(g), ours = Object.keys(share).filter(t => by[t]), league = GFN.payee(g).to === 'league' && (by[g.home] || by[g.awayId]);
+    ours.forEach(t => { by[t].sales += x.cents / 100 * share[t]; by[t].tickets += x.n; });
+    if (league) own += x.cents / 100; if (ours.length || league) tickets += x.n; if (ours.some(t => share[t] < 1)) split.add(g.id); });
+  const sales = Object.values(by).reduce((s, x) => s + x.sales, 0) + own;
+  return { by, sales, own, shared: split.size, fam: fam.size, tickets };
 }
 
 function render() {
@@ -136,7 +141,8 @@ function render() {
 
   if (tab === 'teams') body.innerHTML = `<table class="lg-t"><thead><tr><th>Team</th><th>Sales</th><th>Passes</th><th>Player Passes</th><th>Tickets</th><th>Games</th></tr></thead><tbody>
     ${TEAMS.map(id => { const b = t.by[id], gs = games.filter(g => g.home === id); return `<tr><td>${team(id)}</td><td class="n" data-l="Sales">${money(b.sales)}</td><td class="n" data-l="Passes">${b.passes}</td><td class="n" data-l="Player Passes">${b.players}</td><td class="n" data-l="Tickets">${b.tickets}</td><td class="n" data-l="Games">${gs.length}</td></tr>`; }).join('')}</tbody></table>
-    <p class="lg-note">Ticket counts include live streams and game film. We don't show who bought single games.</p>`;
+    <p class="lg-note">Ticket counts include live streams and game film. We don't show who bought single games.</p>
+    <p class="lg-note" id="payRule">Who gets a game's sales: when both teams are on GameFilmNow, they split that game evenly${t.shared ? ` (${t.shared} game${t.shared === 1 ? '' : 's'} here)` : ''}. When the other team isn't on GameFilmNow yet, your team keeps all of it.${t.own ? ` ${money(t.own)} went to the league itself.` : ''}</p>`;
 
   if (tab === 'sales') {
     const rows = data.purchases.filter(p => !q || (p.name + ' ' + what(p.product_key) + ' ' + (GFN.teams[teamOf(p.product_key)] || {}).name).toLowerCase().includes(q));

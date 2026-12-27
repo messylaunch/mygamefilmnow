@@ -373,3 +373,55 @@ html:has(#gfnModal.open) :is(.gh-fab,.gd-fab){visibility:hidden}
 /* the way out of the practice copy, in the yellow demo banner */
 .demo-banner button{all:unset;cursor:pointer;margin-left:.35rem;padding:.2rem .1rem;font-weight:800;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .demo-banner button:focus-visible{outline:2px solid #0a0a0c;outline-offset:2px;border-radius:4px}
+
+/* ---------- a team that isn't on GameFilmNow yet (guest team) ---------- */
+.team-card.guest{border-style:dashed}
+.tc-guest,.guest-tag{display:inline-block;font:800 .72rem/1 var(--font);font-style:normal;letter-spacing:.02em;color:#0a0a0c;background:#d3d7df;border-radius:999px;padding:.28rem .55rem;margin-right:.35rem;white-space:nowrap}
+.guest-tag{font-size:.8rem;padding:.34rem .7rem;vertical-align:middle}
+.guest-more{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-top:1rem;padding:.85rem 1rem;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.92rem}
+.guest-more b{color:var(--ink)}
+/* "Is this your team?": one short card, on the guest's page and on its games */
+.join-card{display:flex;align-items:center;justify-content:space-between;gap:.9rem 1.2rem;flex-wrap:wrap;border:1.5px solid rgba(255,210,0,.55);background:rgba(255,210,0,.06);border-radius:16px;padding:1rem 1.15rem;margin:1.1rem 0}
+.join-card>span{flex:1 1 15rem;min-width:0;color:#d3d7df;font-size:.93rem;line-height:1.45}
+.join-card b{display:block;font:400 1.3rem/1.15 var(--display);text-transform:uppercase;letter-spacing:.02em;color:#fff;margin-bottom:.25rem}
+.join-card .btn{flex:0 0 auto;min-height:48px}
+.join-card.slim{padding:.8rem 1rem;border-width:1px;margin:.9rem 0 0}.join-card.slim b{font-size:1.12rem;margin-bottom:.1rem}.join-card.slim .btn{min-height:44px;padding:.55rem 1rem}
+@media(max-width:560px){.join-card .btn{flex:1 1 100%;min-width:0;white-space:normal;line-height:1.15;text-align:center}}
+.guest-list .sched-cta .btn+.btn{margin-left:.4rem}
+@media(max-width:640px){.guest-list .sched-cta{flex-wrap:wrap}.guest-list .sched-cta .btn+.btn{margin-left:0}}
+
+/* ---------- who gets the sales from a game: staff and the teams' coaches only ---------- */
+.pay-note{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;border:1px solid var(--line);border-left:4px solid var(--yellow);background:var(--surface-2);border-radius:12px;padding:.75rem .95rem;margin:.9rem 0;font-size:.92rem;line-height:1.45;color:#d3d7df}
+.pay-note>span{flex:1 1 14rem;min-width:0}.pay-note b{color:#fff}
+.pay-note small{display:block;color:var(--muted);font-size:.8rem;margin-top:.15rem}
+.pay-note .btn{flex:none;min-height:44px;padding:.5rem 1rem;font-size:.9rem}
+.pay-note.slim{border:0;border-left:3px solid var(--yellow);border-radius:0;background:none;padding:.1rem 0 .1rem .6rem;margin:.35rem 0 0;font-size:.84rem}
+.pay-note.slim small{display:none}
+.pay-opt{display:flex;align-items:center;gap:.75rem;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:.7rem .85rem;min-height:56px;margin-bottom:.5rem;color:var(--ink)}
+.pay-opt:hover,.pay-opt:focus-within{border-color:var(--yellow)}
+.pay-opt:has(input:checked){border-color:var(--yellow);background:rgba(255,210,0,.07)}
+.pay-opt.off{opacity:.5;cursor:default}.pay-opt.off:hover{border-color:var(--line)}
+.pay-opt input{width:18px!important;height:18px;flex:none;accent-color:var(--yellow)}
+.pay-opt b{display:block;font-size:.95rem;line-height:1.25}
+.pay-opt small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3;margin-top:.1rem}
+/* the coach's schedule: who each game's sales go to, on a line under the game */
+table.grid tr.pay-row td{white-space:normal;padding:.1rem .7rem .7rem;color:var(--muted);font-size:.84rem;line-height:1.4;position:static;box-shadow:none;background:none}
+table.grid tr.pay-row td b{color:#d3d7df;font-weight:700}
+table.grid tr:has(+tr.pay-row:not([hidden])) td{border-bottom:0}
+table.grid tr.pay-row:hover td{background:none}
+.pay-key{font-size:.85rem;color:var(--muted);margin:.7rem 2px 0;max-width:60rem}.pay-key b{color:var(--ink)}
+@media(max-width:700px){table.as-cards tr:has(+tr.pay-row:not([hidden])){border-radius:12px 12px 0 0;border-bottom:0;padding-bottom:.5rem}
+  table.as-cards tr.pay-row{display:block;margin-top:-.8rem;border-top:0;border-radius:0 0 12px 12px;padding:.1rem .9rem .9rem}table.as-cards tr.pay-row[hidden]{display:none}
+  table.as-cards tr.pay-row td{font-size:.9rem;padding:0}}
+/* a long status ("Editing, recording in ~72h") wraps on a narrow phone and never pushes the page sideways */
+@media(max-width:640px){.sched-cta .status-tag{white-space:normal;min-width:0}}
+/* the guest team's page: the Highlight Builder for a player on that team (quieter than the "is this your team?" card above it) */
+.join-card.tape-card{border-color:var(--line);background:rgba(255,255,255,.03);margin:1.1rem 0 0}
+/* the "add my player" steps: Back and the main button share one row and never push past the edge of a phone */
+.ap-end{flex-wrap:wrap}.ap-end .btn{min-width:0}
+@media(max-width:480px){.ap-end .btn-primary{flex:1 1 9rem;max-width:none;white-space:normal;line-height:1.15}}
+/* the guest team's page: every game in one go, above the list */
+.guest-all{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;padding:.85rem 1.1rem;border-bottom:1px solid var(--line);background:rgba(255,210,0,.05)}
+.guest-all span{flex:1 1 12rem;min-width:0;color:#d3d7df;font-size:.93rem;line-height:1.4}
+.guest-all .btn{flex:0 0 auto;min-height:44px;padding:.6rem 1rem;font-size:.95rem}
+@media(max-width:560px){.guest-all .btn{flex:1 1 100%;min-width:0;white-space:normal;line-height:1.15;text-align:center}}

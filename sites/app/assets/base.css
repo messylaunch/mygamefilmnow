@@ -274,3 +274,27 @@ a.player-result:hover{border-color:var(--yellow);transform:translateY(-2px)}
 .demo-switch small{width:100%;font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .demo-switch button{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-family:var(--font);font-weight:700;font-size:.74rem;padding:.3rem .6rem;border-radius:999px;cursor:pointer}
 .follow-row .p-ava{flex:none}
+
+/* ============================================================
+   PHONE LAYER (the same rules the player app follows, in shell.css there)
+   - Type follows the iPhone scale: body 17, secondary 15, footnotes 13, captions 12, never under 11.
+   - On Apple devices the store uses the system font, like the apps around it. Everywhere else: Inter.
+   - Anything you tap is at least 44px tall. Small links keep their look; the area you can tap grows.
+   - Form fields are 16px or bigger so the iPhone doesn't zoom the page when you tap one.
+   ============================================================ */
+:root{--font:-apple-system,BlinkMacSystemFont,'Inter',"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+@media(max-width:640px){
+  html{font-size:106.25%;-webkit-text-size-adjust:100%}
+  :root:root .gc-badge,:root:root .gc-mid small,:root:root .status-tag,:root:root .sched-date small,:root:root .rr-none,:root:root .rr-go,:root:root .pill,:root:root .lk span,:root:root .lk em,
+  :root:root .cnt small,:root:root .mates a,:root:root .tag,:root:root .gp-chip,:root:root .gp-q,:root:root .gp-access,:root:root .sc-badge,:root:root small small,:root:root b small,
+  :root:root .gc-team small,:root:root .gc-teams small,:root:root .gc span small{font-size:.72rem}
+  :root .btn,:root .chip,:root .gp-btn,:root .gp-playall,:root .sc-tabs button,:root .side-nav a,:root .nav-links a,:root .nav-links button,:root .gp-reel-row button{min-height:44px}
+  .btn,.chip,.gp-btn,.gp-playall{display:inline-flex;align-items:center;justify-content:center}
+  .btn.btn-block{display:flex}
+  .gp-reel-row button{min-width:40px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem}.foot-links a{display:inline-flex;align-items:center;min-height:44px}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{min-height:44px;font-size:16px}
+  /* small links: same look, bigger place to tap */
+  .logo,.nav-toggle,.panel-head>a,.container>p>a:first-child,.crumb a,.roster-row .rr-go,.mates a,#sponsorUs,.foot-links a,.fg-like,.cm-jump,.cm-rep,.auth-alt a,form p>a{position:relative}
+  .logo::after,.nav-toggle::after,.panel-head>a::after,.container>p>a:first-child::after,.crumb a::after,.roster-row .rr-go::after,.mates a::after,#sponsorUs::after,.foot-links a::after,.fg-like::after,.cm-jump::after,.cm-rep::after,.auth-alt a::after,form p>a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+}

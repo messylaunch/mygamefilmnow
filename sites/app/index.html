@@ -77,23 +77,28 @@ const best=(list,W,hay)=>{ const s=list.map(x=>[hits(W,hay(x)),x]), top=Math.max
 function render(){
   const q=document.getElementById('q').value||'', W=words(q);
   const all=Object.values(GFN.teams);
+  /* teams that played one of ours but have no account yet. Found by search and listed under Teams, always marked */
+  const away=Object.values(GFN.guests).sort((a,b)=>a.name.localeCompare(b.name)); let guests=[];
   const inTab=Object.values(GFN.games).filter(g=>{
     if(filter==='live') return g.status==='upcoming'||g.status==='live';
     if(filter==='recording') return g.status==='recording';
     if(filter==='tournament') return g.event.toLowerCase().includes('classic')||g.event.toLowerCase().includes('tournament');
     return true;
   }).sort(GFN.order);
+  /* a player's team: a real team, a team that isn't on GameFilmNow yet (it still has a page), or just the name the player's family gave */
+  const teamOfP=p=>{ const t=GFN.team(p.team); return t?{ c1:t.c1, c2:t.c2, label:GFN.label(t), hay:teamHay(t) }:{ c1:'#4b5563', c2:'#1f2937', label:p.teamName||'', hay:p.teamName||'' }; };
   let games, teams, ps;
   for(loose of [false,true]){
     games=inTab.filter(g=>hits(W,gameHay(g))===W.length); teams=all.filter(t=>hits(W,teamHay(t)+' '+who(t))===W.length);
-    ps=W.length&&filter==='all'?Object.values(GFNPlayers.all).filter(p=>hits(W,p.name+' '+p.num)&&hits(W,`${p.name} ${p.num} ${teamHay(GFN.teams[p.team])}`)===W.length):[];
-    if(games.length||teams.length||ps.length) break;
+    guests=W.length?away.filter(t=>hits(W,teamHay(t))===W.length):filter==='teams'?away:[];
+    ps=W.length&&filter==='all'?Object.values(GFNPlayers.all).filter(p=>hits(W,p.name+' '+p.num)&&hits(W,`${p.name} ${p.num} ${teamOfP(p).hay}`)===W.length):[];
+    if(games.length||teams.length||ps.length||guests.length) break;
   }
   /* nothing has every word: show the closest instead of a dead end */
   let note='';
-  if(W.length && !games.length && !teams.length && !ps.length){
+  if(W.length && !games.length && !teams.length && !ps.length && !guests.length){
     const names=W.filter(w=>!/^\d+u?$/.test(w)), N=names.length?names:W;
-    games=best(inTab,N,gameHay); teams=best(all,N,teamHay);
+    games=best(inTab,N,gameHay); teams=best(all,N,teamHay); if(!teams.length) guests=best(away,N,teamHay);
     note=games.length||teams.length?`Nothing matches all of “${GFN.esc(q)}”. This is the closest.`:`We don't have “${GFN.esc(q)}” yet. These are the teams we film. <a href="contact.html">Ask us to film yours</a>`;
     if(!games.length&&!teams.length) teams=all;
   }
@@ -101,17 +106,22 @@ function render(){
   let html='';
   if(note) html+=`<p class="page-sub" style="margin:0 0 1.2rem">${note}</p>`;
   if(ps.length){ // search finds players too — the ones with profiles link straight to them
-    html+=`<h2 class="page-title" style="font-size:1.25rem">Players</h2><div class="player-results">`+ps.map(p=>{ const t=GFN.teams[p.team], has=GFNPlayers.hasProfile(p);
+    html+=`<h2 class="page-title" style="font-size:1.25rem">Players</h2><div class="player-results">`+ps.map(p=>{ const t=teamOfP(p), has=GFNPlayers.hasProfile(p);
       return `<${has?`a href="player.html?p=${p.slug}"`:'div'} class="player-result ${has?'':'no-profile'}">${GFNPlayers.avatar(p,46,has?[t.c1,t.c2]:['#2a2b33','#1d1e24'])}
-        <span><b>${p.name} <span style="color:var(--yellow)">#${p.num}</span></b><small>${p.pos} · ${t.name} ${t.squad}</small></span>
+        <span><b>${p.name} <span style="color:var(--yellow)">#${p.num}</span></b><small>${p.pos} · ${GFN.esc(t.label)}</small></span>
         <em>${has?'View profile →':'No profile yet'}</em></${has?'a':'div'}>`; }).join('')+`</div>`;
   }
   if((filter==='teams'||filter==='all')&&teams.length)
-    html+=`<h2 class="page-title" style="font-size:1.35rem">Teams on GameFilmNow</h2><div class="card-grid" style="margin:.9rem 0 2.4rem">${teams.map(t=>GFN.teamCard(t)).join('')}</div>`;
+    html+=`<h2 class="page-title" style="font-size:1.35rem">Teams on GameFilmNow</h2><div class="card-grid" style="margin:.9rem 0 ${guests.length||(!W.length&&away.length)?'1.2rem':'2.4rem'}">${teams.map(t=>GFN.teamCard(t)).join('')}</div>`;
+  if((filter==='teams'||filter==='all')&&guests.length)
+    html+=`<h2 class="page-title" style="font-size:1.15rem">Teams they played</h2><p class="page-sub" style="margin-bottom:.9rem">These teams aren't on GameFilmNow yet. Their games against our teams are here to watch.</p><div class="card-grid" id="guestTeams" style="margin:0 0 2.4rem">${guests.map(t=>GFN.teamCard(t)).join('')}</div>`;
+  else if(filter==='all'&&!W.length&&away.length)
+    html+=`<div class="guest-more" style="margin:0 0 2.4rem"><span><b>Played one of these teams?</b> ${away.length} more team${away.length===1?' has':'s have'} games here.</span><button class="btn btn-ghost" id="guestMore">See those teams</button></div>`;
   if(filter!=='teams'&&(games.length||!note))
     html+=`<h2 class="page-title" style="font-size:1.35rem;margin-bottom:.9rem">${filter==='recording'?'Ready to watch':filter==='live'?'Live and coming up':'Games'}</h2>`+(games.length?`<div class="card-grid">${games.map(g=>GFN.gameCard(g)).join('')}</div>`
       : `<div class="card" style="text-align:center;padding:2rem 1.2rem"><h3>No games here yet</h3><p>Try another tab, or <a href="contact.html">ask us to film your team</a></p></div>`);
   document.getElementById('results').innerHTML=html;
+  const more=document.getElementById('guestMore'); if(more) more.onclick=()=>{ setChip(document.querySelector('#chips [data-f="teams"]')); const el=document.getElementById('guestTeams'); if(el) el.previousElementSibling.previousElementSibling.scrollIntoView({block:'start',behavior:'smooth'}); };
 }
 render();
 </script>

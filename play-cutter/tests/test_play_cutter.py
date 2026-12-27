@@ -35,20 +35,72 @@ def game(tmp_path_factory):
     return truth, info["duration"], still, pan, board, *sound["a"]
 
 
+def read_board(game):
+    """The scoreboard story, or skip: reading a scoreboard needs the reader installed (see the top of this file)."""
+    if game[4] is None:
+        pytest.skip("the scoreboard reader (rapidocr-onnxruntime) isn't installed here")
+    return detect.board_story(game[4].rows)
+
+
+def own(plays, t):
+    """The play that was cut for this real one."""
+    return next((p for p in plays if p["start"] <= t["snap"] <= p["end"]), None)
+
+
 @pytest.mark.parametrize("whistles", [True, False])
 @pytest.mark.parametrize("scoreboard", [True, False])
 def test_no_play_is_missed_or_cut_short(game, whistles, scoreboard):
+    """Every real play is there, opens at least a second before the real snap and runs at least a second past the real end.
+    With the whistles muted, with the scoreboard covered, with both: the buffer never depends on one cue."""
     truth, duration, still, pan, board, loud, blows = game
-    story = detect.board_story(board.rows) if scoreboard else []
+    story = read_board(game) if scoreboard else []
     plays = detect.find_plays(still, pan, loud, blows if whistles else blows * 0, story, duration)
     for t in truth:
-        kept = [p for p in plays if p["start"] <= t["snap"] and p["end"] >= t["stop"] - 1]
-        assert kept, f"play at {t['snap']}s was missed or cut short"
+        p = own(plays, t)
+        assert p, f"play at {t['snap']}s was missed"
+        assert p["start"] <= t["snap"] - detect.FLOOR, f"play at {t['snap']}s opens {t['snap'] - p['start']:.2f}s before the snap"
+        assert p["end"] >= t["stop"] + detect.FLOOR, f"play at {t['snap']}s ends {p['end'] - t['stop']:.2f}s after the players stop"
+        assert t["snap"] - p["start"] <= detect.LEAD + detect.SET + 1, f"play at {t['snap']}s opens {t['snap'] - p['start']:.2f}s early: that is dead time, not buffer"
+        assert p["end"] - t["stop"] <= detect.TAIL + detect.REACH, f"play at {t['snap']}s runs {p['end'] - t['stop']:.2f}s long"
     assert len(plays) <= len(truth) * 1.5
+    for p in plays:   # the rule holds for what it thinks it saw too, not only for what was really there
+        assert p["start"] <= max(0, p["snap"] - detect.FLOOR) and p["end"] >= min(duration, p["stop"] + detect.FLOOR), p
+    assert all(a["end"] <= b["start"] for a, b in zip(plays, plays[1:])), "two plays overlap"
+
+
+@pytest.mark.parametrize("whistles", [True, False])
+def test_the_ones_that_trip_a_cutter_up(game, whistles):
+    truth, duration, still, pan, board, loud, blows = game
+    maybe = []
+    plays = detect.find_plays(still, pan, loud, blows if whistles else blows * 0, [], duration, maybe=maybe)
+    case = lambda name: next(t for t in truth if t["case"] == name)
+
+    swing = case("swing")           # the camera swings over to the line, then they snap it: the swing is not the snap, and the clip opens before it
+    p = own(plays, swing)
+    assert abs(p["snap"] - swing["snap"]) < 1 and p["start"] <= swing["open_by"], p
+
+    for t in (t for t in truth if t["clip"] == 3):   # far away, camera still moving: we only see this snap when the camera takes off after it, over a second late
+        p = own(plays, t)
+        assert p["snap"] > t["snap"] + 1 and "Snap was hard to see, so it starts early" in p["why"], p
+        assert t["snap"] - p["start"] >= detect.LEAD, p    # ...and the clip still has its full run-up
+
+    far = case("far")               # a whistle from the next field, 3.5 s in: the play goes on to its own
+    p = own(plays, far)
+    assert p["end"] >= far["stop"] + detect.FLOOR, p
+    if whistles:
+        assert p["heard"] and abs(p["stop"] - far["stop"]) < .5 and abs(p["end"] - (p["stop"] + detect.TAIL)) < .01, p   # ends on its own whistle, plus the buffer
+
+    close = case("close")           # snapped 6.6 s after the last play ended: two plays, each with its second, sharing the gap
+    before = truth[truth.index(close) - 1]
+    a, b = own(plays, before), own(plays, close)
+    assert a is not b and a["end"] <= b["start"], (a, b)
+    assert a["end"] >= before["stop"] + detect.FLOOR and b["start"] <= close["snap"] - detect.FLOOR, (a, b)
+
+    assert len(maybe) <= 3, maybe   # "Missed play?" cards are for the odd one, not a second list to work through
 
 
 def test_scoreboard_is_read(game):
-    story = detect.board_story(game[4].rows)
+    story = read_board(game)
     assert [detect.down_text(s["down"], s["dist"]) for s in story if s["down"]][:4] == ["1st & 10", "2nd & 6", "3rd & 2", "1st & 10"]
     assert (story[-1]["s1"], story[-1]["s2"]) == (6, 7)
 
@@ -58,13 +110,148 @@ def test_a_score_read_late_is_not_a_change():
     assert len(detect.board_story(rows)) == 1
 
 
+# ---- made-up film, where one thing at a time can be made hard. Quick to run: no video, just the movement the detector would have measured
+def field(seconds, seed=1):
+    """An empty field: a little shimmer in the picture, a steady crowd."""
+    rng = np.random.default_rng(seed)
+    n = seconds * HZ
+    return {"len": seconds, "still": 1 + rng.random(n) * .4, "pan": np.zeros(n), "loud": np.full(n, -30.0) + rng.random(n), "whistle": np.zeros(n)}
+
+
+def blow(f, t):
+    f["whistle"][int(t * HZ):int(t * HZ) + 3] = 1
+
+
+def play(f, snap, stop, chase=1.0, whistle=True):
+    """Players go at `snap`, the camera follows `chase` seconds later, everything stops at `stop`."""
+    a, c, b = int(snap * HZ), int((snap + chase) * HZ), int(stop * HZ)
+    f["still"][a:b] = 4.5
+    f["still"][c:b], f["pan"][c:b] = 11, 8
+    f["still"][b:b + HZ] = 3      # players getting up
+    if whistle:
+        blow(f, stop)
+
+
+def cut(f, **more):
+    return detect.find_plays(f["still"], f["pan"], f["loud"], f["whistle"], [], f["len"], **more)
+
+
 def test_a_long_play_stays_long():
     n = 120 * HZ
     still, pan, loud = np.full(n, .5), np.zeros(n), np.full(n, .1)
     still[30 * HZ:75 * HZ] = 9        # a 45-second return, no whistle
     pan[31 * HZ:75 * HZ] = 5
     plays = detect.find_plays(still, pan, loud, np.zeros(n), [], 120)
-    assert any(p["start"] <= 30 and p["end"] >= 75 for p in plays), plays
+    assert any(p["start"] <= 30 - detect.FLOOR and p["end"] >= 75 + detect.FLOOR for p in plays), plays
+
+
+def test_a_snap_seen_late_still_opens_before_it():
+    f = field(120)
+    play(f, 40, 49, chase=2.5)        # the players go at 40. The camera only takes off at 42.5, and that is the jump the detector sees
+    p, = cut(f)
+    assert p["snap"] > 41 and p["start"] <= 40 - detect.FLOOR and p["end"] >= 49 + detect.FLOOR, p
+
+    f = field(120)                    # worse: the camera is drifting, so the snap at 40 can't be seen at all. A short lull, then the chase
+    f["still"][35 * HZ:41 * HZ] = 5
+    f["still"][41 * HZ:42 * HZ] = 2.5
+    f["still"][42 * HZ:50 * HZ], f["pan"][42 * HZ:50 * HZ] = 11, 8
+    blow(f, 50)
+    p, = cut(f)
+    assert p["start"] <= 40 - detect.FLOOR and "Snap was hard to see, so it starts early" in p["why"], p
+
+
+def test_a_camera_swing_before_the_snap_is_not_the_snap():
+    for swing in (34.0, 35.5):        # early enough that everyone is set again for two seconds / so late that they aren't
+        f = field(120)
+        f["pan"][int(swing * HZ):int((swing + 1.2) * HZ)] = 12
+        f["still"][int(swing * HZ):int((swing + 1.2) * HZ)] = 8
+        play(f, 38, 46, chase=1.5)
+        p, = cut(f)
+        assert abs(p["snap"] - 38) <= .5 and p["start"] <= swing and p["start"] >= 38 - detect.LEAD - detect.SET - detect.REACH, p
+
+
+def test_a_whistle_from_the_next_field_does_not_end_the_play():
+    f = field(120)
+    play(f, 60, 70, whistle=False)
+    blow(f, 63.5)                     # players are still running after this one: it isn't ours
+    p, = cut(f)
+    assert not p["heard"] and p["end"] >= 70 + detect.FLOOR, p
+    blow(f, 70)                       # this one they stop for
+    p, = cut(f)
+    assert p["heard"] and p["stop"] == 70 and p["end"] == 70 + detect.TAIL, p
+
+
+def test_two_plays_close_together_stay_two_plays():
+    f = field(120)
+    play(f, 80, 87)
+    play(f, 91, 99)                   # four seconds after the whistle. Not room for 2 s after and 3 s before: each still gets its second
+    a, b = cut(f)
+    assert a["end"] == b["start"] and a["end"] >= 87 + detect.FLOOR and b["start"] <= 91 - detect.FLOOR, (a, b)
+
+
+def test_at_least_a_second_each_side_whatever_is_asked():
+    f = field(120)
+    play(f, 40, 49)
+    p, = cut(f, lead=0, tail=0)
+    assert p["start"] <= 40 - detect.FLOOR and p["end"] >= 49 + detect.FLOOR, p
+    p, = cut(f, lead=6, tail=5)       # and more when more is asked
+    assert p["start"] <= 40 - 6 and p["end"] >= 49 + 5, p
+
+
+def test_players_moving_with_no_snap_to_see_gets_a_missed_play_card():
+    f = field(300)
+    for t in (20, 60, 100, 240):
+        play(f, t, t + 8)
+    ramp = np.linspace(0, 1, 30 * HZ)     # the camera drifts for half a minute, so when they snap it at 190 nothing jumps: no snap to see, no whistle
+    f["pan"][150 * HZ:180 * HZ], f["still"][150 * HZ:180 * HZ] = 3 * ramp, 1.2 + 3.8 * ramp
+    f["pan"][180 * HZ:190 * HZ], f["still"][180 * HZ:190 * HZ] = 3, 5
+    f["pan"][190 * HZ:198 * HZ], f["still"][190 * HZ:198 * HZ] = 5, 8
+    maybe = []
+    plays = cut(f, maybe=maybe)
+    assert len(plays) == 4 and len(maybe) == 1 and abs(maybe[0]["t"] - 190) < 1.5 and abs(maybe[0]["end"] - 198) < 1.5, (plays, maybe)
+
+
+# ---- what the scoreboard gives away about a play. Shown as a guess, never written in as the answer
+def board(*states):
+    return [{"t": float(t), "q": q, "down": down, "dist": dist, "s1": s1, "s2": 0} for t, q, down, dist, s1 in states]
+
+
+def test_guesses_from_the_scoreboard():
+    story = board((0, "Q1", 1, 10, 0), (30, "Q1", 2, 4, 0), (60, "Q1", 1, 10, 0), (90, "Q1", 4, 9, 0), (120, "Q1", 1, 10, 0), (150, "Q1", 2, 7, 0),
+                  (185, "Q1", 2, 7, 6), (215, "Q1", 2, 7, 7), (245, "Q1", 1, 10, 7))
+    snaps = [10, 40, 70, 100, 130, 160, 195, 225]
+    plays = detect.describe([{"start": t - 3.0, "end": t + 8.0, "snap": float(t)} for t in snaps], story)
+    assert [p["guess"] for p in plays] == [
+        {"kind": "kickoff"},                    # the first play of the game
+        {"result": "first"},                    # 2nd & 4, then 1st & 10
+        {},                                     # 1st & 10, then 4th & 9: the board skipped a couple, nothing to say
+        {"kind": "punt", "result": "turnover"},  # 4th & 9, then a fresh 1st & 10
+        {},                                     # 1st & 10, then 2nd & 7: a run or a pass, and the scoreboard can't tell which
+        {"result": "td"},                       # six went up
+        {"kind": "pat", "result": "good"},      # the try after it, and one more point
+        {"kind": "kickoff"}]                    # then they kick off
+    assert plays[5]["pts"] == 6 and not any(p.get("kind") or p.get("result") for p in plays), "a guess is never written in as the answer"
+
+
+def test_what_a_person_picked_beats_the_guess():
+    story = board((0, "Q1", 1, 10, 0), (30, "Q1", 2, 4, 0), (60, "Q1", 1, 10, 0))
+    plays = [{"start": 7.0, "end": 18.0, "snap": 10.0, "kind": "run", "result": "td"}, {"start": 37.0, "end": 48.0, "snap": 40.0}, {"start": 67.0, "end": 78.0, "snap": 70.0, "out": True}]
+    detect.describe(plays, story)
+    assert (plays[0]["kind"], plays[0]["result"]) == ("run", "td")
+    assert plays[1]["guess"] == {"kind": "pat"}                          # the person said the first one was a touchdown, so the next is the try
+    assert plays[2]["guess"] == {}                                       # taken out: no guess
+    assert [p["guess"] for p in detect.describe([{"start": 7.0, "end": 18.0, "snap": 10.0}, {"start": 37.0, "end": 48.0, "snap": 40.0}], [])] == [{"kind": "kickoff"}, {}]   # no scoreboard: only the opening kickoff
+
+
+def test_a_kick_is_not_guessed_when_the_scoreboard_says_otherwise():
+    two = lambda story: [p["guess"] for p in detect.describe([{"start": 7.0, "end": 18.0, "snap": 10.0}, {"start": 37.0, "end": 48.0, "snap": 40.0}, {"start": 67.0, "end": 78.0, "snap": 70.0}], story)]
+    # the film starts in the middle of a drive: the first play is no kickoff
+    assert two(board((0, "Q1", 3, 4, 0), (30, "Q1", 4, 1, 0), (60, "Q1", 4, 1, 0)))[0] == {}
+    # seven went up in one go, so the try is already counted: what comes next is the kickoff
+    assert two(board((0, "Q1", 1, 10, 0), (30, "Q1", 1, 10, 7), (60, "Q1", 1, 10, 7))) == [{"kind": "kickoff", "result": "td"}, {"kind": "kickoff"}, {}]
+    # six went up and the board still shows the old down: the try. Six went up and the board has moved on to a new 2nd down: an ordinary play
+    assert two(board((0, "Q2", 2, 5, 0), (30, "Q2", 2, 5, 6), (60, "Q2", 2, 5, 6)))[:2] == [{"result": "td"}, {"kind": "pat"}]
+    assert two(board((0, "Q2", 1, 10, 0), (30, "Q2", 2, 3, 6), (60, "Q2", 3, 3, 6)))[:2] == [{"result": "td"}, {}]
 
 
 @pytest.mark.parametrize("link", ["https://youtu.be/lb3QPwp4FGA?is=abc", "https://www.youtube.com/watch?v=lb3QPwp4FGA&t=3", "https://www.youtube.com/watch?app=desktop&v=lb3QPwp4FGA",
@@ -79,18 +266,54 @@ def test_other_links_are_refused():
 
 def test_export_lists(tmp_path):
     g = {"id": "g", "title": "A vs B", "yt": None}
-    plays = [{"start": 10.0, "end": 52.5, "q": "Q1", "down": "1st & 10", "gain": -3, "label": "=HYPERLINK(1)", "players": "7, #22"}, {"look": True, "start": 80.0, "end": 90.0}]
+    plays = [{"start": 10.0, "end": 52.5, "q": "Q1", "down": "1st & 10", "gain": -3, "label": "=HYPERLINK(1)", "players": "7, #22"}, {"look": True, "start": 80.0, "end": 90.0},
+             {"start": 100.0, "end": 110.0, "kind": "kickoff", "result": "td", "guess": {"kind": "pat"}}, {"start": 120.0, "end": 130.0, "guess": {"kind": "pat", "result": "good"}},
+             {"start": 140.0, "end": 150.0, "kind": "pass", "result": "first", "label": "Slant to 12"}]
     play_cutter.write_playlist(g, plays, tmp_path)
     rows = list(csv.reader(open(tmp_path / "plays.csv", encoding="utf-8-sig")))
     assert rows[1] == ["1", "Q1", "", "1st & 10", "", "'=HYPERLINK(1)", "#7 #22", "-3", "", "42.5", "0:10"]   # a cell can't turn into a formula
     assert rows[2] == ["2", "", "", "", "", "", "", "", "", "10.0", "1:20"]
-    assert [p["look"] for p in json.loads((tmp_path / "playlist.json").read_text(encoding="utf-8"))["plays"]] == [False, True]   # "needs a look" carries over to the Film page
-    assert "0:42 Play 2" in (tmp_path / "youtube-description.txt").read_text(encoding="utf-8")
+    assert rows[3][4:6] == ["Kickoff", "Touchdown"] and rows[5][4:6] == ["Pass", "First down · Slant to 12"]   # what somebody picked
+    assert rows[4][4:6] == ["Extra point?", "Kick good?"]                                                      # a guess nobody confirmed keeps its question mark
+    out = json.loads((tmp_path / "playlist.json").read_text(encoding="utf-8"))["plays"]
+    assert [p["look"] for p in out] == [False, True, False, False, False]   # "needs a look" carries over to the Film page
+    # the Film page knows a short list of kinds, and shows `label` as the play's name. A guess never gets into either
+    assert [(p["kind"], p["type"], p["result"], p["label"]) for p in out[2:]] == [("kick", "kickoff", "td", "Kickoff · Touchdown"), ("", "", "", ""), ("pass", "pass", "first", "Slant to 12")]
+    assert out[3]["guess"] == {"kind": "pat", "result": "good"}
+    words = (tmp_path / "youtube-description.txt").read_text(encoding="utf-8")
+    assert "0:42 Play 2" in words and "Play 3 · Kickoff · Touchdown" in words and "Extra point" not in words
 
 
 def test_saved_plays_are_kept_sane():
-    p, = play_cutter.tidy([{"id": "x" * 50, "start": -5, "end": 999, "evil": 1}], 100)
-    assert (p["start"], p["end"], len(p["id"]), "evil" in p) == (0, 100, 20, False)
+    p, = play_cutter.tidy([{"id": "x" * 50, "start": -5, "end": 999, "evil": 1, "kind": "evil", "result": "td", "hand": "evil"}], 100)
+    assert (p["start"], p["end"], len(p["id"]), "evil" in p, p["kind"], p["result"], p["hand"]) == (0, 100, 20, False, "", "td", [])
+
+
+def test_a_saved_play_keeps_its_second_each_side():
+    """Whatever the editor sends, a clip opens a second before its snap and runs a second past its end. Only an edge a person dragged there is left alone."""
+    tight, dragged, edge, old = play_cutter.tidy([
+        {"id": "a", "start": 19.8, "end": 30.2, "snap": 20.0, "stop": 30.0},
+        {"id": "b", "start": 39.8, "end": 50.2, "snap": 40.0, "stop": 50.0, "hand": ["start", "end"]},
+        {"id": "c", "start": 60.0, "end": 99.5, "snap": 60.4, "stop": 99.6},       # at the very end of the film there is no more film to give
+        {"id": "d", "start": 70.0, "end": 80.0, "snap": "?"}], 100)                # a game saved before plays kept their end: nothing to go on, nothing changed
+    assert (tight["start"], tight["end"]) == (19.0, 31.0)
+    assert (dragged["start"], dragged["end"]) == (39.8, 50.2)
+    assert (edge["start"], edge["end"]) == (59.4, 100)
+    assert (old["start"], old["end"], "snap" in old) == (70.0, 80.0, False)
+
+
+def test_a_clip_starts_where_it_was_marked_not_at_the_nearest_keyframe(tmp_path):
+    """Black until 5.5 s, white after, and only one keyframe in the whole file (the kind of video where a quick cut lands seconds off).
+    A play marked from 4.5 s must open on black and turn white a second in: not late, and not early either."""
+    src = tmp_path / "flash.mp4"
+    media.run(["-y", "-v", "error", "-f", "lavfi", "-i", "color=black:s=320x180:r=30:d=5.5", "-f", "lavfi", "-i", "color=white:s=320x180:r=30:d=4.5", "-filter_complex", "[0][1]concat=n=2",
+               "-c:v", "libx264", "-preset", "ultrafast", "-g", "600", "-keyint_min", "600", "-sc_threshold", "0", "-pix_fmt", "yuv420p", str(src)])
+    media.cut_all(src, media.probe(src), [{"start": 4.5, "end": 7.5}], tmp_path / "out", 180, False, lambda part: None)
+    clip = tmp_path / "out" / "clips" / "play-001.mp4"
+    raw = subprocess.run([media.ffmpeg(), "-v", "error", "-i", str(clip), "-vf", "scale=1:1,format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+    white = np.frombuffer(raw, np.uint8) > 128
+    assert not white[0] and white[-1] and abs(len(white) / 30 - 3.0) < .1, len(white)
+    assert abs(int(np.argmax(white)) / 30 - 1.0) <= 1 / 30, f"the picture turns white {np.argmax(white) / 30:.2f}s in; it was marked 1.00s before that"
 
 
 def test_sound_settings_are_kept_sane():

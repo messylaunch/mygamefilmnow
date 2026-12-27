@@ -26,8 +26,9 @@ def listen(src, duration, progress=None, cancel=None):
     n = int(duration * HZ) + 1
     loud, whistle = np.full(n, np.nan), np.zeros(n)
     rate, size, hop = 16000, 1024, 400   # 25 ms steps
+    # async: a recording with a hole in its sound (a dropped connection, clips joined together) still lines up with the picture
     p = subprocess.Popen([media.ffmpeg(), "-hide_banner", "-nostdin", "-v", "error", "-i", str(src), "-map", "0:a:0", "-ac", "1", "-ar", str(rate),
-                          "-f", "s16le", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, **media.NOWIN)
+                          "-af", "aresample=async=1:first_pts=0", "-f", "s16le", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, **media.NOWIN)
     freq = np.fft.rfftfreq(size, 1 / rate)
     band = np.where((freq > 2300) & (freq < 4700))[0]
     low = (freq > 250) & (freq < 1900)
@@ -430,57 +431,124 @@ def snap_strength(still, pan, loud):
     return s, move
 
 
-def find_plays(still, pan, loud, whistle, story, duration, lead=3.0, tail=2.0):
-    """Returns [{snap, stop, start, end, sure, why[]}] in order."""
+# What counts as a play. The same rule is written out in the README, on the website and inside the editor ("How it cuts"): change one, change them all.
+LEAD, TAIL = 3.0, 2.0     # seconds a clip keeps before the snap and after the end, unless the editor asks for more
+FLOOR = 1.0               # ...and never less than this before the snap and after the end, whatever anyone asks for
+SET = 2.0                 # the picture has to hold still this long before a snap for us to trust it. If it didn't, the clip starts this much earlier
+REACH = 5.0               # how much further a start or an end may move to get off a picture that's still moving hard
+# how far up from standing still (0) to the play at full speed (1) the picture may be and still count as: holding still / calm / not moving hard
+STILL, CALM, MOVING = .1, .4, .6
+
+
+def find_plays(still, pan, loud, whistle, story, duration, lead=LEAD, tail=TAIL, maybe=None):
+    """Returns [{snap, stop, start, end, heard, sure, why[]}] in order. Give it a list as `maybe` and it adds the moments worth a second look.
+
+    snap   the first moment the players move (not the moment the camera starts chasing the ball)
+    start  `lead` seconds before the snap.
+           Picture not holding still for SET seconds before the snap (so the snap was hard to see, and may be late)? SET seconds earlier.
+           Picture moving hard at that spot (the camera swinging over)? Earlier, to where it is calm: up to REACH more
+    stop   the whistle, if the players really do slow down after it. No whistle, or one from the next field: when the players stop
+    end    `tail` seconds after the stop. Still moving hard there? Later, to where it is calm: up to REACH more
+    Never less than FLOOR before the snap and after the stop, and never into the play before or after.
+    Not sure it's a play? It stays, marked "needs a look". Players moving like a play where nothing got marked? That moment goes in `maybe`,
+    and the editor asks "Missed play?" there. Nothing is dropped quietly."""
+    lead, tail = max(FLOOR, float(lead)), max(FLOOR, float(tail))
     strength, move = snap_strength(still, pan, loud)
-    calm = smooth(move, 1.5)
+    quick, calm, chase = smooth(move, .7), smooth(move, 1.5), smooth(pan, 1)
+    unit = np.percentile(move, 65) * .25 + .5
     blows = whistle_times(whistle)
     n = len(strength)
+    at = lambda t: int(min(n - 1, max(0, round(t * HZ))))
     changes = [(a["t"], b["t"], a, b) for a, b in zip(story, story[1:]) if advanced(a, b)]
 
-    def back_to_snap(i):
-        """The biggest jump in movement is often the camera chasing the ball. Step back to the last calm moment before it."""
+    def onset(i):
+        """The biggest jump in movement is often the camera chasing the ball, a second or three after the players went.
+        Step back to the last calm moment before the jump, then on back to where the players were at their stillest: that is the snap."""
         i0 = max(0, i - 5 * HZ)
-        quick = smooth(move, .7)
         base = quick[i0:i + 1].min()
         limit = base + .22 * (move[i:i + 2 * HZ + 1].mean() - base)
         still_until = np.where(quick[i0:i + 1] <= limit)[0]
-        return i0 + int(still_until[-1]) if len(still_until) else i
+        k = i0 + int(still_until[-1]) if len(still_until) else i
+        for _ in range(3 * HZ):                              # players start before the camera does: follow the movement down to where it began
+            j = max(0, k - HZ // 2) + int(np.argmin(quick[max(0, k - HZ // 2):k + 1]))
+            if j == k or quick[j] > quick[k] - .03 * unit:
+                break
+            k = j
+        return k
 
-    def ending(snap, limit):
-        """Where the action dies down. There is no maximum length: a 40-second return stays 40 seconds."""
-        i0, i1 = int((snap + 3.5) * HZ), min(n, int(limit * HZ))
-        for t, s in blows:
-            if snap + 2.5 <= t < limit:
-                j = int(t * HZ)
-                # whistles also come from the next field over: only believe one if the players slow down after it
-                if j + HZ >= n or move[j + HZ // 2:j + 4 * HZ].mean() < move[max(0, j - 2 * HZ):j + 1].mean() * .9:
-                    return float(t), True
-        top = quiet = parked = 0
-        for j in range(int((snap + .5) * HZ), i1):
+    def levels(snap, stop):
+        """(how still the players were when they were set, how much busier the play got)."""
+        i = at(snap)
+        base = quick[max(0, i - 8 * HZ):i + HZ // 2 + 1].min()
+        return base, max(np.percentile(move[i:max(at(stop), i + 2 * HZ) + 1], 75) - base, .5 * unit)
+
+    def ending(snap, jump, limit):
+        """Where the action dies down, for a play that snapped at `snap` and took off at `jump`. There is no maximum length: a 40-second return stays 40 seconds."""
+        i0, i1 = int(max(snap + 3.5, jump + 2) * HZ), min(n, int(limit * HZ))
+        stop, top, quiet, parked = limit, 0, 0, 0
+        for j in range(int(max(snap + .5, jump) * HZ), i1):
             top = max(top * .998, calm[j])
             quiet = quiet + 1 if calm[j] < top * .5 else 0          # players stopped
             parked = parked + 1 if chase[j] < 1 else 0              # camera stopped following the ball
             if j >= i0 and (quiet >= 1.5 * HZ or (parked >= 3 * HZ and j >= i0 + 3 * HZ)):
-                return j / HZ, False
-        return limit, False
+                stop = max(i0, j - 1.5 * HZ) / HZ                    # it has been quiet for a second and a half: that is when they stopped
+                break
+        # a whistle ends it sooner, if it's ours. They also come from the next field over: ours is one the players slow down after,
+        # and don't pick back up from. One that blows just after everybody has stopped is ours too, only late: the play runs on to it
+        for t, s in blows:
+            if max(snap + 2.5, jump + 1) <= t < min(limit, stop + 3):
+                j = int(t * HZ)
+                if t > stop or j + HZ >= n:
+                    return float(t), True
+                before = move[max(0, j - 2 * HZ):j + 1].mean()
+                if move[j + HZ // 2:j + 4 * HZ].mean() < before * .8 and move[min(n - 1, j + 2 * HZ):j + 4 * HZ + 1].mean() < before * .9:
+                    return float(t), True
+        return stop, False
 
-    chase = smooth(pan, 1)
+    def fresh(a, b):
+        """Two "snaps" a few seconds apart. Did everybody get still again in between? Then the first was something else
+        (the camera swinging over, players walking up to the line) and the second is the snap. If not, it's one play that started at the first."""
+        i, j = at(a), at(b)
+        if j - i < HZ:
+            return False
+        was = quick[max(0, i - 3 * HZ):i + 1].min()
+        return smooth(quick[i:j + 1], 1).min() <= was + .35 * (quick[i:j + 1].max() - was)
+
     peaks = [i for i in range(1, n - 1) if strength[i] >= .12 and strength[i] == strength[max(0, i - HZ):i + HZ + 1].max()]
     picked = []
 
+    def finish():
+        k = 0
+        while k < len(picked):
+            p = picked[k]
+            limit = max(p["jump"] + 1, picked[k + 1]["snap"] - 2 * FLOOR) if k + 1 < len(picked) else duration   # room for a second after this one and a second before the next
+            p["stop"], p["heard"] = ending(p["snap"], p["jump"], limit)
+            # it never went quiet before the next "snap", and that one came soon: the same play still going (a long run, the camera catching up late)
+            if k + 1 < len(picked) and not p["heard"] and p["stop"] >= limit and picked[k + 1]["snap"] - p["snap"] < 20:
+                base, span = levels(p["snap"], p["stop"])
+                a, b = at(max(p["snap"] + 3.5, p["jump"] + 2)), at(picked[k + 1]["snap"])
+                if b - a < HZ or smooth(quick[a:b + 1], 1).min() > base + CALM * span:   # not one calm second in between
+                    nxt = picked.pop(k + 1)
+                    p["jump"], p["s"] = max(p["jump"], nxt["jump"]), max(p["s"], nxt["s"])
+                    continue
+            k += 1
+
     def add(i, reason=None):
-        t = back_to_snap(i) / HZ
-        if any(-9 < t - p["snap"] < 9 for p in picked):   # two snaps can't be this close
-            return
-        picked.append({"snap": t, "s": float(strength[i]), "extra": reason})
+        t = onset(i) / HZ
+        for p in picked:
+            if p["snap"] - 9 < t < p["jump"] + 9:           # two snaps can't be this close, so this is part of that play
+                if t > p["snap"]:
+                    if fresh(p["snap"], t):
+                        p["snap"] = t                        # ...everyone got set again: this is the snap, what came first was not
+                    p["jump"] = max(p["jump"], i / HZ)      # ...and the play isn't over before this happens
+                elif not fresh(t, p["snap"]):
+                    p["snap"] = t                            # ...moving all the way from here to there: the play really started here
+                p["s"] = max(p["s"], float(strength[i]))
+                picked.sort(key=lambda p: p["snap"])
+                return finish()
+        picked.append({"snap": t, "jump": i / HZ, "s": float(strength[i]), "extra": reason})
         picked.sort(key=lambda p: p["snap"])
         finish()
-
-    def finish():
-        for k, p in enumerate(picked):
-            limit = picked[k + 1]["snap"] - 2 if k + 1 < len(picked) else duration
-            p["stop"], p["heard"] = ending(p["snap"], limit)
 
     # 1. clear snaps, strongest first
     for i in sorted((i for i in peaks if strength[i] >= .5), key=lambda i: -strength[i]):
@@ -497,7 +565,6 @@ def find_plays(still, pan, loud, whistle, story, duration, lead=3.0, tail=2.0):
             near = [i for i in peaks if t0 - 5 <= i / HZ <= t1 - 2]
             if near:
                 add(max(near, key=lambda i: strength[i]), "The scoreboard moved, so a play happened around here")
-
     # each scoreboard change belongs to the last play that finished before it
     explained = set()
     for t0, t1, a, b in changes:
@@ -519,10 +586,63 @@ def find_plays(still, pan, loud, whistle, story, duration, lead=3.0, tail=2.0):
             score -= .15
         if p["extra"]:
             why.insert(0, p["extra"])
-            score = min(score, .5)
-        out.append({"snap": round(p["snap"], 2), "stop": round(p["stop"], 2), "heard": p["heard"],
-                    "start": round(max(0, p["snap"] - lead), 2), "end": round(min(duration, p["stop"] + tail), 2),
+            score = min(score, .5 - 1e-9)
+        base, span = levels(p["snap"], p["stop"])
+        hard = lambda a, b: quick[at(a):at(b) + 1].mean() > base + MOVING * span
+
+        # the start. Can the snap be trusted? Only if the picture held still for SET seconds before it. If it didn't (the camera was
+        # moving, the players were far away) the real snap may be earlier than what we saw, so the clip starts SET seconds earlier
+        i = at(p["snap"])
+        if quick[max(0, i - int(SET * HZ)):i + 1].mean() > base + STILL * span:
+            why.append("Snap was hard to see, so it starts early")
+            first = p["snap"] - lead - SET
+        else:
+            first = p["snap"] - lead
+        # ...and not on a picture that's moving hard (the camera swinging over to the line)
+        wall = picked[k - 1]["stop"] if k else 0.0
+        start = first = max(wall, first)
+        while hard(start - .5, start + .5) and start - 1 / HZ >= max(wall, first - REACH):
+            start -= 1 / HZ
+        if hard(start - .5, start + .5):
+            start = first                                    # moving all the way back: nothing calmer to open on
+        # the end: `tail` after the stop, then on to where the players have stopped if they're still going
+        wall = picked[k + 1]["snap"] if k + 1 < len(picked) else duration
+        end = last = min(wall, p["stop"] + tail)
+        while hard(end, end + 1) and end + 1 / HZ <= min(wall, last + REACH):
+            end += 1 / HZ
+        if hard(end, end + 1):
+            end = last
+        out.append({"snap": round(p["snap"], 2), "stop": round(p["stop"], 2), "heard": p["heard"], "start": max(0.0, start), "end": min(float(duration), end),
                     "sure": bool(score >= .5), "why": why})
+    # two plays close together never overlap. Each keeps the buffer it asked for if there's room. If there isn't, the later play keeps its
+    # run-up (opening late is the worse mistake) as long as the earlier one keeps a second after its end; with no room even for that, they split it
+    for a, b in zip(out, out[1:]):
+        if a["end"] > b["start"]:
+            lo, hi = a["stop"] + tail, b["snap"] - lead
+            if lo <= hi:
+                meet = min(max((a["end"] + b["start"]) / 2, lo), hi)
+            elif a["stop"] + FLOOR <= b["snap"] - FLOOR:
+                meet = min(max(hi, a["stop"] + FLOOR), b["snap"] - FLOOR)
+            else:
+                meet = (a["stop"] + b["snap"]) / 2
+            a["end"] = b["start"] = meet
+    for p in out:
+        p["start"], p["end"] = round(p["start"], 2), round(p["end"], 2)
+    if maybe is not None and out:
+        # between the plays: three seconds or more of players moving the way they do in a play, and nothing marked. No snap to see,
+        # no whistle, no scoreboard, so it isn't cut, but it's worth asking about. Only the busiest few, so the list doesn't fill up
+        # with teams jogging off at halftime
+        usual, busy, asks = float(np.median([levels(p["snap"], p["stop"])[1] for p in picked])), smooth(move, 2), []
+        for a, b in zip([0.0] + [p["end"] for p in out], [p["start"] for p in out] + [float(duration)]):
+            i, j = at(a + 6), at(b - 2)                      # players are still getting up for a few seconds after a play
+            if j - i < 6 * HZ:
+                continue
+            hot = np.concatenate([[False], busy[i:j + 1] >= quick[i:j + 1].min() + .5 * usual, [False]])
+            runs = [(e - b0, b0) for b0, e in zip(np.where(hot[1:] & ~hot[:-1])[0], np.where(~hot[1:] & hot[:-1])[0]) if e - b0 >= 3 * HZ]
+            if runs:
+                size, b0 = max(runs)
+                asks.append((int(size), round((i + b0) / HZ, 1), round((i + b0 + size) / HZ, 1)))
+        maybe.extend({"t": float(t), "end": float(e)} for _, t, e in sorted(sorted(asks, reverse=True)[:max(3, len(out) // 8)], key=lambda x: x[1]))
     return out
 
 
@@ -535,12 +655,16 @@ def state_at(story, t):
 
 
 def describe(plays, story, board=None):
-    """Fill in quarter, down, clock and yards from the scoreboard. Leaves alone anything a person typed."""
+    """Fill in quarter, down, clock and yards from the scoreboard, and guess what kind of play it was where the scoreboard gives it away.
+    Leaves alone anything a person typed or picked. A guess goes in p["guess"], never in the answer itself: the editor shows it as a question."""
     live = sorted((p for p in plays if not p.get("out")), key=lambda p: p["start"])
+    before = shown = None                                     # the play before, and what the scoreboard showed at its snap
+    was = lambda p, key, value: bool(p) and (p.get(key) or (p.get("guess") or {}).get(key)) == value   # what a person picked counts before a guess
     for i, p in enumerate(live):
         hand = p.get("hand", [])
         snap = p.get("snap") or p["start"] + 3
         s = state_at(story, snap + .5)
+        e = None
         auto = {"q": "", "down": "", "gain": None, "pts": None}
         if s:
             auto["q"] = s["q"] or ""
@@ -558,6 +682,38 @@ def describe(plays, story, board=None):
                 p[k] = v
         if board and "clock" not in hand and not p.get("clock"):
             p["clock"] = board.clock_at(snap) or ""
+
+        # what the scoreboard gives away. Run or pass it can't tell us, and we don't pretend
+        kind, result, pts = "", "", p.get("pts") or 0
+        if pts >= 6:
+            result = "td"                                     # six went up (or seven, when the operator adds the kick in one go)
+        elif pts == 3:
+            kind, result = "fg", "good"
+        elif pts in (1, 2) and was(before, "result", "td"):
+            kind, result = "pat", "good"
+        # A scoreboard often keeps the old down up through the try and the kickoff. But once it shows a new 2nd, 3rd or 4th down, this is an ordinary play
+        # (unless a person said the play before was a touchdown: their word beats the scoreboard)
+        ordinary = bool(s and (s["down"] or 0) > 1 and (before is None or not shown or (s["down"], s["dist"]) != (shown["down"], shown["dist"]))
+                        and not (before and before.get("result") == "td"))
+        if not kind and not ordinary:
+            if was(before, "result", "td"):
+                kind = "kickoff" if (before.get("pts") or 0) >= 7 else "pat"   # the play after a touchdown is the try, unless the try is already on the board
+            elif before is None and p.get("q") in ("", "Q1") or was(before, "kind", "pat") or was(before, "kind", "fg") and was(before, "result", "good") \
+                    or before and before.get("q") == "Q2" and p.get("q") == "Q3":
+                kind = "kickoff"                              # the game starts with one, so does the second half, and one follows every score
+        if not result and not pts and not kind and s and e and e is not s and s["down"] and e["down"] == 1:   # (after a kick the board starts over anyway)
+            if s["down"] == 4:
+                if s["dist"] is None or s["dist"] >= 4:       # 4th and long, then somebody has a fresh 1st down: most likely the other team
+                    result = "turnover"
+                    if not kind and (s["dist"] or 0) >= 7:
+                        kind = "punt"
+            elif s["down"] > 1 or s["dist"] != e["dist"]:
+                result = "first"
+        p["guess"] = {k: v for k, v in (("kind", kind), ("result", result)) if v}
+        before, shown = p, s
+    for p in plays:
+        if p.get("out"):
+            p["guess"] = {}
     return plays
 
 
@@ -586,10 +742,11 @@ def analyze(src, info, folder, progress, cancel=None):
     loud, whistle = sound.get("got", (np.zeros(n), np.zeros(n)))
     progress(.95, "Lining up the plays")
     story = board_story(board.rows) if board else []
-    plays = describe(find_plays(still, pan, loud, whistle, story, info["duration"]), story, board)
+    maybe = []
+    plays = describe(find_plays(still, pan, loud, whistle, story, info["duration"], maybe=maybe), story, board)
     move = snap_strength(still, pan, loud)[1]
     k = HZ // 2   # two readings a second is plenty to draw
     m = move[:len(move) // k * k].reshape(-1, k).max(1)
     m = np.clip(m / (np.percentile(m, 97) + 1e-6), 0, 1)
-    return {"plays": plays, "whistles": [[round(t, 2), round(s, 2)] for t, s in whistle_times(whistle)], "board": story,
+    return {"plays": plays, "whistles": [[round(t, 2), round(s, 2)] for t, s in whistle_times(whistle)], "board": story, "maybe": maybe,
             "teams": found["teams"] if found else [], "sawBoard": bool(found), "move": [int(x * 99) for x in m], "moveHz": 2, "stripEvery": STRIP_EVERY}

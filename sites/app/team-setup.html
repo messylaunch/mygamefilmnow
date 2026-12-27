@@ -59,9 +59,18 @@ function shell(on, body) {
   const teams = Object.values(D.state.teams).sort((a, b) => F.label(a).localeCompare(F.label(b)));
   if (!staff()) { P.innerHTML = `<div class="ts-team">${body}</div>`; return; }
   const links = teams.map(t => [`#t=${t.id}`, t.id, `${D.badge(t)}<span>${E(F.label(t))}${t.on ? '' : '<br><small class="fd-sub">Paused</small>'}</span>`]);
-  P.innerHTML = `${D.nav(on === 'crew' ? 'crew' : 'teams')}${on === 'crew' ? body : `<div class="ts"><nav class="ts-side" aria-label="Teams"><a href="#new" class="${on === 'new' ? 'on' : ''}">+ New team</a>${links.map(l => `<a href="${E(l[0])}" class="${on === l[1] ? 'on' : ''}">${l[2]}</a>`).join('')}</nav>
-    <div><select class="ts-pick" aria-label="Team" id="tp">${teams.map(t => `<option value="#t=${E(t.id)}" ${on === t.id ? 'selected' : ''}>${E(F.label(t))}</option>`).join('')}<option value="#new" ${on === 'new' ? 'selected' : ''}>+ New team</option></select>${body}</div></div>`}`;
-  const p = P.querySelector('#tp'); if (p) p.onchange = () => { location.hash = p.value; };
+  P.innerHTML = `${D.nav(on === 'crew' ? 'crew' : 'teams')}${on === 'crew' ? body : `<div class="ts"><nav class="ts-side" aria-label="Teams"><a href="#new" class="${on === 'new' ? 'on' : ''}">+ New team</a><a href="league-setup.html#new">+ New league</a>${links.map(l => `<a href="${E(l[0])}" class="${on === l[1] ? 'on' : ''}">${l[2]}</a>`).join('')}</nav>
+    <div><select class="ts-pick" aria-label="Team" id="tp">${teams.map(t => `<option value="#t=${E(t.id)}" ${on === t.id ? 'selected' : ''}>${E(F.label(t))}</option>`).join('')}<option value="#new" ${on === 'new' ? 'selected' : ''}>+ New team</option><option value="league-setup.html#new">+ New league (every team at once)</option></select>${body}</div></div>`}`;
+  const p = P.querySelector('#tp'); if (p) p.onchange = () => { if (p.value[0] === '#') location.hash = p.value; else location.href = p.value; };
+}
+/* the league a team is in: "Not in a league", one we already know, or a new name typed in */
+const leagueNames = () => { const seen = {}; return Object.values(D.state.leagues || {}).map(l => l.name).concat(Object.values(D.state.teams).map(t => t.league)).filter(n => { const k = F.key(n); if (!k || seen[k]) return false; seen[k] = 1; return true; }).sort((a, b) => a.localeCompare(b)); };
+const leagueOther = () => !!T.league && !leagueNames().some(n => F.key(n) === F.key(T.league));
+let typing = false; // "Another league…" was picked and the name isn't typed yet
+function leaguePick() {
+  const other = typing || leagueOther();
+  return `<label>League<select id="lgp">${`<option value="">Not in a league</option>`}${leagueNames().map(n => `<option value="${E(n)}" ${!other && F.key(n) === F.key(T.league) ? 'selected' : ''}>${E(n)}</option>`).join('')}<option value="+" ${other ? 'selected' : ''}>Another league…</option></select>
+    <input data-k="league" id="lgo" value="${E(T.league)}" placeholder="League name" aria-label="League name" ${other ? '' : 'hidden'}></label>`;
 }
 
 const seg = (k, dis) => `<div class="ts-q"><b>${F.WHO[k].ask}</b><div class="fd-seg">${F.WHO[k].opts.map(o => `<label><input type="radio" name="${k}" data-who="${k}" value="${o[0]}" ${T[k] === o[0] ? 'checked' : ''} ${dis}><span>${o[1]}</span></label>`).join('')}</div></div>`;
@@ -76,7 +85,8 @@ function form() {
     ${staff() && !creating && T.people.some(p => p.id && saved(p.id)) ? `<section id="links" style="border:1.5px solid var(--yellow);border-radius:14px;padding:1rem 1.1rem"><h2 style="margin-top:0">Send each person their link</h2><p class="fd-hint">Nothing goes out by itself. Each person needs their own private link once. They tap it and they're in, no password. <b style="color:var(--ink)">This is how the team finds out their page is ready.</b></p>
       <div class="fd-list">${T.people.filter(p => p.id && saved(p.id)).map(p => `<div class="fd-card fd-between" style="gap:.8rem;flex-wrap:wrap"><div style="min-width:0"><b>${E(p.name || 'No name')}</b><p class="fd-sub" style="margin:0;word-break:break-word">${E([p.job, p.email].filter(Boolean).join(' · ') || 'No email yet')}${sent(p.id) ? ' · <span style="color:var(--green,#2ee06f)">link sent ' + E(D.ago(sent(p.id))) + '</span>' : ''}</p></div><div class="fd-row" style="margin:0"><button class="btn btn-ghost btn-sm" data-pl="${E(p.id)}">Copy link</button>${p.email ? `<button class="btn btn-primary btn-sm" data-pm="${E(p.id)}">Email it</button>` : ''}</div></div>`).join('')}</div></section>` : ''}
     ${staff() ? '' : '<p class="fd-hint">Your plan: <b style="color:var(--ink)">' + F.PLANS[T.plan].name + '</b>. You can change your people and your fields here. <button class="fd-link" id="ask">Ask us to change something</button></p>'}
-    ${staff() ? `<section><h2>The team</h2><div class="fd-form"><div class="fd-two"><label>Team name<input data-k="name" value="${E(T.name)}" placeholder="Lakeland Lumberjacks"></label><label>Squad<input data-k="squad" value="${E(T.squad)}" placeholder="12U"></label></div><div class="fd-two"><label>City<input data-k="city" value="${E(T.city)}" placeholder="Lakeland, FL"></label><label>League<input data-k="league" value="${E(T.league)}"></label></div>
+    ${staff() ? `<section><h2>The team</h2><div class="fd-form"><div class="fd-two"><label>Team name<input data-k="name" value="${E(T.name)}" placeholder="Lakeland Lumberjacks"></label><label>Squad<input data-k="squad" value="${E(T.squad)}" placeholder="12U"></label></div><div class="fd-two"><label>City<input data-k="city" value="${E(T.city)}" placeholder="Lakeland, FL"></label>${leaguePick()}</div>
+      <p class="fd-hint" style="margin:-.2rem 0 0">A team that plays on its own is "Not in a league". Setting up a whole league? <a class="fd-link" href="league-setup.html#new">Build every team at once</a>.</p>
       <div class="fd-between"><div class="ts-logo"><span id="lg">${D.badge(T)}</span><label class="btn btn-ghost btn-sm" style="cursor:pointer">${T.logo || GFX.logoFor(T.name) ? 'Change logo' : 'Add logo'}<input type="file" id="lf" accept="image/*" hidden></label></div><div class="ts-color"><label>Main color<input type="color" data-k="c1" value="${E(T.c1)}"></label><label>Second color<input type="color" data-k="c2" value="${E(T.c2)}"></label></div></div></div></section>` : ''}
     ${staff() ? `<section><h2>Plan</h2><p class="fd-hint">Picking a plan sets the answers below. You can still change any of them for this team.</p>
       <div class="ts-plans">${Object.entries(F.PLANS).map(p => `<label><input type="radio" name="plan" value="${p[0]}" ${T.plan === p[0] ? 'checked' : ''} ${dis}><b>${p[1].name}</b>${p[1].line}</label>`).join('')}</div>
@@ -121,11 +131,13 @@ function mark() { const d = dirty(); P.querySelector('#ds').textContent = creati
 function wire() {
   const box = P;
   box.oninput = e => { const s = e.target.dataset, v = e.target.value; if (!T) return;
-    if (s.k) { T[s.k] = v; if (['name', 'c1', 'c2'].includes(s.k)) box.querySelectorAll('#lg').forEach(x => { x.innerHTML = D.badge(T); }); }
+    if (s.k) { T[s.k] = v; if (s.k === 'league') T.lg = ''; if (['name', 'c1', 'c2'].includes(s.k)) box.querySelectorAll('#lg').forEach(x => { x.innerHTML = D.badge(T); }); }
     else if (s.p) { const [i, k] = s.p.split(','); T.people[i][k] = v; } else if (s.f) { const [i, k] = s.f.split(','); T.places[i][k] = v; } else if (s.hr) T.hours[s.hr] = +v; else if (s.acc) { T.access[s.acc] = s.acc === 'extra' ? +v : v; box.querySelector('#acc').innerHTML = accessLine(); } else return; mark(); };
   box.onchange = e => { const x = e.target, s = x.dataset; if (!T) return;
     if (x.name === 'plan') { const p = F.PLANS[x.value]; T.plan = x.value; ['films', 'uploads', 'tags', 'reviews'].forEach(k => { T[k] = p[k]; }); T.hours = { film: p.film, rec: p.rec }; const y = scrollY; form(); scrollTo(0, y); P.querySelector(`[name=plan][value=${T.plan}]`).focus({ preventScroll: true }); return; }
-    if (s.who) T[s.who] = x.value; else if (s.can) { const [i, k] = s.can.split(','), c = T.people[i].can; if (x.checked) c.push(k); else c.splice(c.indexOf(k), 1); }
+    if (x.id === 'lgp') { const o = box.querySelector('#lgo'), lg = Object.values(D.state.leagues || {}).find(l => l.name === x.value); typing = x.value === '+';
+      if (typing) { T.league = ''; T.lg = ''; o.value = ''; o.hidden = false; o.focus(); } else { T.league = x.value; T.lg = lg ? lg.id : ''; if (!lg) { T.div = ''; T.grp = ''; } o.value = x.value; o.hidden = true; } }
+    else if (s.who) T[s.who] = x.value; else if (s.can) { const [i, k] = s.can.split(','), c = T.people[i].can; if (x.checked) c.push(k); else c.splice(c.indexOf(k), 1); }
     else if (s.crew) { if (x.checked) T.crew.push(s.crew); else T.crew.splice(T.crew.indexOf(s.crew), 1); } else if (s.tell) T.tell[s.tell] = x.checked; else if (x.id === 'fam') T.families = x.checked; else if (x.id === 'on') T.on = x.checked;
     else if (x.id === 'keep') { T.access.after = x.checked ? 'keep' : 'off'; box.querySelectorAll('[data-more],[data-acc=extra]').forEach(b => { b.disabled = x.checked; }); box.querySelector('#acc').innerHTML = accessLine(); }
     else if (x.id === 'lf') { if (x.files[0]) logo(x.files[0]); return; } else return; mark(); };
@@ -144,8 +156,8 @@ function save(b) {
     const sch = mk && fromReq && fromReq.form.schedule; T = null; if (sch) { sessionStorage.setItem('gfn_sched', JSON.stringify({ team: r.id, text: sch })); sessionStorage.setItem('gfn_newteam', r.id); location.href = 'film.html#sched'; return; } D.toast(mk ? 'Team created.' : 'Saved.'); if (mk) { creating = false; fromReq = null; location.hash = 't=' + r.id; } else { const y = scrollY; load(r.id); scrollTo(0, y); } }, er).then(() => { if (T) mark(); });
 }
 function ask() { D.dialog(`<h2>Ask us to change something</h2><div class="fd-form"><label>What would you like changed?<textarea id="aq" placeholder="We'd like to post our own film from now on"></textarea></label></div><p class="fd-err" role="alert" hidden></p><div class="fd-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="go">Send</button></div>`, d => { d.querySelector('#go').onclick = e => D.press(e.target, async () => { const m = d.querySelector('#aq').value.trim(); if (!m) throw new Error('Tell us what to change.'); await GFNStaff.api('/cases', { body: { name: D.me.name, email: D.me.email, who: 'coach', kind: 'change', topic: F.label(T), page: location.href.split('#')[0] + '#t=' + T.id, message: m } }); d.close(); D.toast('Sent. We\'ll get back to you.'); }, d.querySelector('.fd-err')); }); }
-function load(id) { const t = D.state.teams[id]; if (!t) return false; creating = false; fromReq = null; T = JSON.parse(JSON.stringify(t)); T.note = T.note || ''; was = JSON.stringify(T); form(); return true; }
-function fresh(seed) { creating = true; T = F.team(Object.assign({ name: '', plan: 'full' }, seed || {})); T.id = ''; T.crew = T.crew || []; was = ''; form(); }
+function load(id) { const t = D.state.teams[id]; if (!t) return false; creating = false; fromReq = null; typing = false; T = JSON.parse(JSON.stringify(t)); T.note = T.note || ''; was = JSON.stringify(T); form(); return true; }
+function fresh(seed) { creating = true; typing = false; T = F.team(Object.assign({ name: '', plan: 'full' }, seed || {})); T.id = ''; T.crew = T.crew || []; was = ''; form(); }
 
 /* a team's own answers → a filled-in setup */
 async function fromAnswers(id) {

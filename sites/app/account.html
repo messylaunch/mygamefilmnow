@@ -16,6 +16,8 @@
   .account-layout{grid-template-columns:1fr}
   .account-layout .side-nav{flex-direction:row;flex-wrap:wrap;gap:.4rem}
 }
+#acctAccess .ac small a{display:inline-flex;align-items:center;min-height:44px}
+#allFilm a{display:inline-block;padding:.75rem 0;margin:-.75rem 0}
 </style>
 </head>
 <body>
@@ -35,6 +37,7 @@
         <a class="demo-only" href="#family" onclick="show('family',this);return false">👨‍👩‍👧 Family List</a>
         <a href="#notifications" onclick="show('notifications',this);return false">🔔 Notifications</a>
         <a href="#devices" onclick="show('devices',this);return false">📱 Devices</a>
+        <a href="#quickguide">🧭 Quick guide</a>
         <a href="#" onclick="GFN.signOut();return false">↩ Sign out</a>
         <div class="demo-switch demo-only"><small>Demo: switch account</small>
           <button onclick="GFNAcct.signInDemo('fan');location.reload()">🎟️ Fan</button><button onclick="GFNAcct.signInDemo('player');location.reload()">🏈 Player family</button><button onclick="GFNAcct.signInDemo('coach');location.reload()">📋 Coach</button><button onclick="GFNAcct.signInDemo('scout');location.reload()">🔭 Scout</button><button onclick="GFNAcct.signInDemo('admin');location.reload()">🛠️ Admin</button></div>
@@ -115,6 +118,8 @@
             </div>
           </div>
         </section>
+        <!-- QUICK GUIDE: first steps for whoever is signed in (assets/quickguide.js draws it) -->
+        <div data-quick-guide id="quickguide" style="margin-top:1.4rem;scroll-margin-top:90px"></div>
         <div id="acctAccess" style="margin-top:1.4rem"></div>
         <p class="ghl-note demo-only" style="margin-top:1.2rem;display:none"><b>GHL (builder note, not shown to fans in the real app):</b> this account carries tags <code>player-1000</code> (Zach Riddle) + <code>team-500</code> (Lumberjacks 12U); reminders/receipts fire off those tags. Map: <code>docs/GHL-INTEGRATION.md</code>.</p>
       </div>
@@ -128,12 +133,13 @@
 <script src="assets/teamart.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/appbar.js"></script>
+<script src="assets/quickguide.js"></script>
 <script>
 /* signed out → this page asks you to sign in first (real app: server-side) */
 (function(){
   document.getElementById('hdr').innerHTML = GFN.header('account');
   const u=GFN.user();
-  if(u && ((u.players||[]).length || (u.coachOf||[]).length || (u.owned||[]).some(k=>/^pass_/.test(k)))) document.getElementById('allFilm').style.display='';
+  if(u && ((u.players||[]).some(x=>x.kind!=='builder') || (u.coachOf||[]).length || (u.owned||[]).some(k=>/^pass_/.test(k)))) document.getElementById('allFilm').style.display='';
   /* the Film Room sends people here to sign in: ?signin=1&return=<film room page> */
   const q=new URLSearchParams(location.search), ret=q.get('return');
   const back=()=>{ if(ret && /^[\w./?=&-]+$/.test(ret)) GFNLinks.go('https://team.mygamefilmnow.com/'+ret); else location.reload(); };
@@ -190,7 +196,7 @@ document.getElementById('acctSub').textContent = `${GFNAcct.roleLabel(me)} accou
 /* what this ONE account opens — same login on every site */
 document.getElementById('acctAccess').innerHTML = `<div class="access-strip">
   <div class="ac on"><b>🎟️ Store</b><small>Buy &amp; watch games</small></div>
-  <div class="ac ${A.filmRoom?'on':''}"><b>🎬 Film Room</b><small>${A.filmRoom?((me.players||[]).some(x=>x.status==='active'&&GFN.teams[x.team]&&!GFN.teams[x.team].added)||A.coach?'<a href="https://team.mygamefilmnow.com/index.html">Open →</a>':'<a href="watch.html">Watch the team\'s film →</a>'):GFNAcct.myPlayers(me).some(x=>x.status!=='active')?'Opens when you sign the permission form':GFN.playerRequests().length?'Opens once the pass is on and you\'ve signed':'<a href="#addplayer" onclick="GFN.addPlayer();return false">Add your player to open it →</a>'}</small></div>
+  <div class="ac ${A.filmRoom?'on':''}"><b>🎬 Film Room</b><small>${A.filmRoom?((me.players||[]).some(x=>x.status==='active'&&GFN.teams[x.team]&&!GFN.teams[x.team].added)||A.coach?'<a href="https://team.mygamefilmnow.com/index.html">Open →</a>':'<a href="watch.html">Watch the team\'s film →</a>'):(me.players||[]).some(x=>x.status==='builder')?'<a href="https://team.mygamefilmnow.com/highlights.html">Open the Top 20 →</a>':GFNAcct.myPlayers(me).some(x=>x.status!=='active')?'Opens when you sign the permission form':GFN.playerRequests().length?'Opens once the pass is on and you\'ve signed':'<a href="#addplayer" onclick="GFN.addPlayer();return false">Add your player to open it →</a>'}</small></div>
   ${A.coach?'<div class="ac on"><b>📋 Coach Tools</b><small><a href="coach.html">Open →</a></small></div>':''}
   ${A.league?'<div class="ac on"><b>🏟️ League</b><small><a href="league.html">Dashboard →</a></small></div>':''}
   ${A.admin?'<div class="ac on"><b>🛠️ Admin</b><small><a href="admin.html">Open →</a></small></div>':''}
@@ -203,17 +209,22 @@ addEventListener('gfn:account', () => { const n = GFNAcct.user(), k = x => JSON.
    request sent → (we take payment and switch the pass on) → your OK on the permission form → film is open */
 const demoOn = !!(window.GFNDemo && GFNDemo.on());
 const myPlayers = GFNAcct.myPlayers(me), myReqs = GFN.playerRequests().filter(r=>!myPlayers.some(p=>p.slug===r.slug));
-const teamOf = id => GFN.teams[id] || { id:id, name:'Your team', squad:'', c1:'#4b5563', c2:'#1f2937' };
+/* a player's team: one of ours, or one that isn't on GameFilmNow yet (GFN.team knows those too). Still nothing? Use the name we have. */
+const teamOf = (id, slug) => (GFN.team && GFN.team(id)) || GFN.teams[id] || { id:id, name:(slug && (GFNPlayers.get(slug)||{}).teamName) || id || 'Your team', squad:'', c1:'#475569', c2:'#0f172a', unknown:true };
+/* the Highlight Builder on its own: the player's team isn't on GameFilmNow, so there is a Top 20 and a profile, no team film */
+const tapeOnly = x => x.kind==='builder' || x.status==='builder';
+/* the permission form is signed and the pass is on */
+const signed = x => x.status==='active' || x.status==='builder';
 /* a team we set up for real has its film on watch.html; the sample teams have the player app */
 const realTeam = id => !GFN.teams[id] || !!GFN.teams[id].added;
 const filmBtn = id => realTeam(id) ? `<a class="btn btn-primary" href="watch.html">Watch the film →</a>` : `<a class="btn btn-primary" href="https://team.mygamefilmnow.com/parent.html?as=parent">Parent page →</a>`;
 document.getElementById('myPlayersEl').innerHTML = (myPlayers.length || myReqs.length) ? myPlayers.map(x=>{
-  const p=GFNPlayers.get(x.slug) || GFNPlayers.ensure(x.slug, x.team, x.name), t=teamOf(x.team), first=E(p.name.split(' ')[0]);
-  const active=x.status==='active', sub=[p.pos, (t.name+' '+t.squad).trim(), x.via].filter(Boolean).map(E).join(' · ');
+  const p=GFNPlayers.get(x.slug) || GFNPlayers.ensure(x.slug, x.team, x.name), t=teamOf(x.team, x.slug), first=E(p.name.split(' ')[0]), tape=tapeOnly(x);
+  const active=signed(x), sub=[p.pos, (t.name+' '+t.squad).trim(), tape ? GFNPlayers.passLabel(p) : x.via].filter(Boolean).map(E).join(' · ');
   return `<div class="mp-row">${GFNPlayers.avatar(p,44,[t.c1,t.c2])}<div><b>${E(p.name)}${p.num!==''&&p.num!=null?' #'+E(p.num):''}</b><small>${sub}</small></div>
-    <div class="mp-acts">${active ? `${GFNPlayers.hasProfile(p)&&GFN.teams[x.team]?`<a class="btn btn-ghost" href="player.html?p=${E(p.slug)}">Profile</a>`:''}${GFN.teams[x.team]?`<a class="btn btn-ghost" href="team.html?id=${E(t.id)}">Team</a>`:''}${filmBtn(x.team)}`
+    <div class="mp-acts">${active ? `${GFNPlayers.hasProfile(p)&&!t.unknown?`<a class="btn btn-ghost" href="player.html?p=${E(p.slug)}">Profile</a>`:''}${!t.unknown?`<a class="btn btn-ghost" href="team.html?id=${E(t.id)}">Team</a>`:''}${tape?`<a class="btn btn-primary" href="https://team.mygamefilmnow.com/highlights.html">Top 20 →</a>`:filmBtn(x.team)}`
              : `<a class="btn btn-primary" href="consent.html?p=${encodeURIComponent(p.slug)}">Sign the permission form ✍️</a>`}</div></div>
-    ${active?'':`<p class="mp-wait">⏳ ${first}'s pass is on. One thing left: your OK. Two minutes: who can see the profile, and your signature.${demoOn?' Unsigned after 7 days = automatic full refund.':''}</p>`}`;
+    ${active?'':`<p class="mp-wait">⏳ ${first}'s ${tape?'Highlight Builder':'pass'} is on. One thing left: your OK. Two minutes: who can see the profile, and your signature.${demoOn?' Unsigned after 7 days = automatic full refund.':''}</p>`}`;
 }).join('') + myReqs.map(r=>{ const t=teamOf(r.team), p={ name:r.name, num:r.num, slug:r.slug };
   return `<div class="mp-row">${GFNPlayers.avatar(p,44,[t.c1,t.c2])}<div><b>${E(r.name)}${r.num!==''&&r.num!=null?' #'+E(r.num):''}</b><small>${E((t.name+' '+t.squad).trim())} · ${E(r.pass)} Player Pass</small></div>
     <div class="mp-acts"><span class="status-tag st-up">REQUEST SENT</span></div></div>
@@ -227,7 +238,7 @@ document.getElementById('mpAddTop').style.display = (myPlayers.length || myReqs.
 
 /* live: the things on this account that need you. (Sample rows only show in the demo.) */
 (function(){ const N=[];
-  myPlayers.filter(x=>x.status!=='active').forEach(x=>{ const p=GFNPlayers.get(x.slug)||GFNPlayers.ensure(x.slug,x.team,x.name);
+  myPlayers.filter(x=>!signed(x)).forEach(x=>{ const p=GFNPlayers.get(x.slug)||GFNPlayers.ensure(x.slug,x.team,x.name);
     N.push(`<a class="notif unread" href="consent.html?p=${encodeURIComponent(x.slug)}" style="color:inherit"><div class="notif-icon">✍️</div><div><b>Sign the permission form</b> for ${E(p.name)}. The film opens as soon as you do.<small>Tap to open</small></div></a>`); });
   myReqs.forEach(r=>N.push(`<div class="notif"><div class="notif-icon">📨</div><div><b>Request ${E(r.id||'')} sent:</b> Player Pass for ${E(r.name)}.<small>We'll reach you at ${E(me.email)} to finish</small></div></div>`));
   document.getElementById('notifLive').innerHTML = N.join('') || `<p style="padding:1.6rem;text-align:center;color:var(--muted)">Nothing needs you right now.<br><small>When a form needs signing or a request moves, it shows up here.</small></p>`; })();
@@ -235,11 +246,11 @@ document.getElementById('mpAddTop').style.display = (myPlayers.length || myReqs.
 /* Following — from the account */
 document.getElementById('followEl').innerHTML = me.follows.map(f=>{
   if(f.startsWith('team:')){ const t=GFN.teams[f.slice(5)]; return t?`<a class="follow-row" href="team.html?id=${t.id}" style="color:var(--ink)"><div style="width:44px">${GFX.logo(t)}</div><div><b style="font-size:.92rem">${t.name} ${t.squad}</b><br><small style="color:var(--muted)">Team · ${t.league}</small></div><span class="btn btn-ghost">Following ✓</span></a>`:''; }
-  const p=GFNPlayers.get(f); if(!p) return ''; const t=GFN.teams[p.team];
-  return `<a class="follow-row" href="player.html?p=${p.slug}" style="color:var(--ink)">${GFNPlayers.avatar(p,44,[t.c1,t.c2])}<div><b style="font-size:.92rem">${E(p.name)}</b><br><small style="color:var(--muted)">#${p.num} ${p.pos} · ${t.name} ${t.squad}</small></div><span class="btn btn-ghost">Following ✓</span></a>`;
+  const p=GFNPlayers.get(f); if(!p) return ''; const t=teamOf(p.team, p.slug);
+  return `<a class="follow-row" href="player.html?p=${p.slug}" style="color:var(--ink)">${GFNPlayers.avatar(p,44,[t.c1,t.c2])}<div><b style="font-size:.92rem">${E(p.name)}</b><br><small style="color:var(--muted)">#${E(p.num)} ${E(p.pos)} · ${E((t.name+' '+t.squad).trim())}</small></div><span class="btn btn-ghost">Following ✓</span></a>`;
 }).join('');
 
-const startSec = (location.hash||'').slice(1) || (myPlayers.some(p=>p.status!=='active')||myReqs.length?'players':'mygames');
+const startSec = (location.hash||'').slice(1) || (myPlayers.some(p=>!signed(p))||myReqs.length?'players':'mygames');
 if(['players','mygames','feed','notifications'].concat(demoOn?['family']:[]).includes(startSec)) show(startSec, document.querySelector(`.side-nav a[href="#${startSec}"]`));
 if(startSec==='addplayer'){ show('players', document.querySelector('.side-nav a[href="#players"]')); addEventListener('load', ()=>GFN.addPlayer()); }
 
@@ -251,8 +262,10 @@ const rowFor = key=>{
   if(kind==='tpass'){ const tm=GFN.teams[key.split('_').pop()]; return `<div class="sched-row"><div class="sched-date"><b>🏆</b></div><div class="sched-info"><b>Tournament Pass${tm?' — '+tm.name+' '+tm.squad:''}</b><small>${GFN.tournament.name}</small></div><div class="sched-cta"><span class="status-tag st-owned">ACTIVE</span></div></div>`; }
   if(kind==='playerpass'){ const slug=key.split('_').pop(), p=GFNPlayers.get(slug), x=myPlayers.find(y=>y.slug===slug);
     return `<div class="sched-row"><div class="sched-date"><b>🎓</b></div><div class="sched-info"><b>Player Pass${p?' — '+E(p.name):''}</b><small>${x?E(x.via):'Film Room access'}</small></div><div class="sched-cta"><span class="status-tag ${x&&x.status==='active'?'st-owned':'st-up'}">${x&&x.status==='active'?'ACTIVE':'CONSENT PENDING'}</span></div></div>`; }
+  if(kind==='builder'){ const slug=key.slice(8), p=GFNPlayers.get(slug);
+    return `<a class="sched-row" href="https://team.mygamefilmnow.com/highlights.html"><div class="sched-date"><b>🎞️</b></div><div class="sched-info"><b>Highlight Builder${p?' — '+E(p.name):''}</b><small>A Top 20 and a profile. Yours for good.</small></div><div class="sched-cta"><span class="btn btn-ghost">Open</span></div></a>`; }
   const g=GFN.games[id]; if(!g) return '';
-  const t=GFN.teams[g.home]; const d=new Date(g.date+"T12:00:00");
+  const t=teamOf(g.home); const d=new Date(g.date+"T12:00:00");
   const label={stream:'Live Stream',rec:'Recording',bundle:'Stream + Recording'}[kind]||'Purchase';
   return `<a class="sched-row" href="game.html?id=${g.id}">
     <div class="sched-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-US',{month:'short'})}</small></div>
@@ -271,7 +284,7 @@ document.getElementById('ownedListEl').innerHTML = rows || `<div class="mp-empty
 /* Feed — followed team's games with "because you follow" */
 document.getElementById('feedEl').innerHTML =
   Object.values(GFN.games).sort(GFN.order).map(g=>{
-      const t=GFN.teams[g.home];
+      const t=teamOf(g.home);
       const viaP=me.follows.map(f=>GFNPlayers.get(f)).find(p=>p&&p.team===g.home);
       const viaT=me.follows.includes('team:'+g.home);
       return (viaP||viaT)?[g, viaP?viaP.name:`${t.name} ${t.squad}`]:null; }).filter(Boolean)

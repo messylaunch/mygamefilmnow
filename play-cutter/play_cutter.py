@@ -28,10 +28,14 @@ HOME = Path(os.environ.get("PLAY_CUTTER_HOME") or Path.home() / "GameFilmNow Pla
 PORT = int(os.environ.get("PLAY_CUTTER_PORT", 4141))
 LOCK = threading.RLock()
 JOBS = {}     # game id -> {what, words, part, cancel, error}
-PLAY_KEYS = {"id", "start", "end", "snap", "sure", "why", "look", "out", "mine", "q", "down", "clock", "gain", "pts", "kind", "label", "players", "hand"}
+PLAY_KEYS = {"id", "start", "end", "snap", "stop", "sure", "why", "look", "out", "mine", "q", "down", "clock", "gain", "pts", "kind", "result", "label", "players", "hand"}
 SOUND = {"gate": False, "sens": 45.0, "cut": 24, "norm": False, "target": -16}   # sound clean-up, off until someone turns it on
 VOICE = {"takes": [], "vol": 1.0, "under": "duck"}   # your own voice, recorded over the film: where each piece sits, how loud, and what the game sound does under it
-KINDS = {"run": "Run", "pass": "Pass", "def": "Defense", "sweep": "Sweep", "deep": "Deep ball", "kick": "Kick"}
+# what kind of play it was, and how it came out. One tap each in the editor, never required
+KINDS = {"run": "Run", "pass": "Pass", "punt": "Punt", "kickoff": "Kickoff", "fg": "Field goal", "pat": "Extra point",
+         "def": "Defense", "sweep": "Sweep", "deep": "Deep ball", "kick": "Kick"}
+RESULTS = {"td": "Touchdown", "first": "First down", "turnover": "Turnover", "flag": "Flag", "good": "Kick good"}
+FILM_KIND = {"punt": "kick", "kickoff": "kick", "fg": "kick", "pat": "kick"}   # the Film Room only knows the short list
 mimetypes.add_type("audio/mp4", ".m4a")   # some computers call it something browsers won't play
 
 
@@ -67,7 +71,7 @@ def new_game(title, **source):
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:48] or "game"
     gid = f"{time.strftime('%Y-%m-%d')}-{slug}-{secrets.token_hex(2)}"
     folder(gid).mkdir(parents=True)
-    g = {"id": gid, "title": title, "made": time.time(), "status": "new", "plays": [], "lead": 3.0, "tail": 2.0, "clear": [], **source}
+    g = {"id": gid, "title": title, "made": time.time(), "status": "new", "plays": [], "lead": detect.LEAD, "tail": detect.TAIL, "clear": [], **source}
     write_json(folder(gid) / "game.json", g)
     return g
 
@@ -128,8 +132,8 @@ def prepare(gid):
         found = detect.analyze(src, info, folder(gid), say("", base, 1), job["cancel"])
         plays = found.pop("plays")
         for p in plays:
-            p.update(id=secrets.token_hex(4), look=not p.pop("sure"), out=False, mine=False, kind="", label="", players="", hand=[])
-            p.pop("stop"), p.pop("heard")
+            p.update(id=secrets.token_hex(4), look=not p.pop("sure"), out=False, mine=False, kind="", result="", label="", players="", hand=[])
+            p.pop("heard")
         write_json(folder(gid) / "found.json", found)
         teams = found["teams"]
         title = " vs ".join(t.title() for t in teams) if len(teams) == 2 and not g.get("yt") else g["title"]
@@ -169,27 +173,41 @@ def stamp(t):
     return f"{t // 3600}:{t // 60 % 60:02d}:{t % 60:02d}" if t >= 3600 else f"{t // 60}:{t % 60:02d}"
 
 
+def named(p):
+    """(type, what happened) the way a person would read them. Only what somebody picked or typed goes in as fact; a guess gets a question mark."""
+    guess = p.get("guess") or {}
+    kind = KINDS.get(p.get("kind")) or (KINDS[guess["kind"]] + "?" if guess.get("kind") in KINDS else "")
+    result = RESULTS.get(p.get("result")) or (RESULTS[guess["result"]] + "?" if guess.get("result") in RESULTS else "")
+    return kind, " · ".join(x for x in (result, p.get("label") or "") if x)
+
+
 def write_playlist(g, plays, out):
     """playlist.json has the same fields the player app's play list uses, so a game can be dropped straight in."""
     rows, at = [], 0.0
     for n, p in enumerate(plays, 1):
         length = round(p["end"] - p["start"], 2)
-        rows.append({"id": f"{g['id']}-{n}", "n": n, "q": p.get("q") or "", "down": p.get("down") or "", "kind": p.get("kind") or "",
-                     "label": p.get("label") or "", "players": [x for x in re.split(r"[\s,#]+", p.get("players") or "") if x],
+        kind, result = p.get("kind") or "", p.get("result") or ""
+        # the Film Room shows `label` as the play's name. Nothing typed? Then what was picked: "Kickoff", "Touchdown". Never a guess
+        label = p.get("label") or " · ".join(x for x in (KINDS[kind] if kind in FILM_KIND else "", RESULTS.get(result, "")) if x)
+        rows.append({"id": f"{g['id']}-{n}", "n": n, "q": p.get("q") or "", "down": p.get("down") or "", "kind": FILM_KIND.get(kind, kind),
+                     "type": kind, "result": result, "guess": p.get("guess") or {},
+                     "label": label, "players": [x for x in re.split(r"[\s,#]+", p.get("players") or "") if x],
                      "clock": p.get("clock") or "", "gain": p.get("gain"), "points": p.get("pts"), "look": bool(p.get("look")),
                      "clip": f"clips/play-{n:03d}.mp4", "poster": f"clips/play-{n:03d}.jpg", "len": length,
-                     "start": p["start"], "end": p["end"], "movieStart": round(at, 2)})
+                     "start": p["start"], "end": p["end"], "movieStart": round(at, 2), "named": named(p)})
         at += length
-    write_json(out / "playlist.json", {"game": {"id": g["id"], "title": g["title"], "youtube": g.get("yt")}, "plays": rows})
     with open(out / "plays.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["Play", "Quarter", "Clock", "Down", "Type", "What happened", "Players", "Yards", "Points", "Length (sec)", "Starts at in full game"])
         for r in rows:
-            cells = [r["n"], r["q"], r["clock"], r["down"], KINDS.get(r["kind"], ""), r["label"], " ".join("#" + x for x in r["players"]),
+            cells = [r["n"], r["q"], r["clock"], r["down"], *r["named"], " ".join("#" + x for x in r["players"]),
                      "" if r["gain"] is None else r["gain"], r["points"] or "", r["len"], stamp(r["start"])]
             w.writerow(["'" + c if isinstance(c, str) and c and c[0] in "=+-@" else c for c in cells])
     lines = [f"{stamp(r['movieStart'])} Play {r['n']}" + "".join(f" · {x}" for x in (r["q"], r["down"], r["label"]) if x) for r in rows]
     (out / "youtube-description.txt").write_text(f"{g['title']}: every play, no dead time\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    for r in rows:
+        del r["named"]
+    write_json(out / "playlist.json", {"game": {"id": g["id"], "title": g["title"], "youtube": g.get("yt")}, "plays": rows})
 
 
 def tidy_sound(d):
@@ -229,14 +247,27 @@ def tidy_voice(d, where, duration):
 
 
 def tidy(plays, duration):
-    """Only keep fields we know, with sane values."""
+    """Only keep fields we know, with sane values. And the one rule nothing gets around: a clip opens at least a second before its snap
+    and runs at least a second past its end, unless a person dragged that edge there themselves."""
     good = []
     for p in plays[:2000]:
         p = {k: v for k, v in p.items() if k in PLAY_KEYS}
         p["start"] = round(min(max(0.0, float(p["start"])), duration), 3)
         p["end"] = round(min(max(p["start"] + .5, float(p["end"])), duration), 3)
+        hand = p["hand"] = [str(x)[:12] for x in p["hand"]][:12] if isinstance(p.get("hand"), list) else []
+        for key in ("snap", "stop"):
+            try:
+                p[key] = round(min(max(0.0, float(p[key])), duration), 3)
+            except (KeyError, TypeError, ValueError):
+                p.pop(key, None)
+        if "snap" in p and "start" not in hand:
+            p["start"] = min(p["start"], round(max(0.0, p["snap"] - detect.FLOOR), 3))
+        if "stop" in p and "end" not in hand:
+            p["end"] = max(p["end"], round(min(duration, p["stop"] + detect.FLOOR), 3))
         p["id"] = str(p["id"])[:20]
         p["out"], p["look"] = bool(p.get("out")), bool(p.get("look"))
+        p["kind"] = p.get("kind") if p.get("kind") in KINDS else ""
+        p["result"] = p.get("result") if p.get("result") in RESULTS else ""
         good.append(p)
     return sorted(good, key=lambda p: p["start"])
 
@@ -396,7 +427,7 @@ class Web(BaseHTTPRequestHandler):
                     g["title"] = str(d["title"]).strip()[:120] or g["title"]
                 for k in ("lead", "tail"):
                     if k in d:
-                        g[k] = min(15.0, max(0.0, float(d[k])))
+                        g[k] = min(15.0, max(detect.FLOOR, float(d[k])))
                 if "clear" in d:
                     g["clear"] = [float(x) for x in d["clear"]][:2000]
                 if "audio" in d:

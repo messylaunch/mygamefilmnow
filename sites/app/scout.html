@@ -133,6 +133,8 @@ const SK='gfn_scout_board';
 const load=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
 const privacy=()=>Object.assign({pub:true,scouts:true},load('gfn_privacy',{}));
 let tab=location.hash==='#messages'?'msgs':location.hash==='#how'?'how':'players', openThread=null;
+/* an alert from the bell can point here while you're already on the page */
+addEventListener('hashchange',()=>{ const t={'#messages':'msgs','#how':'how'}[location.hash]; if(t&&t!==tab){ tab=t; render(); } });
 
 /* live: nobody makes themselves a scout. They ask, we check the program and take payment, then staff switch the account to Scout
    (Staff Desk → Customers). That switch is the verification. The demo keeps its instant pretend path. */

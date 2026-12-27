@@ -9,7 +9,7 @@
      • on the server (live):          api/film.js
 
    apply(state, action, me, now) changes `state` and returns { ok, mail } or { error }.
-   state = { teams:{id:team}, games:[game], crew:[person], howto:[video] }
+   state = { teams:{id:team}, games:[game], crew:[person], howto:[video], leagues:{id:league} }
    me    = { kind:'staff'|'crew'|'team', name, email, id?, teams:[] }
    ============================================================ */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.GFNFlow = make(); })(this, function () {
@@ -44,6 +44,10 @@
     { id: 'list',  name: 'Building the playlist',    share: .10 }
   ];
   const STAGES = { scheduled: 'Scheduled', film: 'Needs film', working: 'Getting ready', review: 'Ready to check', posted: 'Posted' };
+  /* a league is built from a ready list of divisions, and "add your own" */
+  const DIVS = ['6U', '8U', '10U', '12U', '14U', 'JV', 'Varsity'];
+  /* who a game's sales can go to. '' = the usual rule (see payee) */
+  const PAY = ['home', 'away', 'both', 'league'];
 
   const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 200);
   const text = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n || 1000);
@@ -55,6 +59,14 @@
   const newId = p => p + Math.random().toString(36).slice(2, 8);
   const label = t => t ? [t.name, t.squad].filter(Boolean).join(' ') : 'Team';
   const title = (g, t) => `${label(t)} vs ${g.opp}`;
+  /* two spellings of one team name are the same team: "Bartow Yellow Jackets 12U" = "bartow yellow-jackets 12u" */
+  const key = s => clean(s, 140).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  /* "Bartow Yellow Jackets 12U" → the club and its division. No division typed = the same one as the team they played */
+  function oppParts(opp, squad) {
+    opp = clean(opp, 60); squad = clean(squad, 24); const m = opp.match(/^(.*\S)\s+(\d{1,2}U|JV|Varsity)(\s+\S.*)?$/i);
+    if (squad && opp.toLowerCase().endsWith(' ' + squad.toLowerCase())) return { name: opp.slice(0, -squad.length).trim(), squad };
+    return m ? { name: m[1], squad: (m[2] + (m[3] || '')).trim() } : { name: opp, squad: squad.split(' ')[0] };
+  }
 
   /* the link someone pastes. YouTube is what we can cut from; Drive, Dropbox and the rest we download by hand */
   function source(link) {
@@ -150,16 +162,57 @@
     if (!mine) return 'This film is for players and families on ' + label(t) + '.'; const a = access(t, now);
     return a.open ? '' : 'Film for ' + label(t) + ' closed on ' + new Date(a.until).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }) + '. Ask your coach or GameFilmNow about keeping it longer.';
   }
+  /* ---------- the other team, and who gets paid ---------- */
+  /* the team with an account that a game's "playing against" points at: same name and division. null = they aren't on GameFilmNow yet */
+  function rival(st, g) {
+    const home = st.teams[g.team]; if (!home || !g.opp) return null;
+    const want = key(g.opp), all = Object.values(st.teams).concat(st.known || []).filter(x => x.id !== home.id), hit = all.find(x => key(label(x)) === want); if (hit) return hit;
+    const same = all.filter(x => key(x.name) === want), div = key(home.div || home.squad), near = same.filter(x => key(x.div || x.squad) === div);
+    return same.find(x => key(x.squad) === key(home.squad)) || (near.length === 1 ? near[0] : null);
+  }
+  /* a team with no account still gets a simple page of its own. Its address is its name and division, so the page turns into the real one the day the team is set up */
+  function guest(st, g) { const t = st.teams[g.team]; if (!t || !g.opp || rival(st, g)) return null; const o = oppParts(g.opp, t.div || t.squad), id = key(o.name + ' ' + o.squad); return id ? { id, name: o.name, squad: o.squad } : null; }
+  function guests(st) {
+    /* only games that were played and have film, and only the day: where and when a game will be played is never public */
+    const out = {}; st.games.forEach(g => { const t = st.teams[g.team], o = t && t.on !== false && (g.src || (g.posted && g.posted.film)) && guest(st, g); if (!o) return;
+      (out[o.id] = out[o.id] || Object.assign(o, { games: [] })).games.push({ id: g.id, team: t.id, name: label(t), date: g.date, posted: !!(g.posted && g.posted.film) }); });
+    return Object.values(out);
+  }
+  /* Who a game's sales go to → { to:'home'|'away'|'both'|'league', why, home, away, league, names:[…], guest, set }
+     The usual rule: only one team has an account → that team. Both do → they split it evenly, unless their league takes its games' sales.
+     A team that joined after the game was played doesn't get a share of it by itself. Staff can set any game by hand (g.pay). A team with no account is never paid. */
+  function payee(st, g) {
+    const home = st.teams[g.team] || {}, away = rival(st, g), o = oppParts(g.opp, home.div || home.squad), lg = home.lg && (st.leagues || {})[home.lg], league = (lg && lg.name) || home.league || '';
+    let to = pickFrom(g.pay, PAY, ''), why = 'set';
+    if (!away && (to === 'away' || to === 'both') || to === 'league' && !league) to = '';
+    if (!to) {
+      if (!away) { to = 'home'; why = 'guest'; }
+      else if (away.since && away.since > kickoff(g) + DAY) { to = 'home'; why = 'later'; }
+      else if (lg && lg.pay === 'league' && away.lg === home.lg) { to = 'league'; why = 'league'; }
+      else { to = 'both'; why = 'both'; }
+    }
+    const H = label(home), A = away ? label(away) : [o.name, o.squad].filter(Boolean).join(' ');
+    return { to, why, home: H, away: A, awayName: away ? away.name : o.name, homeName: home.name || H, league, guest: !away, set: why === 'set', names: to === 'home' ? [H] : to === 'away' ? [A] : to === 'both' ? [H, A] : [league] };
+  }
+  /* the same thing in words, for staff and the team's coach. Never shown to fans or parents */
+  const payLine = p => p.to === 'league' ? `Sales from this game go to the league, ${p.league}.` : `Sales from this game go to ${p.names.join(' and ')}${p.to === 'both' ? ', split evenly' : ''}.`;
+  function payWhy(p) {
+    const are = n => /s$/i.test(n) ? 'aren\'t' : 'isn\'t';
+    return p.why === 'guest' ? `${p.awayName} ${are(p.awayName)} on GameFilmNow yet.` : p.why === 'later' ? `${p.awayName} joined GameFilmNow after this game was played.`
+      : p.why === 'league' ? `${p.league} takes the sales from its own games.` : p.why === 'both' ? 'Both teams are on GameFilmNow.' : 'GameFilmNow staff set this for this game.';
+  }
+
   /* what a viewer gets: the plays that were posted, nothing about who did what */
   const reel = (g, t) => ({ id: g.id, team: t.id, name: label(t), title: title(g, t), c1: t.c1, c2: t.c2, logo: t.logo, squad: t.squad, teamName: t.name, opp: g.opp, date: g.date, event: g.event, place: g.place, src: g.src && { type: g.src.type, id: g.src.id, url: g.src.url }, posted: g.posted, plays: g.plays.filter(p => !p.out) });
 
   /* ---------- cleaning what people type ---------- */
   function team(b, old) {
     old = old || {}; const p = PLANS[b.plan] ? b.plan : old.plan || 'full', P = PLANS[p], s = (k) => pickFrom(b[k], WHO[k].opts.map(o => o[0]), old[k] || P[k]);
-    const name = clean(b.name != null ? b.name : old.name, 60), squad = clean(b.squad != null ? b.squad : old.squad, 20), hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
+    const name = clean(b.name != null ? b.name : old.name, 60), squad = clean(b.squad != null ? b.squad : old.squad, 24), hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
     const list = (v, d, n, f) => (Array.isArray(v) ? v : d || []).slice(0, n).map(f).filter(Boolean), a = b.access || old.access || {}, h = b.hours || old.hours || {}, tell = b.tell || old.tell || {};
     return {
       id: old.id || slug(b.id || name + ' ' + squad), name, squad, city: clean(b.city != null ? b.city : old.city, 60), league: clean(b.league != null ? b.league : old.league, 80),
+      lg: clean(b.lg != null ? b.lg : old.lg, 40), div: clean(b.div != null ? b.div : old.div, 12), grp: clean(b.grp != null ? b.grp : old.grp, 10), // the league it was built in (lg = its id), its division and group. All empty = not in a league we built
       c1: hex(b.c1, old.c1 || '#1e8a3c'), c2: hex(b.c2, old.c2 || '#0b3d1a'),
       logo: typeof b.logo === 'string' && (b.logo === '' || /^data:image\/(png|webp|jpeg);base64,[a-z0-9+/=]+$/i.test(b.logo) && b.logo.length < 12e4 || /^assets\/logos\/[\w-]+\.(svg|png|webp)$/.test(b.logo)) ? b.logo : old.logo || '',
       plan: p, films: s('films'), uploads: s('uploads'), tags: s('tags'), reviews: s('reviews'),
@@ -172,6 +225,22 @@
       note: text(b.note != null ? b.note : old.note, 1500), on: b.on != null ? !!b.on : old.on !== false, since: old.since || Date.now()
     };
   }
+  /* a league: its name and season, what every new team in it starts with, its divisions (each can have groups) and its clubs.
+     The defaults are a team's own settings without the team, so team setup and the league builder can never disagree */
+  function league(b, old) {
+    old = old || {}; const name = clean(b.name != null ? b.name : old.name, 80), d = team(Object.assign({}, b.defaults || old.defaults || {}, { name: 'x', squad: '', people: [], logo: '' })), hex = (v, dflt) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : dflt;
+    const uniq = (L, n, f) => { const seen = {}; return (Array.isArray(L) ? L : []).map(f).filter(x => { const k = x && key(x.name); if (!k || seen[k]) return false; seen[k] = 1; return true; }).slice(0, n); };
+    return { id: old.id || slug(b.id || name), name, city: clean(b.city != null ? b.city : old.city, 60), starts: dayOk(b.starts) ? b.starts : b.starts === '' ? '' : old.starts || '', ends: dayOk(b.ends) ? b.ends : b.ends === '' ? '' : old.ends || '',
+      pay: pickFrom(b.pay, ['teams', 'league'], old.pay || 'teams'),
+      defaults: { plan: d.plan, films: d.films, uploads: d.uploads, tags: d.tags, reviews: d.reviews, crew: d.crew, places: d.places, hours: d.hours, tell: d.tell, families: d.families, access: { extra: d.access.extra, after: d.access.after } },
+      divs: uniq(b.divs || old.divs, 30, x => ({ name: clean(x && x.name, 12), groups: uniq(((x && x.groups) || []).map(n => ({ name: n })), 6, y => ({ name: clean(y.name, 10) })).map(y => y.name) })),
+      clubs: uniq(b.clubs || old.clubs, 80, x => { const o = { name: clean(x && x.name, 60), c1: hex(x && x.c1, ''), c2: hex(x && x.c2, '') };
+        if (x && typeof x.logo === 'string' && /^data:image\/(png|webp|jpeg);base64,[a-z0-9+/=]+$/i.test(x.logo) && x.logo.length < 12e4) o.logo = x.logo; return o; }),
+      since: old.since || Date.now() };
+  }
+  /* a team made in a league wears its club's logo and colors until it gets its own */
+  function club(st, t) { const lg = t && t.lg && (st.leagues || {})[t.lg]; return lg && lg.clubs.find(c => key(c.name) === key(t.name)) || null; }
+  const logoOf = (st, t) => t.logo || (club(st, t) || {}).logo || '';
   function gameIn(b, old, st) {
     old = old || {}; const v = (k, n) => clean(b[k] != null ? b[k] : old[k], n);
     return { opp: v('opp', 60), event: v('event', 80), date: dayOk(b.date) ? b.date : old.date || '', time: v('time', 12), call: v('call', 12), place: v('place', 80), address: v('address', 160),
@@ -196,6 +265,7 @@
     const news = t => (t.people || []).filter(p => p.can.includes('news')), checkers = t => (t.people || []).filter(p => p.can.includes('review'));
     if (!me) return no('Sign in first.');
     if (/^game_(?!new)|^film_/.test(a.act)) { if (!g || !t) return no('That game isn\'t here any more.'); if (!can('see', g, t, me)) return no('That game belongs to another team.'); }
+    st.leagues = st.leagues || {};
 
     switch (a.act) {
     /* --- schedule --- */
@@ -210,6 +280,13 @@
       if (!staff && !(onTeam(t, me) && can('games', g, t, me))) return no('Only GameFilmNow or the team\'s film people can change games.');
       const n = gameIn(a, g, st); if (!n.opp || !n.date) return no('A game needs an opponent and a date.'); if (!staff) n.crew = g.crew;
       Object.assign(g, n); log(g, 'Changed the game details'); return { ok: true, id: g.id, mail };
+    }
+    /* who this game's sales go to. Leave it empty to go back to the usual rule */
+    case 'game_pay': {
+      if (!staff) return no('Only GameFilmNow sets who gets paid.'); const to = pickFrom(a.to, PAY, ''), p = payee(st, g);
+      if ((to === 'away' || to === 'both') && p.guest) return no(`${p.awayName} ${/s$/i.test(p.awayName) ? 'aren\'t' : 'isn\'t'} on GameFilmNow yet, so they can't be paid. Set the team up first.`);
+      if (to === 'league' && !p.league) return no('This team isn\'t in a league.');
+      if (to) g.pay = to; else delete g.pay; const now2 = payee(st, g); log(g, (to ? 'Set who gets paid: ' : 'Back to the usual rule: ') + now2.names.join(' and ')); return { ok: true, id: g.id, mail };
     }
     case 'game_drop': {
       if (!staff) return no('Ask GameFilmNow to take a game off.'); if (g.posted.film || g.posted.rec) return no('This film is already posted. Take the film down first.');
@@ -293,6 +370,28 @@
       if (x.uploads === 'team' && !x.people.some(p => p.can.includes('upload'))) return no('This team sends in its own film, so somebody on the team has to have "Send in film" turned on.');
       st.teams[x.id] = x; return { ok: true, id: x.id, mail };
     }
+    /* --- leagues: the league, then every team in it at once --- */
+    case 'league_save': {
+      if (!staff) return no('Only GameFilmNow can set up a league.'); const old = a.create ? null : st.leagues[a.league]; if (!a.create && !old) return no('That league isn\'t here any more.');
+      const x = league(a.data || {}, old); if (!x.name || !x.id) return no('What\'s the league called?'); if (a.create && st.leagues[x.id]) return no('There\'s already a league with that name.');
+      if (x.starts && x.ends && x.ends < x.starts) return no('The last day of the season is before the first day.');
+      st.leagues[x.id] = x; if (old && old.name !== x.name) Object.values(st.teams).forEach(t => { if (t.lg === x.id) t.league = x.name; }); return { ok: true, id: x.id, mail };
+    }
+    case 'league_teams': {
+      if (!staff) return no('Only GameFilmNow can add teams.'); const lg = st.leagues[a.league]; if (!lg) return no('That league isn\'t here any more.');
+      const want = (Array.isArray(a.teams) ? a.teams : []).slice(0, 400), made = [], had = [], d = lg.defaults; if (!want.length) return no('Tick at least one team.');
+      for (const w of want) {
+        const c = lg.clubs.find(x => key(x.name) === key(w.club)), dv = lg.divs.find(x => key(x.name) === key(w.div)), grp = dv && (dv.groups.find(n => key(n) === key(w.grp)) || '');
+        if (!c || !dv || (w.grp && !grp)) return no(`${clean(w.club, 60) || 'A club'} ${clean(w.div, 12)} isn't in this league. Add the club and the division first.`);
+        const squad = [dv.name, grp].filter(Boolean).join(' '), same = Object.values(st.teams).find(t => key(label(t)) === key(c.name + ' ' + squad));
+        if (same) { if (!same.lg && (!same.league || key(same.league) === key(lg.name))) Object.assign(same, { lg: lg.id, league: lg.name, div: dv.name, grp }); had.push(same.id); continue; } // made by hand earlier: it joins the league as it is
+        const x = team({ name: c.name, squad, city: lg.city, league: lg.name, lg: lg.id, div: dv.name, grp, c1: c.c1 || undefined, c2: c.c2 || undefined, plan: d.plan, films: d.films, uploads: d.uploads, tags: d.tags, reviews: d.reviews,
+          crew: d.crew, places: d.places, hours: d.hours, tell: d.tell, families: d.families, access: { ends: lg.ends, extra: d.access.extra, after: d.access.after } });
+        if (!x.id) return no('A club has no name.'); if (st.teams[x.id]) x.id = x.id.slice(0, 33) + '-' + newId('').slice(0, 5); // two long names that shorten to the same address
+        st.teams[x.id] = x; made.push(x.id);
+      }
+      return { ok: true, id: lg.id, made, had, mail };
+    }
     case 'crew_save': {
       if (!staff) return no('Only GameFilmNow can change the crew.');
       const old = st.crew.find(c => c.id === (a.data || {}).id), d = a.data || {}, x = { id: old ? old.id : newId('c'), name: clean(d.name, 60), email: clean(d.email, 120).toLowerCase(), phone: clean(d.phone, 30), city: clean(d.city, 60), off: !!d.off };
@@ -315,8 +414,11 @@
     const games = st.games.filter(g => can('see', g, st.teams[g.team] || {}, me)), ids = new Set(games.map(g => g.team).concat(me.kind === 'team' ? me.teams : []));
     const teams = {}; ids.forEach(id => { const t = st.teams[id]; if (!t) return; const x = Object.assign({}, t); delete x.note; if (me.kind === 'crew') { x.people = t.people.filter(p => p.can.includes('upload') || p.can.includes('review')).slice(0, 2).map(p => ({ id: p.id, name: p.name, job: p.job, phone: p.phone, can: [] })); } teams[id] = x; });
     const near = new Set(games.flatMap(g => g.crew || []));
+    Object.values(teams).forEach(x => { const c = !x.logo && club(st, x); if (c && c.logo) x.clubLogo = c.logo; }); // shown as the team's badge, never saved as the team's own
+    /* a team's own people see who their game's sales go to (worked out here, because they can't see the other team). The crew never does */
     return { teams, howto: st.howto, crew: st.crew.filter(c => near.has(c.id)).map(c => ({ id: c.id, name: c.name, phone: me.kind === 'crew' || me.kind === 'team' ? c.phone : '' })),
-      games: games.map(g => { const x = Object.assign({}, g); delete x.from; x.mail = (g.mail || []).filter(m => m.to.some(p => p.email && p.email === (me.email || '').toLowerCase())).map(m => ({ at: m.at, key: m.key, subject: m.subject, body: m.body })); return x; }) };
+      games: games.map(g => { const x = Object.assign({}, g); delete x.from; delete x.pay; if (me.kind === 'team' && onTeam(st.teams[g.team] || {}, me)) x.payee = payee(st, g);
+        x.mail = (g.mail || []).filter(m => m.to.some(p => p.email && p.email === (me.email || '').toLowerCase())).map(m => ({ at: m.at, key: m.key, subject: m.subject, body: m.body })); return x; }) };
   }
 
   /* "Sat Sep 12, 10:00 AM vs Auburndale Rams, Bryant Stadium" → a game. One per line; anything it can't read comes back with a reason */
@@ -338,5 +440,6 @@
     });
   }
 
-  return { schedule, family, reel, PLANS, WHO, CAN, TELL, STEPS, STAGES, HOUR, DAY, source, kickoff, stage, steps, progress, can, turn, summary, access, team, plays: playsIn, apply, view, label, title, slug, emailOk, person };
+  return { schedule, family, reel, PLANS, WHO, CAN, TELL, STEPS, STAGES, DIVS, PAY, HOUR, DAY, source, kickoff, stage, steps, progress, can, turn, summary, access, team, league, plays: playsIn, apply, view, label, title, slug, key, emailOk, person,
+    oppParts, rival, guest, guests, payee, payLine, payWhy, club, logoOf };
 });

@@ -54,6 +54,7 @@ document.getElementById('hdr').innerHTML = GFN.header('browse');
 const id = new URLSearchParams(location.search).get('id') || 'g1';
 const g = GFN.games[id]; if(!g) location.replace('index.html'); // an old or mistyped link
 const t = GFN.teams[g.home];
+const guest = g.awayId ? null : GFN.guests[g.guest];   // the other team isn't on GameFilmNow yet
 if (window.GFNBrand) GFNBrand.paint(g.home, 'store');
 document.title = `${t.name} ${t.squad} vs ${g.awayName} — GameFilmNow`;
 
@@ -144,6 +145,8 @@ document.getElementById('page').innerHTML = `
         <p class="meta-line">${[[dateStr,g.time].filter(Boolean).join(', '),g.venue,g.score&&`<b>Final ${g.score}</b>`].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p></div>
         <span style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">${GFN.statusTag(g)}<button class="btn btn-ghost" type="button" style="padding:.55rem 1rem" onclick="GFN.share(this,document.title,'game.html?id=${id}')">Share this game</button></span>
       </div>
+      <div id="payNote"></div>
+      ${guest ? `<p style="margin:.9rem 0 0;font-size:.9rem"><a href="team.html?id=${GFN.esc(guest.id)}">All ${GFN.esc(guest.name)} games on GameFilmNow →</a></p>${GFN.joinCard(guest)}` : ''}
       ${ownsRec && pbp.length && g.status==='recording' ? `
       <div class="panel" style="margin-top:1.2rem">
         <div class="panel-head"><h3>💬 Game comments</h3><span style="font-size:.76rem;color:var(--muted)" id="cmN"></span></div>
@@ -212,6 +215,10 @@ if (liveBox) {
     onState: st => { if (st==='live') GFNLive.chat({ game:id, title }); } });
   if (isDemo && g.status==='live') GFNLive.chat({ game:id, title, demo:true });
 }
+/* who this game's sales go to: only GameFilmNow staff and the two teams' coaches get this line (and the rules behind it are only loaded for them) */
+if (GFN.paySee(g)) { const s = document.createElement('script'); s.src = 'assets/filmflow.js';
+  s.onload = function show(){ const box = document.getElementById('payNote'); box.innerHTML = GFN.payNote(g); const b = box.querySelector('[data-paychange]'); if (b) b.onclick = () => GFN.payChange(g, show); };
+  document.head.append(s); }
 const pb = document.getElementById('pbpBtn');
 if (pb) pb.onclick = () => GFNPlays.watch(pbp.map(x=>x.id), 0, { title:`${t.name} ${t.squad} vs ${g.awayName} — play-by-play` });
 </script>

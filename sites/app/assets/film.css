@@ -105,3 +105,7 @@ a.fd-card:hover{border-color:#4a4c58}
 html.gfn-demo:has(.rv-bar) .gd-bar,html.gfn-demo:has(.ts-save) .gd-bar{display:none!important}
 @media(min-width:621px) and (max-width:1260px){html.gfn-demo .rv-bar,html.gfn-demo .ts-save{padding-inline:7rem}}
 @media(prefers-reduced-motion:reduce){.fd-field i,.fd-toast{transition:none}}
+/* choices in a dialog (who gets the sales): a full-height row to tap, in the brand color */
+.fd-dialog .fd-check{min-height:44px;align-items:center;padding:.2rem 0}
+.fd-dialog input[type=radio]{accent-color:var(--yellow);width:20px;height:20px;flex:none}
+.fd-pay .btn{min-height:40px}

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Reel — GameFilmNow Film Room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Top 20 — GameFilmNow Film Room</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Film Room">
@@ -13,143 +13,268 @@
 <link rel="stylesheet" href="assets/plays.css">
 <meta name="theme-color" content="#060a10">
 <style>
-.hb-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.2rem;align-items:start}
-@media(max-width:900px){.hb-top{grid-template-columns:minmax(0,1fr)}}
-/* picking is a glance and a tap: small pictures, no like and save buttons */
-.hb-pick .gp-play{width:30px;height:30px;font-size:.8rem}.hb-pick .gp-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem}.hb-pick :is(.gp-acts,.gp-chips){display:none}.hb-pick .gp-info{padding-bottom:.6rem}.hb-pick .panel-head{flex-wrap:wrap}
-@media(min-width:901px){.hb-pick{max-height:680px;overflow:auto}}
-#builderView .btn{max-width:100%;white-space:normal;text-align:center}
+/* ---------- My Top 20: the tape builder ----------
+   Sizes follow the phone rules: nothing you tap is under 44px, nothing you read is under 13px. */
+.hb-h1{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.9rem,7vw,2.6rem);line-height:1}
+#builderView .btn,#lockedView .btn{max-width:100%;white-space:normal;text-align:center;min-height:48px}
+
+/* the bar that fills up: 20 spots */
+.hb-meter{position:sticky;z-index:40;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.2rem .9rem;margin:0 -6px 1rem;padding:.6rem .9rem .65rem;border-radius:16px;background:rgba(10,16,26,.92);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hb-count{grid-row:1/3;display:flex;align-items:baseline;gap:.35rem;font-family:var(--display);line-height:1}
+.hb-count b{font-weight:400;font-size:2.3rem;color:var(--acc);min-width:1.1em;text-align:right;display:inline-block}
+.hb-count span{font-size:1rem;color:var(--muted);letter-spacing:.04em}
+.hb-slots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;height:14px}
+.hb-slots i{border-radius:4px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.hb-slots i.on{background:var(--acc);box-shadow:none}
+.hb-slots i.pop{animation:hbPop .5s cubic-bezier(.2,1.6,.4,1)}
+.hb-meter small{font-size:.82rem;color:var(--muted);font-weight:600}
+.hb-meter.full .hb-count b,.hb-meter.full small{color:var(--gold)}
+.hb-meter.full .hb-slots i.on{background:var(--gold)}
+.hb-meter.full{border-color:rgba(251,191,36,.55)}
+.hb-meter.bump .hb-count b{animation:hbBump .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hbPop{0%{transform:scaleY(.2)}60%{transform:scaleY(1.9)}100%{transform:none}}
+@keyframes hbBump{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:none}}
+
+.hb-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.hb-grid>*{display:grid;grid-template-columns:minmax(0,1fr);gap:1.2rem;min-width:0}
+@media(max-width:900px){.hb-grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.hb-pick .panel-body{max-height:78vh;overflow:auto}}
+.hb-save{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-top:.9rem}
+.hb-save span{font-size:.86rem;color:var(--muted);flex:1;min-width:11rem}
+.hb-save span.ok{color:var(--green,#2ee06f)}
+.panel-head h3{font-size:1.05rem}.panel-head span{font-size:.82rem;color:var(--muted)}
+
+/* my tape: one list, top to bottom */
+.tape{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;position:relative}
+.tape-row{display:grid;grid-template-columns:44px 1.7rem 84px minmax(0,1fr) 44px;align-items:center;gap:.5rem;min-height:64px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 0;transition:transform .16s ease,box-shadow .16s,border-color .16s}
+.tape-row.drag{transition:none;z-index:5;border-color:var(--acc);box-shadow:0 18px 40px rgba(0,0,0,.55);background:var(--surface)}
+.tape-row.in{animation:hbIn .35s cubic-bezier(.2,1.2,.4,1)}
+@keyframes hbIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.tape-row .grip{all:unset;box-sizing:border-box;width:44px;height:52px;display:grid;place-items:center;color:var(--muted);font-size:1.25rem;cursor:grab;touch-action:none;border-radius:10px}
+.tape-row .grip:active{cursor:grabbing}.tape-row .grip:focus-visible,.tape-row .mid:focus-visible,.tape-row .fixb:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.tape-row .num{font-family:var(--display);color:var(--acc);font-size:1.25rem;text-align:center}
+.tape-row .th{width:84px;aspect-ratio:16/9;border-radius:8px;background:#000 center/cover;position:relative;overflow:hidden}
+.tape-row .th em{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.75);color:#fff;font:700 .7rem var(--font);padding:.05rem .3rem;border-radius:4px}
+.tape-row .mid{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;border-radius:8px}
+.tape-row .mid b{font-size:.98rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tape-row .mid small{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tape-row .mid small i{font-style:normal;color:var(--gold)}
+.tape-row .fixb{all:unset;box-sizing:border-box;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);cursor:pointer;font-size:1.05rem}
+.tape-add{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:56px;border:2px dashed var(--line);border-radius:14px;color:var(--acc);font:800 .95rem var(--font);cursor:pointer;width:100%}
+.tape-add:focus-visible{outline:2px solid var(--acc)}
+.tape-tip{font-size:.82rem;color:var(--muted);margin:.7rem 0 0}
+@media(max-width:560px){.tape-row{grid-template-columns:34px 72px minmax(0,1fr) 1.2rem;gap:.5rem}.tape-row .th{width:72px}.tape-row .grip{width:34px}
+  /* phone: the play's number rides on the corner of its picture, so the name gets the room */
+  .tape-row>*{grid-row:1}.tape-row .grip{grid-column:1}.tape-row .th{grid-column:2}.tape-row .mid{grid-column:3}.tape-row .fixb{grid-column:4}
+  .tape-row .num{grid-column:2;z-index:2;align-self:start;justify-self:start;background:rgba(4,10,18,.82);font-size:.86rem;line-height:1;padding:.2rem .42rem;border-radius:8px 0 8px 0}
+  #tape{margin-left:-.35rem;margin-right:-.35rem}
+  .tape-row .fixb{all:unset;color:var(--muted);font-size:0;cursor:pointer}.tape-row .fixb::after{content:"›";font-size:1.5rem}
+  .tape-row .mid b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}}
+
+/* add plays */
+.hb-pick .gp-play{width:34px;height:34px;font-size:.9rem}.hb-pick .gp-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:.6rem}.hb-pick :is(.gp-acts,.gp-chips){display:none}.hb-pick .gp-info{padding-bottom:.6rem}
+.hb-pick .gp-info b{font-size:.9rem}.hb-pick .gp-info small{font-size:.78rem}
+.hb-pick .gp-tabs button{min-height:44px;font-size:.9rem}
+.hb-games{display:flex;gap:.4rem;overflow-x:auto;margin:0 0 .9rem;padding-bottom:.2rem;scrollbar-width:none}.hb-games::-webkit-scrollbar{display:none}
+.hb-games button{flex:none;min-height:44px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:.35rem .8rem;font:700 .86rem var(--font);cursor:pointer;text-align:left}
+.hb-games button small{display:block;color:var(--muted);font-weight:600;font-size:.74rem}
+.hb-games button.on{border-color:var(--acc);background:var(--acc-dim)}
+.top-hint{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--acc-dim);border:1px solid rgba(94,225,255,.35);border-radius:12px;padding:.7rem .9rem;margin-bottom:.8rem;font-size:.88rem;color:var(--muted)}
+.top-hint b{color:var(--ink)}.top-hint .gp-btn{min-height:44px;padding:0 1rem;font-size:.9rem}
+.own-box{border:1px solid var(--line);border-radius:14px;padding:.9rem;margin-bottom:.9rem;background:var(--surface-2)}
+.own-box p{font-size:.9rem;color:var(--muted);margin:0 0 .7rem}.own-box p b{color:var(--ink)}
+.own-meter{display:flex;align-items:center;gap:.6rem;font-size:.82rem;color:var(--muted);font-weight:700;margin-bottom:.8rem}
+.own-meter div{flex:1;height:8px;border-radius:4px;background:var(--surface);overflow:hidden}.own-meter div i{display:block;height:100%;background:var(--violet,#a78bfa);border-radius:4px}
+.own-rm{all:unset;cursor:pointer;font:700 .82rem var(--font);color:var(--muted);padding:.5rem .2rem;text-decoration:underline}.own-rm[hidden]{display:none}.own-rm:focus-visible{outline:2px solid var(--acc)}
+
+/* fix this play: a sheet from the bottom on phones, a box in the middle on computers */
+.hb-back{position:fixed;inset:0;z-index:320;background:rgba(3,6,12,.84);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+.hb-back[hidden]{display:none}
+html.hb-open .gp-toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
+.hb-sheet{width:min(720px,100%);max-height:100dvh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:0 0 calc(.9rem + env(safe-area-inset-bottom));animation:hbUp .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes hbUp{from{transform:translateY(40px);opacity:0}}
+@media(min-width:760px){.hb-back{align-items:center;padding:1rem}.hb-sheet{border-bottom:1px solid var(--line);border-radius:20px;max-height:calc(100dvh - 2rem)}}
+.hb-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.9rem 1rem .7rem}
+.hb-sheet-head b{display:block;font-size:1.1rem}.hb-sheet-head small{color:var(--muted);font-size:.84rem}
+.hb-sheet-head .gp-x{width:44px;height:44px}
+.hb-stage{position:relative;background:#000;margin:0 1rem;border-radius:12px;overflow:hidden;aspect-ratio:16/9;cursor:pointer}
+.hb-stage video{width:100%;height:100%;display:block;object-fit:contain}
+.hb-stage.spotting{cursor:crosshair;outline:3px solid var(--gold);outline-offset:-3px}
+.hb-hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--gold);color:#0b1220;font:800 .95rem var(--font);padding:.45rem .9rem;border-radius:999px;pointer-events:none;white-space:nowrap}
+.hb-bigplay{all:unset;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid #fff;color:#fff;display:grid;place-items:center;font-size:1.5rem;cursor:pointer}
+.hb-bigplay[hidden]{display:none}
+.hb-stage .gp-spot .gp-ring{animation:none}
+.hb-trim{padding:1rem 1.6rem .2rem}
+.hb-track{position:relative;height:48px;border-radius:10px;background:var(--surface-2);touch-action:none;cursor:pointer}
+.hb-track::before{content:"";position:absolute;inset:0;border-radius:10px;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(255,255,255,.07) 9px 10px)}
+.hb-keep{position:absolute;top:0;bottom:0;background:var(--acc-dim);border-top:3px solid var(--acc);border-bottom:3px solid var(--acc)}
+.hb-head{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:#fff;border-radius:2px;pointer-events:none;box-shadow:0 0 6px rgba(0,0,0,.8)}
+.hb-pin{position:absolute;top:-16px;font-size:.9rem;transform:translateX(-50%);pointer-events:none}
+.hb-pin[hidden]{display:none}
+.hb-h{all:unset;position:absolute;top:-4px;bottom:-4px;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none;display:grid;place-items:center}
+.hb-h::before{content:"";width:16px;height:100%;border-radius:6px;background:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.hb-h::after{content:"";position:absolute;width:3px;height:16px;border-radius:2px;background:#04121a}
+.hb-h:focus-visible::before{outline:3px solid #fff;outline-offset:2px}
+.hb-times{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.84rem;color:var(--muted);margin-top:.7rem}
+.hb-times b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hb-len{font-family:var(--display);font-size:1.1rem;color:var(--ink)}
+.hb-tip{font-size:.86rem;color:var(--muted);margin:.6rem 0 0;min-height:2.6em}
+.hb-pick .by-game .gp-chips{display:flex}
+.hb-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;padding:.8rem 1rem 0}
+.hb-acts button,.hb-acts2 button:not(.btn){all:unset;box-sizing:border-box;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;text-align:center;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font:800 .88rem var(--font);cursor:pointer;padding:.3rem .4rem}
+.hb-acts button:focus-visible,.hb-acts2 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hb-acts button:active,.hb-acts2 button:active{transform:scale(.97)}
+.hb-acts button.on{border-color:var(--gold);color:var(--gold)}
+.hb-acts2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:.5rem;padding:.5rem 1rem 0}
+.hb-acts2 button.danger{color:#fb7185}
+.hb-acts2 .btn{min-height:52px;padding:0 .6rem}
+.hb-acts2 button[disabled]{opacity:.4;pointer-events:none}
+@media(max-width:400px){.hb-acts button,.hb-acts2 button:not(.btn){font-size:.8rem}}
+.hb-form{display:grid;gap:.8rem;padding:.9rem 1rem 0}
+.hb-form label{display:grid;gap:.3rem;font-size:.86rem;font-weight:700;color:var(--muted)}.hb-form label[hidden]{display:none}
+.hb-form input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;min-height:48px}
+.hb-form input[type=text]:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.hb-form input[type=range]{width:100%;accent-color:var(--acc);height:36px}
+.hb-form p{font-size:.88rem;color:var(--muted);margin:0}.hb-form p b{color:var(--ink)}
+
+/* music, versions, the rest */
 .hb-more{margin-top:1.2rem}.hb-more summary{cursor:pointer;font-weight:800;padding:1rem 1.2rem;min-height:52px}.hb-more .versions{border:0;margin:0;padding:0}
-.trim [data-len]{flex:none;min-width:2.6rem;text-align:right;white-space:nowrap;overflow:visible!important}
-.tape{display:flex;flex-direction:column;gap:.5rem}
-.tape-row{display:grid;grid-template-columns:auto 92px minmax(0,1fr) auto;gap:.7rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .6rem}
-.tape-row.drag{opacity:.4}
-.tape-row.over{border-color:var(--acc)}
-.tape-row .grip{cursor:grab;color:var(--muted);font-size:1.1rem;padding:0 .1rem;user-select:none}
-.tape-row .num{font-family:var(--display);color:var(--acc);font-size:1rem;width:1.4rem;text-align:center}
-.tape-row .th{width:92px;aspect-ratio:16/9;border-radius:7px;background:#000 center/cover;position:relative}
-.tape-row .th .sp{position:absolute;right:3px;top:3px;background:var(--gold);color:#0b1220;font-size:.6rem;font-weight:800;padding:.05rem .3rem;border-radius:4px}
-.tape-row .mid b{display:block;font-size:.86rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tape-row .mid small{font-size:.7rem;color:var(--muted)}
-.trim{display:flex;align-items:center;gap:.45rem;margin-top:.35rem;font-size:.7rem;color:var(--muted)}
-.trim .rng{position:relative;flex:1;height:22px;min-width:0}
-.trim .rng::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--surface-2)}
-.trim .rng .fill{position:absolute;top:9px;height:4px;background:var(--acc);border-radius:2px}
-.trim input[type=range]{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
-.trim input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:14px;height:18px;border-radius:4px;background:#fff;border:2px solid var(--acc);cursor:ew-resize}
-.trim input[type=range]::-moz-range-thumb{pointer-events:auto;width:12px;height:16px;border-radius:4px;background:#fff;border:2px solid var(--acc);cursor:ew-resize}
-.tape-row .btns{display:flex;gap:.25rem;flex-wrap:wrap;justify-content:flex-end}
-.tape-row .btns button{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;font:700 .75rem var(--font);padding:.35rem .5rem;cursor:pointer}
-.tape-row .btns button.set{border-color:var(--gold);color:var(--gold)}
-@media(max-width:600px){.tape-row{grid-template-columns:auto 70px minmax(0,1fr)}.tape-row .th{width:70px}.tape-row .btns{grid-column:1/-1;justify-content:flex-start}}
-.my-songs-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.82rem;margin:.9rem 0 .4rem}.my-songs-h small{color:var(--muted);font-weight:700}
-.mtrack .rm{position:absolute;top:.3rem;right:.35rem;font-size:.75rem;color:var(--muted);cursor:pointer;padding:.1rem .25rem}.mtrack{position:relative}
-.mtrack.lib small::after{content:" · GFN library"}
-.versions{margin-top:1rem;border-top:1px solid var(--line);padding-top:.9rem}.v-h{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.v-h small{color:var(--muted);font-size:.75rem}
-.v-row{display:flex;align-items:center;gap:.5rem;padding:.55rem .65rem;border:1px solid var(--line);border-radius:10px;margin-top:.45rem;font-size:.86rem}.v-row.on{border-color:var(--acc)}.v-row b{flex:1}.v-row small{color:var(--muted)}
-.v-tip{font-size:.74rem;color:var(--muted);margin-top:.5rem}
+.my-songs-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.9rem;margin:.9rem 0 .4rem}.my-songs-h small{color:var(--muted);font-weight:700}
+.versions{margin-top:1rem;border-top:1px solid var(--line);padding-top:.9rem}.v-h{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.v-h small{color:var(--muted);font-size:.8rem}
+.v-row{display:flex;align-items:center;gap:.5rem;padding:.55rem .65rem;border:1px solid var(--line);border-radius:10px;margin-top:.45rem;font-size:.9rem;flex-wrap:wrap}.v-row.on{border-color:var(--acc)}.v-row b{flex:1}.v-row small{color:var(--muted)}
+.v-row .gp-btn,.v-h .gp-btn{min-height:44px;padding:0 .9rem}
+.v-tip{font-size:.82rem;color:var(--muted);margin-top:.5rem}
 .music-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
-.mtrack{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem;cursor:pointer;color:var(--ink);text-align:left;font:inherit;position:relative}
-.mtrack small{display:block;color:var(--muted);font-size:.72rem}
-.mtrack.on{border-color:var(--acc);background:rgba(94,225,255,.08)}
-.mtrack .pv{display:grid;place-items:center;position:absolute;right:.5rem;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.7rem}
-.vol{display:grid;grid-template-columns:auto 1fr auto;gap:.7rem;align-items:center;font-size:.82rem;color:var(--muted);margin-top:.8rem}
-.vol input{width:100%;accent-color:var(--acc)}
-.spot-stage{position:relative;cursor:crosshair;border-radius:10px;overflow:hidden;background:#000}
-.spot-stage video{display:block;width:100%;aspect-ratio:16/9}
-.spot-stage .hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-size:.78rem;font-weight:700;padding:.35rem .7rem;border-radius:999px;pointer-events:none;white-space:nowrap}
-.spot-stage .mk{position:absolute;width:0;height:0;pointer-events:none}
-.spot-stage .mk::before{content:"▼";position:absolute;left:-11px;top:-48px;color:var(--gold);font-size:22px;text-shadow:0 0 8px #000}
-.spot-stage .mk::after{content:"";position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;border:3px solid var(--gold)}
-.demo-skip{display:inline-block;margin-top:.9rem;font-size:.82rem;font-weight:800;color:var(--acc);background:rgba(94,225,255,.08);border:1px dashed rgba(94,225,255,.5);border-radius:999px;padding:.45rem .9rem;text-decoration:none}
-.pass-list{display:grid;gap:.45rem;font-size:.82rem}
+.mtrack{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;min-height:52px;cursor:pointer;color:var(--ink);text-align:left;font:inherit;position:relative}
+.mtrack small{display:block;color:var(--muted);font-size:.78rem}
+.mtrack.on{border-color:var(--acc);background:var(--acc-dim)}
+.mtrack.lib small::after{content:" · GFN library"}
+.mtrack .pv{display:grid;place-items:center;position:absolute;right:.4rem;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.8rem}
+.mtrack .rm{position:absolute;top:.1rem;right:3rem;font-size:.85rem;color:var(--muted);cursor:pointer;padding:.5rem .4rem}
+.vol{display:grid;grid-template-columns:auto 1fr auto;gap:.7rem;align-items:center;font-size:.9rem;color:var(--muted);margin-top:.8rem}
+.vol input{width:100%;accent-color:var(--acc);height:36px}
+.demo-skip{display:inline-block;margin-top:.9rem;font-size:.86rem;font-weight:800;color:var(--acc);background:var(--acc-dim);border:1px dashed rgba(94,225,255,.5);border-radius:999px;padding:.6rem 1rem;text-decoration:none}
+.pass-list{display:grid;gap:.45rem;font-size:.9rem}
 .pass-list div{display:flex;gap:.6rem;align-items:center;justify-content:space-between}
-.top-hint{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,rgba(167,139,250,.12),rgba(94,225,255,.08));border:1px solid rgba(167,139,250,.4);border-radius:12px;padding:.7rem .9rem;margin-bottom:.8rem;font-size:.84rem;color:var(--muted)}
-.top-hint b{color:var(--ink)}
+.hb-lock{max-width:36rem;margin:0 auto;text-align:left}
+.hb-lock ul{list-style:none;margin:.9rem 0 1.1rem;padding:0;display:grid;gap:.55rem;font-size:1rem;color:var(--muted)}
+.hb-lock li{padding-left:1.7rem;position:relative}.hb-lock li::before{content:"✓";position:absolute;left:0;color:var(--acc);font-weight:900}.hb-lock li b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.hb-slots i.pop,.hb-meter.bump .hb-count b,.tape-row.in,.hb-sheet{animation:none}.tape-row{transition:none}}
 </style>
 </head>
 <body>
 <main class="fr-page wide">
   <div class="container">
     <p class="eyeline">Your film, your cut</p>
-    <h1 class="page-title" style="font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.5rem,4.5vw,2rem)">My Highlight Reel</h1>
-    <p class="page-sub" id="sub">Pick your plays, put them in order, trim the ends, spot yourself, add music. That's it.</p>
+    <h1 class="page-title hb-h1">My top 20</h1>
+    <p class="page-sub" id="sub">Your 20 best plays, in your order. It goes on your profile for family and scouts.</p>
 
-    <!-- LOCKED -->
+    <!-- LOCKED: a player without a season package (their team isn't on GameFilmNow) -->
     <div id="lockedView" hidden>
-      <div class="paywall">
-        <h3>⭐ Unlock Highlight Mode — $40, one time</h3>
-        <p style="color:var(--muted);font-size:.92rem;max-width:44em;margin:.6rem auto 1rem">
-          <b style="color:var(--ink)">Build your tape:</b> pick up to 20 of your plays, reorder, trim, spot yourself, add music.<br>
-          <b style="color:var(--ink)">Download everything:</b> every tagged play as video files in one ZIP.<br>
-          <b style="color:var(--ink)">Go public:</b> your reel shows on your player profile for family, friends and scouts.
-        </p>
-        <button class="btn btn-primary btn-lg" id="unlockBtn">Unlock for $40</button>
-        <p style="font-size:.75rem;color:var(--muted);margin-top:.6rem">Your parent gets the request by text and approves from their own phone · covers every season on your pass</p>
-        <a class="demo-skip" href="highlights.html?demo=unlock" id="demoSkip">🚧 Demo: skip the parent text → open the builder</a>
-      </div>
-      <div class="panel" style="margin-top:1.2rem"><div class="panel-head"><h3>👀 What you get — sample reel</h3></div><div class="panel-body"><div id="sampleReel"></div></div></div>
+      <div class="paywall"><div class="hb-lock">
+        <h3 style="font-size:1.35rem">Highlight Builder · $40, one time</h3>
+        <ul>
+          <li><b>Your top 20.</b> Pick your best plays, put them in order, fix where each one starts and ends, and point yourself out.</li>
+          <li><b>Yours for good.</b> Pay once. No paying again next season, and your tape stays on your profile.</li>
+          <li><b>Add your own clips.</b> Up to 20 for your whole career, for games we didn't film.</li>
+          <li><b>Games are separate.</b> You pick plays from the games your family has. It comes free with a Player Pass.</li>
+        </ul>
+        <button class="btn btn-primary btn-lg btn-block" id="unlockBtn">Ask my parent · $40 once</button>
+        <p style="font-size:.84rem;color:var(--muted);margin-top:.7rem">Your parent gets a text and says yes from their own phone. Players never pay for anything here.</p>
+        <a class="demo-skip" href="highlights.html?demo=unlock" id="demoSkip">Demo: skip the parent text and open the builder</a>
+      </div></div>
+      <div class="panel" style="margin-top:1.2rem"><div class="panel-head"><h3>What a tape looks like</h3></div><div class="panel-body"><div id="sampleReel"></div></div></div>
     </div>
 
     <!-- BUILDER -->
     <div id="builderView" hidden>
-      <div class="hb-top">
-        <div class="panel">
-          <div class="panel-head"><h3>▶ Preview</h3><span id="reelMeta" style="font-size:.78rem;color:var(--muted)"></span></div>
-          <div class="panel-body"><div id="preview"></div>
-            <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem">
-              <button class="btn btn-primary" id="publishBtn">💾 Save &amp; publish to my profile</button>
-              <a class="btn btn-ghost" id="viewProfile" href="#">See it on my profile →</a>
-              <button class="btn btn-ghost" id="zipBtn">⬇ Download all my plays (ZIP)</button>
-            </div>
-            <p id="pubNote" style="font-size:.78rem;color:var(--muted);margin-top:.6rem"></p>
+      <div class="hb-meter" id="meter">
+        <div class="hb-count"><b id="mN">0</b><span>of 20</span></div>
+        <div class="hb-slots" id="mSlots" role="img"></div>
+        <small id="mLeft"></small>
+      </div>
+
+      <div class="hb-grid">
+        <div>
+          <div class="panel"><div class="panel-body">
+            <div id="preview"></div>
+            <div class="hb-save"><button class="btn btn-primary" id="publishBtn">Save to my profile</button><span id="pubNote"></span></div>
+          </div></div>
+          <div class="panel" id="tapePanel">
+            <div class="panel-head"><h3>My tape</h3><span id="reelMeta"></span></div>
+            <div class="panel-body"><ol class="tape" id="tape"></ol><p class="tape-tip" id="tapeTip"></p></div>
           </div>
         </div>
-        <div class="panel hb-pick">
-        <div class="panel-head"><h3>＋ Add plays</h3><span style="font-size:.74rem;color:var(--muted)">tap a play to add / remove · max 20</span></div>
-        <div class="panel-body">
-          <div class="gp-tabs" id="srcTabs"></div>
-          <div class="gp-filters" id="seasonChips"></div>
-          <div id="pickArea"></div>
-        </div>
-        </div>
-      </div>
-
-      <div class="panel" style="margin-top:1.2rem">
-        <div class="panel-head"><h3>🎞️ Your tape <span style="color:var(--muted);font-weight:600;font-size:.8rem" id="tapeCount"></span></h3><span style="font-size:.74rem;color:var(--muted)">drag ⠿ or use ↑↓ to reorder</span></div>
-        <div class="panel-body"><div class="tape" id="tape"></div></div>
-      </div>
-
-      <div class="panel" style="margin-top:1.2rem">
-        <div class="panel-head"><h3>🎵 Music &amp; sound</h3></div>
+        <div>
+          <div class="panel hb-pick" id="add">
+            <div class="panel-head"><h3>Add plays</h3><span id="addHint"></span></div>
             <div class="panel-body">
-              <div class="music-row" id="music"></div>
-              <div class="my-songs-h">🎧 My songs <small id="mySongsN">0 / 3</small></div>
-              <div class="music-row" id="mySongs"></div>
-              <label class="mtrack" id="upLabel" style="display:block;margin-top:.5rem;text-align:center">⬆ Upload my own song<small id="upName">MP3 / M4A · keep up to 3 · instrumentals work best</small><input type="file" accept="audio/*" id="upload" hidden></label>
-              <div class="vol"><span>🎵 Music</span><input type="range" min="0" max="1" step="0.05" id="mVol"><b id="mVolT"></b></div>
-              <div class="vol"><span>🏟️ Game sound</span><input type="range" min="0" max="1" step="0.05" id="gVol"><b id="gVolT"></b></div>
+              <div class="gp-tabs" id="srcTabs"></div>
+              <div id="pickArea"></div>
             </div>
+          </div>
+        </div>
       </div>
 
-      <details class="panel hb-more"><summary>🗂️ My versions</summary><div class="panel-body">
-            <div class="versions"><div class="v-h"><b>🗂️ My versions</b><small id="verN"></small><span class="gp-sp"></span><button class="gp-btn pri" id="verSave">💾 Save as a version</button></div>
-              <div id="verList"></div>
-              <p class="v-tip">Keep up to 3 versions — e.g. "Offense", "Defense", "Full season". Load one to keep editing; the one you publish is what fans and scouts see.</p></div>
+      <div class="panel" style="margin-top:1.2rem">
+        <div class="panel-head"><h3>Music and sound</h3></div>
+        <div class="panel-body">
+          <div class="music-row" id="music"></div>
+          <div class="my-songs-h">My songs <small id="mySongsN">0 / 3</small></div>
+          <div class="music-row" id="mySongs"></div>
+          <label class="mtrack" id="upLabel" style="display:block;margin-top:.5rem;text-align:center">Add my own song<small id="upName">MP3 or M4A. Keep up to 3. No-words music works best.</small><input type="file" accept="audio/*" id="upload" hidden></label>
+          <div class="vol"><span>Music</span><input type="range" min="0" max="1" step="0.05" id="mVol" aria-label="Music volume"><b id="mVolT"></b></div>
+          <div class="vol"><span>Game sound</span><input type="range" min="0" max="1" step="0.05" id="gVol" aria-label="Game sound volume"><b id="gVolT"></b></div>
+        </div>
+      </div>
+
+      <details class="panel hb-more"><summary>More: versions, downloads, what you can use</summary><div class="panel-body">
+        <div class="versions"><div class="v-h"><b>My versions</b><small id="verN"></small><span class="gp-sp"></span><button class="gp-btn pri" id="verSave">Save as a version</button></div>
+          <div id="verList"></div>
+          <p class="v-tip">Keep up to 3, like "Offense", "Defense" and "Whole season". The one you save to your profile is the one people see.</p></div>
+        <div class="versions"><b>Download</b><p class="v-tip" style="margin:.3rem 0 .7rem">Every play you're in, as video files in one folder.</p><button class="gp-btn" id="zipBtn" style="min-height:44px;padding:0 1rem">Download all my plays</button></div>
+        <div class="versions"><b>Film you can pull plays from</b><div class="pass-list" id="passList" style="margin-top:.6rem"></div>
+          <p class="v-tip" id="keepNote">The Film Room goes season by season. Your tape and your profile stay, even after the season ends.</p></div>
       </div></details>
-      <details class="panel hb-more"><summary>🎟️ What your pass covers</summary><div class="panel-body">
-        <div class="pass-list" id="passList"></div>
-              <p style="font-size:.74rem;color:var(--muted);margin-top:.7rem">Your Player Pass covers the season (or tournament) it was bought for <b style="color:var(--ink)">plus every earlier season</b> you played on GameFilmNow. Next year's film needs next year's pass.</p>      </div></details>
     </div>
   </div>
 </main>
 
-<div class="gp-modal-back" id="spotModal"><div class="gp-modal">
-  <div class="gp-modal-head"><div><b>📍 Spot me</b><small>Scrub to the snap, then tap where you are. On the reel it freezes for a beat with an arrow on you, then keeps rolling.</small></div><button class="gp-x" id="spotX">✕</button></div>
-  <div style="padding:0 1rem"><div class="spot-stage" id="spotStage"><video playsinline muted preload="auto"></video><span class="hint">Tap on yourself</span><span class="mk" hidden></span></div>
-    <input type="range" id="spotScrub" min="0" max="12" step="0.05" style="width:100%;margin:.7rem 0 0;accent-color:var(--acc)"></div>
-  <div class="gp-modal-foot"><span id="spotT">0.0s</span><span class="gp-sp"></span><button class="gp-btn" id="spotClear">Remove spot</button><button class="gp-btn pri" id="spotSave">Save spot</button></div>
+<!-- fix one play: where it starts, where it ends, where you are -->
+<div class="hb-back" id="fix" hidden><div class="hb-sheet" role="dialog" aria-modal="true" aria-labelledby="fixT">
+  <div class="hb-sheet-head"><div><b id="fixT"></b><small id="fixS"></small></div><button class="gp-x" id="fixX" aria-label="Close">✕</button></div>
+  <div class="hb-stage" id="fixStage"><video playsinline muted preload="auto"></video><div class="gp-spot" hidden><span class="gp-arrow">▼</span><span class="gp-ring"></span></div><span class="hb-hint" hidden>Tap on yourself</span><button class="hb-bigplay" aria-label="Play">▶</button></div>
+  <div class="hb-trim">
+    <div class="hb-track" id="track"><span class="hb-keep"></span><span class="hb-pin" hidden>📍</span><span class="hb-head"></span>
+      <button class="hb-h" data-h="in" role="slider" aria-label="Where the play starts"></button><button class="hb-h" data-h="out" role="slider" aria-label="Where the play ends"></button></div>
+    <div class="hb-times"><span>Starts <b id="tIn"></b></span><span class="hb-len" id="tLen"></span><span>Ends <b id="tOut"></b></span></div>
+    <p class="hb-tip"><span id="fixTip"></span> <button class="own-rm" data-f="unspot" id="spotRm" hidden>Remove my spot</button></p>
+  </div>
+  <div class="hb-acts">
+    <button data-f="play">▶<span>Play</span></button>
+    <button data-f="in">⇤<span>Start here</span></button>
+    <button data-f="out">⇥<span>End here</span></button>
+    <button data-f="spot">📍<span id="spotLbl">Spot me</span></button>
+  </div>
+  <div class="hb-acts2">
+    <button data-f="up">↑ Earlier</button><button data-f="down">↓ Later</button><button data-f="rm" class="danger">Take it out</button>
+    <button class="btn btn-primary" data-f="done">Done</button>
+  </div>
 </div></div>
+
+<!-- add one of my own clips -->
+<div class="hb-back" id="own" hidden><div class="hb-sheet" role="dialog" aria-modal="true" aria-labelledby="ownT">
+  <div class="hb-sheet-head"><div><b id="ownT">Add my own clip</b><small id="ownS"></small></div><button class="gp-x" id="ownX" aria-label="Close">✕</button></div>
+  <div class="hb-stage" id="ownStage"><video playsinline muted preload="auto" loop></video></div>
+  <form class="hb-form" id="ownForm">
+    <label id="ownWinL" hidden>Slide to the 15 seconds you want<input type="range" id="ownWin" min="0" step="0.1" value="0"></label>
+    <label>Name this play<input type="text" id="ownName" maxlength="40" placeholder="Touchdown catch" required autocomplete="off"></label>
+    <label>Where was it? (you can skip this)<input type="text" id="ownNote" maxlength="40" placeholder="9th grade vs Bartow" autocomplete="off"></label>
+    <p id="ownCost"></p>
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:.5rem"><button type="button" class="btn btn-ghost" id="ownCancel">Cancel</button><button class="btn btn-primary">Add it</button></div>
+  </form>
+</div></div>
+<input type="file" accept="video/*" id="ownFile" hidden>
 
 <script src="assets/account.js"></script>
 <script src="assets/demo.js"></script>
@@ -161,140 +286,219 @@
 <script src="assets/shell.js"></script>
 <script src="assets/plays.js"></script>
 <script>
-if(FRShell.mount('reel')!==false){
-const P=GFNPlays, E=P.esc, slug=FR.me.slug||'zach-riddle', me=GFNPlayers.get(slug)||{name:FR.me.name};
-const MAX=20, lenOf=c=>P.clipLen(P.get(c.id)); // every play has its own length — no fixed limit
+if(FRShell.mount('reel',{tape:true})!==false){
+const P=GFNPlays, E=P.esc, $=id=>document.getElementById(id), slug=FR.me.slug||'zach-riddle', me=GFNPlayers.get(slug)||{name:FR.me.name};
+const MAX=P.REEL_MAX;                                  // a tape is a player's top 20, no more
+const lenOf=c=>P.endOf(c)-(c.tin||0);                  // every play keeps its own length
+const secs=x=>(Math.round(x*10)/10).toFixed(1)+'s';
 
-/* demo bypass: ?demo=unlock skips the parent text */
-if(new URLSearchParams(location.search).get('demo')==='unlock'){ FR.save('highlight_unlock',true); history.replaceState(null,'','highlights.html'); setTimeout(()=>P.toast('🚧 Demo bypass — Highlight Mode unlocked (in real life Mom approves by text).',4200),400); }
+/* demo: ?demo=unlock skips the parent text */
+if(new URLSearchParams(location.search).get('demo')==='unlock'){ FR.save('highlight_unlock',true); history.replaceState(null,'','highlights.html'); setTimeout(()=>P.toast('Demo: the builder is open. For real, a parent says yes by text.',4200),400); }
 
-let reel, player, src='top', season='open', customURL=null;
+/* Who can build: it comes with a Player Pass. Without one it's $40 once, and then it's theirs for good.
+   A pass that has ended still counts: the Film Room closes after the season, the tape doesn't. */
+function canBuild(){
+  if(FR.state('highlight_unlock',false)) return true;
+  const A=window.GFNAcct; if(!A) return true;
+  const a=A.access(); return a.coach || a.admin || A.hasBuilder(slug);
+}
+const tapeOnly=!!FR.me.tapeOnly, STORE='https://app.mygamefilmnow.com/';
+
+let reel, player, src='top', pickGame=null;
 function persist(){ const s=P.st(slug); s.reel=reel; P.save(slug,s); }
 
 function render(){
-  const unlocked=FR.state('highlight_unlock',false);
-  document.getElementById('lockedView').hidden=unlocked;
-  document.getElementById('builderView').hidden=!unlocked;
-  if(!unlocked){ P.player(document.getElementById('sampleReel'), P.reel(slug), { title:E(me.name)+' — sample reel' }); return; }
+  const ok=canBuild();
+  $('lockedView').hidden=ok; $('builderView').hidden=!ok;
+  if(!ok){ P.player($('sampleReel'), P.reel(slug), { title:E(me.name)+' · sample' }); return; }
   reel=JSON.parse(JSON.stringify(P.reel(slug))); delete reel.auto;
-  document.getElementById('viewProfile').href='profile.html?p='+slug;
-  renderAll();
+  reel.clips=reel.clips.filter(c=>P.get(c.id)).slice(0,MAX);
+  stickMeter(); renderAll();
   loadSongs().then(()=>{ renderMusic(); if(reel.music&&reel.music.startsWith('my:')) renderPreview(); });
 }
-function renderAll(){ renderPreview(); renderTape(); renderMusic(); renderPicker(); renderPass(); renderVersions(); }
+function renderAll(){ renderMeter(); renderPreview(); renderTape(); renderMusic(); renderPicker(); renderPass(); renderVersions(); }
+function changed(popId){ reel.published=false; persist(); renderMeter(); renderTape(popId); renderPreview(); renderPicker(); }
 
-/* ---------- preview ---------- */
+/* ---------- the bar that fills up ---------- */
+let lastN=-1;
+function renderMeter(){
+  const n=reel.clips.length, m=$('meter'), slots=$('mSlots');
+  if(!slots.children.length) slots.innerHTML='<i></i>'.repeat(MAX);
+  [...slots.children].forEach((el,k)=>{ const on=k<n; if(on&&!el.classList.contains('on')&&lastN>=0){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } el.classList.toggle('on',on); });
+  if(lastN>=0&&n!==lastN){ m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
+  $('mN').textContent=n; m.classList.toggle('full',n>=MAX);
+  slots.setAttribute('aria-label',n+' of '+MAX+' plays picked');
+  $('mLeft').textContent = n>=MAX ? 'That\'s your top 20. Take one out to add another.' : n===0 ? 'Add your first play.' : (MAX-n)+(MAX-n===1?' spot':' spots')+' left';
+  $('addHint').textContent = n>=MAX ? 'Your tape is full' : 'Tap a play to add it';
+  lastN=n;
+}
+function stickMeter(){ const pg=document.querySelector('.fr-page'), set=()=>{ $('meter').style.top=(parseFloat(getComputedStyle(pg).paddingTop)-(innerWidth>=940?26:18)+6)+'px'; }; set(); addEventListener('resize',set); }
+
+/* ---------- watch the whole tape ---------- */
 function renderPreview(){
   if(player) player.stop();
-  player=P.player(document.getElementById('preview'), Object.assign({}, reel, {customMusic:songURL()}), { title:E(me.name)+' · '+reel.clips.length+' plays' });
-  const secs=reel.clips.reduce((t,c)=>t+(P.endOf(c)-(c.tin||0))+(c.spot?1.4:0),0);
-  document.getElementById('reelMeta').textContent=`${reel.clips.length} plays · ${Math.floor(secs/60)}:${String(Math.round(secs%60)).padStart(2,'0')}`;
-  document.getElementById('pubNote').innerHTML = reel.published ? '✅ Published — family, fans and scouts see this reel on your profile.' : 'Not published yet — only you can see this until you save &amp; publish.';
+  const n=reel.clips.length;
+  player=P.player($('preview'), Object.assign({}, reel, {customMusic:songURL()}), { title:E(me.name)+(n?' · top '+n:'') });
+  const t=reel.clips.reduce((a,c)=>a+lenOf(c)+(c.spot?1.4:0),0);
+  $('reelMeta').textContent = n ? `${n} ${n===1?'play':'plays'} · ${Math.floor(t/60)}:${String(Math.round(t%60)).padStart(2,'0')}` : '';
+  const note=$('pubNote'); note.className=reel.published?'ok':'';
+  note.textContent = reel.published ? 'Saved. Family, fans and scouts see this on your profile.' : 'Not saved yet. Only you see changes until you save.';
 }
 
-/* ---------- tape ---------- */
-function renderTape(){
-  const el=document.getElementById('tape');
-  document.getElementById('tapeCount').textContent=`· ${reel.clips.length}/${MAX}`;
-  if(!reel.clips.length){ el.innerHTML='<div class="gp-empty">Your tape is empty — add plays below. 👇</div>'; return; }
-  el.innerHTML=reel.clips.map((c,i)=>{ const p=P.get(c.id); if(!p) return ''; const tin=c.tin||0, tout=P.endOf(c), LEN=lenOf(c);
-    return `<div class="tape-row" draggable="true" data-i="${i}">
-      <span class="grip" title="Drag to reorder">⠿</span>
-      <div class="th" style="background-image:url(${P.clip(p).poster})">${c.spot?'<span class="sp">📍</span>':''}</div>
-      <div class="mid"><b><span class="num">${i+1}</span> ${E(p.label)}</b><small>${E(P.gameLine(p))}</small>
-        <div class="trim" title="Trim the ends">✂ <span class="rng"><span class="fill" style="left:${tin/LEN*100}%;right:${100-tout/LEN*100}%"></span>
-          <input type="range" min="0" max="${LEN}" step="0.1" value="${tin}" data-trim="in" aria-label="Trim start">
-          <input type="range" min="0" max="${LEN}" step="0.1" value="${tout}" data-trim="out" aria-label="Trim end"></span>
-          <b data-len>${(tout-tin).toFixed(1)}s</b></div></div>
-      <div class="btns"><button data-mv="-1" ${i?'':'disabled'} aria-label="Move up">↑</button><button data-mv="1" ${i<reel.clips.length-1?'':'disabled'} aria-label="Move down">↓</button>
-        <button data-spot class="${c.spot?'set':''}">📍 ${c.spot?'Spotted':'Spot me'}</button><button data-rm aria-label="Remove">✕</button></div>
-    </div>`; }).join('');
+/* ---------- my tape: one list, drag to order, tap to fix ---------- */
+const tapeEl=$('tape');
+function renderTape(popId){
+  const n=reel.clips.length;
+  tapeEl.innerHTML=reel.clips.map((c,i)=>{ const p=P.get(c.id); return `<li class="tape-row ${c.id===popId?'in':''}" data-i="${i}">
+      <button class="grip" aria-label="Move ${E(p.label)}. Use the up and down arrow keys.">⠿</button>
+      <span class="num">${i+1}</span>
+      <span class="th" style="background-image:url(${P.clip(p).poster})"><em>${secs(lenOf(c))}</em></span>
+      <button class="mid" data-fix><b>${E(p.label)}</b><small>${c.spot?'<i>📍 spotted</i> · ':''}${E(P.gameLine(p,slug))}</small></button>
+      <button class="fixb" data-fix aria-label="Fix ${E(p.label)}" title="Fix this play">✂</button></li>`; }).join('')
+    + (n<MAX ? `<li><button class="tape-add" id="tapeAdd">＋ Add a play</button></li>` : '');
+  $('tapeTip').textContent = n>3 ? 'Put your 3 best plays first: a scout decides in about 30 seconds. Hold ⠿ and drag to change the order. Tap a play to fix it.' : n>1 ? 'Hold ⠿ and drag to change the order. Tap a play to fix where it starts and ends.' : n ? 'Tap the play to fix where it starts and ends.' : '';
 }
-const tapeEl=document.getElementById('tape');
+function move(from,to){ const [c]=reel.clips.splice(from,1); reel.clips.splice(to,0,c); changed(); }
 tapeEl.addEventListener('click',e=>{
-  const row=e.target.closest('.tape-row'); if(!row) return; const i=+row.dataset.i;
-  if(e.target.closest('[data-mv]')){ const d=+e.target.closest('[data-mv]').dataset.mv; const [c]=reel.clips.splice(i,1); reel.clips.splice(i+d,0,c); changed(); }
-  else if(e.target.closest('[data-rm]')){ reel.clips.splice(i,1); changed(); }
-  else if(e.target.closest('[data-spot]')) openSpot(i);
+  if(e.target.closest('#tapeAdd')) return $('add').scrollIntoView({behavior:'smooth',block:'start'});
+  const row=e.target.closest('.tape-row'); if(row && e.target.closest('[data-fix]')) openFix(+row.dataset.i);
 });
-tapeEl.addEventListener('input',e=>{
-  const r=e.target.closest('[data-trim]'); if(!r) return; const row=r.closest('.tape-row'), c=reel.clips[+row.dataset.i];
-  let tin=+row.querySelector('[data-trim=in]').value, tout=+row.querySelector('[data-trim=out]').value;
-  if(tout-tin<1){ if(r.dataset.trim==='in'){ tin=tout-1; r.value=tin; } else { tout=tin+1; r.value=tout; } }
-  const LEN=lenOf(c); c.tin=Math.max(0,tin); c.tout=tout>=LEN?null:tout; tout=P.endOf(c); if(c.spot && (c.spot.t<c.tin||c.spot.t>tout)) c.spot.t=c.tin;
-  row.querySelector('.fill').style.left=c.tin/LEN*100+'%'; row.querySelector('.fill').style.right=(100-tout/LEN*100)+'%';
-  row.querySelector('[data-len]').textContent=(tout-c.tin).toFixed(1)+'s';
-});
-tapeEl.addEventListener('change',e=>{ if(e.target.closest('[data-trim]')){ persist(); renderPreview(); } });
-/* drag to reorder */
-let dragI=null;
-tapeEl.addEventListener('dragstart',e=>{ const row=e.target.closest('.tape-row'); if(!row||e.target.matches('input')) return; dragI=+row.dataset.i; row.classList.add('drag'); e.dataTransfer.effectAllowed='move'; });
-tapeEl.addEventListener('dragover',e=>{ const row=e.target.closest('.tape-row'); if(dragI===null||!row) return; e.preventDefault(); tapeEl.querySelectorAll('.over').forEach(x=>x.classList.remove('over')); row.classList.add('over'); });
-tapeEl.addEventListener('drop',e=>{ const row=e.target.closest('.tape-row'); if(dragI===null||!row) return; e.preventDefault(); const to=+row.dataset.i; const [c]=reel.clips.splice(dragI,1); reel.clips.splice(to,0,c); dragI=null; changed(); });
-tapeEl.addEventListener('dragend',()=>{ dragI=null; tapeEl.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over')); });
-function changed(){ reel.published=false; persist(); renderTape(); renderPreview(); renderPicker(); }
+tapeEl.addEventListener('keydown',e=>{ const g=e.target.closest('.grip'); if(!g||!/^Arrow(Up|Down)$/.test(e.key)) return; e.preventDefault();
+  const i=+g.closest('.tape-row').dataset.i, to=i+(e.key==='ArrowUp'?-1:1); if(to<0||to>=reel.clips.length) return; move(i,to); tapeEl.querySelectorAll('.grip')[to].focus(); });
+/* drag with a finger or a mouse: the row follows, the others slide out of the way, the page scrolls near the edges */
+(function(){
+  let row=null, rows=[], from=0, to=0, y0=0, s0=0, py=0, step=0, raf=0;
+  tapeEl.addEventListener('pointerdown',e=>{ const g=e.target.closest('.grip'); if(!g||e.button>0) return;
+    row=g.closest('.tape-row'); rows=[...tapeEl.querySelectorAll('.tape-row')]; from=to=rows.indexOf(row);
+    step=rows.length>1 ? rows[1].getBoundingClientRect().top-rows[0].getBoundingClientRect().top : row.offsetHeight+8;
+    y0=py=e.clientY; s0=scrollY; g.setPointerCapture(e.pointerId); row.classList.add('drag'); e.preventDefault(); raf=requestAnimationFrame(tick); });
+  tapeEl.addEventListener('pointermove',e=>{ if(row) py=e.clientY; });
+  const end=()=>{ if(!row) return; cancelAnimationFrame(raf); rows.forEach(r=>r.style.transform=''); row.classList.remove('drag'); const f=from,t=to; row=null; if(t!==f){ move(f,t); const g=tapeEl.querySelectorAll('.grip')[t]; if(g) g.focus({preventScroll:true}); } };
+  tapeEl.addEventListener('pointerup',end); tapeEl.addEventListener('pointercancel',end);
+  function tick(){ if(!row) return;
+    if(py<180) scrollBy(0,-Math.min(14,(180-py)/6)); else if(py>innerHeight-150) scrollBy(0,Math.min(14,(py-innerHeight+150)/6));
+    const dy=py-y0+(scrollY-s0); row.style.transform=`translateY(${dy}px)`;
+    to=Math.max(0,Math.min(rows.length-1,from+Math.round(dy/step)));
+    rows.forEach((r,k)=>{ if(r!==row) r.style.transform = from<to&&k>from&&k<=to ? `translateY(${-step}px)` : from>to&&k>=to&&k<from ? `translateY(${step}px)` : ''; });
+    raf=requestAnimationFrame(tick); }
+})();
 
-/* ---------- spot me ---------- */
-let spotI=null, spotTmp=null;
-const sm=document.getElementById('spotModal'), sv=sm.querySelector('video'), scrub=document.getElementById('spotScrub'), mk=sm.querySelector('.mk');
-function openSpot(i){
-  spotI=i; const c=reel.clips[i], p=P.get(c.id); spotTmp=c.spot?Object.assign({},c.spot):null;
-  sv.src=P.clip(p).src; scrub.min=c.tin||0; scrub.max=P.endOf(c); scrub.value=spotTmp?spotTmp.t:(c.tin||0)+0.3;
-  sv.addEventListener('loadeddata',()=>{ sv.currentTime=+scrub.value; },{once:true});
-  drawMk(); sm.classList.add('on'); document.getElementById('spotT').textContent=(+scrub.value).toFixed(1)+'s';
+/* ---------- fix one play: start, end, spot ---------- */
+const lock=on=>{ document.documentElement.style.overflow=on?'hidden':''; document.documentElement.classList.toggle('hb-open',on); }; // a sheet is open: the page behind holds still
+const fx={ i:-1, c:null, p:null, min:0, max:13, spotting:false, drag:null, scrub:false };
+const fixEl=$('fix'), fv=fixEl.querySelector('video'), stage=$('fixStage'), track=$('track'), keep=track.querySelector('.hb-keep'), head=track.querySelector('.hb-head'), pin=track.querySelector('.hb-pin'),
+  hIn=track.querySelector('[data-h=in]'), hOut=track.querySelector('[data-h=out]'), ring=stage.querySelector('.gp-spot'), hint=stage.querySelector('.hb-hint'), big=stage.querySelector('.hb-bigplay');
+const tin=()=>Math.max(fx.min,fx.c.tin||0), tout=()=>Math.min(fx.max,P.endOf(fx.c));
+const pc=t=>(t-fx.min)/(fx.max-fx.min)*100;
+const timeAt=x=>{ const r=track.getBoundingClientRect(); return fx.min+(fx.max-fx.min)*Math.min(1,Math.max(0,(x-r.left)/r.width)); };
+function openFix(i){
+  if(player) player.stop();
+  fx.i=i; fx.c=reel.clips[i]; fx.p=P.get(fx.c.id); fx.min=P.startOf(fx.p); fx.max=P.clipLen(fx.p); fx.spotting=false;
+  fv.src=P.clip(fx.p).src; fv.poster=P.clip(fx.p).poster||''; fv.muted=false; fv.volume=reel.gameVol??.35;
+  fv.addEventListener('loadedmetadata',()=>{ if(!fx.c) return; if(!fx.p.own && isFinite(fv.duration) && fv.duration>1) fx.max=fv.duration; fv.currentTime=tin(); drawFix(); },{once:true});
+  fixEl.hidden=false; lock(true); drawFix(); $('fixX').focus();
 }
-function drawMk(){ mk.hidden=!spotTmp; if(spotTmp){ mk.style.left=spotTmp.x*100+'%'; mk.style.top=spotTmp.y*100+'%'; } }
-scrub.oninput=()=>{ sv.currentTime=+scrub.value; document.getElementById('spotT').textContent=(+scrub.value).toFixed(1)+'s'; if(spotTmp){ spotTmp.t=+scrub.value; } };
-document.getElementById('spotStage').onclick=e=>{ const r=sv.getBoundingClientRect(); spotTmp={ x:+((e.clientX-r.left)/r.width).toFixed(3), y:+((e.clientY-r.top)/r.height).toFixed(3), t:+scrub.value }; drawMk(); };
-document.getElementById('spotSave').onclick=()=>{ if(!spotTmp) return P.toast('Tap on yourself in the frame first 👆'); reel.clips[spotI].spot=spotTmp; sm.classList.remove('on'); changed(); P.toast('📍 Spotted — the reel freezes on you for a beat, then rolls.'); };
-document.getElementById('spotClear').onclick=()=>{ reel.clips[spotI].spot=null; sm.classList.remove('on'); changed(); };
-document.getElementById('spotX').onclick=()=>sm.classList.remove('on');
-sm.onclick=e=>{ if(e.target===sm) sm.classList.remove('on'); };
+function closeFix(){
+  if(!fx.c) return; const i=fx.i; fv.pause(); fixEl.hidden=true; lock(false); fx.c=null; fv.removeAttribute('src'); fv.load();
+  changed(); const b=tapeEl.querySelectorAll('.mid')[Math.min(i,reel.clips.length-1)]; if(b) b.focus({preventScroll:true});
+}
+function drawFix(){
+  if(!fx.c) return; const c=fx.c, a=tin(), b=tout(), n=reel.clips.length;
+  $('fixT').textContent=fx.p.label; $('fixS').textContent='Play '+(fx.i+1)+' of '+n+' on your tape';
+  keep.style.left=pc(a)+'%'; keep.style.right=(100-pc(b))+'%'; hIn.style.left=pc(a)+'%'; hOut.style.left=pc(b)+'%';
+  hIn.setAttribute('aria-valuetext','Starts at '+secs(a-fx.min)); hOut.setAttribute('aria-valuetext','Ends at '+secs(b-fx.min));
+  $('tIn').textContent=secs(a-fx.min); $('tOut').textContent=secs(b-fx.min); $('tLen').textContent=secs(b-a)+' long';
+  pin.hidden=!c.spot; if(c.spot) pin.style.left=pc(c.spot.t)+'%';
+  fixEl.querySelector('[data-f=spot]').classList.toggle('on',!!c.spot||fx.spotting); $('spotLbl').textContent=fx.spotting?'Cancel':c.spot?'Move my spot':'Spot me';
+  stage.classList.toggle('spotting',fx.spotting); hint.hidden=!fx.spotting; hint.textContent=c.spot?'Tap to move your spot':'Tap on yourself';
+  $('fixTip').textContent = fx.spotting ? 'Slide the white line to the moment you want. Then tap on yourself in the picture.' : c.spot ? 'The tape stops at 📍 for a second and circles you.' : 'Drag the two blue handles, or play it and tap Start here and End here.';
+  $('spotRm').hidden=!c.spot||fx.spotting;
+  fixEl.querySelector('[data-f=up]').disabled=fx.i===0; fixEl.querySelector('[data-f=down]').disabled=fx.i===n-1;
+  fixEl.querySelector('[data-f=play]').innerHTML=fv.paused?'▶<span>Play</span>':'❚❚<span>Pause</span>';
+  big.hidden=!fv.paused||fx.spotting; showRing();
+}
+function showRing(){ const s=fx.c&&fx.c.spot, near=!!s && fv.paused && Math.abs(fv.currentTime-s.t)<.15; ring.hidden=!near; if(near) P.placeSpot(ring,fv,s); }
+function seek(t){ if(fx.spotting) t=Math.min(tout(),Math.max(tin(),t)); fv.currentTime=t; head.style.left=pc(t)+'%'; showRing(); }
+function touched(){ reel.published=false; persist(); drawFix(); }
+function spotCheck(){ const c=fx.c; if(c.spot && (c.spot.t<tin()-.02 || c.spot.t>tout()+.02)){ c.spot=null; P.toast('Your spot got cut off. Tap Spot me to set it again.'); } }
+function setIn(t){ fx.c.tin=+Math.max(fx.min,Math.min(t,tout()-1)).toFixed(2); spotCheck(); touched(); }
+function setOut(t){ const v=+Math.min(fx.max,Math.max(t,tin()+1)).toFixed(2); fx.c.tout = v>=fx.max-.05 ? null : v; spotCheck(); touched(); }
+function togglePlay(){ if(fv.paused){ if(fv.currentTime<tin()-.05||fv.currentTime>=tout()-.15) fv.currentTime=tin(); fx.spotting=false; fv.play().catch(()=>{}); } else fv.pause(); }
+fv.addEventListener('play',drawFix); fv.addEventListener('pause',drawFix); fv.addEventListener('seeked',()=>{ if(fx.c){ head.style.left=pc(fv.currentTime)+'%'; showRing(); } });
+P.everyFrame(fv, t=>{ if(!fx.c) return; head.style.left=pc(t)+'%'; if(!fv.paused && t>=tout()-.03) fv.currentTime=tin(); }); // it loops, so you see the cut you made
+[hIn,hOut].forEach(h=>{ const k=h.dataset.h;
+  h.addEventListener('pointerdown',e=>{ h.setPointerCapture(e.pointerId); fv.pause(); fx.drag=k; e.preventDefault(); e.stopPropagation(); });
+  h.addEventListener('pointermove',e=>{ if(fx.drag!==k) return; const t=timeAt(e.clientX); if(k==='in'){ setIn(t); seek(tin()); } else { setOut(t); seek(tout()-.05); } });
+  const up=()=>{ fx.drag=null; }; h.addEventListener('pointerup',up); h.addEventListener('pointercancel',up);
+  h.addEventListener('keydown',e=>{ const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0; if(!d) return; e.preventDefault(); const by=(e.shiftKey?1:.1)*d; fv.pause(); if(k==='in'){ setIn(tin()+by); seek(tin()); } else { setOut(tout()+by); seek(tout()-.05); } });
+});
+track.addEventListener('pointerdown',e=>{ if(e.target.closest('.hb-h')) return; fv.pause(); fx.scrub=true; track.setPointerCapture(e.pointerId); seek(timeAt(e.clientX)); });
+track.addEventListener('pointermove',e=>{ if(fx.scrub) seek(timeAt(e.clientX)); });
+track.addEventListener('pointerup',()=>fx.scrub=false); track.addEventListener('pointercancel',()=>fx.scrub=false);
+stage.addEventListener('click',e=>{
+  if(!fx.spotting) return togglePlay();
+  const s=Object.assign(P.tapSpot(fv,e),{ t:+Math.min(tout(),Math.max(tin(),fv.currentTime)).toFixed(2) });
+  fx.c.spot=s; P.setSpot(slug,fx.c.id,s); fx.spotting=false; touched(); P.toast('Got you. The tape stops there for a second and circles you.');
+});
+fixEl.addEventListener('click',e=>{
+  if(e.target===fixEl) return closeFix();
+  const b=e.target.closest('[data-f]'); if(!b) return; const f=b.dataset.f;
+  if(f==='play') togglePlay();
+  if(f==='in'){ setIn(fv.currentTime); P.toast('It starts here now.'); }
+  if(f==='out'){ setOut(fv.currentTime); P.toast('It ends here now.'); }
+  if(f==='spot'){ if(fx.spotting) fx.spotting=false; else { fv.pause(); fx.spotting=true; seek(fx.c.spot?fx.c.spot.t:fv.currentTime); } drawFix(); }
+  if(f==='unspot'){ fx.c.spot=null; P.setSpot(slug,fx.c.id,null); touched(); }
+  if(f==='up'||f==='down'){ const to=fx.i+(f==='up'?-1:1); if(to<0||to>=reel.clips.length) return; const [c]=reel.clips.splice(fx.i,1); reel.clips.splice(to,0,c); fx.i=to; touched(); }
+  if(f==='rm'){ reel.clips.splice(fx.i,1); closeFix(); P.toast('Taken out of your tape.'); }
+  if(f==='done') closeFix();
+});
+$('fixX').onclick=closeFix;
+addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(!$('own').hidden) closeOwn(); else if(fx.c) closeFix(); });
 
 /* ---------- music ----------
-   • GameFilmNow beats (built in) + the instrumental library staff upload in the Staff Desk (/api/music)
-   • My songs: up to 3 of the player's own, kept on this device (IndexedDB) */
-let pv=null, mySongs=[];
+   GameFilmNow beats (built in) + the no-words library staff upload in the Staff Desk (/api/music)
+   + up to 3 of the player's own songs, kept on this device (IndexedDB) */
+let pv=null, mySongs=[], customURL=null;
 const SONG_MAX=3;
 const songDB=()=>new Promise((ok,no)=>{ const r=indexedDB.open('gfn_music',1); r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); });
 const songTx=(mode,fn)=>songDB().then(db=>new Promise((ok,no)=>{ const t=db.transaction('songs',mode), st=t.objectStore('songs'), out=fn(st); t.oncomplete=()=>ok(out&&out.result!==undefined?out.result:out); t.onerror=()=>no(t.error); }));
 function loadSongs(){ return songTx('readonly',st=>st.getAll()).then(list=>{ mySongs.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); mySongs=(list||[]).filter(x=>x.slug===slug).sort((a,b)=>a.at-b.at).map(x=>Object.assign(x,{url:URL.createObjectURL(x.blob)})); }).catch(()=>{ mySongs=[]; }); }
 function songURL(){ const m=reel&&reel.music; if(m&&m.startsWith('my:')){ const x=mySongs.find(s=>'my:'+s.id===m); return x?x.url:null; } return reel&&reel.music==='custom'?customURL:null; }
-(function libMusic(){ // staff-uploaded instrumentals
+(function libMusic(){ // staff-uploaded music
   const go=()=>{ if(!window.GFNApi) return setTimeout(go,200);
-    GFNApi.call('/music').then(r=>{ (r.tracks||[]).forEach(t=>{ const id='lib:'+t.id; if(!P.MUSIC.some(m=>m.id===id)) P.MUSIC.push({ id, name:t.title, vibe:'🎛️ '+(t.mood||'Beat'), src:GFNApi.base+t.url.replace(/^\/api/,''), lib:true }); });
+    GFNApi.call('/music').then(r=>{ (r.tracks||[]).forEach(t=>{ const id='lib:'+t.id; if(!P.MUSIC.some(m=>m.id===id)) P.MUSIC.push({ id, name:t.title, vibe:t.mood||'Beat', src:GFNApi.base+t.url.replace(/^\/api/,''), lib:true }); });
       if(reel) renderMusic(); }, ()=>{}); };
   go();
 })();
 function renderMusic(){
-  const el=document.getElementById('music');
-  el.innerHTML=P.MUSIC.map(m=>`<button class="mtrack ${m.lib?'lib':''} ${reel.music===m.id?'on':''}" data-m="${m.id}"><b>${E(m.name)}</b><small>${m.vibe} · instrumental</small><span class="pv" data-pv="${m.src}" title="Preview">▶</span></button>`).join('')
-    + `<button class="mtrack ${!reel.music?'on':''}" data-m=""><b>No music</b><small>game sound only</small></button>`;
-  document.getElementById('mySongs').innerHTML=mySongs.map(x=>`<button class="mtrack ${reel.music==='my:'+x.id?'on':''}" data-m="my:${x.id}"><b>${E(x.name)}</b><small>my song · on this device</small><span class="pv" data-pv="${x.url}" title="Preview">▶</span><span class="rm" data-rm="${x.id}" title="Remove this song">✕</span></button>`).join('');
-  document.getElementById('mySongsN').textContent=mySongs.length+' / '+SONG_MAX;
-  document.getElementById('upLabel').style.opacity=mySongs.length>=SONG_MAX?.55:1;
-  document.getElementById('upName').textContent=mySongs.length>=SONG_MAX?'You have 3 songs — remove one (✕) to add another':'MP3 / M4A · keep up to 3 · instrumentals work best';
-  const mv=document.getElementById('mVol'), gv=document.getElementById('gVol');
-  mv.value=reel.musicVol??.6; gv.value=reel.gameVol??.35;
-  document.getElementById('mVolT').textContent=Math.round(mv.value*100)+'%'; document.getElementById('gVolT').textContent=Math.round(gv.value*100)+'%';
+  $('music').innerHTML=P.MUSIC.map(m=>`<button class="mtrack ${m.lib?'lib':''} ${reel.music===m.id?'on':''}" data-m="${m.id}"><b>${E(m.name)}</b><small>${m.vibe}</small><span class="pv" data-pv="${m.src}" title="Listen">▶</span></button>`).join('')
+    + `<button class="mtrack ${!reel.music?'on':''}" data-m=""><b>No music</b><small>Game sound only</small></button>`;
+  $('mySongs').innerHTML=mySongs.map(x=>`<button class="mtrack ${reel.music==='my:'+x.id?'on':''}" data-m="my:${x.id}"><b>${E(x.name)}</b><small>My song, on this phone</small><span class="pv" data-pv="${x.url}" title="Listen">▶</span><span class="rm" data-rm="${x.id}" title="Remove this song">✕</span></button>`).join('');
+  $('mySongsN').textContent=mySongs.length+' / '+SONG_MAX;
+  $('upLabel').style.opacity=mySongs.length>=SONG_MAX?.55:1;
+  $('upName').textContent=mySongs.length>=SONG_MAX?'You have 3 songs. Remove one (✕) to add another.':'MP3 or M4A. Keep up to 3. No-words music works best.';
+  const mv=$('mVol'), gv=$('gVol'); mv.value=reel.musicVol??.6; gv.value=reel.gameVol??.35;
+  $('mVolT').textContent=Math.round(mv.value*100)+'%'; $('gVolT').textContent=Math.round(gv.value*100)+'%';
 }
-document.getElementById('mySongs').onclick=e=>{
+$('mySongs').onclick=e=>{
   const rm=e.target.closest('[data-rm]');
   if(rm){ e.stopPropagation(); const x=mySongs.find(s=>s.id===rm.dataset.rm); if(!x||!confirm('Remove “'+x.name+'” from your songs?')) return;
     songTx('readwrite',st=>st.delete(x.id)).then(loadSongs).then(()=>{ if(reel.music==='my:'+x.id){ reel.music=null; persist(); renderPreview(); } renderMusic(); P.toast('Song removed.'); }); return; }
-  document.getElementById('music').onclick(e);
+  $('music').onclick(e);
 };
-document.getElementById('music').onclick=e=>{
+$('music').onclick=e=>{
   const pb=e.target.closest('[data-pv]');
-  if(pb){ e.stopPropagation(); if(pv&&!pv.paused&&pv._src===pb.dataset.pv){ pv.pause(); pb.textContent='▶'; return; } if(pv) pv.pause(); document.querySelectorAll('.pv').forEach(x=>x.textContent='▶'); pv=new Audio(pb.dataset.pv); pv._src=pb.dataset.pv; pv.volume=+document.getElementById('mVol').value; pv.play().catch(()=>{}); pb.textContent='❚❚'; return; }
+  if(pb){ e.stopPropagation(); if(pv&&!pv.paused&&pv._src===pb.dataset.pv){ pv.pause(); pb.textContent='▶'; return; } if(pv) pv.pause(); document.querySelectorAll('.pv').forEach(x=>x.textContent='▶'); pv=new Audio(pb.dataset.pv); pv._src=pb.dataset.pv; pv.volume=+$('mVol').value; pv.play().catch(()=>{}); pb.textContent='❚❚'; return; }
   const b=e.target.closest('[data-m]'); if(!b) return; reel.music=b.dataset.m||null; persist(); renderMusic(); renderPreview();
 };
-document.getElementById('upload').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; if(!/^audio\//.test(f.type)) return P.toast('That file isn’t audio — try an MP3.');
-  if(mySongs.length>=SONG_MAX) return P.toast('You can keep 3 songs — tap ✕ on one to make room.');
-  if(f.size>25*1024*1024) return P.toast('That song is over 25 MB — try an MP3.');
+$('upload').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; if(!/^audio\//.test(f.type)) return P.toast('That file isn’t a song. Try an MP3.');
+  if(mySongs.length>=SONG_MAX) return P.toast('You can keep 3 songs. Tap ✕ on one to make room.');
+  if(f.size>25*1024*1024) return P.toast('That song is too big. Try an MP3.');
   const x={ id:'s'+Date.now().toString(36), slug, name:f.name.replace(/\.[a-z0-9]+$/i,'').slice(0,40), blob:f, at:Date.now() };
-  songTx('readwrite',st=>st.put(x)).then(loadSongs).then(()=>{ reel.music='my:'+x.id; persist(); renderMusic(); renderPreview(); P.toast('🎵 “'+x.name+'” is on your reel ('+mySongs.length+'/3 songs).'); })
-    .catch(()=>{ customURL=URL.createObjectURL(f); reel.music='custom'; reel.customName=x.name; persist(); renderMusic(); renderPreview(); P.toast('🎵 Your song is on the reel for now.'); }); };
+  songTx('readwrite',st=>st.put(x)).then(loadSongs).then(()=>{ reel.music='my:'+x.id; persist(); renderMusic(); renderPreview(); P.toast('“'+E(x.name)+'” is on your tape.'); })
+    .catch(()=>{ customURL=URL.createObjectURL(f); reel.music='custom'; reel.customName=x.name; persist(); renderMusic(); renderPreview(); P.toast('Your song is on the tape for now.'); }); };
+$('mVol').oninput=e=>{ reel.musicVol=+e.target.value; $('mVolT').textContent=Math.round(e.target.value*100)+'%'; player&&player.setMusicVol(reel.musicVol); if(pv) pv.volume=reel.musicVol; persist(); };
+$('gVol').oninput=e=>{ reel.gameVol=+e.target.value; $('gVolT').textContent=Math.round(e.target.value*100)+'%'; player&&player.setGameVol(reel.gameVol); persist(); };
 
 /* ---------- versions: keep up to 3 copies of the tape ---------- */
 const VER_MAX=3;
@@ -302,84 +506,121 @@ function versions(){ return P.st(slug).versions||[]; }
 function saveVersions(v){ const s=P.st(slug); s.versions=v; P.save(slug,s); }
 function renderVersions(){
   const v=versions(), cur=reel._ver;
-  document.getElementById('verN').textContent=v.length+' / '+VER_MAX;
-  document.getElementById('verList').innerHTML=v.map((x,i)=>`<div class="v-row ${cur===x.id?'on':''}"><span>${['1️⃣','2️⃣','3️⃣'][i]}</span><b>${E(x.name)}</b><small>${x.reel.clips.length} plays · ${new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}${x.published?' · ⭐ on profile':''}</small>
-    <button class="gp-btn" data-vl="${x.id}">${cur===x.id?'Editing':'Load'}</button><button class="gp-btn" data-vr="${x.id}" title="Rename">✎</button><button class="gp-btn" data-vd="${x.id}" title="Delete">🗑</button></div>`).join('') || '<p class="v-tip" style="margin-top:.4rem">No saved versions yet.</p>';
+  $('verN').textContent=v.length+' / '+VER_MAX;
+  $('verList').innerHTML=v.map(x=>`<div class="v-row ${cur===x.id?'on':''}"><b>${E(x.name)}</b><small>${x.reel.clips.length} plays · ${new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}${x.published?' · on my profile':''}</small>
+    <button class="gp-btn" data-vl="${x.id}">${cur===x.id?'Open now':'Open'}</button><button class="gp-btn" data-vr="${x.id}">Rename</button><button class="gp-btn" data-vd="${x.id}">Delete</button></div>`).join('') || '<p class="v-tip" style="margin-top:.4rem">No saved versions yet.</p>';
 }
-document.getElementById('verSave').onclick=()=>{
-  if(!reel.clips.length) return P.toast('Add at least one play first.');
-  let v=versions();
-  const ex=v.find(x=>x.id===reel._ver);
-  if(ex && confirm('Update “'+ex.name+'” with what you have now?\n(Cancel to save it as a new version instead.)')){ ex.reel=JSON.parse(JSON.stringify(reel)); ex.at=Date.now(); saveVersions(v); renderVersions(); return P.toast('✓ “'+ex.name+'” updated'); }
-  if(v.length>=VER_MAX) return P.toast('You have 3 versions — delete one (🗑) or load one and update it.');
-  const name=(prompt('Name this version:', ['Offense','Defense','Full season'][v.length]||'My tape')||'').trim(); if(!name) return;
-  const id='v'+Date.now().toString(36); reel._ver=id; v.push({ id, name:name.slice(0,30), reel:JSON.parse(JSON.stringify(reel)), at:Date.now() }); saveVersions(v); persist(); renderVersions(); P.toast('💾 Saved “'+name+'” ('+v.length+'/3)');
+$('verSave').onclick=()=>{
+  if(!reel.clips.length) return P.toast('Add a play first.');
+  let v=versions(); const ex=v.find(x=>x.id===reel._ver);
+  if(ex && confirm('Update “'+ex.name+'” with what you have now?\n(Cancel to save it as a new version.)')){ ex.reel=JSON.parse(JSON.stringify(reel)); ex.at=Date.now(); saveVersions(v); renderVersions(); return P.toast('“'+E(ex.name)+'” updated.'); }
+  if(v.length>=VER_MAX) return P.toast('You have 3 versions. Delete one, or open one and update it.');
+  const name=(prompt('Name this version:', ['Offense','Defense','Whole season'][v.length]||'My tape')||'').trim(); if(!name) return;
+  const id='v'+Date.now().toString(36); reel._ver=id; v.push({ id, name:name.slice(0,30), reel:JSON.parse(JSON.stringify(reel)), at:Date.now() }); saveVersions(v); persist(); renderVersions(); P.toast('Saved “'+E(name)+'”.');
 };
-document.getElementById('verList').onclick=e=>{
+$('verList').onclick=e=>{
   const b=e.target.closest('button'); if(!b) return; let v=versions();
-  if(b.dataset.vl){ const x=v.find(y=>y.id===b.dataset.vl); reel=JSON.parse(JSON.stringify(x.reel)); reel._ver=x.id; persist(); renderAll(); P.toast('Loaded “'+x.name+'”'); }
-  if(b.dataset.vr){ const x=v.find(y=>y.id===b.dataset.vr); const n=(prompt('Rename:',x.name)||'').trim(); if(n){ x.name=n.slice(0,30); saveVersions(v); renderVersions(); } }
-  if(b.dataset.vd){ const x=v.find(y=>y.id===b.dataset.vd); if(confirm('Delete “'+x.name+'”? Your current tape stays as it is.')){ saveVersions(v.filter(y=>y.id!==x.id)); if(reel._ver===x.id){ delete reel._ver; persist(); } renderVersions(); } }
+  if(b.dataset.vl){ const x=v.find(y=>y.id===b.dataset.vl); reel=JSON.parse(JSON.stringify(x.reel)); reel._ver=x.id; reel.clips=reel.clips.filter(c=>P.get(c.id)).slice(0,MAX); persist(); renderAll(); P.toast('Opened “'+E(x.name)+'”.'); }
+  if(b.dataset.vr){ const x=v.find(y=>y.id===b.dataset.vr); const n=(prompt('New name:',x.name)||'').trim(); if(n){ x.name=n.slice(0,30); saveVersions(v); renderVersions(); } }
+  if(b.dataset.vd){ const x=v.find(y=>y.id===b.dataset.vd); if(confirm('Delete “'+x.name+'”? The tape you have open stays as it is.')){ saveVersions(v.filter(y=>y.id!==x.id)); if(reel._ver===x.id){ delete reel._ver; persist(); } renderVersions(); } }
 };
-document.getElementById('mVol').oninput=e=>{ reel.musicVol=+e.target.value; document.getElementById('mVolT').textContent=Math.round(e.target.value*100)+'%'; player&&player.setMusicVol(reel.musicVol); if(pv) pv.volume=reel.musicVol; persist(); };
-document.getElementById('gVol').oninput=e=>{ reel.gameVol=+e.target.value; document.getElementById('gVolT').textContent=Math.round(e.target.value*100)+'%'; player&&player.setGameVol(reel.gameVol); persist(); };
 
-/* ---------- picker: my plays across teams & seasons ---------- */
+/* ---------- what film this player can pull from ---------- */
 function renderPass(){
   const by=P.taggedBySeason(slug);
-  document.getElementById('passList').innerHTML=Object.values(P.SEASONS).filter(S=>by[S.id]||S.future).map(S=>{ const a=P.seasonAccess(slug,S.id);
-    const cls=a.open?(a.why==='past'?'past':'open'):'lock';
-    return `<div><span><b style="color:var(--ink)">${S.label}</b><br><small style="color:var(--muted)">${S.teamName}${by[S.id]?' · '+by[S.id].length+' tagged':''}</small></span><span class="gp-access ${cls}">${a.open?(a.why==='past'?'✓ included':'✓ '+a.note):'🔒 '+(a.why==='future'?'next pass':'add pass')}</span></div>`; }).join('');
+  $('passList').innerHTML=Object.values(P.SEASONS).filter(S=>P.onRoster(slug,S.id)&&(by[S.id]||S.future)).map(S=>{ const a=P.seasonAccess(slug,S.id), cls=a.open?(a.why==='past'?'past':'open'):'lock';
+    return `<div><span><b style="color:var(--ink)">${E(S.label)}</b><br><small style="color:var(--muted)">${E(S.teamName)}${by[S.id]?' · you\'re in '+by[S.id].length+' plays':''}</small></span>
+      ${!a.open&&a.why==='tournament' ? `<button class="gp-btn pri" data-tp="${S.id}" style="min-height:44px;padding:0 1rem">Ask my parent · $${S.price}</button>` : `<span class="gp-access ${cls}">${a.open?(a.why==='past'?'Open':'Open'):a.why==='future'?'Next season':'Not open'}</span>`}</div>`; }).join('')
+    + P.gamesFor(slug).filter(g=>!P.seasonAccess(slug,g.season).open).map(g=>`<div><span><b style="color:var(--ink)">${E(g.label)}</b><br><small style="color:var(--muted)">${E(g.date)} · bought in the store</small></span><span class="gp-access open">Open</span></div>`).join('')
+    + (tapeOnly?`<a class="gp-btn pri" style="min-height:44px;padding:0 1rem;justify-self:start;display:inline-flex;align-items:center;text-decoration:none" href="${STORE}team.html?id=${encodeURIComponent(FR.me.teamId||'')}">Get more games</a>`:'');
+  $('keepNote').textContent = tapeOnly ? (FR.me.ended ? 'Your season ended. Your tape, your clips and your profile stay. The team film opens again with next season\'s Player Pass.' : 'The Highlight Builder is yours for good. Each game is bought on its own, and you pick plays from the games your family has.')
+    : 'The Film Room goes season by season. Your tape and your profile stay, even after the season ends.';
 }
-function renderPicker(){
-  const s=P.st(slug), lists=s.lists;
-  const srcs=[['top','🔥 Top plays',P.topPlays(slug,8).length],['tagged','🏷️ Tagged me',P.tagged(slug).length],['likes','❤ My likes',s.likes.length]].concat(lists.map(l=>['list:'+l.id,l.emoji+' '+l.name,l.plays.length]));
-  document.getElementById('srcTabs').innerHTML=srcs.map(([k,l,n])=>`<button class="${src===k?'on':''}" data-src="${k}">${E(l)}<span class="n">${n}</span></button>`).join('');
-  const by=P.taggedBySeason(slug);
-  const seasons=Object.values(P.SEASONS).filter(S=>by[S.id]||S.future);
-  document.getElementById('seasonChips').innerHTML=`<span class="lbl">Season</span><button data-season="open" class="${season==='open'?'on':''}">All on my pass</button>`+
-    seasons.map(S=>{ const a=P.seasonAccess(slug,S.id); return `<button data-season="${S.id}" class="${season===S.id?'on':''}">${a.open?'':'🔒 '}${S.label.replace('Fall Season ','Fall ')} · ${S.teamName.replace('Lakeland ','')}</button>`; }).join('');
+$('passList').onclick=e=>{ const b=e.target.closest('[data-tp]'); if(!b) return; const S=P.SEASONS[b.dataset.tp];
+  FR.paywallCheckout('Tournament Pass — '+S.label, S.teamName+' · every game of the tournament', S.price, 'tp_'+S.id, ()=>{ P.addTournamentPass(slug,S.id); renderPicker(); renderPass(); }); };
 
-  let ids;
-  if(src==='top') ids=P.topPlays(slug,8).map(p=>p.id);
-  else if(src==='tagged') ids=P.tagged(slug).map(p=>p.id);
-  else if(src==='likes') ids=s.likes.slice();
-  else { const l=lists.find(x=>'list:'+x.id===src); ids=l?l.plays.slice():[]; }
-  let plays=ids.map(P.get).filter(Boolean);
-  const area=document.getElementById('pickArea');
-  if(season!=='open'){
-    const a=P.seasonAccess(slug,season), S=P.SEASONS[season];
-    if(!a.open){
-      area.innerHTML=`<div class="gp-lockbox"><span style="font-size:1.6rem">🔒</span><div style="flex:1;min-width:220px"><b>${S.label} — ${S.teamName}</b><br>${a.why==='future'?`Not on your pass yet. Your Player Pass covers this season and every season before it — <b>next season's film unlocks with next season's pass.</b>`:`${a.note}. This is a different squad, so its film is separate from your season pass.`}</div>
-        ${a.why==='tournament'?`<button class="gp-btn pri" id="addTP">Ask Mom for the Tournament Pass</button><button class="gp-btn demo-only" id="demoTP">🚧 Demo: add it now</button>`:''}</div>`
-        + (by[season]?`<div class="gp-grid" style="margin-top:.8rem">${by[season].map(p=>P.card(p,slug,{state:s,locked:true,actions:false})).join('')}</div>`:'');
-      const d=document.getElementById('demoTP'); if(d) d.onclick=()=>{ P.addTournamentPass(slug,season); P.toast('🚧 Demo: Tournament Pass added — those plays are yours now.'); renderPicker(); renderPass(); };
-      const a2=document.getElementById('addTP'); if(a2) a2.onclick=()=>FR.paywallCheckout(`Tournament Pass — ${S.label}`,`${S.teamName} · every game of the tournament`,S.price,'tp_'+season,()=>{ P.addTournamentPass(slug,season); renderPicker(); renderPass(); });
-      return;
-    }
-    plays=plays.filter(p=>P.game(p.g).season===season);
-  }
-  const lockedOut=plays.filter(p=>{ const g=P.game(p.g); return !g.league && !P.seasonAccess(slug,g.season).open; });
-  plays=plays.filter(p=>!lockedOut.includes(p));
-  const inTape=new Set(reel.clips.map(c=>c.id));
-  area.innerHTML = (src==='top'&&plays.length?`<div class="top-hint"><span>✨ <b>Recommended for your reel</b> — your plays people liked and saved the most (counts only, nobody's name).</span><button class="gp-btn pri" id="addTop">＋ Add my top 6</button></div>`:'') + (plays.length ? `<div class="gp-grid">${plays.map(p=>P.card(p,slug,{state:s,pick:true,sel:inTape.has(p.id)})).join('')}</div>` : `<div class="gp-empty">Nothing here yet${src.startsWith('list:')?' — save plays to this list from the Film tab':''}.</div>`);
-  const at=document.getElementById('addTop'); if(at) at.onclick=()=>{ const have=new Set(reel.clips.map(c=>c.id)); const add=plays.slice(0,6).filter(p=>!have.has(p.id)); add.forEach(p=>reel.clips.push({id:p.id,tin:0.2,tout:null,spot:null})); changed(); P.toast(add.length?`✨ Added ${add.length} top plays to your reel`:'Your top plays are already in'); };
-  if(lockedOut.length) area.insertAdjacentHTML('beforeend',`<p style="font-size:.78rem;color:var(--muted);margin-top:.7rem">🔒 ${lockedOut.length} more play${lockedOut.length>1?'s':''} from seasons not on your pass — pick that season above to see why.</p>`);
+/* ---------- add plays: best, the ones I'm in, by game, liked, my lists, my own clips ---------- */
+function renderPicker(){
+  const s=P.st(slug), games=P.gamesFor(slug).slice().sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)), open=new Set(games.map(g=>g.id));
+  const can=p=>p.own||open.has(p.g);
+  const all={ top:P.topPlays(slug,8), tagged:P.tagged(slug).filter(p=>!p.own), likes:s.likes.map(P.get).filter(Boolean), own:P.own.list(slug) };
+  s.lists.forEach(l=>{ all['list:'+l.id]=l.plays.map(P.get).filter(Boolean); });
+  const tabs=[['top','Best'],['tagged','I\'m in'],['game','By game']].concat(tapeOnly?[]:[['likes','Liked']]).concat(s.lists.filter(l=>l.plays.length).map(l=>['list:'+l.id,l.emoji+' '+l.name])).concat([['own','My clips']]);
+  if(!tabs.some(t=>t[0]===src)) src='top';
+  $('srcTabs').innerHTML=tabs.map(([k,l])=>`<button class="${src===k?'on':''}" data-src="${k}">${E(l)}${k==='game'?'':`<span class="n">${(all[k]||[]).filter(can).length}</span>`}</button>`).join('');
+  const inTape=new Set(reel.clips.map(c=>c.id)), area=$('pickArea'), grid=list=>`<div class="gp-grid">${list.map(p=>P.card(p,slug,{state:s,pick:true,sel:inTape.has(p.id)})).join('')}</div>`;
+  if(src==='own') return renderOwn(area,inTape,s);
+  let plays, top='';
+  if(src==='game'){
+    if(!games.length){ area.innerHTML=`<div class="gp-empty">No games yet. A game shows up here once your family has it.${tapeOnly?`<br><a class="btn btn-primary" style="margin-top:.9rem" href="${STORE}team.html?id=${encodeURIComponent(FR.me.teamId||'')}">Find my team's games</a>`:''}</div>`; return; }
+    if(!games.some(g=>g.id===pickGame)) pickGame=games[0].id;
+    top=`<div class="hb-games">${games.map(g=>`<button data-game="${g.id}" class="${g.id===pickGame?'on':''}">${E(g.label)}<small>${E(g.date)}</small></button>`).join('')}</div>`;
+    plays=P.forGame(pickGame).slice().sort((a,b)=>P.isTagged(b,slug,s)-P.isTagged(a,slug,s)||a.n-b.n);
+  } else plays=(all[src]||[]);
+  const shut=plays.filter(p=>!can(p)); plays=plays.filter(can);
+  if(src==='top'&&plays.length) top=`<div class="top-hint"><span><b>Your most-liked plays.</b> A good place to start.</span><button class="gp-btn pri" id="addTop">Add my best 6</button></div>`;
+  area.innerHTML = top + (plays.length ? grid(plays) : `<div class="gp-empty">${src.startsWith('list:')?'Nothing in this list yet. Save plays to it from the Film tab.':src==='likes'?'No liked plays yet. Tap the heart on a play in the Film tab.':src==='game'?'No plays in this game yet.':'Nothing here yet. Open By game and tap the plays you\'re in.'}</div>`)
+    + (shut.length?`<p style="font-size:.84rem;color:var(--muted);margin-top:.8rem">${shut.length} more ${shut.length>1?'plays are':'play is'} in film that isn't open for you. See "More" at the bottom of this page.</p>`:'');
+  area.classList.toggle('by-game',src==='game');
+  const at=$('addTop'); if(at) at.onclick=()=>{ const room=MAX-reel.clips.length, add=plays.filter(p=>!inTape.has(p.id)).slice(0,Math.min(6,room)); if(!add.length) return P.toast(room?'Your best plays are already in.':'That\'s 20. Take one out first.'); add.forEach(p=>reel.clips.push(clipFor(p))); changed(add[add.length-1].id); P.toast('Added '+add.length+(add.length>1?' plays.':' play.')); };
 }
-document.getElementById('srcTabs').onclick=e=>{ const b=e.target.closest('[data-src]'); if(b){ src=b.dataset.src; renderPicker(); } };
-document.getElementById('seasonChips').onclick=e=>{ const b=e.target.closest('[data-season]'); if(b){ season=b.dataset.season; renderPicker(); } };
-P.wireCards(document.getElementById('pickArea'), slug, renderPicker, (act,id)=>{
+function renderOwn(area,inTape,s){
+  const list=P.own.list(slug), used=P.own.used(slug), left=P.own.left(slug);
+  area.classList.remove('by-game');
+  area.innerHTML=`<div class="own-box"><p><b>Got a play we didn't film?</b> Add a clip from your phone. 15 seconds or shorter. You get ${P.OWN_MAX} for your whole career, so pick your best.</p>
+    <div class="own-meter"><span>${used} of ${P.OWN_MAX} used</span><div><i style="width:${used/P.OWN_MAX*100}%"></i></div></div>
+    <button class="btn btn-primary btn-block" id="ownAdd" ${left?'':'disabled'}>${left?'Add a clip':'All '+P.OWN_MAX+' used'}</button></div>`
+    + (list.length?`<div class="gp-grid">${list.map(p=>`<div>${P.card(p,slug,{state:s,pick:true,sel:inTape.has(p.id)})}<button class="own-rm" data-own-rm="${p.id}">Remove this clip</button></div>`).join('')}</div>`:'');
+  $('ownAdd').onclick=()=>$('ownFile').click();
+}
+const clipFor=p=>{ if(!p.own && !P.isTagged(p,slug)) P.toggleTag(p,slug);   // a play on your tape is a play you're in
+  return { id:p.id, tin:Math.max(.2,P.startOf(p)), tout:null, spot:(P.st(slug).spots||{})[p.id]||null }; };
+$('srcTabs').onclick=e=>{ const b=e.target.closest('[data-src]'); if(b){ src=b.dataset.src; renderPicker(); } };
+$('pickArea').addEventListener('click',e=>{
+  const g=e.target.closest('[data-game]'); if(g){ pickGame=g.dataset.game; return renderPicker(); }
+  const rm=e.target.closest('[data-own-rm]'); if(rm){ if(!confirm('Remove this clip? It still counts as one of your '+P.OWN_MAX+'.')) return;
+    const id=rm.dataset.ownRm; P.own.remove(slug,id).then(()=>{ reel.clips=reel.clips.filter(c=>c.id!==id); changed(); P.toast('Clip removed.'); }); }
+});
+P.wireCards($('pickArea'), slug, renderPicker, (act,id)=>{
   if(act!=='pick') return false;
   const i=reel.clips.findIndex(c=>c.id===id);
-  if(i>=0){ reel.clips.splice(i,1); P.toast('Removed from your tape'); }
-  else { if(reel.clips.length>=MAX){ P.toast('Max 20 plays per reel — keep it tight, keep it 🔥'); return true; } reel.clips.push({ id, tin:0.2, tout:null, spot:null }); P.toast('＋ Added to the end of your tape'); }
-  changed(); return true;
+  if(i>=0){ reel.clips.splice(i,1); changed(); P.toast('Taken out of your tape.'); return true; }
+  if(reel.clips.length>=MAX){ const m=$('meter'); m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); P.toast('That\'s 20. Take one out to add this one.'); return true; }
+  reel.clips.push(clipFor(P.get(id))); changed(id); const left=MAX-reel.clips.length; P.toast(left?'Added. '+left+(left===1?' spot':' spots')+' left.':'That\'s your top 20!');
+  return true;
 });
 
-document.getElementById('publishBtn').onclick=()=>{ if(!reel.clips.length) return P.toast('Add at least one play first.'); reel.published=true; persist(); renderPreview(); { const v=versions(); v.forEach(x=>x.published=x.id===reel._ver); saveVersions(v); renderVersions(); } P.toast('✅ Published! It’s on your profile now — your parent got a heads-up too.'); };
-document.getElementById('zipBtn').onclick=()=>P.toast(`⬇ Demo: a ZIP of all ${P.tagged(slug,true).length} plays on your pass starts downloading (Phase 1: straight from Bunny Storage).`,4200);
-document.getElementById('unlockBtn').onclick=()=>FR.paywallCheckout(`Highlight Mode — ${me.name}`,'Highlight builder + ZIP download + public reel',40,'highlight_unlock',render);
-render();
+/* ---------- my own clip: pick the video, pick the 15 seconds, name it ---------- */
+const ownEl=$('own'), ov=ownEl.querySelector('video'); let ownTmp=null;
+function closeOwn(){ ov.pause(); ownEl.hidden=true; lock(false); if(ownTmp){ URL.revokeObjectURL(ownTmp.url); ownTmp=null; } ov.removeAttribute('src'); ov.load(); }
+$('ownX').onclick=closeOwn; $('ownCancel').onclick=closeOwn; ownEl.addEventListener('click',e=>{ if(e.target===ownEl) closeOwn(); });
+$('ownStage').onclick=()=>{ if(ov.paused) ov.play().catch(()=>{}); else ov.pause(); };
+P.everyFrame(ov, t=>{ if(ownTmp && !ov.paused && t>=ownTmp.off+ownTmp.len-.03) ov.currentTime=ownTmp.off; });
+$('ownWin').oninput=e=>{ if(!ownTmp) return; ownTmp.off=+e.target.value; ov.currentTime=ownTmp.off; };
+$('ownFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  if(!/^video\//.test(f.type)) return P.toast('That file isn’t a video.');
+  if(f.size>300*1024*1024) return P.toast('That video is too big. Trim it on your phone first.');
+  if(!P.own.left(slug)) return P.toast('You\'ve used all '+P.OWN_MAX+' of your clips.');
+  ownTmp={ blob:f, url:URL.createObjectURL(f), off:0, len:0 };
+  ov.onloadedmetadata=()=>{ if(!ownTmp) return; const d=ov.duration; if(!isFinite(d)||d<1){ closeOwn(); return P.toast('We couldn\'t read that video. Try another one.'); }
+    const long=d>P.OWN_SECONDS+.2; ownTmp.len=long?P.OWN_SECONDS:+d.toFixed(2); $('ownWinL').hidden=!long; const w=$('ownWin'); w.max=Math.max(0,d-P.OWN_SECONDS).toFixed(1); w.value=0;
+    $('ownS').textContent=long?'This video is '+Math.round(d)+' seconds long. Pick your '+P.OWN_SECONDS+'.':secs(d)+' long'; ov.play().catch(()=>{}); };
+  ov.onerror=()=>{ if(ownTmp){ closeOwn(); P.toast('We couldn\'t read that video. Try another one.'); } };
+  ov.src=ownTmp.url; const left=P.own.left(slug);
+  $('ownCost').innerHTML='This uses <b>1 of your '+P.OWN_MAX+' clips</b>. You\'ll have '+(left-1)+' left for your whole career.';
+  $('ownName').value=''; $('ownNote').value=''; $('ownS').textContent=''; ownEl.hidden=false; lock(true); };
+function grab(v,t){ return new Promise(ok=>{ const snap=()=>{ try{ const c=document.createElement('canvas'); c.width=320; c.height=180; const k=Math.max(320/v.videoWidth,180/v.videoHeight), w=v.videoWidth*k, h=v.videoHeight*k; c.getContext('2d').drawImage(v,(320-w)/2,(180-h)/2,w,h); ok(c.toDataURL('image/jpeg',.6)); }catch(e){ ok(''); } };
+  v.pause(); v.addEventListener('seeked',snap,{once:true}); v.currentTime=t; setTimeout(()=>ok(''),1500); }); }
+$('ownForm').onsubmit=e=>{ e.preventDefault(); if(!ownTmp||!ownTmp.len) return; const name=$('ownName').value.trim(); if(!name) return $('ownName').focus();
+  const t=ownTmp, note=$('ownNote').value;
+  grab(ov, t.off+Math.min(1,t.len/2)).then(poster=>P.own.add(slug,{ label:name, note, off:t.off, len:t.len, blob:t.blob, poster })).then(p=>{ closeOwn(); src='own';
+    if(reel.clips.length<MAX){ reel.clips.push(clipFor(p)); changed(p.id); P.toast('Added to your clips and to your tape.'); } else { renderPicker(); P.toast('Added to your clips. Your tape is full, so take a play out to use it.'); }
+  }).catch(()=>P.toast('That didn\'t save. Try again.')); };
+
+$('publishBtn').onclick=()=>{ if(!reel.clips.length) return P.toast('Add a play first.'); reel.published=true; persist(); renderPreview(); { const v=versions(); v.forEach(x=>x.published=x.id===reel._ver); saveVersions(v); renderVersions(); } P.toast('Saved. It\'s on your profile now, and your parent got a heads-up.'); };
+$('zipBtn').onclick=()=>P.toast('Demo: a folder with all '+P.tagged(slug,true).length+' plays you\'re in would start downloading.',4200);
+$('unlockBtn').onclick=()=>FR.paywallCheckout('Highlight Builder — '+me.name,'Your top 20 tape. Pay once, keep it for good.',40,'highlight_unlock',render);
+P.own.load(slug).then(render,render);
 }
 </script>
 <script src="assets/motion.js"></script>

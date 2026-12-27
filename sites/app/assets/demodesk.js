@@ -48,7 +48,7 @@
     if (p === '/film') { // the film sandbox (filmdesk.js), as staff see it. Every seeded person already has their private link
       if (!window.GFNDesk) return bad('This part isn\'t in the demo.', 404);
       const s = GFNDesk.readDemo(), links = {}; Object.values(s.teams).forEach(t => { links[t.id] = {}; t.people.forEach(x => { links[t.id][x.id] = now - 30 * 24 * H; }); });
-      return wait({ me: { kind: 'staff', name: user.name, email: user.email }, teams: s.teams, games: s.games, crew: s.crew, howto: s.howto, links });
+      return wait({ me: { kind: 'staff', name: user.name, email: user.email }, teams: s.teams, games: s.games, crew: s.crew, howto: s.howto, leagues: s.leagues || {}, known: s.known || [], links });
     }
     if (p === '/cases') {
       if (method === 'GET') return wait({ cases: st.cases });

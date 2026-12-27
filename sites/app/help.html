@@ -13,27 +13,27 @@
 <style>
   .hp{max-width:860px;margin:0 auto;padding:2.2rem 1.1rem 5rem}
   .hp h1{font-family:var(--display);text-transform:uppercase;font-size:clamp(2rem,5vw,3rem);line-height:1}
-  .hp .lede{color:var(--muted);margin:.6rem 0 1.4rem}
+  .hp .lede{color:var(--muted);margin:.6rem 0 1.4rem;font-size:1.05rem}
   .hp-cta{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.6rem}
-  .hp-page{background:var(--surface);border:1px solid rgba(255,210,0,.4);border-radius:12px;padding:.8rem 1rem;margin-bottom:1.2rem;font-size:.88rem;word-break:break-all}
+  .hp-page{background:var(--surface);border:1px solid rgba(255,210,0,.4);border-radius:12px;padding:.8rem 1rem;margin-bottom:1.2rem;font-size:.95rem;word-break:break-all}
   .hp details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:.55rem}
   .hp summary{cursor:pointer;padding:.85rem 1rem;font-weight:700}
   .hp-end{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin-top:2.2rem}
   .hp-end div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:.35rem;align-items:flex-start}
-  .hp-end small{color:var(--muted);font-size:.85rem;margin-bottom:.4rem}
+  .hp-end small{color:var(--muted);font-size:.92rem;margin-bottom:.4rem}.hp-end .btn{min-height:48px}
 </style>
 </head>
 <body>
 <div id="hdr"></div>
 <main class="hp">
   <h1>Help Center</h1>
-  <p class="lede">Search any question, or pick who you are for a 5-step quick start. Still stuck? A real person on our team will help — usually within a few hours.</p>
+  <p class="lede">Type a question, or pick who you are for your first steps. Still stuck? Open a request and a person writes back, usually within a few hours.</p>
   <div id="pg"></div>
   <div id="hc"></div>
   <div class="hp-end">
-    <div><b>🙋 Open a request</b><small>We'll see the page you were on.</small><button class="btn btn-primary" id="human">Open a request</button></div>
-    <div><b>📚 The Academy</b><small>Longer guides, with certificates.</small><a class="btn btn-ghost" href="academy.html">Open the Academy</a></div>
-    <div><b>▶ Walkthrough videos</b><small>30-second screen recordings.</small><a class="btn btn-ghost" href="demo.html#videos">Watch them</a></div>
+    <div><b>Open a request</b><small>We get the page you were on.</small><button class="btn btn-primary" id="human">Open a request</button></div>
+    <div><b>The guides</b><small>A few numbered steps each.</small><a class="btn btn-ghost" href="academy.html">Open the guides</a></div>
+    <div><b>How-to videos</b><small>Short, with a voice.</small><a class="btn btn-ghost" href="academy.html#watch">Watch them</a></div>
   </div>
 </main>
 <script src="assets/forms.js"></script>
@@ -44,14 +44,16 @@
 <script src="assets/app.js"></script>
 <script src="assets/appbar.js"></script>
 <script src="assets/links.js"></script>
-<script src="assets/help.js?v=8" data-kit="help.js"></script>
+<script src="assets/quickguide.js"></script>
+<script src="assets/help.js?v=13" data-kit="help.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('help');
-/* help.html?page=<link> — someone shared the page they're stuck on */
+/* The Help Center. Every question and answer comes from the one list in assets/help.js;
+   the first steps are the quick guide (assets/quickguide.js).
+   help.html?page=<link>: someone shared the page they're stuck on. help.html#q-<id> opens one answer. */
 const pg = new URLSearchParams(location.search).get('page');
-if (pg) document.getElementById('pg').innerHTML = `<div class="hp-page">📎 We'll look at this page with you: <b>${GFN.esc(pg)}</b></div>`;
-const u = GFNAcct.user();
-GFNHelp.center(document.getElementById('hc'), { role: u ? ({ player: 'player', coach: 'coach', admin: 'coach' })[u.role] || (u.parentOf || u.kids ? 'parent' : 'fan') : 'fan' });
+if (pg) document.getElementById('pg').innerHTML = `<div class="hp-page">We'll look at this page with you: <b>${GFN.esc(pg)}</b></div>`;
+GFNHelp.center(document.getElementById('hc'));
 function ready(){
   if (!GFNHelp.human) return setTimeout(ready, 150);
   document.getElementById('human').onclick = () => GFNHelp.human();

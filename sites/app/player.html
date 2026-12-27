@@ -74,7 +74,9 @@ const page = document.getElementById('page');
 if (!p) {
   page.innerHTML = `<div class="card" style="max-width:520px;margin:3rem auto;text-align:center"><h2>Player not found</h2><p style="margin:.6rem 0 1.2rem">Search for a player or team instead.</p><a class="btn btn-primary" href="index.html">Browse Games</a></div>`;
 } else {
-  const t = GFN.teams[p.team];
+  /* the player's team: one with an account, or a guest team (no account yet) that only has a name and an auto badge */
+  const tn = String(p.teamName||'').match(/^(.*\S)\s+(\d{1,2}U|JV|Varsity)$/i);
+  const t = (GFN.team && GFN.team(p.team)) || GFN.teams[p.team] || { id:p.team, name:tn?tn[1]:(p.teamName||''), squad:tn?tn[2]:'', c1:'#475569', c2:'#0f172a', league:'', city:'', guest:true };
   const has = GFNPlayers.hasProfile(p);
   const E = GFN.esc;
   const first = p.name.split(' ')[0];
@@ -106,9 +108,9 @@ if (!p) {
             ${p.photo ? `<img src="${p.photo}" alt="${E(p.name)} in game action">` : `<div><div class="ph-num">${p.num}</div><div class="ph-note">Photo coming</div></div>`}
           </div>
           <div class="pp-id">
-            <span class="pill" style="background:var(--yellow-dim);color:var(--yellow)">✓ ${E(p.pass)} Player Pass</span>
+            <span class="pill" style="background:var(--yellow-dim);color:var(--yellow)">✓ ${E(GFNPlayers.passLabel(p))}</span>
             <h1>${E(p.name)} <span>#${p.num}</span></h1>
-            <div class="pp-meta">${p.pos} · ${t.name} ${t.squad} · ${t.league} · ${t.city}</div>
+            <div class="pp-meta">${[p.pos, (t.name+' '+(t.squad||'')).trim(), t.league, t.city].filter(Boolean).map(E).join(' · ')}</div>
             <div class="pp-chips">
               <span class="chip-s"><b>${GP.tagged(p.slug).filter(x=>!GP.SEASONS[GP.game(x.g).season].future).length}</b>tagged plays</span>
               <span class="chip-s"><b>${p.views||0}</b>play views</span>
@@ -127,10 +129,10 @@ if (!p) {
       <div class="layout" style="margin-top:1.4rem">
         <div>
           <div class="panel">
-            <div class="panel-head"><h3>🎬 Highlight Reel</h3>${hasReel?'<span class="status-tag st-rec">PUBLIC</span>':''}</div>
+            <div class="panel-head"><h3>${E(first)}'s Top 20</h3>${hasReel?'<span class="status-tag st-rec">PUBLIC</span>':''}</div>
             <div class="panel-body">
-              ${hasReel ? `<div id="reelBox"></div><p style="color:var(--muted);font-size:.8rem;margin-top:.6rem">Public — anyone can watch ${E(first)}'s reel, no account needed.</p>`
-                       : `<p style="color:var(--muted);font-size:.92rem">${E(first)} hasn't built a highlight reel yet. Reels are made in the Film Room from tagged plays.</p>`}
+              ${hasReel ? `<div id="reelBox"></div><p style="color:var(--muted);font-size:.86rem;margin-top:.6rem">${E(first)}'s 20 best plays, picked by ${E(first)}. Anyone can watch, no account needed. It stays here after the season ends.</p>`
+                       : `<p style="color:var(--muted);font-size:.92rem">${E(first)} hasn't saved a highlight tape yet.</p>`}
             </div>
           </div>
           <div class="panel" style="margin-top:1.4rem">
@@ -138,7 +140,7 @@ if (!p) {
             <div class="tg-strip" style="padding-top:1rem" id="topStrip"></div>
           </div>
           <div class="panel" style="margin-top:1.4rem">
-            <div class="panel-head"><h3>🏷️ ${E(first)}'s tagged plays</h3><span style="display:flex;gap:.5rem;align-items:center"><span style="font-size:.8rem;color:var(--muted)" id="tgSum"></span><button class="gp-playall" id="tgAll" hidden>▶ Play all</button></span></div>
+            <div class="panel-head"><h3>Every play ${E(first)} is in</h3><span style="display:flex;gap:.5rem;align-items:center"><span style="font-size:.8rem;color:var(--muted)" id="tgSum"></span><button class="gp-playall" id="tgAll" hidden>▶ Play all</button></span></div>
             <div class="fan-note" id="fanNote"></div>
             <div class="panel-body flush" id="tgGames"></div>
           </div>
@@ -153,7 +155,8 @@ if (!p) {
         </aside>
       </div>`;
 
-    if (hasReel) GP.player(document.getElementById('reelBox'), GP.reel(p.slug), { title: E(p.name)+' — '+E(p.reel||'Highlight Reel') });
+    /* a player's own clips are kept on their device for now, so load those first and the tape plays whole */
+    if (hasReel) { const showReel = () => GP.player(document.getElementById('reelBox'), GP.reel(p.slug), { title: E(p.name)+' · '+E(p.reel||'Top 20') }); GP.own.load(p.slug).then(showReel, showReel); }
 
     /* tagged plays: fans see WHICH games; the plays inside only play if you have that game */
     function canWatch(g){
@@ -169,24 +172,25 @@ if (!p) {
       const ids = Object.keys(tg).filter(id => !GP.SEASONS[GP.game(id).season].future);
       let total=0, open=0;
       document.getElementById('tgGames').innerHTML = ids.map(id => {
-        const g = GP.game(id), list = tg[id], c = canWatch(g); total += list.length; if (c.ok) open += list.length;
+        const g = GP.game(id, p.slug), list = tg[id], c = canWatch(g); total += list.length; if (c.ok) open += list.length;
         const price = g.store && GFN.games[g.store] ? GFN.games[g.store].recording : g.price;
         return `<div class="tg-game"><div class="tg-head"><div class="cnt">${list.length}<small>plays</small></div>
-            <div class="inf"><b>${E(g.label)} · ${E(g.score)}</b><small>${E(GP.SEASONS[g.season].label)} · ${E(GP.SEASONS[g.season].teamName)}${c.ok?' · ✓ '+E(c.why):''}</small></div>
+            <div class="inf"><b>${E(g.label)}${g.score?' · '+E(g.score):''}</b><small>${E(GP.SEASONS[g.season].label)} · ${E(g.away===p.team?(t.name+' '+(t.squad||'')).trim():GP.SEASONS[g.season].teamName)}${c.ok?' · ✓ '+E(c.why):''}</small></div>
             ${c.ok ? `<button class="btn btn-ghost" data-all="${id}">▶ Watch all ${list.length}</button>`
                    : (g.store ? `<a class="btn btn-primary" href="game.html?id=${g.store}">Get this game · $${price.toFixed(2)}</a>` : `<button class="btn btn-primary" data-buy="${id}">Get this game · $${price.toFixed(2)}</button>`)}</div>
           <div class="tg-strip">${list.map((x,i)=>`<button class="${c.ok?'':'lk'}" data-g="${id}" data-i="${i}" style="background-image:url(${GP.clip(x).poster})" aria-label="Play ${x.n}"><span>PLAY ${x.n} · ${E(x.label)}</span><em>❤ ${GP.likeCount(x)} · ⊕ ${GP.saveCount(x)}</em></button>`).join('')}</div></div>`;
-      }).join('') || `<p style="padding:1rem 1.2rem;color:var(--muted)">No tagged plays yet.</p>`;
+      }).join('') || `<p style="padding:1rem 1.2rem;color:var(--muted)">No plays yet.</p>`;
       document.getElementById('tgSum').textContent = `${total} plays · ${ids.length} games`;
-      document.getElementById('fanNote').innerHTML = isMine ? `👪 You're ${E(first)}'s parent — you can watch every tagged play.`
-        : open===total ? `✓ You can watch all ${total} of ${E(first)}'s tagged plays.`
-        : `You can watch <b style="color:var(--ink)">${open} of ${total}</b> tagged plays. The rest are in games you don't have yet — get the game (or a Team Pass) to watch ${E(first)}'s plays in it. ${GFN.user()?'<button class="btn btn-ghost demo-only" id="demoOwn" style="padding:.25rem .7rem;font-size:.78rem;margin-left:.3rem">🚧 Demo: give me these games</button>':''}`;
+      const spotNote = ` 📍 Each play stops for a second and circles ${E(first)}.`;
+      document.getElementById('fanNote').innerHTML = isMine ? `You're ${E(first)}'s parent, so you can watch every play.` + spotNote
+        : open===total ? `You can watch all ${total} of ${E(first)}'s plays.` + spotNote
+        : `You can watch <b style="color:var(--ink)">${open} of ${total}</b> plays. The rest are in games you don't have yet. Get the game (or a Team Pass) to watch ${E(first)}'s plays in it. ${GFN.user()?'<button class="btn btn-ghost demo-only" id="demoOwn" style="padding:.25rem .7rem;font-size:.78rem;margin-left:.3rem">🚧 Demo: give me these games</button>':''}`;
       const tgEl = document.getElementById('tgGames');
-      tgEl.querySelectorAll('[data-all]').forEach(b => b.onclick = () => GP.watch(tg[b.dataset.all].map(x=>x.id), 0, {title:E(first)+' — '+E(GP.game(b.dataset.all).label)}));
+      tgEl.querySelectorAll('[data-all]').forEach(b => b.onclick = () => GP.watch(tg[b.dataset.all].map(x=>x.id), 0, {title:E(first)+' · '+E(GP.game(b.dataset.all, p.slug).label), spot:p.slug}));
       const allIds = ids.filter(id => canWatch(GP.game(id)).ok).flatMap(id => tg[id].map(x=>x.id)), ta = document.getElementById('tgAll');
       ta.hidden = !allIds.length; ta.textContent = '▶ Play all ' + allIds.length;
-      ta.onclick = () => GP.watch(allIds, 0, {title:E(first)+'’s plays you can watch'});
-      tgEl.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { if (b.classList.contains('lk')) return GP.toast('🔒 Get this game to watch '+E(first)+'’s plays in it.'); GP.watch(tg[b.dataset.g].map(x=>x.id), +b.dataset.i); });
+      ta.onclick = () => GP.watch(allIds, 0, {title:E(first)+'’s plays', spot:p.slug});   // every play this player is in, each with the spotlight on them
+      tgEl.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { if (b.classList.contains('lk')) return GP.toast('🔒 Get this game to watch '+E(first)+'’s plays in it.'); GP.watch(tg[b.dataset.g].map(x=>x.id), +b.dataset.i, {spot:p.slug}); });
       tgEl.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const g = GP.game(b.dataset.buy);
         GFN.openCheckout(`Game film — ${g.label}`, `${GP.SEASONS[g.season].label} · full game + every cut play`, g.price, 'rec_'+g.id, renderTagged); });
       const d = document.getElementById('demoOwn'); if (d) d.onclick = () => { ids.forEach(id => { const g=GP.game(id); if(!canWatch(g).ok) GFNAcct.buy(g.store?'rec_'+g.store:'rec_'+g.id); }); GP.toast('🚧 Demo: those games are on your account now.'); renderTagged(); if(window.renderTop) renderTop(); };
@@ -194,7 +198,7 @@ if (!p) {
     renderTagged();
     const tops=GP.topPlays(p.slug,6);
     window.renderTop=function(){ document.getElementById('topStrip').innerHTML=tops.map((x,i)=>{ const ok=canWatch(GP.game(x.g)).ok; return `<button class="${ok?'':'lk'}" data-top="${i}" style="background-image:url(${GP.clip(x).poster})"><span>#${i+1} · ${E(x.label)}</span><em>❤ ${GP.likeCount(x)} · ⊕ ${GP.saveCount(x)}</em></button>`; }).join('');
-    document.querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>{ if(b.classList.contains('lk')) return GP.toast('🔒 Get that game to watch this play.'); const ok=tops.filter(x=>canWatch(GP.game(x.g)).ok); GP.watch(ok.map(x=>x.id), ok.indexOf(tops[+b.dataset.top]), {title:E(first)+'’s top plays'}); }); };
+    document.querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>{ if(b.classList.contains('lk')) return GP.toast('🔒 Get that game to watch this play.'); const ok=tops.filter(x=>canWatch(GP.game(x.g)).ok); GP.watch(ok.map(x=>x.id), ok.indexOf(tops[+b.dataset.top]), {title:E(first)+'’s top plays', spot:p.slug}); }); };
     renderTop();
 
     document.getElementById('followBtn').onclick = function(){

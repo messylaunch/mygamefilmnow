@@ -24,9 +24,10 @@
 <script src="assets/teamart.js"></script>
 <script src="assets/shell.js"></script>
 <script src="assets/plays.js"></script>
+<script src="assets/quickguide.js"></script>
 <script>
-if(FRShell.mount('profile')!==false){
-  const E=GFN_esc;
+if(FRShell.mount('profile',{tape:true})!==false){
+  const E=GFN_esc, GP=GFNPlays;
   const slug=new URLSearchParams(location.search).get('p')||FR.me.slug||'zach-riddle';
   const p=GFNPlayers.get(slug);
   const box=document.getElementById('prof');
@@ -34,14 +35,19 @@ if(FRShell.mount('profile')!==false){
     box.innerHTML=`<div class="panel" style="max-width:520px;margin:2rem auto;text-align:center"><div class="panel-body" style="padding:2rem">
       ${p?GFNPlayers.avatar(p,80,['#2a2b33','#1d1e24']):''}
       <h2 style="margin-top:1rem">${p?E(p.name)+' #'+p.num:'Player not found'}</h2>
-      <p style="color:var(--muted);margin:.6rem 0 0">${p?'No profile yet — it turns on when a parent activates a Player Pass.':''}</p></div></div>`;
-  } else {
+      <p style="color:var(--muted);margin:.6rem 0 0">${p?'No profile yet. It turns on when a parent activates a Player Pass or the Highlight Builder.':''}</p></div></div>`;
+  } else GP.own.load(p.slug).then(draw,draw);   // their own clips first, so the tape plays whole
+
+  function draw(){
     const mine = p.slug===FR.me.slug && !FR.me.coach;
-    const first=p.name.split(' ')[0];
-    const team={eagles12u:['Lakeland Lumberjacks 12U','#c08a00','#141414'],storm12u:['Winter Haven Storm 12U','#2563eb','#101d4d'],rams10u:['Auburndale Rams 10U','#dc2626','#5f1111']}[p.team]||['','#333','#111'];
+    const first=p.name.split(' ')[0], viewer=FR.me.slug||p.slug;
+    const gt=FRShell.guestTeam({ team:p.teamName||'', teamId:p.team });
+    const team={eagles12u:['Lakeland Lumberjacks 12U','#c08a00','#141414'],eagles10u:['Lakeland Lumberjacks 10U','#c08a00','#141414'],storm12u:['Winter Haven Storm 12U','#2563eb','#101d4d'],rams10u:['Auburndale Rams 10U','#dc2626','#5f1111']}[p.team]||[p.teamName||'',gt.c1,gt.c2];
     document.title=`${p.name} #${p.num} — Film Room`;
-    const GP=GFNPlays, rs=GP.st(p.slug).reel, hasReel=!!(p.reel || (rs&&rs.published));
+    const rs=GP.st(p.slug).reel, hasReel=!!(p.reel || (rs&&rs.published));
     const tg=GP.taggedGames(p.slug), tagN=GP.tagged(p.slug).length;
+    const canWatch=x=>FR.me.coach || GP.canUse(viewer,x);           // film this viewer has
+    const allIds=Object.values(tg).flat().filter(canWatch).map(x=>x.id);
     const mates=GFNPlayers.team(p.team).filter(x=>x.slug!==p.slug && GFNPlayers.hasProfile(x));
     box.innerHTML=`
     <div class="profile-hero art">${GFNArt.layer({id:p.team,name:team[0].replace(/ \d+U$/,''),c1:team[1],c2:team[2]},'card')}
@@ -51,51 +57,64 @@ if(FRShell.mount('profile')!==false){
       </div>
       <div style="flex:1;min-width:240px">
         <h1>${E(p.name)} <span style="color:var(--gold)">#${p.num}</span></h1>
-        <div class="profile-meta">${p.pos} · ${team[0]} · ${E(p.pass)} Player Pass</div>
+        <div class="profile-meta">${E(p.pos)} · ${E(team[0])} · ${E(GFNPlayers.passLabel(p))}</div>
         <div class="stat-chips">
-          <span class="stat-chip"><b>${tagN}</b> tagged plays</span>
+          <span class="stat-chip"><b>${tagN}</b> ${tagN===1?'play':'plays'}</span>
           <span class="stat-chip"><b>${p.views||0}</b> play views</span>
           <span class="stat-chip"><b>${p.seasons||1}</b> season${(p.seasons||1)>1?'s':''} on GFN</span>
           <span class="stat-chip"><b>${p.followers||0}</b> followers</span>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:.5rem">
-        ${mine?`<button class="btn btn-primary" onclick="GFNPlays.toast('✎ Demo: edit your photo (a game-film action shot, or one a parent uploads), bio and optional stats. A parent approves changes.',4200)">✎ Edit Profile</button>`:''}
-        <a class="btn btn-ghost" href="https://app.mygamefilmnow.com/player.html?p=${p.slug}">👀 Public profile</a>
+        ${mine?`<button class="btn btn-primary" onclick="GFNPlays.toast('Demo: change your photo (an action shot from game film, or one a parent uploads), your bio and your stats. A parent approves changes.',4200)">Edit profile</button>`:''}
+        <a class="btn btn-ghost" href="https://app.mygamefilmnow.com/player.html?p=${p.slug}">See my public profile</a>
       </div>
     </div>
+    ${mine?'<div data-quick-guide style="margin-top:1.2rem"></div>':''}
     <div class="layout" style="margin-top:1.5rem">
       <div>
         <div class="panel">
-          <div class="panel-head"><h3>🎬 Public Highlight Montage</h3>${p.reel?'<span class="tag tag-gold">HIGHLIGHT MODE ✓</span>':''}</div>
+          <div class="panel-head"><h3>${mine?'My':E(first)+'’s'} Top 20</h3>${mine?'<a href="highlights.html" style="font-weight:800;font-size:.9rem">Change it</a>':''}</div>
           <div class="panel-body">
             ${hasReel?`<div id="reelBox"></div>
-              <p style="font-size:.83rem;color:var(--muted);margin-top:.8rem">This reel is public — family, friends and scouts can watch it without an account.${mine?' Change it any time in the <a href="highlights.html">Highlight Builder</a>.':''}</p>`
-            :`<p style="color:var(--muted);font-size:.92rem">${mine?'No reel yet — tag your best plays, then build one in the <a href="highlights.html">Highlight Builder</a>.':E(first)+' hasn\'t built a highlight reel yet.'}</p>`}
+              <p style="font-size:.86rem;color:var(--muted);margin-top:.8rem">Anyone can watch this tape, no account needed. It stays here after the season ends.</p>`
+            :`<p style="color:var(--muted);font-size:.95rem">${mine?'No tape yet. Pick your best plays and save it.':E(first)+' hasn\'t saved a highlight tape yet.'}</p>
+              ${mine?'<a class="btn btn-primary" style="margin-top:.8rem" href="highlights.html">Build my Top 20</a>':''}`}
           </div>
         </div>
         <div class="panel" style="margin-top:1.4rem">
-          <div class="panel-head"><h3>🎞️ Tagged in ${Object.keys(tg).length} games</h3>${(()=>{const ids=Object.keys(tg).filter(id=>{const g=GP.game(id);return GP.seasonAccess(FR.me.slug||p.slug,g.season).open||FR.me.coach;}).flatMap(id=>tg[id].map(x=>x.id));return ids.length?`<button class="gp-playall" id="tgAll" data-ids="${ids.join(',')}">▶ Play all ${ids.length}</button>`:'';})()}</div>
+          <div class="panel-head"><h3>Every play ${mine?'I\'m':E(first)+' is'} in</h3><span style="font-size:.84rem;color:var(--muted)">${tagN} ${tagN===1?'play':'plays'} · ${Object.keys(tg).length} ${Object.keys(tg).length===1?'game':'games'}</span></div>
+          <div class="panel-body">
+            ${allIds.length?`<button class="btn btn-primary btn-block" id="tgAll" style="min-height:52px;white-space:normal">▶ Watch all ${allIds.length} ${allIds.length===1?'play':'plays'}</button>
+              <p style="font-size:.86rem;color:var(--muted);margin:.7rem 0 0">📍 The spotlight is on. Each play stops for a second and circles ${mine?'you':E(first)}, so nobody has to hunt for the number.</p>`
+            :`<p style="color:var(--muted);font-size:.95rem;margin:0">${tagN?'These plays are in games you don\'t have yet.':'No plays yet.'}</p>`}
+          </div>
           <div class="panel-body flush">
-            ${Object.keys(tg).map(GP.game).map(g=>{ const a=GP.seasonAccess(FR.me.slug||p.slug,g.season); const open=a.open||FR.me.coach; return `<a class="game-row" href="${open?'film-room.html?g='+g.id:'#'}" ${open?'':'onclick="return false" style="opacity:.6"'}><div class="gr-date"><b>${tg[g.id].length}</b><small>plays</small></div><div class="gr-info"><b>${E(g.label)} · ${g.score}</b><small>${E(GP.SEASONS[g.season].label)} · ${E(GP.SEASONS[g.season].teamName)}</small></div><span class="tag ${open?'tag-new':'tag-dim'}">${open?'▶':'🔒'}</span></a>`; }).join('')}
+            ${Object.keys(tg).map(id=>GP.game(id,p.slug)).map(g=>{ const ids=tg[g.id].filter(canWatch).map(x=>x.id), open=ids.length>0, S=GP.SEASONS[g.season];
+              return `<a class="game-row" href="#" data-ids="${ids.join(',')}" data-g="${E(g.label)}" ${open?'':'style="opacity:.6"'}><div class="gr-date"><b>${tg[g.id].length}</b><small>${tg[g.id].length===1?'play':'plays'}</small></div><div class="gr-info"><b>${E(g.label)}${g.score?' · '+E(g.score):''}</b><small>${E(S.label)} · ${E(g.away===p.team?team[0]:S.teamName)}</small></div><span class="tag ${open?'tag-new':'tag-dim'}">${open?'▶':'🔒'}</span></a>`; }).join('')}
           </div>
         </div>
       </div>
       <aside>
-        ${p.bio?`<div class="panel"><div class="panel-head"><h3>📝 Bio</h3></div><div class="panel-body"><p style="font-size:.9rem;color:var(--muted)">${E(p.bio)}</p></div></div>`:''}
-        ${p.stats&&p.stats.length?`<div class="panel" style="margin-top:1.2rem"><div class="panel-head"><h3>📊 Stats</h3>${mine?'<a href="#" onclick="GFNPlays.toast(\'Stats are optional — show them or hide them.\');return false">Edit</a>':''}</div><div class="panel-body flush">
+        ${p.bio?`<div class="panel"><div class="panel-head"><h3>Bio</h3></div><div class="panel-body"><p style="font-size:.95rem;color:var(--muted)">${E(p.bio)}</p></div></div>`:''}
+        ${p.stats&&p.stats.length?`<div class="panel" style="margin-top:1.2rem"><div class="panel-head"><h3>Stats</h3>${mine?'<a href="#" onclick="GFNPlays.toast(\'Stats are up to you. Show them or hide them.\');return false">Edit</a>':''}</div><div class="panel-body flush">
           ${p.stats.map(([k,v])=>`<div class="game-row"><div class="gr-info"><b>${E(k)}</b></div><span class="tag tag-gold">${E(v)}</span></div>`).join('')}</div></div>`:''}
-        ${mates.length?`<div class="panel" style="margin-top:1.2rem"><div class="panel-head"><h3>🏈 Teammates</h3></div><div class="panel-body" style="display:flex;gap:.7rem;flex-wrap:wrap">
-          ${mates.map(m=>`<a href="profile.html?p=${m.slug}" style="display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.72rem;color:var(--muted);width:60px;text-align:center">${GFNPlayers.avatar(m,48,[team[1],team[2]])}${E(m.name.split(' ')[0])}</a>`).join('')}</div></div>`:''}
+        ${mates.length?`<div class="panel" style="margin-top:1.2rem"><div class="panel-head"><h3>Teammates</h3></div><div class="panel-body" style="display:flex;gap:.7rem;flex-wrap:wrap">
+          ${mates.map(m=>`<a href="profile.html?p=${m.slug}" style="display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.82rem;color:var(--muted);width:64px;text-align:center">${GFNPlayers.avatar(m,48,[team[1],team[2]])}${E(m.name.split(' ')[0])}</a>`).join('')}</div></div>`:''}
       </aside>
     </div>`;
-    if(hasReel) GP.player(document.getElementById('reelBox'), GP.reel(p.slug), { title:E(p.name)+' — '+E(p.reel||'Highlight Reel') });
-    const ta=document.getElementById('tgAll'); if(ta) ta.onclick=()=>GP.watch(ta.dataset.ids.split(','),0,{title:E(first)+'’s tagged plays'});
+    if(hasReel) GP.player(document.getElementById('reelBox'), GP.reel(p.slug), { title:E(p.name)+' · '+E(p.reel||'Top 20') });
+    /* every play this player is in, one after another, each with the spotlight on them */
+    const ta=document.getElementById('tgAll'); if(ta) ta.onclick=()=>GP.watch(allIds,0,{ title:E(first)+'’s plays', spot:p.slug });
+    box.querySelectorAll('.game-row[data-ids]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const ids=a.dataset.ids.split(',').filter(Boolean);
+      if(!ids.length) return GP.toast(FR.me.tapeOnly?'Your family doesn\'t have this game yet. Tap Get games at the bottom.':'This game isn\'t open on your pass.');
+      GP.watch(ids,0,{ title:E(first)+' · '+a.dataset.g, spot:p.slug }); });
+    if(window.GFNQuickGuide && GFNQuickGuide.fill) GFNQuickGuide.fill(box);
     if(mine){
-      box.insertAdjacentHTML('beforeend',`<div class="panel" id="notify" style="margin-top:1.4rem;scroll-margin-top:110px"><div class="panel-head"><h3>🔔 My notifications</h3><button class="gp-btn pri" id="ntAllow">📲 Turn on for this phone</button></div>
-        <div class="panel-body">${GFNNotify.panel('kid')}<p style="font-size:.76rem;color:var(--muted);margin:.8rem 0 0">These are pushes in the app only. We never text or email you — your parent gets the emails and can see these settings too.</p></div></div>`);
-      GFNNotify.wire(box,i=>GP.toast(i.checked?'🔔 On':'🔕 Off — it still shows in the app'));
-      document.getElementById('ntAllow').onclick=()=>GFNNotify.allow(r=>GP.toast(r==='granted'?'📲 Notifications are on for this device':r==='unsupported'?'This browser can\'t do notifications — the app can.':'Notifications are blocked — turn them on in your phone\'s settings.',4200));
+      box.insertAdjacentHTML('beforeend',`<div class="panel" id="notify" style="margin-top:1.4rem;scroll-margin-top:110px"><div class="panel-head" style="flex-wrap:wrap;gap:.6rem"><h3>My notifications</h3><button class="gp-btn pri" id="ntAllow" style="min-height:44px;padding:0 1rem">Turn on for this phone</button></div>
+        <div class="panel-body">${GFNNotify.panel('kid')}<p style="font-size:.84rem;color:var(--muted);margin:.8rem 0 0">These show up in the app only. We never text or email you. Your parent gets the emails and can see these settings too.</p></div></div>`);
+      GFNNotify.wire(box,i=>GP.toast(i.checked?'On':'Off. It still shows in the app.'));
+      document.getElementById('ntAllow').onclick=()=>GFNNotify.allow(r=>GP.toast(r==='granted'?'Notifications are on for this phone.':r==='unsupported'?'This browser can\'t do notifications. The app can.':'Notifications are blocked. Turn them on in your phone\'s settings.',4200));
       if(location.hash==='#notify') setTimeout(()=>document.getElementById('notify').scrollIntoView(),60);
     }
   }

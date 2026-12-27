@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>League setup — GameFilmNow</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="GameFilmNow">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/film.css">
+<style>
+  /* the same pieces team setup uses for a plan and its answers */
+  .ts-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+  .ts-plans label{cursor:pointer;border:1px solid #3a3c46;border-radius:11px;padding:.9rem;display:block;font-weight:400;color:var(--muted)}.ts-plans b{display:block;color:var(--ink);font-size:1rem;margin-bottom:.2rem}
+  .ts-plans input{position:absolute;opacity:0}.ts-plans label:has(:checked){border-color:var(--yellow);box-shadow:inset 0 0 0 1px var(--yellow)}.ts-plans label:has(:focus-visible){outline:2px solid var(--yellow);outline-offset:2px}
+  .ts-q{padding:.75rem 0}.ts-q>b{font-size:.98rem}
+  .ts-item{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:1rem;margin-bottom:.7rem;display:grid;gap:.8rem}
+  .ts-can{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;align-items:center}.ts-can .x{margin-left:auto}
+  .ts-num{width:92px!important;display:inline-block!important;margin:0 .4rem!important}
+  .ts-save{position:sticky;bottom:0;z-index:20;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;background:rgba(10,10,12,.96);border-top:1px solid var(--line);padding:.8rem 0 max(.8rem,env(safe-area-inset-bottom));margin-top:1.6rem}.ts-save p{flex:1 1 200px;margin:0}
+  .ts-save .btn{min-height:48px}
+  .ts-save p:not(:has(b:not(:empty))):not(:has(.fd-err:not([hidden]))){display:none}.ts-save:not(:has(p b:not(:empty))):not(:has(.fd-err:not([hidden]))){justify-content:flex-end}
+
+  .ls h1{font-size:clamp(1.7rem,5vw,2.4rem)}
+  .ls-step{margin:.2rem 0 .3rem;font-size:clamp(1.3rem,4vw,1.7rem)}
+  .ls-h{margin:1.8rem 0 .2rem;font-size:1.25rem}
+  .ls .fd-seg span{padding:.7rem 1rem;min-width:3.6rem;text-align:center}
+  .ls-more{border:1px solid var(--line);border-radius:12px;padding:0 1rem;margin-top:1rem}
+  .ls-more>summary{cursor:pointer;font-weight:800;padding:.95rem 0}.ls-more>summary small{display:block;color:var(--muted);font-weight:400;font-size:.86rem;margin:.1rem 0 0 1.05rem}
+  .ls-more[open]{padding-bottom:1rem}.ls-more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:.4rem}
+  .ls-sec{padding:1rem 0;border-top:1px solid var(--line)}.ls-sec:first-of-type{border-top:0}.ls-sec h3{font-size:1.05rem;margin:0 0 .2rem}
+
+  /* step 2: divisions and their groups */
+  .ls-drow{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center;padding:.7rem 0;border-top:1px solid var(--line)}
+  .ls-drow>b{min-width:4.4rem;font-size:1.05rem}
+  .ls-gs{display:flex;flex-wrap:wrap;gap:.4rem;flex:1 1 8rem;min-width:0;align-items:center}
+  .ls-g{display:inline-flex;align-items:center;gap:.2rem;background:var(--surface-2);border-radius:8px;padding:.15rem .15rem .15rem .7rem;font-weight:700}
+  .ls-g button{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:6px;color:var(--muted);font-size:1.2rem}.ls-g button:hover{color:var(--ink)}
+  .ls-gadd{display:flex;gap:.4rem;align-items:center}.ls-gadd input{width:8.5rem!important;margin:0!important}
+  .ls-plus{all:unset;cursor:pointer;color:var(--yellow);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:.6rem .2rem;min-height:44px;box-sizing:border-box}
+
+  /* step 3: clubs */
+  .ls-crow{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;padding:.65rem 0;border-top:1px solid var(--line)}
+  .ls-crow .fd-badge{width:44px;height:44px}.ls-crow>b{flex:1 1 9rem;min-width:0;line-height:1.25}
+  .ls-look{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+  .ls-look input[type=color]{width:48px;height:44px;border:1px solid #3a3c46;border-radius:8px;background:none;padding:3px;cursor:pointer}
+
+  /* step 4: clubs down, divisions across. On a phone each club's boxes wrap under its name, so nothing scrolls sideways */
+  .ls-grid{margin-top:1rem}
+  .ls-club{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:.5rem 1rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--line)}
+  .ls-head{border-top:0;padding:.3rem 0 .75rem}
+  .ls-who{display:flex;align-items:center;gap:.6rem;min-width:0}.ls-who .fd-badge{width:38px;height:38px}
+  .ls-who>span{flex:1;min-width:0;line-height:1.25}.ls-who b{display:block}.ls-who small{display:block;color:var(--muted);font-weight:400;font-size:.82rem}
+  .ls-chips{display:flex;flex-wrap:wrap;gap:.4rem;font:700 .92rem/1.15 var(--font)}
+  .ls .ls-box{cursor:pointer;position:relative;width:var(--w,6.5rem);font:inherit}.ls-box input{position:absolute;opacity:0;pointer-events:none}
+  .ls-box span,.ls-col{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.3rem;text-align:center;width:100%;min-height:46px;padding:.25rem .35rem;border:1px solid #3a3c46;border-radius:8px;font:inherit;color:var(--muted);background:none}
+  .ls-col{width:var(--w,6.5rem)}
+  .ls-box input:checked+span{background:var(--yellow);border-color:var(--yellow);color:#14130a;font-weight:800}
+  .ls-box input:checked+span::before{content:"✓"}
+  .ls-box input:focus-visible+span{outline:2px solid var(--yellow);outline-offset:2px}
+  .ls-box.had span{flex-direction:column;gap:0;background:var(--surface-2)!important;border-color:#4a4c58!important;color:var(--ink)!important;cursor:default}.ls-box.had span::before{content:none!important}
+  .ls-box small{display:block;font-size:.68rem;font-weight:600;color:var(--muted)}
+  .ls-col{cursor:pointer;color:var(--ink);border-style:dashed;min-height:40px}.ls-col:hover{border-color:var(--yellow)}
+
+  /* a league's teams */
+  .ls-div{border-top:1px solid var(--line);padding:1.2rem 0 .4rem}.ls-div h2{margin:0;font-size:1.3rem}.ls-div h2 small,.ls-div h3 small{font:400 .86rem var(--font);color:var(--muted);letter-spacing:0;text-transform:none;margin-left:.4rem}
+  .ls-div h3{font-size:1rem;margin:1rem 0 .2rem;color:var(--yellow)}
+  .ls-team{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .9rem;padding:.55rem 0;border-top:1px solid rgba(255,255,255,.06)}
+  .ls-team .fd-badge{width:36px;height:36px}.ls-team>b{flex:1 1 11rem;min-width:0;line-height:1.25}.ls-team>b small{display:block;color:var(--muted);font-weight:400;font-size:.82rem}
+  .ls-team a{color:var(--yellow);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;padding:0 .15rem}
+  @media(max-width:700px){.ts-save p{flex-basis:100%}.ts-save .btn-primary{flex:1 1 auto}.ls-club{grid-template-columns:minmax(0,1fr)}.ts-plans{grid-template-columns:1fr}html.gfn-demo .ts-save{padding-bottom:4.2rem}.ls-team>b{flex-basis:calc(100% - 60px)}.ls-team a{margin-left:0}.ls-team a:first-of-type{margin-left:calc(36px + .9rem)}}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="fd" id="page"></main>
+<script src="assets/links.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/plays.js"></script>
+<script src="assets/teamart.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/appbar.js"></script>
+<script src="assets/staff.js"></script>
+<script src="assets/demodesk.js"></script>
+<script src="assets/filmflow.js"></script>
+<script src="assets/filmdesk.js"></script>
+<script>
+/* Build a league in one go (GameFilmNow staff only):
+   1 the league and what every team starts with · 2 divisions (and groups) · 3 clubs · 4 the grid → every team made at once and live.
+   The same grid comes back for only the new ones when a division, a group or a club is added later.
+   Rules and storage: assets/filmflow.js (league_save, league_teams) → api/film.js. In the demo it all stays in this browser. */
+const D = GFNDesk, F = D.F, E = D.E, P = document.getElementById('page'), KEY = 'gfn_league_draft';
+document.getElementById('hdr').innerHTML = GFN.header('teams');
+const STEPS = ['The league', 'Divisions', 'Clubs', 'Teams'];
+const PAL = [['#1e8a3c', '#0b3d1a'], ['#b91c1c', '#450a0a'], ['#1d4ed8', '#0b1f52'], ['#c2410c', '#431407'], ['#6d28d9', '#2e1065'], ['#0f766e', '#042f2e'], ['#a16207', '#422006'], ['#be185d', '#500724'], ['#334155', '#0f172a'], ['#0369a1', '#082f49']];
+let mode = 'list', L = null, step = 0, sel = {}, was = '', G = null, moreOpen = false;
+
+const staff = () => D.me && D.me.kind === 'staff';
+const blank = () => ({ id: '', name: '', city: '', starts: '', ends: '', pay: 'teams', defaults: F.league({ name: 'x', defaults: { plan: 'full' } }).defaults, divs: [], clubs: [], text: '' });
+const keep = () => { if (mode !== 'new') return; try { sessionStorage.setItem(KEY, JSON.stringify({ L, step, sel })); } catch (e) {} };
+const drop = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} };
+const cols = divs => divs.flatMap(d => d.groups.length ? d.groups.map(g => ({ div: d.name, grp: g, label: d.name + ' ' + g })) : [{ div: d.name, grp: '', label: d.name }]);
+const boxKey = (club, c) => F.key(club) + '|' + F.key(c.div) + '|' + F.key(c.grp);
+const teamFor = (club, c) => Object.values(D.state.teams).find(t => F.key(F.label(t)) === F.key(club + ' ' + c.label));
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+const nice = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const season = l => l.starts && l.ends ? `${nice(l.starts)} to ${nice(l.ends)}` : l.ends ? `Season ends ${nice(l.ends)}` : l.starts ? `Season starts ${nice(l.starts)}` : '';
+const teamRow = t => `<div class="ls-team">${D.badge(t)}<b>${E(F.label(t))}${t.on ? '' : ' <span class="fd-tag">Paused</span>'}${t.people.length ? '' : '<small>No coach added yet</small>'}</b><a href="team-setup.html#t=${E(t.id)}">Customize</a><a href="team.html?id=${E(t.id)}">See page</a></div>`;
+
+/* ---------- the league's details, and what every team in it starts with (the same answers team setup asks, once for everyone) ---------- */
+function defaults() {
+  const d = L.defaults, C = D.state.crew.filter(c => !c.off || d.crew.includes(c.id));
+  const seg = k => `<div class="ts-q"><b>${F.WHO[k].ask}</b><div class="fd-seg">${F.WHO[k].opts.map(o => `<label><input type="radio" name="${k}" data-who="${k}" value="${o[0]}" ${d[k] === o[0] ? 'checked' : ''}><span>${o[1]}</span></label>`).join('')}</div></div>`;
+  const sum = [C.filter(c => d.crew.includes(c.id)).length ? plural(d.crew.length, 'crew member') : 'No crew picked', d.places.length ? plural(d.places.length, 'field') : 'no fields', `film in ${d.hours.film} hours`].join(', ');
+  return `<div class="ts-plans">${Object.entries(F.PLANS).map(p => `<label><input type="radio" name="plan" value="${p[0]}" ${d.plan === p[0] ? 'checked' : ''}><b>${p[1].name}</b>${p[1].line}</label>`).join('')}</div>
+    <details class="ls-more" id="more" ${moreOpen ? 'open' : ''}><summary>Crew, fields and messages<small>${E(sum)}. Open to change.</small></summary>
+      <div class="ls-sec"><h3>Who does what</h3><p class="fd-hint">The plan sets these. Change one if this league does it differently.</p>${['films', 'uploads', 'tags', 'reviews'].map(seg).join('')}</div>
+      <div class="ls-sec"><h3>Camera crew</h3><p class="fd-hint">New games for these teams start with these people.</p><div class="fd-seg">${C.map(c => `<label><input type="checkbox" data-crew="${E(c.id)}" ${d.crew.includes(c.id) ? 'checked' : ''}><span>${E(c.name)}${c.city ? ', ' + E(c.city) : ''}</span></label>`).join('') || '<span class="fd-hint">Nobody on the crew yet. Add people on the Crew page.</span>'}</div></div>
+      <div class="ls-sec"><h3>Fields</h3><p class="fd-hint">The fields this league plays on. Every team gets them, with the address and the notes for the crew.</p><div id="plc"></div><button type="button" class="btn btn-ghost btn-sm" id="addf">Add a field</button></div>
+      <div class="ls-sec"><h3>Messages</h3><div class="fd-form">${Object.entries(F.TELL).map(k => `<label class="fd-check"><input type="checkbox" data-tell="${k[0]}" ${d.tell[k[0]] ? 'checked' : ''}><span>${k[1]}</span></label>`).join('')}<label class="fd-check"><input type="checkbox" id="fam" ${d.families ? 'checked' : ''}><span>Tell players and families when film is posted</span></label></div>
+        <p style="margin-top:1.1rem"><b>How long we take.</b> Film study in <input class="ts-num" type="number" min="1" max="240" data-hr="film" value="${d.hours.film}" aria-label="Hours for film study"> hours, the full recording in <input class="ts-num" type="number" min="1" max="480" data-hr="rec" value="${d.hours.rec}" aria-label="Hours for the full recording"> hours.</p></div>
+      <div class="ls-sec"><h3>After the season</h3><p class="fd-hint">Families can watch until the last day of the season, plus these extra days.</p><div class="fd-form"><label>Extra days after the last day<input type="number" min="0" max="730" data-acc="extra" value="${d.access.extra}" ${d.access.after === 'keep' ? 'disabled' : ''}></label><label class="fd-check"><input type="checkbox" id="keepw" ${d.access.after === 'keep' ? 'checked' : ''}><span>Let them keep watching for good</span></label></div></div>
+      <div class="ls-sec"><h3>Sales</h3><p class="fd-hint">When two teams in this league play each other, who gets the sales from that game?</p><div class="fd-seg"><label><input type="radio" name="pay" value="teams" ${L.pay === 'league' ? '' : 'checked'}><span>The two teams, split evenly</span></label><label><input type="radio" name="pay" value="league" ${L.pay === 'league' ? 'checked' : ''}><span>The league</span></label></div><p class="fd-hint">You can still set any single game by hand on that game's page.</p></div>
+    </details>`;
+}
+function details() {
+  return `<div class="fd-form"><div class="fd-two"><label>League name<input data-l="name" value="${E(L.name)}" placeholder="Polk County Youth Football" maxlength="80" autocomplete="off"></label><label>Town or area<input data-l="city" value="${E(L.city)}" placeholder="Polk County, FL" maxlength="60" autocomplete="off"></label></div>
+      <div class="fd-two"><label>First day of the season<input type="date" data-l="starts" value="${E(L.starts)}"></label><label>Last day of the season<input type="date" data-l="ends" value="${E(L.ends)}"></label></div></div>
+    <h2 class="ls-h">What every team starts with</h2><p class="fd-hint" style="margin:0 0 .9rem">Each team gets this the moment it's made. You can change any single team afterwards.</p><div id="defs">${defaults()}</div>`;
+}
+function fields() {
+  const box = P.querySelector('#plc'); if (!box) return;
+  box.innerHTML = L.defaults.places.map((p, i) => `<div class="ts-item"><div class="fd-two"><label>Field<input data-f="${i},name" value="${E(p.name)}" placeholder="Bryant Stadium"></label><label>Address<input data-f="${i},address" value="${E(p.address)}"></label></div><label>What the crew should know<input data-f="${i},notes" value="${E(p.notes)}" placeholder="Which gate, where the power is"></label><div class="ts-can"><button type="button" class="fd-link x" data-fx="${i}">Remove</button></div></div>`).join('') || '<p class="fd-none" style="margin-bottom:.8rem">No fields saved yet.</p>';
+}
+function redrawDefs() { const m = P.querySelector('#more'); moreOpen = !!(m && m.open); P.querySelector('#defs').innerHTML = defaults(); fields(); }
+
+/* ---------- step 2: divisions, and the groups inside one ---------- */
+function order(divs) { const at = n => { const i = F.DIVS.findIndex(x => F.key(x) === F.key(n)); return i < 0 ? 99 : i; }; return divs.map((d, i) => [d, i]).sort((a, b) => at(a[0].name) - at(b[0].name) || a[1] - b[1]).map(x => x[0]); }
+function stepDivs() {
+  const own = L.divs.filter(d => !F.DIVS.some(n => F.key(n) === F.key(d.name))).map(d => d.name), has = n => L.divs.some(d => F.key(d.name) === F.key(n));
+  return `<p class="fd-hint" style="margin:0 0 .8rem">Tick the ones this league has.</p>
+    <div class="fd-seg" role="group" aria-label="Divisions">${F.DIVS.concat(own).map(n => `<label><input type="checkbox" data-div="${E(n)}" ${has(n) ? 'checked' : ''}><span>${E(n)}</span></label>`).join('')}</div>
+    <div class="fd-row" style="max-width:26rem;margin-top:.9rem"><input id="own" maxlength="12" placeholder="Add your own, like Flag or 9U" aria-label="Add your own division" autocomplete="off"><button type="button" class="btn btn-ghost" id="addown">Add</button></div>
+    ${L.divs.length ? `<h2 class="ls-h">Groups</h2><p class="fd-hint" style="margin:0 0 .4rem">Most divisions are one group. Add groups only when a division is split, like 12U Red and 12U Blue.</p>` : ''}
+    <div id="grps">${L.divs.map(d => `<div class="ls-drow"><b>${E(d.name)}</b><span class="ls-gs">${d.groups.map(g => `<span class="ls-g">${E(g)}<button type="button" data-gx="${E(d.name)}|${E(g)}" aria-label="Remove ${E(d.name)} ${E(g)}">×</button></span>`).join('') || '<small class="fd-sub">One group</small>'}</span><button type="button" class="ls-plus" data-g="${E(d.name)}">+ group</button></div>`).join('')}</div>`;
+}
+function groupBox(b) { // "+ group" turns into a small box right where it was tapped
+  const name = b.dataset.g, s = document.createElement('span'); s.className = 'ls-gadd';
+  s.innerHTML = `<input maxlength="10" placeholder="Red" aria-label="Group name for ${E(name)}" autocomplete="off"><button type="button" class="btn btn-ghost btn-sm" data-gadd="${E(name)}">Add</button>`;
+  b.replaceWith(s); const i = s.querySelector('input'); i.focus(); i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); s.querySelector('button').click(); } };
+}
+
+/* ---------- step 3: clubs, typed or pasted once ---------- */
+function readClubs() {
+  const seen = {}, old = {}; L.clubs.forEach(c => { old[F.key(c.name)] = c; });
+  const lines = L.text.split(/[\n\t;]+/).length > 1 ? L.text.split(/[\n\t;]+/) : L.text.split(',');
+  L.clubs = lines.map(x => F.oppParts(x.replace(/^[\s\d.)\-•*]+/, ''), '').name.trim().slice(0, 60)).filter(n => { const k = F.key(n); if (!k || seen[k]) return false; seen[k] = 1; return true; }).slice(0, 80)
+    .map((n, i) => { const o = old[F.key(n)], K = (typeof GFX !== 'undefined' && GFX.logoFor(n)) || {}, p = PAL[i % PAL.length]; return o ? Object.assign(o, { name: n }) : { name: n, c1: K.c1 || p[0], c2: K.c2 || p[1] }; });
+}
+function stepClubs() {
+  return `<div class="fd-form"><label>Club names, one on each line<textarea id="names" rows="7" placeholder="Lakeland Lumberjacks&#10;Bartow Yellow Jackets&#10;Winter Haven Storm" autocomplete="off" spellcheck="false">${E(L.text)}</textarea></label></div>
+    <p class="fd-hint">Type them or paste them from a list. Leave off the age group: "Lakeland Lumberjacks", not "Lakeland Lumberjacks 12U".</p>
+    <h2 class="ls-h" id="chead"></h2><p class="fd-hint" style="margin:0 0 .4rem">Colors and a logo are up to you. Every team in a club gets them, and you can change one team later.</p><div id="clubs"></div>`;
+}
+function clubList() {
+  const box = P.querySelector('#clubs'); if (!box) return; P.querySelector('#chead').textContent = L.clubs.length ? plural(L.clubs.length, 'club') : 'No clubs yet';
+  box.innerHTML = L.clubs.map((c, i) => `<div class="ls-crow"><span data-cb="${i}">${D.badge(c)}</span><b>${E(c.name)}</b><span class="ls-look"><input type="color" data-cc="${i},c1" value="${E(c.c1)}" aria-label="Main color for ${E(c.name)}"><input type="color" data-cc="${i},c2" value="${E(c.c2)}" aria-label="Second color for ${E(c.name)}"><label class="btn btn-ghost btn-sm" style="cursor:pointer">${c.logo ? 'Change logo' : 'Add logo'}<input type="file" accept="image/*" hidden data-logo="${i}"></label></span></div>`).join('');
+}
+function logo(file, i) { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 180 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  let d = c.toDataURL('image/webp', .85); if (!/^data:image\/webp/.test(d) || d.length > 6e4) d = c.toDataURL('image/jpeg', .75); if (d.length > 11e4) return D.toast('That picture is too big. Try a smaller one.'); L.clubs[i].logo = d; keep(); clubList(); }; im.onerror = () => D.toast('That file isn\'t a picture we can read. Try a PNG or JPG.'); im.src = r.result; }; r.readAsDataURL(file); }
+
+/* ---------- step 4, and every time something is added later: the grid ---------- */
+function grid(clubs, C, ticked) {
+  G = { clubs, C, ticked }; const w = Math.max(5, ...C.map(c => c.label.length)) + 3;
+  return `<div class="ls-grid" style="--w:${w}ch"><div class="ls-club ls-head"><div class="ls-who"><span><b>Whole division</b><small>Tap one to turn it on or off for every club</small></span></div><div class="ls-chips">${C.map((c, i) => `<button type="button" class="ls-col" data-col="${i}">${E(c.label)}</button>`).join('')}</div></div>
+    ${clubs.map((cl, r) => `<div class="ls-club"><div class="ls-who">${D.badge(cl)}<span><b>${E(cl.name)}</b></span><button type="button" class="ls-plus" data-row="${r}" aria-label="Turn every box on or off for ${E(cl.name)}">All / none</button></div><div class="ls-chips" role="group" aria-label="${E(cl.name)}">${C.map((c, i) => { const t = teamFor(cl.name, c), k = boxKey(cl.name, c);
+      return `<label class="ls-box${t ? ' had' : ''}"><input type="checkbox" data-r="${r}" data-c="${i}" data-box="${E(k)}" ${t ? 'checked disabled' : (k in sel ? sel[k] : ticked) ? 'checked' : ''}><span>${E(c.label)}${t ? '<small>Already a team</small>' : ''}</span></label>`; }).join('')}</div></div>`).join('')}</div>`;
+}
+function count() {
+  const n = P.querySelectorAll('[data-box]:checked:not(:disabled)').length, had = P.querySelectorAll('[data-box]:disabled').length, b = P.querySelector('#nx');
+  b.textContent = n === 1 ? 'Create 1 team' : `Create ${n} teams`; b.disabled = !n; P.querySelector('#cnt').textContent = n ? '' : 'Tick at least one team.';
+  const h = P.querySelector('#had'); if (h) h.textContent = had ? `${plural(had, 'box is', 'boxes are')} already a team, so ${had === 1 ? 'it stays' : 'they stay'} as ${had === 1 ? 'it is' : 'they are'}.` : '';
+}
+function setBoxes(list) { const on = !list.every(x => x.checked); list.forEach(x => { x.checked = on; sel[x.dataset.box] = on; }); keep(); count(); }
+function create(b) {
+  const want = [...P.querySelectorAll('[data-box]:checked:not(:disabled)')].map(x => ({ club: G.clubs[+x.dataset.r].name, div: G.C[+x.dataset.c].div, grp: G.C[+x.dataset.c].grp })), er = P.querySelector('#er'); er.hidden = true;
+  D.press(b, async () => {
+    if (mode === 'new') { const r = await D.act({ act: 'league_save', create: !L.id, league: L.id || undefined, data: { name: L.name, city: L.city, starts: L.starts, ends: L.ends, pay: L.pay, defaults: L.defaults, divs: L.divs, clubs: L.clubs } }); L.id = r.id; keep(); }
+    let made = [], had = [];
+    for (let i = 0; i < want.length; i += 150) { const r = await D.act({ act: 'league_teams', league: L.id, teams: want.slice(i, i + 150) }); made = made.concat(r.made || []); had = had.concat(r.had || []); }
+    drop(); done(L.id, made, had);
+  }, er);
+}
+function done(id, made, had) {
+  mode = 'done'; const lg = D.state.leagues[id], T = made.map(k => D.state.teams[k]).filter(Boolean), by = {};
+  T.forEach(t => { const k = [t.div, t.grp].filter(Boolean).join(' '); (by[k] = by[k] || []).push(t); });
+  P.innerHTML = `${D.nav('leagues')}<div class="ls"><h1>${made.length === 1 ? '1 team is live' : made.length + ' teams are live'}</h1>
+    <p class="fd-lead">${made.length === 1 ? 'It has' : 'Each one has'} its own page on GameFilmNow now, with what ${E(lg.name)} teams start with.${had.length ? ` ${plural(had.length, 'was', 'were')} already a team, so we left ${had.length === 1 ? 'it' : 'them'} alone.` : ''}</p>
+    <div class="fd-note"><b>One thing left for each team: its coach.</b>Open Customize to add the coach and send their sign-in link. Do it now, or as each coach signs up.</div>
+    <div class="fd-row" style="flex-wrap:wrap;margin:1rem 0 1.4rem"><a class="btn btn-primary" href="#l=${E(id)}">Go to the league</a><a class="btn btn-ghost" href="film.html">Add games</a></div>
+    ${cols(lg.divs).filter(c => by[c.label]).map(c => `<section class="ls-div"><h2>${E(c.label)}<small>${plural(by[c.label].length, 'team')}</small></h2>${by[c.label].map(teamRow).join('')}</section>`).join('')}</div>`;
+  scrollTo(0, 0);
+}
+
+/* ---------- pages ---------- */
+function list() {
+  mode = 'list'; const Ls = Object.values(D.state.leagues).sort((a, b) => a.name.localeCompare(b.name)), n = id => Object.values(D.state.teams).filter(t => t.lg === id).length, draft = !!sessionStorage.getItem(KEY);
+  P.innerHTML = `${D.nav('leagues')}<div class="ls"><div class="fd-top"><h1>Leagues</h1><a class="btn btn-primary" href="#new">${draft ? 'Keep building your league' : 'New league'}</a></div>
+    <p class="fd-lead">Build a whole league at once: its divisions, its clubs, and every team, all live in one go.</p>
+    <div class="fd-list" style="margin-top:1.2rem">${Ls.map(l => `<a class="fd-card" href="#l=${E(l.id)}"><div class="fd-line"><div><b>${E(l.name)}</b><small>${E([l.city, season(l), plural(n(l.id), 'team'), plural(l.divs.length, 'division'), plural(l.clubs.length, 'club')].filter(Boolean).join(' · '))}</small></div><span class="btn btn-ghost btn-sm go">Open</span></div></a>`).join('') || '<p class="fd-none">No leagues yet. Start with the league\'s name and we\'ll walk you through divisions, clubs and teams.</p>'}</div>
+    <p class="fd-hint" style="margin-top:1.4rem">One team that isn't in a league? <a class="fd-link" href="team-setup.html#new">Add a team</a> and choose "Not in a league".</p></div>`;
+}
+function builder() {
+  mode = 'new'; const body = step === 0 ? details() : step === 1 ? stepDivs() : step === 2 ? stepClubs() : `<p class="fd-hint" style="margin:0">Every box starts ticked. Untick the teams a club doesn't have. <span id="had"></span></p>${grid(L.clubs, cols(L.divs), true)}`;
+  P.innerHTML = `${D.nav('leagues')}<div class="ls"><div class="fd-top"><h1>${L.name && step ? E(L.name) : 'New league'}</h1>${step === 0 && (L.name || L.divs.length || L.text) ? '<button type="button" class="fd-link" id="over">Start over</button>' : ''}</div>
+    <div class="fd-field" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${step + 1}" aria-label="Step"><i style="width:${(step + 1) / 4 * 100}%"></i></div><p class="fd-sub">Step ${step + 1} of 4</p>
+    <h2 class="ls-step">${STEPS[step]}</h2>${body}
+    <div class="ts-save"><p><b id="cnt"></b><span class="fd-err" id="er" role="alert" style="display:block;margin:0" hidden></span></p>${step ? '<button type="button" class="btn btn-ghost" id="bk">Back</button>' : '<a class="btn btn-ghost" href="#">Cancel</a>'}<button type="button" class="btn btn-primary" id="nx">Next</button></div></div>`;
+  if (step === 0) fields(); if (step === 2) clubList(); if (step === 3) count();
+}
+function next(b) {
+  const er = P.querySelector('#er'), say = (m, at) => { er.textContent = m; er.hidden = false; const x = at && P.querySelector(at); if (x) x.focus(); }; er.hidden = true;
+  if (step === 0) { L.name = L.name.replace(/\s+/g, ' ').trim(); if (!L.name) return say('What\'s the league called?', '[data-l=name]'); if (L.starts && L.ends && L.ends < L.starts) return say('The last day of the season is before the first day.', '[data-l=ends]');
+    if (!L.id && D.state.leagues[F.slug(L.name)]) return say('There\'s already a league with that name. Open it from Leagues to add to it.', '[data-l=name]'); }
+  if (step === 1 && !L.divs.length) return say('Tick at least one division.');
+  if (step === 2) { readClubs(); if (!L.clubs.length) return say('Type at least one club name.', '#names'); }
+  if (step < 3) { step++; keep(); builder(); scrollTo(0, 0); return; }
+  create(b);
+}
+function leagueView(id) {
+  const lg = D.state.leagues[id]; if (!lg) { location.hash = ''; return; }
+  mode = 'league'; L = JSON.parse(JSON.stringify(lg)); L.text = ''; was = JSON.stringify(L); moreOpen = false;
+  const teams = Object.values(D.state.teams).filter(t => t.lg === id).sort((a, b) => F.label(a).localeCompare(F.label(b))), C = cols(lg.divs), same = (a, b) => F.key(a) === F.key(b), placed = {};
+  const inDiv = (d, g) => teams.filter(t => same(t.div, d) && same(t.grp, g)).map(t => (placed[t.id] = 1, t));
+  const missing = lg.clubs.reduce((n, cl) => n + C.filter(c => !teamFor(cl.name, c)).length, 0);
+  const divs = lg.divs.map(d => { const loose = d.groups.length ? inDiv(d.name, '') : [], parts = d.groups.length ? d.groups.map(g => [d.name + ' ' + g, inDiv(d.name, g)]) : [['', inDiv(d.name, '')]], n = loose.length + parts.reduce((s, x) => s + x[1].length, 0);
+    return `<section class="ls-div"><div class="fd-between"><h2>${E(d.name)}<small>${plural(n, 'team')}</small></h2><button type="button" class="ls-plus" data-g="${E(d.name)}">+ group</button></div>${loose.map(teamRow).join('')}${parts.map(x => `${x[0] ? `<h3>${E(x[0])}<small>${plural(x[1].length, 'team')}</small></h3>` : ''}${x[1].map(teamRow).join('') || '<p class="fd-sub" style="margin:.4rem 0 .6rem">No teams here yet.</p>'}`).join('')}</section>`; }).join('');
+  const other = teams.filter(t => !placed[t.id]);
+  P.innerHTML = `${D.nav('leagues')}<div class="ls"><p style="margin-bottom:.6rem"><a class="fd-link" href="#">← All leagues</a></p>
+    <div class="fd-top"><div><h1>${E(lg.name)}</h1><p class="fd-lead">${E([lg.city, season(lg), plural(teams.length, 'team')].filter(Boolean).join(' · '))}</p></div><div class="fd-row"><button type="button" class="btn btn-ghost" id="adiv">Add a division</button><button type="button" class="btn btn-ghost" id="aclub">Add a club</button></div></div>
+    ${missing ? `<p class="fd-hint" style="margin:1rem 0 0">${plural(missing, 'club and division pair has', 'club and division pairs have')} no team. <button type="button" class="fd-link" id="fill">Pick which to add</button></p>` : ''}
+    <div style="margin-top:1.2rem">${divs}${other.length ? `<section class="ls-div"><h2>Other teams in this league<small>${plural(other.length, 'team')}</small></h2>${other.map(teamRow).join('')}</section>` : ''}</div>
+    <details class="ls-more" id="ldet" style="margin-top:1.6rem"><summary>League details and what new teams start with</summary>${details()}
+      <p class="fd-hint">This changes what new teams start with. Teams you already made keep their own settings.</p><p class="fd-err" id="er" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-primary" id="lsave">Save</button></div></details></div>`;
+  fields();
+}
+/* the grid again, for only what was just added (or for what's still missing) */
+function addGrid(id, clubs, C, ticked, title, lead) {
+  mode = 'grid'; sel = {}; const lg = D.state.leagues[id]; L = JSON.parse(JSON.stringify(lg));
+  P.innerHTML = `${D.nav('leagues')}<div class="ls"><h1>${E(title)}</h1><p class="fd-lead">${E(lead)} <span id="had"></span></p>${grid(clubs, C, ticked)}
+    <div class="ts-save"><p><b id="cnt"></b><span class="fd-err" id="er" role="alert" style="display:block;margin:0" hidden></span></p><a class="btn btn-ghost" href="#l=${E(id)}" id="skip">Not now</a><button type="button" class="btn btn-primary" id="nx">Create teams</button></div></div>`;
+  count(); scrollTo(0, 0);
+}
+const names = v => { const seen = {}; return String(v || '').split(/[\n,;\t]+/).map(x => x.replace(/\s+/g, ' ').trim()).filter(x => { const k = F.key(x); if (!k || seen[k]) return false; seen[k] = 1; return true; }); };
+function addDivision(lg) {
+  const free = F.DIVS.filter(n => !lg.divs.some(d => F.key(d.name) === F.key(n)));
+  D.dialog(`<h2>Add a division</h2><form class="fd-form">${free.length ? `<div class="fd-seg" role="group" aria-label="Divisions">${free.map(n => `<label><input type="checkbox" name="d" value="${E(n)}"><span>${E(n)}</span></label>`).join('')}</div>` : ''}
+    <label>${free.length ? 'Or add your own' : 'Division name'}<input name="own" maxlength="12" placeholder="Flag" autocomplete="off"></label><label>Groups in it, if it's split<input name="grp" placeholder="Red, Blue" autocomplete="off"></label><p class="fd-hint" style="margin:0">Leave groups empty for one group.</p>
+    <p class="fd-err" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Next: pick the teams</button></div></form>`, d => { const f = d.querySelector('form');
+    f.onsubmit = e => { e.preventDefault(); D.press(f.querySelector('.btn-primary'), async () => {
+      const add = names([...f.querySelectorAll('[name=d]:checked')].map(x => x.value).concat(f.own.value).join('\n')).map(n => n.slice(0, 12)).filter(n => !lg.divs.some(x => F.key(x.name) === F.key(n))), groups = names(f.grp.value).map(g => g.slice(0, 10));
+      if (!add.length) throw new Error('Pick a division, or type a new one.');
+      await D.act({ act: 'league_save', league: lg.id, data: { divs: lg.divs.concat(add.map(n => ({ name: n, groups }))) } }); d.close();
+      const now = D.state.leagues[lg.id]; addGrid(lg.id, now.clubs, cols(now.divs.filter(x => add.some(n => F.key(n) === F.key(x.name)))), true, add.length === 1 ? `Which clubs have a ${add[0]} team?` : 'Which clubs have these teams?', 'Every box starts ticked. Untick the teams a club doesn\'t have.'); }, f.querySelector('.fd-err')); }; });
+}
+function addClub(lg) {
+  D.dialog(`<h2>Add a club</h2><form class="fd-form"><label>Club names, one on each line<textarea name="n" rows="4" placeholder="Haines City Hornets" autocomplete="off" spellcheck="false"></textarea></label>
+    <p class="fd-err" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Next: pick the teams</button></div></form>`, d => { const f = d.querySelector('form');
+    f.onsubmit = e => { e.preventDefault(); D.press(f.querySelector('.btn-primary'), async () => {
+      const add = names(f.n.value).map(n => F.oppParts(n, '').name.slice(0, 60)).filter(n => !lg.clubs.some(c => F.key(c.name) === F.key(n))); if (!add.length) throw new Error(f.n.value.trim() ? 'That club is already in this league.' : 'Type the club\'s name.');
+      const fresh = add.map((n, i) => { const K = (typeof GFX !== 'undefined' && GFX.logoFor(n)) || {}, p = PAL[(lg.clubs.length + i) % PAL.length]; return { name: n, c1: K.c1 || p[0], c2: K.c2 || p[1] }; });
+      await D.act({ act: 'league_save', league: lg.id, data: { clubs: lg.clubs.concat(fresh) } }); d.close();
+      const now = D.state.leagues[lg.id]; addGrid(lg.id, now.clubs.filter(c => add.some(n => F.key(n) === F.key(c.name))), cols(now.divs), true, add.length === 1 ? `Which teams does ${add[0]} have?` : 'Which teams do these clubs have?', 'Every box starts ticked. Untick the teams a club doesn\'t have.'); }, f.querySelector('.fd-err')); }; });
+}
+function addGroup(lg, name) {
+  const dv = lg.divs.find(x => x.name === name); if (!dv) return;
+  D.dialog(`<h2>Add a group to ${E(name)}</h2><form class="fd-form"><label>Group names<input name="g" maxlength="60" placeholder="Red, Blue" autocomplete="off"></label><p class="fd-hint" style="margin:0">${dv.groups.length ? `${E(name)} already has ${E(dv.groups.join(', '))}.` : `The ${E(name)} teams you already have stay as they are.`}</p>
+    <p class="fd-err" role="alert" hidden></p><div class="fd-end"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Next: pick the teams</button></div></form>`, d => { const f = d.querySelector('form');
+    f.onsubmit = e => { e.preventDefault(); D.press(f.querySelector('.btn-primary'), async () => {
+      const add = names(f.g.value).map(g => g.slice(0, 10)).filter(g => !dv.groups.some(x => F.key(x) === F.key(g))); if (!add.length) throw new Error('Type a group name, like Red.'); if (dv.groups.length + add.length > 6) throw new Error('A division can have up to 6 groups.');
+      await D.act({ act: 'league_save', league: lg.id, data: { divs: lg.divs.map(x => x.name === name ? { name, groups: x.groups.concat(add) } : x) } }); d.close();
+      const now = D.state.leagues[lg.id]; addGrid(lg.id, now.clubs, add.map(g => ({ div: name, grp: g, label: name + ' ' + g })), true, `Which clubs have a ${name} ${add.join(' or ')} team?`, 'Every box starts ticked. Untick the teams a club doesn\'t have.'); }, f.querySelector('.fd-err')); }; });
+}
+
+/* ---------- one set of listeners for every page above ---------- */
+P.oninput = e => { const x = e.target, s = x.dataset, v = x.value; if (!L) return; const er = P.querySelector('#er'); if (er) er.hidden = true;
+  if (s.l) L[s.l] = v; else if (s.f) { const [i, k] = s.f.split(','); L.defaults.places[i][k] = v; } else if (s.hr) L.defaults.hours[s.hr] = +v; else if (s.acc) L.defaults.access.extra = +v;
+  else if (x.id === 'names') { L.text = v; readClubs(); clubList(); } else if (s.cc) { const [i, k] = s.cc.split(','); L.clubs[i][k] = v; P.querySelector(`[data-cb="${i}"]`).innerHTML = D.badge(L.clubs[i]); } else return; keep(); };
+P.onchange = e => { const x = e.target, s = x.dataset; if (!L) return; const d = L.defaults;
+  if (x.name === 'plan') { const p = F.PLANS[x.value]; d.plan = x.value; ['films', 'uploads', 'tags', 'reviews'].forEach(k => { d[k] = p[k]; }); d.hours = { film: p.film, rec: p.rec }; redrawDefs(); P.querySelector(`[name=plan][value=${d.plan}]`).focus({ preventScroll: true }); }
+  else if (s.who) d[s.who] = x.value; else if (s.crew) { if (x.checked) d.crew.push(s.crew); else d.crew.splice(d.crew.indexOf(s.crew), 1); } else if (s.tell) d.tell[s.tell] = x.checked; else if (x.id === 'fam') d.families = x.checked;
+  else if (x.id === 'keepw') { d.access.after = x.checked ? 'keep' : 'off'; P.querySelector('[data-acc=extra]').disabled = x.checked; } else if (x.name === 'pay') L.pay = x.value;
+  else if (s.div) { if (x.checked) L.divs = order(L.divs.concat({ name: s.div, groups: [] })); else L.divs = L.divs.filter(v => F.key(v.name) !== F.key(s.div)); keep(); builder(); const again = P.querySelector(`[data-div="${CSS.escape(s.div)}"]`); if (again) again.focus({ preventScroll: true }); return; }
+  else if (s.logo) { if (x.files[0]) logo(x.files[0], +s.logo); return; } else if (s.box) { sel[s.box] = x.checked; count(); } else return; keep(); };
+P.onclick = e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#')) { e.preventDefault(); route(); scrollTo(0, 0); return; } // a link to the page we're already on (after adding teams): show it again
+  const b = e.target.closest('button'); if (!b || !L) return; const s = b.dataset, lg = L.id && D.state.leagues[L.id];
+  if (b.id === 'nx') return mode === 'new' ? next(b) : create(b);
+  if (b.id === 'bk') { if (step === 2) readClubs(); step--; keep(); builder(); scrollTo(0, 0); }
+  else if (b.id === 'over') { if (confirm('Start this league over? What you typed here is cleared.')) { drop(); L = blank(); step = 0; sel = {}; builder(); } }
+  else if (b.id === 'addf') { const m = P.querySelector('#more'); if (m) m.open = true; L.defaults.places.push({ name: '', address: '', notes: '' }); fields(); P.querySelector(`[data-f="${L.defaults.places.length - 1},name"]`).focus(); keep(); }
+  else if (s.fx != null) { L.defaults.places.splice(+s.fx, 1); fields(); keep(); }
+  else if (b.id === 'addown') { const i = P.querySelector('#own'), n = i.value.replace(/\s+/g, ' ').trim().slice(0, 12); if (!n) return i.focus(); if (!L.divs.some(v => F.key(v.name) === F.key(n))) L.divs = order(L.divs.concat({ name: n, groups: [] })); keep(); builder(); P.querySelector('#own').focus(); }
+  else if (s.g && mode === 'new') groupBox(b);
+  else if (s.gadd) { const i = b.parentNode.querySelector('input'), n = i.value.replace(/\s+/g, ' ').trim().slice(0, 10), dv = L.divs.find(v => v.name === s.gadd); if (!n) return i.focus(); if (dv.groups.length >= 6) return D.toast('A division can have up to 6 groups.');
+    if (!dv.groups.some(g => F.key(g) === F.key(n))) dv.groups.push(n); keep(); builder(); const again = [...P.querySelectorAll('[data-g]')].find(v => v.dataset.g === s.gadd); if (again) groupBox(again); } // straight on to the next one: Red, then Blue
+  else if (s.gx) { const [dn, g] = s.gx.split('|'), dv = L.divs.find(v => v.name === dn); dv.groups = dv.groups.filter(v => v !== g); keep(); builder(); }
+  else if (s.col != null) setBoxes([...P.querySelectorAll(`[data-box][data-c="${s.col}"]:not(:disabled)`)]);
+  else if (s.row != null) setBoxes([...P.querySelectorAll(`[data-box][data-r="${s.row}"]:not(:disabled)`)]);
+  else if (b.id === 'adiv' && lg) addDivision(lg); else if (b.id === 'aclub' && lg) addClub(lg); else if (s.g && lg) addGroup(lg, s.g);
+  else if (b.id === 'fill' && lg) { const C = cols(lg.divs); addGrid(lg.id, lg.clubs.filter(cl => C.some(c => !teamFor(cl.name, c))), C, false, 'Teams that aren\'t made yet', 'Tick the ones to add.'); }
+  else if (b.id === 'lsave' && lg) { const er = P.querySelector('#er'); er.hidden = true; D.press(b, async () => { await D.act({ act: 'league_save', league: lg.id, data: { name: L.name, city: L.city, starts: L.starts, ends: L.ends, pay: L.pay, defaults: L.defaults } }); D.toast('Saved.'); leagueView(lg.id); }, er); }
+};
+
+function route() {
+  if (!staff()) { P.innerHTML = '<p class="fd-none">Only GameFilmNow staff set up leagues. <a class="fd-link" href="film.html">Back to Film</a></p>'; return; }
+  const h = location.hash.slice(1), id = (h.match(/^l=([\w-]+)/) || [])[1];
+  if (h === 'new') { let d = null; try { d = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {} L = (d && d.L) || blank(); step = (d && d.step) || 0; sel = (d && d.sel) || {}; moreOpen = false; return builder(); }
+  if (id) return leagueView(id);
+  L = null; list();
+}
+addEventListener('hashchange', route);
+P.innerHTML = '<p class="fd-sub">Loading…</p>'; D.load().then(route, e => D.door(P));
+</script>
+</body>
+</html>

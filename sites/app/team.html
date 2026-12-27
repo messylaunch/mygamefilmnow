@@ -26,8 +26,55 @@
 <script src="assets/appbar.js"></script>
 <script>
 document.getElementById('hdr').innerHTML = GFN.header('browse');
-const id = new URLSearchParams(location.search).get('id') || 'eagles12u';
-const t = GFN.teams[id]; if(!t) location.replace('index.html'); // an old or mistyped link
+/* The address can be a team's own id, or the name-and-division address a team had before it was on GameFilmNow
+   ("bartow-yellow-jackets-12u"). GFN.team() finds the team with an account first, so an old guest link opens the real page. */
+const asked = new URLSearchParams(location.search).get('id') || 'eagles12u';
+const t = GFN.team(asked), id = t ? t.id : asked;
+if (!t) { document.getElementById('page').innerHTML = '<p class="page-sub" style="padding:3rem 0;text-align:center">Getting the team…</p>'; // not in this browser yet: ask once, then give up
+  GFN.loadTeams().then(() => { if (GFN.team(asked)) location.reload(); else location.replace('index.html'); }); }
+else if (t.guest) guestPage(t); else teamPage();
+
+/* a team that isn't on GameFilmNow yet: its name and badge, the games it played here, and one card that leads to the new-team questions.
+   No roster, sponsors, passes or coach tools: nobody from that team has signed up for anything. */
+function guestPage(t){
+  const E = GFN.esc, TN = GFNArt.name(t), full = GFN.label(t), n = t.games.length + t.film.length;
+  const mine = GFNAcct.myPlayers(GFN.user()).filter(x => x.team === t.id); // this family's players on this team (the Highlight Builder on its own)
+  const all = GFN.guestAll(t), usd = n => '$' + (n % 1 ? n.toFixed(2) : n); // every game here in one go, when there are two or more to get
+  const games = t.games.map(k => GFN.games[k]).sort(GFN.order), day = d => new Date(d + 'T12:00:00');
+  const row = g => { const h = GFN.teams[g.home], price = g.status==='upcoming'?`$${g.stream}`:(g.status==='recording'?`$${g.recording}`:''), d = day(g.date), own = GFN.covers(g);
+    return `<a class="sched-row" href="game.html?id=${E(g.id)}">
+      <div class="sched-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-US',{month:'short'})}</small></div>
+      <div class="sched-info"><b>vs ${E(GFN.label(h))}</b><small>${[g.time,g.venue,g.score&&`Final ${GFN.score(g)}`,g.event].filter(Boolean).map(E).join(' · ')}</small></div>
+      <div class="sched-cta">${g.status==='recording'?`<span class="btn btn-primary">${own.rec?'Watch':'Watch · '+price}</span>`:(g.status==='upcoming'||g.status==='live')&&!own.stream&&price?`<span class="btn btn-primary">${g.status==='live'?'Watch live':'Buy'} · ${price}</span>`:GFN.statusTag(g)}</div></a>`; };
+  /* real games from the film desk: the film opens for a family that has it */
+  const film = g => { const d = day(g.date);
+    return `<a class="sched-row" href="watch.html?g=${E(g.id)}">
+      <div class="sched-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-US',{month:'short'})}</small></div>
+      <div class="sched-info"><b>vs ${E(g.name)}</b><small>${g.posted?'The film is up':'The film is being cut'}</small></div>
+      <div class="sched-cta">${g.posted?'<span class="btn btn-primary">Watch</span>':'<span class="status-tag st-proc">Film on the way</span>'}</div></a>`; };
+  document.title = `${full} — GameFilmNow`;
+  document.getElementById('page').innerHTML = `
+    <section class="team-hero short">${GFNArt.layer(t,'hero')}
+      <div class="th-id"><div class="team-crest">${GFX.logo(t)}</div>
+        <div><h1>${TN.town?`<small>${E(TN.town)}</small>`:''}${E(TN.nick)} <em>${E(t.squad)}</em></h1>
+        <div class="team-meta"><span class="guest-tag">Not on GameFilmNow yet</span> <span style="white-space:nowrap">${n} game${n===1?'':'s'} here</span></div></div></div>
+      <div class="team-actions"><button class="btn btn-dark" id="shareBtn">Share this page</button></div>
+    </section>
+    ${GFN.joinCard(t, true)}
+    <div class="panel">
+      <div class="panel-head"><h3>${E(t.name)} games on GameFilmNow</h3></div>
+      ${all.show?`<div class="guest-all"><span>${all.save?`Get all ${all.need.length} in one go and save $${all.save.toFixed(2)}.`:`Get ${all.need.length===games.length?'them all':'the '+all.need.length+' you don\'t have yet'} in one go.`}</span><button type="button" class="btn btn-primary" id="allBtn">${all.need.length===games.length?'Every game on this page':'The other '+all.need.length+' games'} · ${usd(all.price)}</button></div>`:''}
+      <div class="panel-body flush guest-list">${games.map(row).join('')}${t.film.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(film).join('')}</div>
+    </div>
+    <div class="join-card slim tape-card"><span><b>Got a player on this team?</b>${mine.length?`${E(mine.map(x=>(GFNPlayers.get(x.slug)||{}).name||'Your player').join(' and '))} ${mine.length>1?'have':'has'} the Highlight Builder.`:`The Highlight Builder puts their top 20 plays in one tape, with the spotlight on them. Pay once and it's theirs for good. Games are bought separately.`}</span>
+      ${mine.length?`<a class="btn btn-ghost" href="account.html#players">Open My Players</a>`:`<button type="button" class="btn btn-ghost" id="tapeBtn">Highlight Builder · $${GFN.BUILDER} once</button>`}</div>
+    <p class="page-sub" style="margin-top:1rem">These games were filmed for the team they played. This page is here so ${E(t.name)} families can find them.</p>`;
+  document.getElementById('shareBtn').onclick = e => GFN.share(e.currentTarget, full + ' on GameFilmNow', 'team.html?id=' + encodeURIComponent(t.id));
+  const tb = document.getElementById('tapeBtn'); if (tb) tb.onclick = () => GFN.openPlayerPass(t.id);
+  const ab = document.getElementById('allBtn'); if (ab) ab.onclick = () => GFN.buyGuestAll(t, () => location.reload());
+}
+
+function teamPage(){
 if (window.GFNBrand) GFNBrand.paint(id, 'store');
 const games = Object.values(GFN.games).filter(g=>g.home===id||g.awayId===id).sort(GFN.order);
 
@@ -35,24 +82,26 @@ const games = Object.values(GFN.games).filter(g=>g.home===id||g.awayId===id).sor
 const events = {};
 games.forEach(g=>{ const key=g.event.split('—')[0].trim(); (events[key]=events[key]||[]).push(g); });
 
+/* the score is written from the home team's side ("W 27–12"). On the other team's page it reads from theirs ("L 12–27") */
+const theirs = g => { const m = g.home===id ? null : /^([WLT])\s*(\d+)\s*[–-]\s*(\d+)$/.exec(String(g.score).trim()); return m ? `${{W:'L',L:'W',T:'T'}[m[1]]} ${m[3]}–${m[2]}` : g.score; };
 function schedRow(g){
   const d=new Date(g.date+"T12:00:00");
   const price = g.status==='upcoming'?`$${g.stream}`:(g.status==='recording'?`$${g.recording}`:'');
   return `<a class="sched-row" href="game.html?id=${g.id}">
     <div class="sched-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-US',{month:'short'})}</small></div>
-    <div class="sched-info"><b>vs ${g.home===id?g.awayName:`${GFN.teams[g.home].name} ${GFN.teams[g.home].squad}`}</b><small>${[g.time,g.venue,g.score&&`Final ${g.score}`,g.event.includes('—')&&g.event.split('—')[1].trim()].filter(Boolean).join(' · ')||'Film on the way'}</small></div>
+    <div class="sched-info"><b>vs ${g.home===id?g.awayName:`${GFN.teams[g.home].name} ${GFN.teams[g.home].squad}`}</b><small>${[g.time,g.venue,g.score&&`Final ${theirs(g)}`,g.event.includes('—')&&g.event.split('—')[1].trim()].filter(Boolean).join(' · ')||'Film on the way'}</small></div>
     <div class="sched-cta">${g.status==='recording'?`<span class="btn btn-primary">${GFN.covers(g).rec?'Watch':'Watch · '+price}</span>`:(price?`<span class="price">${price}</span>`:'')+GFN.statusTag(g)}</div></a>`;
 }
 
 const TN = GFNArt.name(t);
 const teamPassOwned = GFN.owned('pass_'+id);
-function followTeam(b){ if(!GFN.user()) return GFN.openAuth('Follow teams and players to get game-day reminders.',()=>location.reload()); b.textContent=GFNAcct.toggleFollow('team:'+id)?'✓ Following':'Follow'; }
+window.followTeam = function(b){ if(!GFN.user()) return GFN.openAuth('Follow teams and players to get game-day reminders.',()=>location.reload()); b.textContent=GFNAcct.toggleFollow('team:'+id)?'✓ Following':'Follow'; };
 document.title = `${t.name} ${t.squad} — GameFilmNow`;
 document.getElementById('page').innerHTML = `
   <section class="team-hero">${GFNArt.layer(t,'hero')}
     <div class="th-id"><div class="team-crest">${GFX.logo(t)}</div>
       <div><h1>${TN.town?`<small>${GFN.esc(TN.town)}</small>`:''}${GFN.esc(TN.nick)} <em>${t.squad}</em></h1>
-      <div class="team-meta">${t.league}${t.record?` · ${t.record} this season`:''}</div></div></div>
+      <div class="team-meta">${[GFN.esc(t.league), t.record&&t.record!=='0–0'?`${t.record} this season`:''].filter(Boolean).join(' · ')}</div></div></div>
     <div class="team-actions">
       ${teamPassOwned
         ? `<span class="owned-chip" style="align-self:center">✓ You have the Team Pass</span>`
@@ -121,6 +170,7 @@ if (sp) sp.onclick = e => { e.preventDefault(); const back = GFN.modal(), E = GF
     const msg = 'I run a local business and would like to sponsor the ' + name + '. Please connect me with the team.';
     if (window.GFNHelp && GFNHelp.human) GFNHelp.human(msg); else location.href = 'help.html?q=sponsor'; };
 };
+}
 </script>
 <script src="assets/motion.js"></script>
 <script src="assets/links.js"></script>

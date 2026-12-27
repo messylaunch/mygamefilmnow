@@ -283,3 +283,81 @@ html.fr-more-open .gd-fab,html.fr-more-open .gh-fab{display:none!important}
 /* the "you" sheet: this app's own pages first, the store only for grown-ups */
 button.fr-me{font:inherit;cursor:pointer;padding:0;appearance:none}
 .fr-mine{padding:.2rem 1.2rem 1.4rem}.fr-mine a,.fr-mine button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:.95rem 0;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink)}.fr-mine small{display:block;font-weight:400;color:var(--muted)}.fr-mine a:hover,.fr-mine button:hover,.fr-mine a:focus-visible,.fr-mine button:focus-visible{color:var(--acc,#ffd200)}
+
+/* ---------- white label: a team's own logo, name and two colors on their app ----------
+   On when the team switches "Our app" on in Team look. The logo and name move to the top left, the team
+   switcher shrinks to a small button, and a two-tone trim (main color, second color) runs under the bar. */
+html.fr-wl .fr-top{gap:.55rem}
+html.fr-wl .fr-top::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,var(--team1,var(--acc)) 0 62%,var(--team2,var(--acc)) 62%)}
+.fr-own{order:-1;gap:.5rem;min-width:0}
+.fr-own svg{flex:none}
+.fr-own span{display:flex;flex-direction:column;line-height:1;min-width:0}
+.fr-own b{font-weight:400;font-size:1.12rem;letter-spacing:.04em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-brand.fr-own small{font-family:var(--font);font-size:.64rem;font-weight:800;letter-spacing:.14em;color:var(--acc);margin-top:3px}
+html.fr-wl .fr-top .team-pill{order:2;padding:.3rem .7rem;min-height:40px}
+html.fr-wl .fr-top .team-pill .tp-crest,html.fr-wl .fr-top .team-pill small{display:none}
+html.fr-wl .fr-top .team-pill b{max-width:none;font-size:.86rem}
+html.fr-wl .fr-top .fr-bell,html.fr-wl .fr-top .fr-me{order:3}
+html.fr-wl .fr-top .fr-spacer+.fr-spacer{display:none}
+html.fr-wl .fr-tabs{border-top-color:color-mix(in srgb,var(--team1,var(--line)) 45%,var(--line))}
+@media(max-width:380px){.fr-own b{font-size:1rem}html.fr-wl .fr-top .team-pill b{display:none}}
+.fr-top .fr-bell,.fr-top .fr-me{flex:none}
+@media(max-width:520px){html.fr-wl .fr-top .team-pill{width:40px;height:40px;min-height:0;padding:0;justify-content:center}html.fr-wl .fr-top .team-pill>span:not(.tp-chev){display:none}html.fr-wl .fr-top .team-pill .tp-chev{margin:0;font-size:.8rem}}
+
+/* ============================================================
+   PHONE LAYER: sizes the way phones expect them
+   - Type follows the iPhone scale: body 17, secondary 15, footnotes 13, captions 12, never under 11.
+     Every size in the app is in rem, so lifting the root from 16 to 17 moves the whole scale at once.
+   - On Apple devices the app uses the system font (San Francisco), like the apps around it. Everywhere else: Inter.
+   - Anything you tap is at least 44px tall. Small chips keep their look; the area you can tap grows.
+   - Form fields are 16px or bigger so the iPhone doesn't zoom the page when you tap one.
+   ============================================================ */
+:root{--font:-apple-system,BlinkMacSystemFont,'Inter',"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+@media(max-width:640px){
+  html{font-size:106.25%;-webkit-text-size-adjust:100%}
+  /* captions: 12px floor (tab labels 11, the same as iPhone tab bars). :root:root so these win over the page's own rules */
+  .fr-tab{font-size:.66rem}
+  :root:root .tag,:root:root .gp-chip,:root:root .gp-q,:root:root .gp-access,:root:root .gp-n,:root:root .chip-t,:root:root .coach-tag,:root:root .verified,:root:root .q,
+  :root:root .ovl span,:root:root .pt-meta span,:root:root .th-meta span,:root:root .gr-date small,:root:root .lbl,:root:root .eyeline,:root:root .fr-mode small,
+  :root:root .game-row small,:root:root .gp-info small,:root:root .th em,:root:root .st,:root:root .nt-h span,:root:root .bd small,:root:root .tb small,
+  :root:root .fr-page th,:root:root .fr-page small b,:root:root .fr-page b small,:root:root .tb small,:root:root .fr-page small small{font-size:.74rem}
+  .team-pill small{font-size:.72rem}
+  /* things you tap: 44px */
+  :root .btn,:root .gp-btn,:root .act-btn,:root .fd-btn,:root .gp-playall,:root .ai-btn,:root a.chip,:root button.chip,:root .gp-tabs button,:root .gp-filters button,:root .gp-view button,
+  :root .sorts button,:root .game-pick a,:root .pb-chips a,:root .fr-page nav a,:root:root .gfn-hub a,:root .gp-acts button,:root .gp-reel-row button,.fr-sheet-body a,.fr-sheet-body button{min-height:44px}
+  .btn,.gp-btn,.act-btn,.fd-btn,.gp-playall,.ai-btn,a.chip,button.chip,.game-pick a,.pb-chips a,.gp-filters button,.gp-view button,.sorts button{display:inline-flex;align-items:center;justify-content:center}
+  .btn.btn-block{display:flex}
+  .gp-btn,.gp-playall,.act-btn,.fd-btn{padding-left:.9rem;padding-right:.9rem}
+  .gp-reel-row button{min-width:40px}
+  .fr-page input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),.fr-page select,.fr-page textarea,
+  .fr-sheet input:not([type=checkbox]):not([type=radio]),.modal-body input:not([type=checkbox]):not([type=radio]),.modal-body select,.modal-body textarea{min-height:44px;font-size:16px}
+  /* small controls: same look, bigger place to tap */
+  .fr-mode button,.fr-brand,.fr-page .st,.panel-head>a,.sec>a,.sec-head a,.fr-page p>a:first-child,.vote button,.tape-row .fixb{position:relative}
+  .fr-mode button::after,.fr-brand::after,.fr-page .st::after,.panel-head>a::after,.sec>a::after,.sec-head a::after,.fr-page p>a:first-child::after,.vote button::after,.tape-row .fixb::before{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:44px;transform:translateY(-50%)}
+}
+/* small phones: the top bar is the team switcher on the left and three round buttons on the right.
+   The "Film Room" wordmark gives up its room (a team's own logo and name, when switched on, stays). */
+@media(max-width:430px){
+  .fr-top .fr-brand:not(.fr-own){display:none}
+  .fr-top .team-pill{min-width:0;flex:0 1 auto;overflow:hidden}
+  .fr-top .team-pill>span:nth-child(2){min-width:0;overflow:hidden}
+  :root .fr-top .team-pill b{max-width:none}
+  .fr-top .fr-own{flex:0 1 auto;overflow:hidden}
+}
+
+/* ---------- shape: rounder and friendlier. Kids use this app, so buttons are pills, cards have soft corners,
+   and a button gives a little when you press it. Colors stay calm; only the shapes changed. ---------- */
+:root{--radius:20px}
+.btn,.gp-btn,.act-btn,.fd-btn,.gp-playall,.ai-btn,.chip,.fr-page .st,.gp-filters button,.gp-view button,.sorts button,.game-pick a{border-radius:999px}
+.panel,.card,.fr-page .sec>.card,.th,.gp-card,.tape-row,.hb-form,.modal{border-radius:20px}
+.fr-page input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),.fr-page select,.fr-page textarea{border-radius:14px}
+.btn,.gp-btn,.act-btn,.fd-btn,.fr-tab,.notif-go{transition:transform .12s ease,background .15s,color .15s,border-color .15s}
+.btn:active,.gp-btn:active,.act-btn:active,.fd-btn:active,.fr-tab:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.btn:active,.gp-btn:active,.act-btn:active,.fd-btn:active,.fr-tab:active{transform:none}}
+/* installed on a phone held sideways: keep clear of the notch */
+@supports(padding:max(0px)){
+  .fr-top{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .fr-tabs{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+}
+/* phones: a page already has its own side margin, so a .container inside it doesn't add a second one */
+@media(max-width:640px){.fr-page .container{padding-left:0;padding-right:0}}

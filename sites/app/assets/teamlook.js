@@ -17,7 +17,14 @@ window.GFNTeamLook = (function () {
     '.tl-prev .top b{color:#fff;font-size:1.05rem;text-shadow:0 1px 6px rgba(0,0,0,.4)}.tl-prev .bd{padding:1rem;display:grid;gap:.6rem}.tl-prev .btnp{background:var(--tl-a);color:#0a0a0c;font-weight:800;border-radius:10px;padding:.6rem .9rem;text-align:center;font-size:.88rem}' +
     '.tl-prev .chip{display:inline-block;border:1px solid var(--tl-a);color:var(--tl-a);border-radius:99px;padding:.2rem .6rem;font-size:.75rem;font-weight:800}.tl-prev .sm{color:#9aa0ad;font-size:.78rem}' +
     '.tl-prev .top{position:relative;overflow:hidden;min-height:132px;align-items:flex-end}.tl-prev .top>:not(.ta){position:relative;z-index:1}.tl-pic{display:flex;gap:.5rem;flex-wrap:wrap}.tl-pic .btn{cursor:pointer}.tl-hint{font-size:.84rem;color:var(--muted);margin-top:.45rem;line-height:1.45}' +
-    '.tl-acts{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}.tl-msg{font-size:.85rem;margin-top:.5rem}';
+    '.tl-acts{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}.tl-msg{font-size:.85rem;margin-top:.5rem}' +
+    /* what the team's app looks like with their logo, name and both colors */
+    '.tl-app{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#060a10;margin:0 0 1rem;max-width:340px}.tl-app .bar{display:flex;align-items:center;gap:.5rem;padding:.6rem .7rem;background:#0b111b}' +
+    '.tl-app .cr{width:36px;height:36px;border-radius:50%;background:#f7f8fb;display:grid;place-items:center;overflow:hidden;flex:none}.tl-app .cr img{width:80%;height:80%;object-fit:contain}' +
+    '.tl-app .nm{display:flex;flex-direction:column;line-height:1;flex:1;min-width:0}.tl-app .nm b{font-family:var(--display,Anton,Impact,sans-serif);font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:#fff;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl-app .nm small{font-size:.6rem;font-weight:800;letter-spacing:.14em;color:var(--tl-a);margin-top:3px}' +
+    '.tl-app .dot{width:30px;height:30px;border-radius:50%;background:#172131;display:grid;place-items:center;font-size:.8rem}.tl-app .trim{height:3px;background:linear-gradient(90deg,var(--tl1) 0 62%,var(--tl2s) 62%)}' +
+    '.tl-app .bd{padding:.8rem .7rem;display:grid;gap:.5rem}.tl-app .ln{height:9px;border-radius:5px;background:#172131}.tl-app .btnp{background:var(--tl-a);color:#06121a;font-weight:800;border-radius:10px;padding:.55rem .8rem;text-align:center;font-size:.86rem}' +
+    '.tl-app .tabs{display:flex;border-top:1px solid #1c2738}.tl-app .tabs span{flex:1;text-align:center;padding:.5rem 0 .55rem;font-size:.62rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#77839a;position:relative}.tl-app .tabs .on{color:var(--tl-a)}.tl-app .tabs .on::after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:3px;border-radius:0 0 4px 4px;background:var(--tl-a)}';
   function style() { if (document.getElementById('tlCss')) return; var s = document.createElement('style'); s.id = 'tlCss'; s.textContent = css; document.head.appendChild(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   /* make an uploaded picture small: 256px for a logo, 1280px for the team picture */
@@ -66,6 +73,7 @@ window.GFNTeamLook = (function () {
     function draw() {
       var a = st.own ? B.bright(st.c1) : '#ffd200', lg = st.logo || defLogo;
       el.style.setProperty('--tl1', st.c1); el.style.setProperty('--tl2', st.c2); el.style.setProperty('--tl-a', a);
+      el.style.setProperty('--tl2s', /^#(0|1)[0-9a-f](0|1)[0-9a-f](0|1)[0-9a-f]$/i.test(st.c2) ? '#59606e' : st.c2); // a near-black trim shows as dark grey on the dark app
       el.innerHTML = '<div class="tl"><div>' +
         '<div class="tl-sec"><h4>Logo</h4><div class="tl-logo"><div class="cr">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : '<b style="color:#333">' + esc((team.name || '?').slice(0, 2)) + '</b>') + '</div>' +
         '<div><label class="btn btn-ghost" style="cursor:pointer">⬆ Upload logo<input type="file" accept="image/png,image/jpeg,image/webp" hidden data-f></label>' +
@@ -74,17 +82,20 @@ window.GFNTeamLook = (function () {
         (window.GFNArt ? '<div class="tl-sec"><h4>Team picture</h4><div class="tl-pic"><label class="btn btn-ghost">Add a picture<input type="file" accept="image/*" hidden data-pic></label><label class="btn btn-ghost">Add a video<input type="file" accept="video/*" hidden data-vid></label>' +
           (st.photo || st.video ? '<button class="btn btn-ghost" type="button" data-nopic>Use the original</button>' : '') + '</div><div class="tl-msg" data-pmsg role="status"></div><p class="tl-hint">It goes behind your team card and the top of your team page. From a video we use the first 4 seconds, without sound. If kids are in it, ask their parents first.</p></div>' : '') +
         '<div class="tl-sec"><h4>Team colors</h4><div class="tl-cols"><label>Main<input type="color" value="' + st.c1 + '" data-c="c1"></label><label>Second<input type="color" value="' + st.c2 + '" data-c="c2"></label></div>' +
+        '<p class="tl-hint" style="margin-top:.5rem">Main is for buttons and whatever is switched on. Second is the trim.</p>' +
         '<div class="tl-pre">' + PRESETS.map(function (p, i) { return '<button type="button" title="Use these colors" data-p="' + i + '" style="background:linear-gradient(135deg,' + p[0] + ' 50%,' + p[1] + ' 50%)"></button>'; }).join('') + '</div></div>' +
         '<div class="tl-sec tl-on"><h4>Show our colors on</h4>' +
-        '<label><input type="checkbox" data-on="store"' + (st.on.indexOf('store') >= 0 ? ' checked' : '') + '><span>Our team page &amp; game pages<small>Where fans buy — buttons and highlights in your color.</small></span></label>' +
-        '<label><input type="checkbox" data-on="room"' + (st.on.indexOf('room') >= 0 ? ' checked' : '') + '><span>Our Film Room<small>The app your players and coaches use every week.</small></span></label></div>' +
-        '</div><div><h4>Preview</h4><div class="tl-prev"><div class="top">' + art() + '<div class="cr">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : '') + '</div><div><b>' + esc(team.name + (team.squad ? ' ' + team.squad : '')) + '</b><div class="sm" style="color:#fff;opacity:.85">Fall Season 2026</div></div></div>' +
+        '<label><input type="checkbox" data-on="store"' + (st.on.indexOf('store') >= 0 ? ' checked' : '') + '><span>Our team page and game pages<small>Where fans buy. Buttons and trim in your colors.</small></span></label>' +
+        '<label><input type="checkbox" data-on="room"' + (st.on.indexOf('room') >= 0 ? ' checked' : '') + '><span>Our app<small>The app your players, parents and coaches open every week. Your logo and name go at the top.</small></span></label></div>' +
+        '</div><div><h4>Your app</h4><div class="tl-app"><div class="bar"><span class="cr">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : '') + '</span><span class="nm"><b>' + esc(String(team.name || '').split(' ').slice(-1)[0]) + '</b><small>FILM ROOM</small></span><span class="dot">🔔</span></div><div class="trim"></div>' +
+        '<div class="bd"><div class="ln" style="width:70%"></div><div class="ln" style="width:45%"></div><div class="btnp">Watch this week\'s film</div></div><div class="tabs"><span class="on">Home</span><span>Film</span><span>Top 20</span><span>Profile</span></div></div>' +
+        '<h4>Your team page</h4><div class="tl-prev"><div class="top">' + art() + '<div class="cr">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : '') + '</div><div><b>' + esc(team.name + (team.squad ? ' ' + team.squad : '')) + '</b><div class="sm" style="color:#fff;opacity:.85">Fall Season 2026</div></div></div>' +
         '<div class="bd"><span class="chip">🎬 Recording available</span><div class="btnp">Buy &amp; Watch Now</div><div class="sm">Powered by GameFilmNow</div></div></div>' +
         '<div class="tl-acts">' + (opts.staff
           ? '<button class="btn btn-primary" type="button" data-save>Publish for everyone</button><button class="btn btn-ghost" type="button" data-reset>Back to defaults</button>'
           : '<button class="btn btn-primary" type="button" data-save>Save our look</button>' + (Object.keys(saved).length ? '<button class="btn btn-ghost" type="button" data-reset>Back to defaults</button>' : '')) +
         '</div><div class="tl-msg" data-msg></div></div></div>';
-      el.querySelectorAll('[data-c]').forEach(function (i) { i.oninput = function () { st.own = true; st[i.dataset.c] = i.value; el.style.setProperty('--tl' + (i.dataset.c === 'c1' ? '1' : '2'), i.value); el.style.setProperty('--tl-a', B.bright(st.c1)); }; i.onchange = draw; });
+      el.querySelectorAll('[data-c]').forEach(function (i) { i.oninput = function () { st.own = true; st[i.dataset.c] = i.value; el.style.setProperty('--tl' + (i.dataset.c === 'c1' ? '1' : '2'), i.value); if (i.dataset.c === 'c2') el.style.setProperty('--tl2s', i.value); el.style.setProperty('--tl-a', B.bright(st.c1)); }; i.onchange = draw; });
       el.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { var p = PRESETS[+b.dataset.p]; st.own = true; st.c1 = p[0]; st.c2 = p[1]; draw(); }; });
       el.querySelectorAll('[data-on]').forEach(function (c) { c.onchange = function () { var w = c.dataset.on; st.on = st.on.filter(function (x) { return x !== w; }); if (c.checked) st.on.push(w); }; });
       var f = el.querySelector('[data-f]'); f.onchange = function () { var file = f.files[0]; if (!file) return; shrink(file, function (d) { if (!d) return msg('That image could not be read — try a PNG or JPG.', 1); st.logo = d; draw(); }); };

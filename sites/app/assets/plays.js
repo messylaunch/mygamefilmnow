@@ -47,6 +47,9 @@ window.GFNPlays = (function () {
     g7: { id:'g7', season:'s26', label:'vs Kathleen Chiefs 12U',     date:'Jun 27, 2026', score:'W 20–13', team:'eagles12u', event:'WH Classic — Rd 1', store:'g7' },
     g3: { id:'g3', season:'s26', label:'vs Plant City Raiders 12U',  date:'Jun 28, 2026', score:'W 28–7',  team:'eagles12u', event:'WH Classic — Rd 2', store:'g3' },
     g2: { id:'g2', season:'s26', label:'vs Auburndale Rams 12U',     date:'Jul 4, 2026',  score:'W 21–14', team:'eagles12u', event:'Fall Season 2026',  store:'g2' },
+    /* the other team has no GameFilmNow account (a "guest team"). Its players can still buy this game and build a tape from it */
+    g11:{ id:'g11',season:'s26', label:'vs Bartow Yellow Jackets 12U', date:'Jul 11, 2026', score:'W 27–12', team:'eagles12u', event:'Fall Season 2026',  store:'g11',
+          away:'bartow-yellow-jackets-12u', home:'Lakeland Lumberjacks 12U', awayScore:'L 12–27' },
     a1: { id:'a1', season:'t26', label:'vs Ridge Raiders 12U',       date:'Jul 18, 2026', score:'W 13–6',  team:'allstars',  event:'Showcase — Rd 1', price:4.99 },
     L1: { id:'L1', season:'s26', label:'Winter Haven Storm vs Lake Alfred Lions', date:'Jul 3, 2026', score:'Storm W 27–20', team:'storm12u', league:true, event:'Fall Season 2026 · league' }
   };
@@ -104,7 +107,7 @@ window.GFNPlays = (function () {
     BYGAME.g2.sort((a,b)=>a.n-b.n);
   })();
 
-  ['h1','h2','g7','g3','a1','L1'].forEach((gid,gi)=>{
+  ['h1','h2','g7','g3','a1','L1','g11'].forEach((gid,gi)=>{
     const R=rnd(97+gi*131), n0=8+Math.floor(R()*10);
     const kinds=Object.keys(TYPES);
     for(let i=0;i<12;i++){
@@ -136,11 +139,15 @@ window.GFNPlays = (function () {
     tagOff:{}, tagOn:{}, hw:{},
     reel:null
   };
+  /* Johnny plays for the guest team. Nobody tags plays for a team with no account, so a play counts as his
+     once he says "I'm in this one" (adding it to his tape does that). */
+  const DEFAULT_GUEST = { likes:[], lists:[], study:{}, tagOff:{}, hw:{}, reel:null,
+    tagOn:Object.fromEntries([1,3,4,7,10].map(i=>['g11-'+BYGAME.g11[i].n,1])) };
   function key(slug){ return 'fr_pl_'+slug; }
   function st(slug){
     slug=slug||'zach-riddle';
     try{ const s=JSON.parse(localStorage.getItem(key(slug))); if(s) return s; }catch(e){}
-    const base = slug==='zach-riddle' ? DEFAULT_ZACH : { likes:[], lists:[{id:'l1',name:'Study',emoji:'📚',plays:[]}], study:{}, tagOff:{}, tagOn:{}, hw:{}, reel:null };
+    const base = slug==='zach-riddle' ? DEFAULT_ZACH : slug==='johnny-reed' ? DEFAULT_GUEST : { likes:[], lists:[{id:'l1',name:'Study',emoji:'📚',plays:[]}], study:{}, tagOff:{}, tagOn:{}, hw:{}, reel:null };
     return JSON.parse(JSON.stringify(base));
   }
   function save(slug,s){ localStorage.setItem(key(slug), JSON.stringify(s)); }
@@ -170,14 +177,92 @@ window.GFNPlays = (function () {
   ];
   function load(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); if(v) return v; }catch(e){} return JSON.parse(JSON.stringify(d)); }
 
+  /* ---------- a player's own clips ----------
+     For seasons their team wasn't on GameFilmNow. 20 for a whole career, 15 seconds or shorter each.
+     They are not part of any game, so they get a stand-in game and season of their own. */
+  const OWN_GAME = { id:'own', season:'own', label:'My own clip', date:'', score:'', team:'', own:true };
+  const OWN_SEASON = { id:'own', label:'My clips', teamName:'', kind:'own', year:0, own:true };
+  const gameOf = p => GAMES[p.g] || OWN_GAME;
+  /* a game as this player sees it: a kid on the other team reads "vs Lakeland Lumberjacks", not "vs" his own team */
+  const seen = (g,slug) => { if(!g||!g.away||!slug) return g; const P=window.GFNPlayers&&GFNPlayers.get(slug);
+    return P&&P.team===g.away ? Object.assign({},g,{ label:'vs '+g.home, score:g.awayScore||'' }) : g; };
+  const seasonOf = g => SEASONS[g.season] || OWN_SEASON;
+
+  /* ---------- the spotlight: a ring and an arrow on one player ----------
+     x and y are 0..1 across the PICTURE, not the box it sits in, so the ring lands on the same
+     kid whether the video is cropped, letterboxed or full screen. */
+  function pictureBox(v){
+    const r=v.getBoundingClientRect(), vw=v.videoWidth||16, vh=v.videoHeight||9, fit=getComputedStyle(v).objectFit;
+    const k = fit==='cover' ? Math.max(r.width/vw, r.height/vh) : (fit==='contain'||fit==='scale-down') ? Math.min(r.width/vw, r.height/vh) : 0;
+    if(!k) return { left:r.left, top:r.top, width:r.width, height:r.height };
+    const w=vw*k, h=vh*k; return { left:r.left+(r.width-w)/2, top:r.top+(r.height-h)/2, width:w, height:h };
+  }
+  function placeSpot(el, v, spot){
+    const b=pictureBox(v), host=(el.offsetParent||el.parentNode).getBoundingClientRect();
+    el.style.left=(b.left-host.left+spot.x*b.width)+'px'; el.style.top=(b.top-host.top+spot.y*b.height)+'px';
+  }
+  function tapSpot(v, e){ const b=pictureBox(v), in01=n=>+Math.min(1,Math.max(0,n)).toFixed(3); return { x:in01((e.clientX-b.left)/b.width), y:in01((e.clientY-b.top)/b.height) }; }
+  /* Run fn(seconds) on every picture the video shows. 'timeupdate' only fires about four times a second,
+     so the spotlight used to freeze up to a quarter second late, after the player had already moved. */
+  function everyFrame(v, fn){
+    let on=true;
+    if(v.requestVideoFrameCallback){ const tick=(now,m)=>{ if(!on) return; fn(m.mediaTime); v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); }
+    else { const tick=()=>{ if(!on) return; if(!v.isConnected){ on=false; return; } if(!v.paused) fn(v.currentTime); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+    return ()=>{ on=false; };
+  }
+  /* freeze on the exact picture, show the ring for a beat, then carry on */
+  function freezeOn(v, el, sp, ms, then){
+    v.pause(); if(Math.abs(v.currentTime-sp.t)>.03) v.currentTime=sp.t;
+    el.hidden=false; placeSpot(el,v,sp); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+    setTimeout(()=>{ el.hidden=true; then(); }, ms);
+  }
+  /* sample spotlights for the six sample clips, so "watch every play he's in" shows the ring in the demo */
+  const DEMO_SPOT = [ {x:.77,y:.36,t:2}, {x:.66,y:.38,t:2}, {x:.58,y:.52,t:2}, {x:.56,y:.33,t:2}, {x:.117,y:.52,t:2}, {x:.2,y:.5,t:2} ];
+
   const API = {
     CLIPS, clipLen, endOf, SEASONS, GAMES, PLAYS,
+    REEL_MAX:20, OWN_MAX:20, OWN_SECONDS:15,
+    pictureBox, placeSpot, tapSpot, everyFrame,
+    /* where a play may start: 0, or where a player's own clip begins inside a longer video */
+    startOf:p=>(p && CLIPS[p.clip] && CLIPS[p.clip].off) || 0,
+    addOwn(o){ // { id, slug, label, note, src, poster, off, len }
+      CLIPS.push({ src:o.src, poster:o.poster||'', kind:'own', len:(o.off||0)+o.len, off:o.off||0 });
+      return PLAYS[o.id]={ id:o.id, g:'own', n:'★', down:'', q:'', kind:'own', label:o.label, note:o.note||'', tags:[o.slug], likes:0, comments:0, own:true, clip:CLIPS.length-1 };
+    },
+    dropOwn(id){ delete PLAYS[id]; },
+    /* where a player is in a play. Set by the player in the tape builder; a sample one for tagged plays in the demo. */
+    spotFor(slug,id){
+      const s=st(slug); if(s.spots && id in s.spots) return s.spots[id]||null;
+      const c=((s.reel&&s.reel.clips)||[]).find(x=>x.id===id&&x.spot); if(c) return c.spot;
+      const p=PLAYS[id]; return p && !p.own && API.isTagged(p,slug,s) ? DEMO_SPOT[p.clip]||null : null;
+    },
+    setSpot(slug,id,spot){ const s=st(slug); s.spots=s.spots||{}; s.spots[id]=spot||false; save(slug,s); },
+    /* A player's own clips live on this device in the demo (like their songs). Live: uploaded, checked, then public.
+       own.load(slug) must finish before a tape with own clips is drawn. A clip spot, once used, stays used. */
+    own:(function(){
+      const db=()=>new Promise((ok,no)=>{ const r=indexedDB.open('gfn_clips',1); r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); });
+      const tx=(mode,fn)=>db().then(d=>new Promise((ok,no)=>{ const t=d.transaction('clips',mode), out=fn(t.objectStore('clips')); t.oncomplete=()=>ok(out&&out.result!==undefined?out.result:out); t.onerror=()=>no(t.error); }));
+      const live={}; // id → the play made from it
+      const reg=x=>{ if(!live[x.id]) live[x.id]=API.addOwn({ id:x.id, slug:x.slug, label:x.label, note:x.note, off:x.off, len:x.len, poster:x.poster, src:URL.createObjectURL(x.blob) }); return live[x.id]; };
+      return {
+        load(slug){ return tx('readonly',st=>st.getAll()).then(list=>(list||[]).filter(x=>x.slug===slug).sort((a,b)=>a.at-b.at).map(reg)).catch(()=>[]); },
+        list(slug){ return Object.values(live).filter(p=>p.tags[0]===slug && PLAYS[p.id]); },
+        used(slug){ return Math.max(st(slug).ownUsed||0, Object.values(live).filter(p=>p.tags[0]===slug).length); },
+        left(slug){ return Math.max(0, API.OWN_MAX-this.used(slug)); },
+        add(slug,o){ const x={ id:'own-'+Date.now().toString(36), slug, label:String(o.label).trim().slice(0,40), note:String(o.note||'').trim().slice(0,40), off:+o.off||0, len:Math.min(API.OWN_SECONDS,+o.len), poster:o.poster||'', blob:o.blob, at:Date.now() };
+          return tx('readwrite',st=>st.put(x)).then(()=>{ const s=st(slug); s.ownUsed=this.used(slug)+1; save(slug,s); return reg(x); }); },
+        remove(slug,id){ return tx('readwrite',st=>st.delete(id)).then(()=>{ const s=st(slug); s.ownUsed=Math.max(s.ownUsed||0, this.used(slug)); if(s.reel&&s.reel.clips) s.reel.clips=s.reel.clips.filter(c=>c.id!==id); (s.versions||[]).forEach(v=>v.reel.clips=v.reel.clips.filter(c=>c.id!==id)); save(slug,s); API.dropOwn(id); }); }
+      };
+    })(),
+    /* games a player can pull plays from: the seasons on their pass, plus any game the family bought in the store */
+    gamesFor(slug){ const A=window.GFNAcct; return Object.values(GAMES).filter(g=>!g.league && (API.seasonAccess(slug,g.season).open || !!(A && A.owned && g.store && (A.owned('rec_'+g.store)||A.owned('bundle_'+g.store)||A.owned('pass_'+g.team))))).map(g=>seen(g,slug)); },
+    canUse(slug,p){ return !!p && (!!p.own || API.gamesFor(slug).some(g=>g.id===p.g)); },
     get:id=>PLAYS[id]||null,
-    game:id=>GAMES[id]||null,
+    game:(id,slug)=>seen(GAMES[id],slug)||(id==='own'?OWN_GAME:null),
     forGame:gid=>(BYGAME[gid]||[]).slice(),
     clip:p=>CLIPS[p.clip],
-    title:p=>`Play ${p.n} — ${p.label}`,
-    gameLine(p){ const g=GAMES[p.g]; return g? `${g.label} · ${SEASONS[g.season].label}` : ''; },
+    title:p=>p.own?p.label:`Play ${p.n} — ${p.label}`,
+    gameLine(p,slug){ if(p.own) return p.note||'My own clip'; const g=seen(GAMES[p.g],slug); return g? `${g.label} · ${SEASONS[g.season].label}` : ''; },
 
     st, save,
     isTagged(p,slug,s){ s=s||st(slug); if(s.tagOn[p.id]) return true; if(s.tagOff[p.id]) return false; return p.tags.includes(slug); },
@@ -219,10 +304,11 @@ window.GFNPlays = (function () {
     /* every play a player is tagged in, grouped by season */
     taggedBySeason(slug){
       const s=st(slug), out={};
-      Object.values(PLAYS).forEach(p=>{ const g=GAMES[p.g]; if(g.league) return; if(!API.isTagged(p,slug,s)) return; (out[g.season]=out[g.season]||[]).push(p); });
+      Object.values(PLAYS).forEach(p=>{ const g=GAMES[p.g]; if(!g||g.league) return; if(!API.isTagged(p,slug,s)) return; (out[g.season]=out[g.season]||[]).push(p); });
       return out;
     },
-    tagged(slug,onlyOpen){ const by=API.taggedBySeason(slug); return Object.keys(by).filter(sid=>!onlyOpen||API.seasonAccess(slug,sid).open).flatMap(sid=>by[sid]); },
+    tagged(slug,onlyOpen){ const by=API.taggedBySeason(slug), all=Object.keys(by).flatMap(sid=>by[sid]); if(!onlyOpen) return all;
+      const open=new Set(API.gamesFor(slug).map(g=>g.id)); return all.filter(p=>open.has(p.g)); }, // open = a season on the pass, or a game the family bought
     taggedGames(slug){ const by={}; API.tagged(slug).forEach(p=>{ (by[p.g]=by[p.g]||[]).push(p); }); return by; },
 
     /* homework & groups */
@@ -276,33 +362,37 @@ window.GFNPlays = (function () {
           <div class="gp-pl-main">
             <div class="gp-pl-stage">
               <video playsinline muted preload="auto"></video><video playsinline muted preload="auto"></video>
+              <div class="gp-spot" hidden><span class="gp-arrow">▼</span><span class="gp-ring"></span></div>
               <div class="gp-pl-cap"><span id="plN"></span><span id="plCount"></span></div>
               <button class="gp-pl-paused" hidden aria-label="Resume">▶<small>Paused on this play</small></button>
             </div>
-            <div class="gp-pl-bar">${ids.map((_,k)=>`<i data-k="${k}" title="Play ${PLAYS[ids[k]].n}"><b></b></i>`).join('')}</div>
+            <div class="gp-pl-bar">${ids.map((_,k)=>`<i data-k="${k}" title="${API.esc(API.title(PLAYS[ids[k]]))}"><b></b></i>`).join('')}</div>
             <div class="gp-pl-ctrl">
               <button class="gp-btn" data-c="prev" aria-label="Previous play">⏮</button>
               <button class="gp-btn pri" data-c="pp" aria-label="Play or pause">❚❚</button>
               <button class="gp-btn" data-c="next" aria-label="Next play">⏭</button>
               <button class="gp-btn" data-c="snd" aria-label="Sound">🔇</button>
               ${ids.length>1?`<button class="gp-btn ${auto?'on':''}" data-c="auto" title="Auto-play the next play">⟳ Auto-play ${auto?'on':'off'}</button>`:''}
+              ${opts.spot?`<button class="gp-btn ${localStorage.getItem('gp_spot')!=='0'?'on':''}" data-c="spot" title="Stop for a second and circle the player">📍 Spotlight ${localStorage.getItem('gp_spot')!=='0'?'on':'off'}</button>`:''}
               <span class="gp-tv">${API.tvButtons('gp-btn')}</span>
               <span class="gp-sp"></span>
               <span class="gp-pl-acts"></span>
             </div>
           </div>
-          ${ids.length>1?`<div class="gp-pl-q"><div class="gp-pl-qh">Up next · ${ids.length} plays</div>${ids.map((id,k)=>{ const p=PLAYS[id]; return `<button data-k="${k}"><span class="th" style="background-image:url(${CLIPS[p.clip].poster})"></span><span><b>${API.esc(p.label)}</b><small>Play ${p.n} · ${API.esc(GAMES[p.g].label)}</small></span></button>`; }).join('')}</div>`:''}
+          ${ids.length>1?`<div class="gp-pl-q"><div class="gp-pl-qh">Up next · ${ids.length} plays</div>${ids.map((id,k)=>{ const p=PLAYS[id]; return `<button data-k="${k}"><span class="th" style="background-image:url(${CLIPS[p.clip].poster})"></span><span><b>${API.esc(p.label)}</b><small>${p.own?API.esc(p.note||'My own clip'):'Play '+p.n+' · '+API.esc(seen(gameOf(p),opts.spot||opts.as).label)}</small></span></button>`; }).join('')}</div>`:''}
         </div></div>`;
       const vids=[...back.querySelectorAll('video')]; let a=0; // a = index of the visible video
       const bars=[...back.querySelectorAll('.gp-pl-bar b')], qs=[...back.querySelectorAll('.gp-pl-q [data-k]')];
       const ppBtn=back.querySelector('[data-c=pp]'), paused=back.querySelector('.gp-pl-paused');
       let muted=true, closed=false;
+      const spotEl=back.querySelector('.gp-spot'); let spotOn=!!opts.spot && localStorage.getItem('gp_spot')!=='0', spotted=false, frozen=false;
       function setSrc(v,k){ const c=CLIPS[PLAYS[ids[k]].clip]; if(v.dataset.k!==String(k)){ v.src=c.src; v.poster=c.poster; v.dataset.k=k; } v.muted=muted; }
+      const from=k=>API.startOf(PLAYS[ids[k]]);
       function label(){
         const p=PLAYS[ids[i]];
         back.querySelector('#plTitle').textContent=opts.title||API.title(p);
-        back.querySelector('#plSub').textContent=(opts.title?API.title(p)+' · ':'')+API.gameLine(p)+' · '+p.down+' · '+p.q;
-        back.querySelector('#plN').textContent='PLAY '+p.n+' · '+p.label;
+        back.querySelector('#plSub').textContent=[opts.title?API.title(p):'', API.gameLine(p,opts.spot||opts.as), p.down, p.q].filter(Boolean).join(' · ');
+        back.querySelector('#plN').textContent=p.own?p.label:'PLAY '+p.n+' · '+p.label;
         back.querySelector('#plCount').textContent=ids.length>1?(i+1)+' / '+ids.length:'';
         bars.forEach((b,k)=>{ if(k<i) b.style.width='100%'; else if(k>i) b.style.width='0'; });
         qs.forEach((q,k)=>q.classList.toggle('on',k===i));
@@ -311,9 +401,10 @@ window.GFNPlays = (function () {
       }
       function go(k, play){
         if(k<0||k>=ids.length) return;
+        spotted=false; frozen=false; spotEl.hidden=true;
         const cur=vids[a], nxt=vids[1-a];
-        if(k===i && cur.dataset.k===String(k)){ cur.currentTime=0; if(play!==false) cur.play().catch(()=>{}); return; }
-        i=k; setSrc(nxt,i); nxt.currentTime=0;
+        if(k===i && cur.dataset.k===String(k)){ cur.currentTime=from(k); if(play!==false) cur.play().catch(()=>{}); return; }
+        i=k; setSrc(nxt,i); nxt.currentTime=from(i);
         nxt.classList.add('on'); cur.classList.remove('on'); cur.pause(); a=1-a;
         if(play!==false){ nxt.play().catch(()=>{}); setPaused(false); }
         label(); preload();
@@ -324,9 +415,12 @@ window.GFNPlays = (function () {
         v.addEventListener('timeupdate',()=>{ if(v!==vids[a]||!v.duration) return; const b=bars[i]; if(b) b.style.width=Math.min(100,v.currentTime/v.duration*100)+'%'; });
         v.addEventListener('ended',()=>{ if(v!==vids[a]||closed) return;
           if(auto && i<ids.length-1) go(i+1);
-          else if(ids.length===1 && !auto){ v.currentTime=0; v.play().catch(()=>{}); }
+          else if(ids.length===1 && !auto){ v.currentTime=from(i); v.play().catch(()=>{}); }
           else { setPaused(true); if(i===ids.length-1) paused.querySelector('small').textContent=ids.length>1?'That’s all '+ids.length+' — tap to watch again':'Tap to watch again'; } });
         v.addEventListener('click',()=>toggle());
+        everyFrame(v, t=>{ if(closed||v!==vids[a]||!spotOn||spotted||frozen) return; const sp=API.spotFor(opts.spot, ids[i]); if(!sp) return;
+          if(t>sp.t+.35){ spotted=true; return; } // joined after the spot: don't jump back for it
+          if(t>=sp.t-.02){ spotted=true; frozen=true; freezeOn(v, spotEl, sp, 1200, ()=>{ if(!frozen) return; frozen=false; if(!closed&&v===vids[a]&&paused.hidden) v.play().catch(()=>{}); }); } });
       });
       function toggle(){ const v=vids[a]; if(v.paused||v.ended){ if(v.ended&&i===ids.length-1&&ids.length>1){ go(0); return; } v.play().catch(()=>{}); setPaused(false); paused.querySelector('small').textContent='Paused on this play'; } else { v.pause(); setPaused(true); } }
       function close(){ closed=true; vids.forEach(v=>{ v.pause(); v.removeAttribute('src'); v.load(); }); back.classList.remove('on'); removeEventListener('keydown',key); if(opts.onClose) opts.onClose(); }
@@ -338,6 +432,7 @@ window.GFNPlays = (function () {
       back.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ const c=b.dataset.c;
         if(c==='prev') go(i-1); if(c==='next') go(i+1); if(c==='pp') toggle();
         if(c==='snd'){ muted=!muted; vids.forEach(v=>v.muted=muted); b.textContent=muted?'🔇':'🔊'; }
+        if(c==='spot'){ spotOn=!spotOn; localStorage.setItem('gp_spot',spotOn?'1':'0'); b.classList.toggle('on',spotOn); b.textContent='📍 Spotlight '+(spotOn?'on':'off'); }
         if(c==='auto'){ auto=!auto; localStorage.setItem('gp_autoplay',auto?'1':'0'); b.classList.toggle('on',auto); b.textContent='⟳ Auto-play '+(auto?'on':'off'); API.toast(auto?'⟳ Auto-play on — plays roll one into the next':'Auto-play off — each play stops so you can study it'); }
       });
       back.querySelectorAll('.gp-pl-bar [data-k], .gp-pl-q [data-k]').forEach(b=>b.onclick=()=>go(+b.dataset.k));
@@ -387,14 +482,14 @@ window.GFNPlays = (function () {
 
     /* ---------- play card (used in lists, likes, study, reel picker) ---------- */
     card(p, slug, opts){
-      opts=opts||{}; const s=opts.state||st(slug), c=CLIPS[p.clip], g=GAMES[p.g];
+      opts=opts||{}; const s=opts.state||st(slug), c=CLIPS[p.clip], g=seen(gameOf(p),slug);
       const tagged=API.isTagged(p,slug,s), liked=s.likes.includes(p.id), sd=s.study[p.id];
       return `<div class="gp-card ${opts.sel?'sel':''} ${opts.locked?'locked':''}" data-play="${p.id}">
         <button class="gp-thumb" data-act="${opts.pick?'pick':'watch'}" aria-label="${opts.pick?'Add to reel':'Watch'} ${API.esc(API.title(p))}" style="background-image:url(${c.poster})">
-          <span class="gp-n">PLAY ${p.n}</span>${p.coachQ?'<span class="gp-q">? COACH</span>':''}${opts.locked?'<span class="gp-lock">🔒</span>':`<span class="gp-play">${opts.pick?(opts.sel?'✓':'＋'):'▶'}</span>`}
+          <span class="gp-n">${p.own?'MY CLIP':'PLAY '+p.n}</span>${p.coachQ?'<span class="gp-q">? COACH</span>':''}${opts.locked?'<span class="gp-lock">🔒</span>':`<span class="gp-play">${opts.pick?(opts.sel?'✓':'＋'):'▶'}</span>`}
         </button>
-        <div class="gp-info"><b>${API.esc(p.label)}</b><small>${API.esc(g.label)}${opts.noSeason?'':' · '+SEASONS[g.season].label.replace('Fall Season ','Fall ')}</small>
-          <div class="gp-chips">${tagged?'<span class="gp-chip gold">🏷️ you</span>':(g.league?'<span class="gp-chip">🏟️ league</span>':'<span class="gp-chip">👥 team</span>')}${sd?`<span class="gp-chip" style="color:${API.STUDY[sd.s].c}">${API.STUDY[sd.s].icon} ${API.STUDY[sd.s].label}</span>`:''}</div></div>
+        <div class="gp-info"><b>${API.esc(p.label)}</b><small>${p.own?API.esc(p.note||'My own clip'):API.esc(g.label)+(opts.noSeason?'':' · '+seasonOf(g).label.replace('Fall Season ','Fall '))}</small>
+          <div class="gp-chips">${p.own?'<span class="gp-chip gold">🎥 yours</span>':tagged?'<span class="gp-chip gold">🏷️ you</span>':(g.league?'<span class="gp-chip">🏟️ league</span>':'<span class="gp-chip">👥 team</span>')}${sd?`<span class="gp-chip" style="color:${API.STUDY[sd.s].c}">${API.STUDY[sd.s].icon} ${API.STUDY[sd.s].label}</span>`:''}</div></div>
         ${opts.actions===false?'':`<div class="gp-acts"><button data-act="like" class="${liked?'on':''}" aria-label="Like">❤ ${p.likes+(liked?1:0)}</button><button data-act="list" aria-label="Save to list" title="Saved to ${API.saveCount(p,slug)} playlists">⊕ ${API.saveCount(p,slug)}</button><button data-act="study" aria-label="Study" class="${sd?'on':''}">📚</button></div>`}
       </div>`;
     },
@@ -450,7 +545,7 @@ window.GFNPlays = (function () {
         ${opts.title?`<div class="gp-reel-title">${opts.title}</div>`:''}
         <div class="gp-reel-ctl">
           <div class="gp-reel-cap"></div>
-          <div class="gp-reel-bar" role="slider" aria-label="Jump to a play">${items.map((c,j)=>`<i data-k="${j}" style="flex:${dur(c)}" title="Play ${PLAYS[c.id].n} · ${API.esc(PLAYS[c.id].label)}"><b></b></i>`).join('')}</div>
+          <div class="gp-reel-bar" role="slider" aria-label="Jump to a play">${items.map((c,j)=>`<i data-k="${j}" style="flex:${dur(c)}" title="${API.esc(API.title(PLAYS[c.id]))}"><b></b></i>`).join('')}</div>
           <div class="gp-reel-row">
             <button data-a="prev" aria-label="Previous play">⏮</button><button data-a="pp" aria-label="Play or pause">▶</button><button data-a="next" aria-label="Next play">⏭</button>
             <span class="gp-reel-n"></span><span class="gp-reel-t"></span>
@@ -467,21 +562,21 @@ window.GFNPlays = (function () {
       function clock(){ const c=items[i]; if(!c) return; const before=items.slice(0,i).reduce((t,x)=>t+dur(x),0);
         nEl.innerHTML=`<span class="tvl">Play </span>${i+1} / ${items.length}`; tEl.textContent=`${fmt(before+Math.max(0,v.currentTime-(c.tin||0)))} / ${fmt(total)}`; }
       function load(k,at){ i=k; const c=items[i]; if(!c) return; spotted=false; v.src=CLIPS[PLAYS[c.id].clip].src; v.currentTime=(c.tin||0)+(at||0)*dur(c); const p=PLAYS[c.id];
-        cap.innerHTML=`<b>Play ${p.n} · ${API.esc(p.label)}</b> · ${API.esc(GAMES[p.g].label)}`; bars.forEach((b,j)=>b.style.width=j<i?'100%':'0'); clock(); if(opts.onPlay) opts.onPlay(i,p); }
+        cap.innerHTML=p.own?`<b>${API.esc(p.label)}</b>${p.note?' · '+API.esc(p.note):''}`:`<b>Play ${p.n} · ${API.esc(p.label)}</b> · ${API.esc(GAMES[p.g].label)}`; bars.forEach((b,j)=>b.style.width=j<i?'100%':'0'); clock(); if(opts.onPlay) opts.onPlay(i,p); }
       function stop(done){ playing=false; v.pause(); audio.pause(); big.hidden=false; big.textContent=done?'↺':'▶'; pp.textContent='▶'; root.classList.remove('rolling'); if(done&&opts.onEnd) opts.onEnd(); }
       function go(){ playing=true; big.hidden=true; pp.textContent='❚❚'; root.classList.add('rolling'); v.play().catch(e=>{ if(e&&e.name==='NotAllowedError'&&playing) stop(false); }); if(!muted&&hasMusic) audio.play().catch(()=>{}); }
       function next(){ if(i<items.length-1){ load(i+1); if(playing) v.play().catch(()=>{}); } else { bars.forEach(b=>b.style.width='100%'); stop(true); } }
       function jump(k,at){ if(k<0||k>=items.length) return; frozen=false; spot.hidden=true; load(k,at); if(playing) v.play().catch(()=>{}); }
       v.addEventListener('timeupdate',()=>{
-        const c=items[i]; if(!c||frozen) return; const trimmed=c.tout!=null && c.tout!==12, tout=trimmed?c.tout:(v.duration||endOf(c)), tin=c.tin||0;
+        const c=items[i]; if(!c||frozen) return; const own=PLAYS[c.id].own, trimmed=own||(c.tout!=null && c.tout!==12), tout=trimmed?endOf(c):(v.duration||endOf(c)), tin=c.tin||0; // a player's own clip always stops where its 15 seconds stop
         bars[i] && (bars[i].style.width=Math.min(100,Math.max(0,(v.currentTime-tin)/(tout-tin)*100))+'%'); clock();
-        if(c.spot && !spotted && v.currentTime>=c.spot.t){ spotted=true; frozen=true; v.pause();
-          spot.style.left=(c.spot.x*100)+'%'; spot.style.top=(c.spot.y*100)+'%'; spot.hidden=false; spot.classList.remove('go'); void spot.offsetWidth; spot.classList.add('go');
-          setTimeout(()=>{ spot.hidden=true; frozen=false; if(playing) v.play().catch(()=>{}); }, 1400); }
         if(playing && trimmed && v.currentTime>=tout-0.05) next(); // untrimmed plays run to the end of the video ('ended' below)
       });
+      everyFrame(v, t=>{ const c=items[i], sp=c&&c.spot; if(!sp||spotted||frozen||!playing) return;
+        if(t>sp.t+.35){ spotted=true; return; } // jumped in after the spot: don't go back for it
+        if(t>=sp.t-.02){ spotted=true; frozen=true; freezeOn(v, spot, sp, 1400, ()=>{ if(!frozen) return; frozen=false; if(playing) v.play().catch(()=>{}); }); } });
       v.addEventListener('ended',()=>{ if(!frozen&&playing) next(); });
-      function toggle(){ if(!items.length) return API.toast('Add some plays to your reel first.');
+      function toggle(){ if(!items.length) return API.toast('Add some plays to your Top 20 first.');
         if(playing) return stop(false);
         if(big.textContent==='↺'){ load(0); audio.currentTime=0; }
         go(); }

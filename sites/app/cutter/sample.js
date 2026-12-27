@@ -1,5 +1,6 @@
 /* Stands in for Play Cutter's own server so the editor can be tried on the website.
-   Everything stays in this browser. The plays were found by the real Play Cutter on a practice game; a pasted link
+   Everything stays in this browser. The plays were found by the real Play Cutter on a practice game (the label guesses too: they stay as found, since
+   nothing here re-reads the scoreboard); a pasted link
    shows the working screen and then opens that same practice game. */
 window.PlayCutterSample = (function () {
   'use strict';

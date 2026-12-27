@@ -193,3 +193,6 @@
 @container (max-width:560px){.gp-reel-row .tvl{display:none}}.gp-reel-row :is([data-tv=cast],[data-tv=air]){width:auto;padding:0 .4rem}
 @media(max-width:560px){.gp-reel-row{gap:.1rem}.gp-reel-row button{width:34px;height:36px;padding:0;flex:none}.gp-reel-title{font-size:.98rem}.gp-reel-big{width:64px;height:64px}}
 html:has(.gp-modal-back.on) :is(.gh-fab,.gd-fab){visibility:hidden}
+/* full screen shows the whole picture, so the spotlight ring can never be cropped away */
+.gp-reel:fullscreen video{object-fit:contain}
+.gp-pl-stage .gp-spot{z-index:3}

@@ -37,6 +37,9 @@
   @media(max-width:980px){.ov{grid-template-columns:minmax(0,1fr)}}
   .ov-c{padding:1.1rem 1.15rem;min-width:0}.ov-h{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.8rem}.ov-h h2{font-size:1.2rem;letter-spacing:.03em}
   .nd-l{display:grid;gap:.45rem}
+  .ov-btns{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+  .pg-l{display:grid;gap:.45rem}.pg{display:flex;align-items:center;gap:.5rem .75rem;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:.65rem .8rem}
+  .pg-t{flex:1 1 13rem;min-width:0}.pg-t b{display:block;line-height:1.25}.pg-t small{display:block;color:var(--muted);font-size:.82rem;line-height:1.4;margin-top:.1rem}.pg .btn{flex:none;min-height:40px}
   .nd{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.75rem;align-items:center;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:.65rem .8rem}
   .nd:hover{border-color:var(--yellow)}.nd:focus-visible{outline:2px solid var(--yellow)}.nd .fd-tag{min-width:4.9rem;text-align:center}
   .nd-t b{display:block;font-size:.93rem;line-height:1.3}.nd-t small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -287,11 +290,11 @@ function home(){
         ${N.length ? `<div class="nd-l">${shown.map(n => `<button class="nd" data-go="${E(n.to)}"><span class="fd-tag ${n.cls}">${E(n.tag)}</span><span class="nd-t"><b>${E(n.title)}</b><small>${E(n.sub)}</small></span><span class="nd-go">${E(n.btn)} →</span></button>`).join('')}</div>
           ${N.length > shown.length ? `<button class="btn btn-ghost sd-sm" id="ndAll" style="margin-top:.7rem">Show ${N.length - shown.length} more</button>` : ''}`
         : '<div class="sd-empty">Nothing is waiting on you. You\'re caught up. ✅</div>'}</section>
-      ${can('cases') ? `<section class="sd-card ov-c"><div class="ov-h"><h2>Teams getting started</h2><a class="btn btn-ghost sd-sm" href="team-setup.html">All teams</a></div>
+      ${can('cases') ? `<section class="sd-card ov-c"><div class="ov-h"><h2>Teams getting started</h2><span class="ov-btns"><a class="btn btn-ghost sd-sm" href="league-setup.html#new" id="newLeague">New league</a><a class="btn btn-ghost sd-sm" href="team-setup.html">All teams</a></span></div>
         ${S.rows.length ? S.rows.slice(0, 6).map(r => `<div class="tg"><div class="tg-h">${GFNDesk.badge(r.t)}<div class="tg-n"><b>${E(r.name)}</b><small>${E(r.sub)}</small></div><button class="btn ${r.at < 4 || /Check|Remind/.test(r.btn) ? 'btn-primary' : 'btn-ghost'} sd-sm" data-go="${E(r.to)}">${E(r.btn)}</button></div>
           <ol class="tg-s" aria-label="Step ${r.at + 1} of 6: ${STEPS6[r.at]}">${STEPS6.map((s, i) => `<li class="${i < r.at ? 'ok' : i === r.at ? 'on' : ''}">${s}</li>`).join('')}</ol><p class="tg-x"><b>Step ${r.at + 1} of 6.</b> ${E(r.next)}</p></div>`).join('') + (S.rows.length > 6 ? `<p class="sd-help" style="margin:.8rem 0 0">And ${S.rows.length - 6} more. Open <a href="team-setup.html">Teams</a> to see them all.</p>` : '')
         : `<div class="sd-empty">${data.film ? 'No team is in the middle of getting started.' : 'The film desk didn\'t load. Press Refresh.'}</div>`}
-        <p class="sd-help" style="margin:.8rem 0 0">${S.set ? `<b style="color:var(--green)">${S.set} team${S.set === 1 ? ' is' : 's are'} up and running</b> with film posted. ` : ''}New team? Send the coach <button class="fd-link" id="obCopy">the new team link</button>. Their answers land here. <a href="academy.html#watch-staff" data-walk="staff" style="color:var(--yellow);font-weight:700;white-space:nowrap">▶ Watch: set up a new team (1 min)</a></p></section>` : ''}
+        <p class="sd-help" style="margin:.8rem 0 0">${S.set ? `<b style="color:var(--green)">${S.set} team${S.set === 1 ? ' is' : 's are'} up and running</b> with film posted. ` : ''}New team? Send the coach <button class="fd-link" id="obCopy">the new team link</button>. Their answers land here. A whole league? <a href="league-setup.html#new" style="color:var(--yellow);font-weight:700">Build every team at once</a>. <a href="academy.html#watch-staff" data-walk="staff" style="color:var(--yellow);font-weight:700;white-space:nowrap">▶ Watch: set up a new team (1 min)</a></p></section>` : ''}
       ${data.act && data.act.length ? `<section class="sd-card ov-c"><div class="ov-h"><h2>Latest activity</h2><button class="btn btn-ghost sd-sm" data-go="audit">See it all</button></div>
         <ul class="la">${data.act.map(r => `<li><span>${ago(r.at)}</span><div><b>${E(r.who)}</b> ${E((ACT[r.action] || r.action).replace(/^./, c => c.toLowerCase()))}${r.target && r.target !== r.who ? ` · <span style="color:var(--muted)">${E(toName(r))}</span>` : ''}</div></li>`).join('')}</ul></section>` : ''}
     </div>
@@ -300,6 +303,7 @@ function home(){
         ${data.film ? `<div class="pl">${stages.map(s => `<a href="${can('cases') ? 'film.html' : 'crew.html'}" class="pl-s ${s}${count[s] ? '' : ' none'}"><b>${count[s] || 0}</b><small>${F.STAGES[s]}</small></a>`).join('')}</div>
           ${can('cases') ? '' : `<ul class="la" style="margin-top:.8rem">${G.filter(g => F.stage(g, now) === 'scheduled').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4).map(g => `<li><span>${new Date(g.date + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span><div><b>${E(F.title(g, T[g.team]))}</b>${g.time || g.place ? `<br><span style="color:var(--muted)">${E([g.time, g.place].filter(Boolean).join(' · '))}</span>` : ''}</div></li>`).join('')}</ul>`}
           <p class="sd-help" style="margin:.7rem 0 0">${G.length ? `${lateFilm && can('cases') ? `<b style="color:#ffb3b3">${lateFilm} running late.</b> ` : ''}Every game moves left to right: scheduled, film comes in, we cut it, someone checks, it's posted.` : can('cases') ? 'No games yet. They show up here once a team has a schedule.' : 'No games are assigned to you yet. Your jobs show up in <a href="crew.html" style="color:var(--yellow);font-weight:700">My film jobs</a>. <a href="academy.html#watch-crew" data-walk="crew" style="color:var(--yellow);font-weight:700;white-space:nowrap">▶ Watch how to send in film</a>'}</p>` : '<div class="sd-empty">The film desk didn\'t load. Press Refresh.</div>'}</section>` : ''}
+      ${can('cases') && data.film && G.length ? paid(f, G, T) : ''}
       ${can('cases') || can('leads') || can('accounts') ? `<section class="sd-card ov-c"><div class="ov-h"><h2>At a glance</h2></div><div class="sd-kpis${can('leads') ? '' : ' two'}">
         ${can('cases') ? kpi(nc, 'new requests', 'cases') + kpi(oc, 'requests still open', 'cases') + kpi(Object.keys(T).length, 'teams set up', 'team-setup.html') : ''}
         ${can('leads') ? kpi(nl, 'demo leads this week', 'leads') + kpi(calls, 'asked us to reach out', 'leads') : ''}
@@ -318,7 +322,21 @@ function home(){
       </ul></details>`;
   B.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   if ($('#ndAll')) $('#ndAll').onclick = () => { needAll = true; home(); };
+  if ($('#pgAll')) $('#pgAll').onclick = () => { payAll = true; home(); };
+  B.querySelectorAll('[data-payg]').forEach(b => b.onclick = () => { const g = (f.games || []).find(x => x.id === b.dataset.payg); if (g) GFNDesk.payDialog(g, () => loadAll().then(() => { if (tab === 'home') home(); }), f); });
   if ($('#obCopy')) $('#obCopy').onclick = e => { const url = new URL('onboard.html', location.href).href; navigator.clipboard.writeText(url).then(() => { e.target.textContent = 'the new team link (copied)'; }, () => prompt('Copy this link:', url)); };
+}
+
+/* ---------- who gets the sales from each game: one line a game, and a button to set it by hand ----------
+   The rule is in assets/filmflow.js (payee): only one team has an account → that team; both do → split evenly; staff can set any game. */
+let payAll = false;
+function paid(f, G, T){
+  const F = GFNFlow, day = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const list = G.slice().sort((a, b) => b.date.localeCompare(a.date)), shown = payAll ? list : list.slice(0, 4);
+  return `<section class="sd-card ov-c" id="paid"><div class="ov-h"><h2>Who gets the sales</h2></div>
+    <div class="pg-l">${shown.map(g => { const p = F.payee(f, g); return `<div class="pg"><div class="pg-t"><b>${E(F.title(g, T[g.team]))}</b><small>${E(day(g.date))} · ${E(F.payLine(p).replace('Sales from this game go', 'Sales go'))}${p.why === 'both' ? '' : ' ' + E(F.payWhy(p))}</small></div><button class="btn btn-ghost sd-sm" data-payg="${E(g.id)}" aria-label="Change who gets the sales from ${E(F.title(g, T[g.team]))}">Change</button></div>`; }).join('')}</div>
+    ${list.length > shown.length ? `<button class="btn btn-ghost sd-sm" id="pgAll" style="margin-top:.7rem">Show all ${list.length} games</button>` : ''}
+    <p class="sd-help" style="margin:.7rem 0 0">When only one team in a game is on GameFilmNow, that team gets the sales. When both are, they split them evenly. A team that isn't on GameFilmNow yet is never paid.</p></section>`;
 }
 
 /* ---------- requests: everything people ask us for, in one place ---------- */
@@ -574,6 +592,7 @@ const ACT = {
   'lead-status': 'Updated a demo lead', 'lead-note': 'Left a note on a demo lead', 'words-saved': 'Changed words on a page', 'words-undone': 'Put a page\'s words back', 'look-published': 'Published a team look', 'look-reset': 'Put a team look back to the default',
   'track-added': 'Added a music track', 'track-removed': 'Removed a music track', 'game-added': 'Added a game', 'game-changed': 'Changed a game', 'game-removed': 'Removed a game', 'film-sent-in': 'Sent in film', 'film-step': 'Moved the cutting along',
   'plays-added': 'Added the plays', 'film-sent-back': 'Sent film back', 'film-checked': 'Checked the film', 'reminder-sent': 'Sent a reminder', 'recording-ready': 'Finished the full recording', 'film-posted': 'Posted film', 'film-taken-down': 'Took film down',
+  'league-added': 'Set up a new league', 'league-saved': 'Changed a league', 'league-teams-added': 'Added teams to a league', 'sales-set': 'Set who gets a game\'s sales',
   'team-added': 'Set up a new team', 'team-saved': 'Changed a team', 'crew-saved': 'Saved a crew member', 'howto-saved': 'Changed the how-to videos', 'link-made': 'Made a private link', 'live-started': 'Went live', 'live-ended': 'Ended a live',
   'live-link-saved': 'Saved a live link', 'live-changed': 'Changed a live game', 'chat-kept': 'Kept a chat message', 'chat-removed': 'Removed a chat message', 'chat-unmuted': 'Un-paused someone\'s chat', 'customer-changed': 'Changed a customer account', 'purchase-given': 'Gave a purchase', 'purchase-taken-back': 'Took back a purchase'
 };

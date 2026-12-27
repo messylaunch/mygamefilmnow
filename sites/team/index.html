@@ -121,8 +121,8 @@ if(open[0] && team.id!=='allstars'){ const h=open[0], p=GP.get(h.plays[0]);
   document.getElementById('unRow').innerHTML=`<a class="btn btn-primary" href="film-room.html?g=${p.g}&p=${p.id}">▶ Go to Play ${p.n}</a><a class="btn btn-ghost" href="plays.html#homework">All homework (${open.length})</a>`;
 } else if(team.id!=='allstars'){
   document.getElementById('unTitle').textContent='Homework done. ✅';
-  document.getElementById('unSub').textContent='Nothing due — go build your reel or catch up on fresh film.';
-  document.getElementById('unRow').innerHTML='<a class="btn btn-primary" href="highlights.html">🎬 Build my reel</a><a class="btn btn-ghost" href="plays.html">My Plays</a>';
+  document.getElementById('unSub').textContent='Nothing due. Go build your Top 20 or catch up on fresh film.';
+  document.getElementById('unRow').innerHTML='<a class="btn btn-primary" href="highlights.html">🎬 Build my Top 20</a><a class="btn btn-ghost" href="plays.html">My Plays</a>';
 }
 document.getElementById('hwList').innerHTML=H.map(h=>{ const a=GP.hwAnswer(h,slug), p=GP.get(h.plays[0]);
   return `<a class="game-row" href="${a?'plays.html#homework':'film-room.html?g='+p.g+'&p='+p.id}"><div class="notif-icon">${a?'✅':'📝'}</div><div class="gr-info"><b>${E(h.q)}</b><small>${E(h.by)} · ${E(GP.groupName(h.group))} · ${h.plays.length} play${h.plays.length>1?'s':''} · due ${E(h.due)}</small></div><span class="tag ${a?'tag-new':'tag-gold'}">${a?'DONE':'DUE'}</span></a>`; }).join('') || '<p style="padding:1rem 1.2rem;color:var(--muted)">No homework. 😎</p>';

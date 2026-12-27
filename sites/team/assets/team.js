@@ -6,14 +6,18 @@ const FR = {
   /* who's using the Film Room — from the ONE account (assets/account.js).
      Player family → their activated player · Coach → the coach. */
   me: (function(){
-    const TN={ eagles12u:"Lakeland Lumberjacks 12U", eagles10u:"Lakeland Lumberjacks 10U", storm12u:"Winter Haven Storm 12U", rams10u:"Auburndale Rams 10U", allstars:"Polk All-Stars 12U" };
+    const TN={ eagles12u:"Lakeland Lumberjacks 12U", eagles10u:"Lakeland Lumberjacks 10U", storm12u:"Winter Haven Storm 12U", rams10u:"Auburndale Rams 10U", allstars:"Polk All-Stars 12U", "bartow-yellow-jackets-12u":"Bartow Yellow Jackets 12U" };
     const u = window.GFNAcct && GFNAcct.user();
-    /* a family with more than one player: the parent picks which kid (team pill → Your players) */
-    const kids = u ? (u.players||[]).filter(p=>p.status==='active') : [];
+    /* a family with more than one player: the parent picks which kid (team pill → Your players).
+       Each kid is on their own: one can have this season's Film Room while another has only a tape
+       (the Highlight Builder on its own, or a season that has ended). A tape kid keeps the Top 20 and the profile. */
+    const TAPE = p => p.status==='builder' || p.status==='ended';
+    const kids = u ? (u.players||[]).filter(p=>p.status==='active').concat((u.players||[]).filter(TAPE)) : [];
     const act = kids.find(p=>p.slug===localStorage.getItem('gfn_kid')) || kids[0];
+    const tapeOnly = !!act && TAPE(act);
     const p = act && window.GFNPlayers && GFNPlayers.get(act.slug);
-    if (p) return { name:p.name, num:p.num, pos:p.pos, team:TN[p.team]||p.team, teamId:p.team, initials:GFNPlayers.initials(p), slug:p.slug, photo:p.photo, parent:u.name,
-      kids: kids.map(k=>{ const q=GFNPlayers.get(k.slug); return q && { slug:q.slug, name:q.name, num:q.num, pos:q.pos, teamId:q.team, team:TN[q.team]||q.team }; }).filter(Boolean) };
+    if (p) return { name:p.name, num:p.num, pos:p.pos, team:TN[p.team]||p.teamName||p.team, teamId:p.team, initials:GFNPlayers.initials(p), slug:p.slug, photo:p.photo, parent:u.name, tapeOnly, ended:tapeOnly&&act.status==='ended',
+      kids: kids.map(k=>{ const q=GFNPlayers.get(k.slug); return q && { slug:q.slug, name:q.name, num:q.num, pos:q.pos, teamId:q.team, team:TN[q.team]||q.teamName||q.team, tape:TAPE(k), ended:k.status==='ended' }; }).filter(Boolean) };
     if (u && (u.role==='coach'||u.role==='admin')) return { name:u.name, num:0, pos:'COACH', team:"Lakeland Lumberjacks 12U", initials:u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(), coach:true, slug:'zach-riddle' };
     return { name:"Zach Riddle", num:17, pos:"RB", team:"Lakeland Lumberjacks 12U", teamId:'eagles12u', initials:"ZR", slug:'zach-riddle', photo:'assets/players/zach-riddle.jpg' };
   })(),

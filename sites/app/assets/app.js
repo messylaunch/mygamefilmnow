@@ -118,10 +118,94 @@ const GFN = {
     const L=GFX.logoFor(name);
     return L ? { name, abbr, c1:L.c1, c2:L.c2, logoFile:L.file } : { name, abbr, c1:"#4b5563", c2:"#1f2937" };
   },
-  matchupFor(g){
-    const home=this.teams[g.home];
-    const away=g.awayId?this.teams[g.awayId]:this.oppTeam(g.awayName);
-    return GFX.matchup(home,away,g.customImg?null:undefined);
+  matchupFor(g){ const [home,away]=this.sides(g); return GFX.matchup(home,away,g.customImg?null:undefined); },
+
+  /* ---- the other team isn't on GameFilmNow yet ("guest team") ----
+     A game against a team with no account still gives that team a simple page of its own: its name, its auto badge
+     and every game it played here, so its families can find and buy the game. The page's address is the team's name
+     and division ("bartow-yellow-jackets-12u"). When GameFilmNow sets that team up for real (same name, same division),
+     link() finds it by that name, hands it the games, and the same address opens the real team page. */
+  guests: {},
+  key(s){ return String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); },
+  label(t){ return t?[t.name,t.squad].filter(Boolean).join(' '):''; },
+  /* "Bartow Yellow Jackets 12U" → the club and its division (the same rule as assets/filmflow.js) */
+  oppParts(opp, squad){
+    opp=String(opp||'').trim(); squad=String(squad||'').trim(); const m=opp.match(/^(.*\S)\s+(\d{1,2}U|JV|Varsity)(\s+\S.*)?$/i);
+    if(squad && opp.toLowerCase().endsWith(' '+squad.toLowerCase())) return { name:opp.slice(0,-squad.length).trim(), squad };
+    return m ? { name:m[1], squad:(m[2]+(m[3]||'')).trim() } : { name:opp, squad:squad.split(' ')[0] };
+  },
+  byLabel(k){ return Object.values(this.teams).find(t=>this.key(this.label(t))===k)||null; },
+  /* whatever a team page was opened with → the team with an account, or the guest */
+  team(id){ return this.teams[id] || this.byLabel(id) || this.guests[id] || null; },
+  link(){
+    const G={}, blank=(k,o)=>G[k]=G[k]||Object.assign(this.oppTeam(o.name),{ id:k, squad:o.squad, guest:true, city:'', league:'', record:'', sponsors:[], merch:[], roster:[], games:[], film:[] });
+    Object.values(this.games).forEach(g=>{
+      if(g.awayId && !g.linked) return;                                // named in the sample data
+      const home=this.teams[g.home], o=this.oppParts(g.awayName, home&&home.squad), k=this.key(o.name+' '+o.squad), real=this.byLabel(k);
+      if(real && real.id!==g.home){ g.awayId=real.id; g.linked=true; delete g.guest; return; }   // they have an account now: the game is theirs too
+      g.awayId=null; delete g.linked; g.guest=k; blank(k,o).games.push(g.id); });
+    /* live: real games against a team with no account come from the film desk (api/film → guests) */
+    (this._guestFilm||[]).forEach(q=>{ const k=String(q.id||'').replace(/[^\w-]/g,''), s=(v,n)=>String(v||'').replace(/[<>"&`\\]/g,'').slice(0,n||60); if(!k||this.byLabel(k)||this.teams[k]) return;
+      blank(k,{ name:s(q.name), squad:s(q.squad,24) }).film=(Array.isArray(q.games)?q.games:[]).slice(0,60).map(x=>({ id:String(x.id||'').replace(/[^\w-]/g,''), name:s(x.name,90), date:/^\d{4}-\d\d-\d\d$/.test(x.date||'')?x.date:'', posted:!!x.posted })).filter(x=>x.id&&x.date); });
+    this.guests=G;
+  },
+  joinLink(t){ return 'onboard.html?team='+encodeURIComponent(t.name)+(t.squad?'&squad='+encodeURIComponent(t.squad):''); },
+  /* one short card on a guest's page and on its game pages. Into the same new-team questions everyone answers */
+  joinCard(t, own){ const E=this.esc;
+    return own ? `<div class="join-card"><span><b>Is this your team?</b>Get your own GameFilmNow package: your own team page, your games cut play by play, and film your players can study.</span><a class="btn btn-primary" href="${E(this.joinLink(t))}">Get our team set up</a></div>`
+      : `<div class="join-card slim"><span><b>Is ${E(t.name)} your team?</b>Get your own GameFilmNow package.</span><a class="btn btn-ghost" href="${E(this.joinLink(t))}">Get our team set up</a></div>`; },
+
+  /* ---- every game on a guest team's page, in one go. The price lives here and nowhere else.
+     A family never pays more than buying the games one by one: fewer games than that and they pay what the games cost.
+     Paying marks each game's recording as theirs with the same key a single recording gets (rec_<game>). ---- */
+  guestAllGames:40,
+  guestAll(t){ const gs=((t&&t.games)||[]).map(k=>this.games[k]).filter(g=>g&&g.status==='recording'&&g.recording>0), need=gs.filter(g=>!this.covers(g).rec),
+      sum=Math.round(need.reduce((s,g)=>s+g.recording,0)*100)/100, price=Math.min(this.guestAllGames,sum);
+    return { games:gs, need, sum, price, save:Math.round((sum-price)*100)/100, show:need.length>=2 }; },
+  buyGuestAll(t, done){ const a=this.guestAll(t), n=a.need.length; if(!a.show) return;
+    this.openCheckout(`Every ${this.esc(t.name)} game on this page`, `${n} games · yours to keep`, a.price, 'guestall_'+t.id+'_'+a.need.map(g=>g.id).join('-'), ()=>{
+      a.need.forEach(g=>this.buy('rec_'+g.id));
+      const back=this.modal(), body=back.querySelector('.modal-body'); if(!body){ if(done) done(); return; }
+      body.innerHTML=`<div style="text-align:center;padding:1rem 0"><div class="success-check">✓</div><h3>You're in!</h3>
+        <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1.2rem">All ${n} games are open now, and they stay in <b>My Games</b>.</p>
+        <button class="btn btn-primary btn-block" id="gfnDone">OK</button></div>`;
+      back.querySelector('#gfnDone').onclick=()=>{ back.classList.remove('open'); if(done) done(); };
+    }, {noSuccess:true}); },
+
+  /* ---- who a game's sales go to. Same rule as the film desk (assets/filmflow.js → payee):
+     only one team has an account → that team. Both do → they split it evenly. Staff can set any game by hand.
+     A team with no account is never paid. Only staff and the two teams' coaches ever see it (paySee). ---- */
+  payOver(){ try{ return JSON.parse(localStorage.getItem('gfn_pay'))||{}; }catch(e){ return {}; } },
+  payee(g){
+    const [h,a]=this.sides(g), real=!!g.awayId, league=h.league||'', H=this.label(h), A=this.label(a), demo=window.GFNDemo&&GFNDemo.on();
+    let to=(demo&&this.payOver()[g.id])||g.pay||'', why='set';
+    if(!['home','away','both','league'].includes(to) || !real&&(to==='away'||to==='both') || to==='league'&&!league) to='';
+    if(!to){ if(!real){ to='home'; why='guest'; } else if(a.since && a.since>Date.parse(g.date+'T23:59:59')+864e5){ to='home'; why='later'; } else { to='both'; why='both'; } }
+    return { to, why, home:H, away:A, homeName:h.name, awayName:a.name, league, guest:!real, set:why==='set', names:to==='home'?[H]:to==='away'?[A]:to==='both'?[H,A]:[league] };
+  },
+  /* how much of a game's sales each team gets: { teamId: share }. The league's share isn't any team's */
+  payShare(g){ const p=this.payee(g); return p.to==='home'?{[g.home]:1}:p.to==='away'?{[g.awayId]:1}:p.to==='both'?{[g.home]:.5,[g.awayId]:.5}:{}; },
+  paySee(g){
+    const u=this.user(), A=GFNAcct.access(u), co=(u&&u.coachOf)||[], demo=window.GFNDemo&&GFNDemo.on(); let st=null;
+    try{ st=(window.GFNStaff&&GFNStaff.user())||(JSON.parse(localStorage.getItem('gfn_staff')||'null')||{}).user||null; }catch(e){}
+    return A.admin||(!demo&&st&&st.role!=='uploader') ? 'staff' : (A.coach||A.league)&&(co.includes(g.home)||!!g.awayId&&co.includes(g.awayId)) ? 'team' : '';
+  },
+  /* "Sales from this game go to …", for the people paySee lets in. Needs assets/filmflow.js for the words */
+  payNote(g, cls){
+    const who=this.paySee(g); if(!who||!window.GFNFlow) return ''; const p=this.payee(g), E=this.esc, demo=window.GFNDemo&&GFNDemo.on();
+    return `<div class="pay-note ${cls||''}" data-pay="${E(g.id)}"><span><b>${E(GFNFlow.payLine(p))}</b> ${E(GFNFlow.payWhy(p))}<small>Only GameFilmNow staff and these teams' coaches see this.</small></span>${who==='staff'&&demo?'<button type="button" class="btn btn-ghost" data-paychange>Change</button>':''}</div>`;
+  },
+  /* demo: staff set a sample game's payee here (kept in this browser). Real games are set on the game's page in Film */
+  payChange(g, done){
+    const p=this.payee(g), cur=p.set?p.to:'', E=this.esc, back=this.modal(), not=/s$/i.test(p.awayName)?'aren\'t':'isn\'t';
+    const row=(v,name,sub,off)=>`<label class="pay-opt${off?' off':''}"><input type="radio" name="payTo" value="${v}" ${cur===v?'checked':''} ${off?'disabled':''}><span><b>${E(name)}</b><small>${E(sub)}</small></span></label>`;
+    back.innerHTML=`<div class="modal"><div class="modal-head"><div><h3>Who gets the sales from this game?</h3></div><button class="modal-x" aria-label="Close" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button></div>
+      <form class="modal-body" id="payForm">${row('','The usual rule',p.guest?'Only one team has an account, so that team gets it':'Both teams have an account, so they split it evenly')}${row('home',p.home,'The home team')}
+        ${row('away',p.away,p.guest?`${p.awayName} ${not} on GameFilmNow yet, so they can't be paid`:'The away team',p.guest)}${row('both','Both teams',p.guest?'Only when both teams are on GameFilmNow':'Split evenly',p.guest)}${row('league','The league',p.league||'This team isn\'t in a league',!p.league)}
+        <button class="btn btn-primary btn-block btn-lg" style="margin-top:1rem">Save</button><p class="stripe-note">Demo: saved in this browser only.</p></form></div>`;
+    back.classList.add('open');
+    back.querySelector('#payForm').onsubmit=e=>{ e.preventDefault(); const o=this.payOver(), v=(back.querySelector('[name=payTo]:checked')||{}).value||''; if(v) o[g.id]=v; else delete o[g.id]; delete g.pay;
+      try{ localStorage.setItem('gfn_pay',JSON.stringify(o)); }catch(x){} back.classList.remove('open'); if(done) done(); };
   },
 
   // status: upcoming | live | processing (game over, recording being edited) | recording (on sale)
@@ -150,6 +234,10 @@ const GFN = {
     "g9": { id:"g9", home:"eagles10u", awayName:"Auburndale Rams 10U", awayId:"rams10u", event:"Fall Season 2026",
             date:"2026-07-11", time:"10:00 AM", status:"recording", stream:null, recording:7.99, bundle:null,
             score:"W 18–12", venue:"Bryant Stadium Field 2" },
+    /* the other team has no GameFilmNow account: it gets a guest page (team.html?id=bartow-yellow-jackets-12u) and the sales go to the Lumberjacks */
+    "g11": { id:"g11", home:"eagles12u", awayName:"Bartow Yellow Jackets 12U", awayId:null, event:"Fall Season 2026",
+            date:"2026-07-11", time:"6:00 PM", status:"recording", stream:null, recording:7.99, bundle:null,
+            score:"W 27–12", venue:"Bryant Stadium Field 1" },
     /* a real one: youtu.be/lb3QPwp4FGA. Date is when the video went up */
     "g10": { id:"g10", home:"eagles12u", awayName:"TB Cardinals 12U", awayId:"cardinals12u", event:"MFYC Rivals Clash",
             date:"2025-08-25", time:"", status:"processing", stream:null, recording:7.99, bundle:null, venue:"" },
@@ -299,7 +387,7 @@ const GFN = {
   },
 
   /* both teams of a game, home first */
-  sides(g){ return [this.teams[g.home], g.awayId?this.teams[g.awayId]:this.oppTeam(g.awayName)]; },
+  sides(g){ return [this.teams[g.home], g.awayId?this.teams[g.awayId]:this.guests[g.guest]||this.oppTeam(g.awayName)]; },
   /* "Auburndale Rams 10U vs Lake Wales Hornets": wraps between the teams, never inside a name */
   vsTitle(g){ const [a]=this.sides(g), E=this.esc, away=String(g.awayName).replace(new RegExp('\\s+'+a.squad+'$'),'');
     return `<span class="vs-n">${E(a.name)}</span> <span class="vs-n"><i>vs</i> ${E(away)}</span> <em>${E(a.squad)}</em>`; },
@@ -330,10 +418,10 @@ const GFN = {
         <span class="gc-price">${price}</span><span class="btn btn-primary">${go}</span>
       </div></a>`;
   },
-  /* a team: logo, name, and its art behind */
-  teamCard(t){ const n=GFNArt.name(t), E=this.esc, k=Object.values(this.games).filter(g=>g.home===t.id||g.awayId===t.id).length;
-    return `<a class="team-card" href="team.html?id=${E(t.id)}">${GFNArt.layer(t,'card')}<span class="tc-logo">${GFX.logo(t)}</span>
-      <span class="tc-name">${n.town?`<small>${E(n.town)}</small>`:''}<b>${E(n.nick)} <em>${E(t.squad)}</em></b><small>${k?`${k} game${k===1?'':'s'}`:E(t.city||t.league||'')}</small></span></a>`; },
+  /* a team: logo, name, and its art behind. A team with no account yet says so */
+  teamCard(t){ const n=GFNArt.name(t), E=this.esc, k=t.guest?t.games.length+t.film.length:Object.values(this.games).filter(g=>g.home===t.id||g.awayId===t.id).length, games=k?`${k} game${k===1?'':'s'}`:'';
+    return `<a class="team-card${t.guest?' guest':''}" href="team.html?id=${E(t.id)}">${GFNArt.layer(t,'card')}<span class="tc-logo">${GFX.logo(t)}</span>
+      <span class="tc-name">${n.town?`<small>${E(n.town)}</small>`:''}<b>${E(n.nick)} <em>${E(t.squad)}</em></b>${t.guest?`<small><i class="tc-guest">Not on GameFilmNow yet</i>${games?` <span style="white-space:nowrap">${games}</span>`:''}</small>`:`<small>${games||E(t.city||t.league||'')}</small>`}</span></a>`; },
 
   /* ---- checkout modal ---- */
   /* live, until online payment is switched on: the spots this person saved (kept in this browser; the request itself is in Staff Desk) */
@@ -472,8 +560,11 @@ const GFN = {
 
   /* ---- Player Pass: pick the player + season or tournament → pay → parent consent → activated ----
      Activation gives the player a public profile and opens the Film Room on the SAME account. */
+  BUILDER:40, // the Highlight Builder on its own: one time, per player, for good
   playerPassOptions(teamId){
-    const t=this.teams[teamId]||{};
+    const t=this.team(teamId)||{};
+    /* a team that isn't on GameFilmNow yet has no film room to open: its players get the Highlight Builder on its own. Games are bought one by one */
+    if(t.guest) return [{kind:'builder', label:'Highlight Builder', sub:'Their top 20 plays in one tape. Pay once and it\'s theirs for good.', price:this.BUILDER}];
     if(t.added) return [{kind:'season', label:'Season', sub:'Every game this season, cut play by play', price:75}]; // a team we set up for real: no sample season name
     const opts=[{kind:'season', label:'Fall Season 2026', sub:'Every game this season, play-by-play in 24h', price:75}];
     const T=this.tournament;
@@ -491,19 +582,22 @@ const GFN = {
   addPlayer(teamId, preSlug){
     const back=this.modal(), E=this.esc, demo=!!(window.GFNDemo&&GFNDemo.on());
     const close=`<button class="modal-x" aria-label="Close" onclick="document.getElementById('gfnModal').classList.remove('open')">✕</button>`;
-    const S={ team:this.teams[teamId]?teamId:'', slug:preSlug||'', name:'', num:'' };
+    const S={ team:(this.team(teamId)||{}).id||'', slug:preSlug||'', name:'', num:'' };
     const head=(n,h,sub)=>`<div class="modal-head"><div><small class="ap-step">Step ${n} of 3</small><h3>${h}</h3>${sub?`<small>${sub}</small>`:''}</div>${close}</div>`;
     const mine=()=>GFNAcct.myPlayers(this.user()).map(p=>p.slug).concat(this.playerRequests().map(r=>r.slug));
     const tname=t=>`${t.name} ${t.squad}`.trim();
+    const tape=()=>!!(this.team(S.team)||{}).guest; // a team that isn't on GameFilmNow yet: the Highlight Builder on its own
 
     const pickTeam=()=>{
       /* live: once a real team is set up, the sample teams stay out of this list, so nobody asks for a pass on a made-up team */
       const every=Object.values(this.teams), real=demo?[]:every.filter(t=>t.added);
       const all=(real.length?real:every).sort((a,b)=>(b.added?1:0)-(a.added?1:0)||tname(a).localeCompare(tname(b)));
+      const away=Object.values(this.guests).filter(t=>!real.length||t.film.length).sort((a,b)=>tname(a).localeCompare(tname(b))); // live: only the ones real games were played against
       back.innerHTML=`<div class="modal">${head(1,'Which team?','Pick the team your player is on.')}
         <div class="modal-body">
-          ${all.length>6?`<div class="field"><input id="apQ" type="search" placeholder="Search teams" aria-label="Search teams"></div>`:''}
-          <div class="ap-list" id="apTeams">${all.map(t=>`<button type="button" class="ap-row" data-t="${E(t.id)}" data-n="${E((tname(t)+' '+(t.city||'')+' '+(t.league||'')).toLowerCase())}"><span class="ap-logo">${GFX.logo(t)}</span><span><b>${E(tname(t))}</b><small>${E([t.city,t.league].filter(Boolean).join(' · '))}</small></span><i>›</i></button>`).join('')}</div>
+          ${all.length+away.length>6?`<div class="field"><input id="apQ" type="search" placeholder="Search teams" aria-label="Search teams"></div>`:''}
+          <div class="ap-list" id="apTeams">${all.map(t=>`<button type="button" class="ap-row" data-t="${E(t.id)}" data-n="${E((tname(t)+' '+(t.city||'')+' '+(t.league||'')).toLowerCase())}"><span class="ap-logo">${GFX.logo(t)}</span><span><b>${E(tname(t))}</b><small>${E([t.city,t.league].filter(Boolean).join(' · '))}</small></span><i>›</i></button>`).join('')}${
+            away.map(t=>`<button type="button" class="ap-row" data-t="${E(t.id)}" data-n="${E(tname(t).toLowerCase())}"><span class="ap-logo">${GFX.logo(t)}</span><span><b>${E(tname(t))}</b><small>Not on GameFilmNow yet · Highlight Builder, $${this.BUILDER} once</small></span><i>›</i></button>`).join('')}</div>
           <p class="ap-none" id="apNo" hidden>No team by that name.</p>
           <details class="ap-more"><summary>My team isn't here</summary>
             <p>Then your team hasn't joined GameFilmNow yet. Two ways to fix that:</p>
@@ -518,11 +612,11 @@ const GFN = {
     };
 
     const pickPlayer=()=>{
-      const t=this.teams[S.team], roster=GFNPlayers.team(S.team).filter(p=>!p.stub), have=mine();
+      const t=this.team(S.team), roster=tape()?[]:GFNPlayers.team(S.team).filter(p=>!p.stub), have=mine();
       back.innerHTML=`<div class="modal">${head(2,'Who\'s your player?',E(tname(t)))}
         <form class="modal-body" id="apForm" novalidate>
           ${roster.length?`<div class="ap-list ap-roster">${roster.map(p=>`<label class="ap-row"><input type="radio" name="apP" value="${E(p.slug)}" ${p.slug===S.slug?'checked':''} ${have.includes(p.slug)?'disabled':''}><span><b>${p.num!==''?'#'+E(p.num)+' ':''}${E(p.name)}</b><small>${have.includes(p.slug)?'Already on your account':E(p.pos||'')}</small></span></label>`).join('')}
-            <label class="ap-row"><input type="radio" name="apP" value="" ${S.slug?'':S.name?'checked':''}><span><b>My player isn't on this list</b><small>Type the name and we'll check it with the coach</small></span></label></div>`:`<p class="ap-note">We don't have this team's roster yet, so type your player's name. We check it with the coach before the pass turns on.</p>`}
+            <label class="ap-row"><input type="radio" name="apP" value="" ${S.slug?'':S.name?'checked':''}><span><b>My player isn't on this list</b><small>Type the name and we'll check it with the coach</small></span></label></div>`:tape()?`<p class="ap-note">${E(t.name)} ${/s$/i.test(t.name)?'aren\'t':'isn\'t'} on GameFilmNow yet, so there's no team film to open. Your player can still build a highlight tape from the games you buy. Type their name.</p>`:`<p class="ap-note">We don't have this team's roster yet, so type your player's name. We check it with the coach before the pass turns on.</p>`}
           <div id="apNew" ${roster.length&&!(!S.slug&&S.name)?'hidden':''}>
             <div class="field"><label for="apName">Player's first and last name</label><input id="apName" autocomplete="off" value="${E(S.name)}"></div>
             <div class="field"><label for="apNum">Jersey number <span style="font-weight:400;color:var(--muted)">(if you know it)</span></label><input id="apNum" inputmode="numeric" maxlength="2" style="max-width:110px" value="${E(S.num)}"></div>
@@ -539,15 +633,17 @@ const GFN = {
         if(r && r.value){ S.slug=r.value; S.name=''; return pickPass(); }
         const name=back.querySelector('#apName').value.replace(/\s+/g,' ').trim(), num=back.querySelector('#apNum').value.replace(/\D/g,'').slice(0,2);
         if(name.split(' ').length<2 || name.length<4){ er.textContent='Type your player\'s first and last name.'; er.hidden=false; back.querySelector('#apName').focus(); return; }
+        if(tape()){ const same=GFNAcct.myPlayers(this.user()).find(x=>x.team===S.team && (GFNPlayers.get(x.slug)||{}).name && GFNPlayers.get(x.slug).name.toLowerCase()===name.toLowerCase());
+          if(same){ er.textContent=GFNPlayers.get(same.slug).name+' is already on your account.'; er.hidden=false; return; } }
         S.slug=''; S.name=name; S.num=num; pickPass(); };
     };
 
     const pickPass=()=>{
-      const t=this.teams[S.team], opts=this.playerPassOptions(S.team), p=S.slug?GFNPlayers.get(S.slug):null, who=p?p.name:S.name;
-      back.innerHTML=`<div class="modal">${head(3,'Pick the pass',E(who)+' · '+E(tname(t)))}
+      const t=this.team(S.team), opts=this.playerPassOptions(S.team), p=S.slug?GFNPlayers.get(S.slug):null, who=p?p.name:S.name, first=E(who.split(' ')[0]);
+      back.innerHTML=`<div class="modal">${head(3,tape()?'Highlight Builder':'Pick the pass',E(who)+' · '+E(tname(t)))}
         <form class="modal-body" id="apForm" novalidate>
           <div class="pp-opts">${opts.map((o,i)=>`<label class="pp-opt"><input type="radio" name="ppKind" value="${o.kind}" ${i===0?'checked':''}><span><b>${E(o.label)}</b><small>${E(o.sub)}</small></span><em>$${o.price}</em></label>`).join('')}</div>
-          <ul class="ap-gets"><li>Every play ${E(who.split(' ')[0])} is in, cut out and easy to find</li><li>The team's film on your phone, laptop and TV</li><li>You stay in charge: nothing turns on until you sign the permission form</li></ul>
+          <ul class="ap-gets">${tape()?`<li>${first} picks a top 20 and puts it in one tape, with the spotlight on ${first}</li><li>Pay once. No paying again next season</li><li>Games aren't included: buy the ones you want plays from</li>`:`<li>Every play ${first} is in, cut out and easy to find</li><li>The team's film on your phone, laptop and TV</li>`}<li>You stay in charge: nothing turns on until you sign the permission form</li></ul>
           <div class="auth-err" id="apErr" role="alert" hidden></div>
           <div class="ap-end"><button type="button" class="btn btn-ghost" id="apBack">Back</button><button class="btn btn-primary" type="submit">${demo?'Continue to checkout':'Continue'}</button></div>
         </form></div>`;
@@ -555,23 +651,25 @@ const GFN = {
       back.querySelector('#apBack').onclick=pickPlayer;
       back.querySelector('#apForm').onsubmit=e=>{ e.preventDefault();
         const o=opts.find(x=>x.kind===back.querySelector('input[name=ppKind]:checked').value);
-        if(!this.user()) return this.openAuth('One quick step: a free account, so the pass and the permission form are in your name.', ()=>finish(o), 'signup', {t:'Player Pass — '+who, s:tname(t)+' · '+o.label, p:o.price});
+        if(!this.user()) return this.openAuth('One quick step: a free account, so the pass and the permission form are in your name.', ()=>finish(o), 'signup', {t:(tape()?'Highlight Builder — ':'Player Pass — ')+who, s:tname(t)+' · '+(tape()?'One time':o.label), p:o.price});
         finish(o); };
     };
 
     const finish=o=>{
-      const t=this.teams[S.team], u=this.user();
+      const t=this.team(S.team), u=this.user(), B=o.kind==='builder';
       let p=S.slug?GFNPlayers.get(S.slug):null;
-      if(!p && demo) p=GFNPlayers.add(S.name, S.num||0, '', S.team);   // the demo adds them to the sample roster on the spot
+      if(!p && demo && !B) p=GFNPlayers.add(S.name, S.num||0, '', S.team);   // the demo adds them to the sample roster on the spot
       const slug=p?p.slug:(S.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28)+'-p'+String(Math.floor(1000+Math.random()*9000)));
       const who=p?p.name:S.name, num=p?p.num:S.num;
-      const key=`playerpass_${o.kind==='season'?S.team:this.tournament.id+'_'+S.team}_${slug}`, via=`${o.label} Player Pass`, title=`Player Pass — ${who}${num!==''&&num!=null?' #'+num:''}`;
+      const key=B?`builder_${slug}`:`playerpass_${o.kind==='season'?S.team:this.tournament.id+'_'+S.team}_${slug}`, via=B?'Highlight Builder':`${o.label} Player Pass`, title=`${B?'Highlight Builder':'Player Pass'} — ${who}${num!==''&&num!=null?' #'+num:''}`;
+      /* the Highlight Builder on its own: the player goes on the account by name (their team has no roster here), then the parent signs, the same as a pass */
+      if(B && demo) return this.openCheckout(title, `${tname(t)} · One time`, o.price, key, ()=>{ GFNAcct.addBuilder(slug, S.team, who); this.consentStep(GFNPlayers.ensure(slug, S.team, who), via); }, {noSuccess:true});
       if(demo) return this.openCheckout(title, `${tname(t)} · ${o.label}`, o.price, key, ()=>{ GFNAcct.addPlayerPass(slug, S.team, via, key); this.consentStep(p, via); }, {noSuccess:true});
       if((u.owned||[]).includes(key)){ back.classList.remove('open'); location.href='consent.html?p='+encodeURIComponent(slug); return; }
       /* live, before online checkout: the request goes to Staff Desk → Requests. Staff take payment, switch the pass on, and the parent signs. */
       back.innerHTML=`<div class="modal"><div class="modal-head"><div><h3>${E(title)}</h3><small>${E(tname(t))} · ${E(o.label)}</small></div>${close}</div>
         <div class="modal-body">
-          <div class="summary-line total"><span>${E(o.label)} Player Pass</span><span>$${o.price.toFixed(2)}</span></div>
+          <div class="summary-line total"><span>${E(via)}${B?', one time':''}</span><span>$${o.price.toFixed(2)}</span></div>
           <p class="ap-note" style="margin-top:.9rem">Paying online opens soon. For now, send your request and GameFilmNow will reach you at <b>${E(u.email)}</b>${u.phone?' or <b>'+E(u.phone)+'</b>':''} to finish, usually within a day. <b>Nothing is charged today.</b></p>
           <div class="auth-err" id="apErr" role="alert" hidden></div>
           <button class="btn btn-primary btn-block btn-lg" id="apSend">Send my request</button>
@@ -580,14 +678,15 @@ const GFN = {
       back.classList.add('open');
       const send=back.querySelector('#apSend'), er=back.querySelector('#apErr');
       send.onclick=()=>{ send.disabled=true; send.textContent='Sending…'; er.hidden=true;
-        (window.GFNApi?GFNApi.call('/cases',{body:{ kind:'player', name:u.name, email:u.email, phone:u.phone||'', who:'parent', topic:'Player Pass', page:location.href,
-            message:`Player Pass for ${who}${num!==''&&num!=null?' (#'+num+')':''} on ${tname(t)}. ${o.label}, $${o.price}.${p?'':' This player isn\'t on the roster yet: check with the coach.'}`,
+        (window.GFNApi?GFNApi.call('/cases',{body:{ kind:'player', name:u.name, email:u.email, phone:u.phone||'', who:'parent', topic:B?'Highlight Builder':'Player Pass', page:location.href,
+            message:B?`Highlight Builder for ${who}${num!==''&&num!=null?' (#'+num+')':''} on ${tname(t)}. That team isn't on GameFilmNow yet. $${o.price}, one time.`
+              :`Player Pass for ${who}${num!==''&&num!=null?' (#'+num+')':''} on ${tname(t)}. ${o.label}, $${o.price}.${p?'':' This player isn\'t on the roster yet: check with the coach.'}`,
             form:{ team:S.team, teamName:tname(t), player:who, num:String(num==null?'':num), slug, pass:o.label, price:String(o.price), key, listed:p?'yes':'no' } }}):Promise.reject(new Error('offline')))
         .then(r=>{ let L=[]; try{ L=JSON.parse(localStorage.getItem('gfn_player_reqs'))||[]; }catch(e){}
             L.push({ id:r.id, email:u.email, team:S.team, slug, name:who, num, pass:o.label, price:o.price, key, at:Date.now() }); try{ localStorage.setItem('gfn_player_reqs', JSON.stringify(L.slice(-20))); }catch(e){}
             back.innerHTML=`<div class="modal"><div class="modal-body" style="padding:1.6rem 1.4rem">
               <div style="text-align:center"><div class="success-check">✓</div><h3>Request sent</h3><p style="color:var(--muted);font-size:.9rem;margin:.3rem 0 1rem">Your number is <b style="color:var(--ink)">${E(r.id||'')}</b>. Here's what happens next:</p></div>
-              <ol class="ap-next"><li><b>We reach out</b> at ${E(u.email)} to take payment${p?'':' and check '+E(who.split(' ')[0])+' with the coach'}. Usually within a day.</li><li><b>We switch the pass on.</b> It shows up in My Players on this account.</li><li><b>You sign the permission form.</b> Two minutes, on your phone.</li><li><b>${E(who.split(' ')[0])}'s film opens.</b></li></ol>
+              <ol class="ap-next"><li><b>We reach out</b> at ${E(u.email)} to take payment${p||B?'':' and check '+E(who.split(' ')[0])+' with the coach'}. Usually within a day.</li><li><b>We switch ${B?'it':'the pass'} on.</b> It shows up in My Players on this account.</li><li><b>You sign the permission form.</b> Two minutes, on your phone.</li><li><b>${B?E(who.split(' ')[0])+' starts on the top 20.':E(who.split(' ')[0])+'\'s film opens.'}</b></li></ol>
               <a class="btn btn-primary btn-block" href="account.html#players" id="apDone">See it in My Players</a>
               <button type="button" class="btn btn-ghost btn-block" style="margin-top:.5rem" id="apAgain">Add another player</button></div></div>`;
             back.querySelector('#apAgain').onclick=()=>this.addPlayer(S.team);
@@ -603,7 +702,9 @@ const GFN = {
     this.loadTeams().then(start);
   },
   loadTeams(){ if((window.GFNDemo&&GFNDemo.on())||!window.fetch) return Promise.resolve();
-    return this._teamsP || (this._teamsP = fetch((window.GFNApi?GFNApi.base:'/api')+'/film?status=1').then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.teams){ try{ localStorage.setItem('gfn_teams_more', JSON.stringify(j.teams)); }catch(e){} this.addTeams(j.teams); } },()=>{})); },
+    return this._teamsP || (this._teamsP = fetch((window.GFNApi?GFNApi.base:'/api')+'/film?status=1').then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.teams){ this.keepTeams(j); this.addTeams(j.teams, j); } },()=>{})); },
+  /* remembered in this browser so the next page has the teams (and the teams they played) right away */
+  keepTeams(j){ try{ localStorage.setItem('gfn_teams_more', JSON.stringify(j.teams)); }catch(e){} try{ localStorage.setItem('gfn_guests_more', JSON.stringify({ guests:j.guests||[], logos:j.logos||{} })); }catch(e){ try{ localStorage.removeItem('gfn_guests_more'); }catch(x){} } },
 
   /* right after sign-up: one question, so nobody is left looking at a page wondering what to do */
   welcome(){
@@ -636,7 +737,7 @@ const GFN = {
     const back=this.modal(), E=this.esc;
     back.innerHTML=`<div class="modal"><div class="modal-body" style="text-align:center;padding:2rem 1.4rem">
       <div class="success-check">✍️</div><h3>Paid — one step left</h3>
-      <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1rem">Set up <b style="color:var(--ink)">${E(p.name)}</b>'s profile and give your OK as the parent (about 2 minutes). Then the Film Room opens on this same account.</p>
+      <p style="color:var(--muted);font-size:.92rem;margin:.5rem 0 1rem">Set up <b style="color:var(--ink)">${E(p.name)}</b>'s profile and give your OK as the parent (about 2 minutes). ${via==='Highlight Builder'?`Then ${E(p.name.split(' ')[0])} can start on the top 20.`:'Then the Film Room opens on this same account.'}</p>
       <a class="btn btn-primary btn-block btn-lg" href="consent.html?p=${p.slug}">Set up ${E(p.name.split(' ')[0])} now</a>
       <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="account.html#players">I'll do it later</a></div></div>`;
     back.classList.add('open');
@@ -678,15 +779,27 @@ const GFN = {
 
 /* teams added in Team setup get a team page without anyone touching this file.
    Demo: from the sandbox. Live: from /api/film, remembered in this browser so the next page has them right away. */
-GFN.addTeams = list => (list || []).forEach(t => {
-  const s = (v, n) => String(v || '').replace(/['’]/g, '’').replace(/[<>"&`\\]/g, '').slice(0, n || 60), hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d, id = String(t.id || '').replace(/[^\w-]/g, '');
-  if (!id || GFN.teams[id]) return;
-  const x = GFN.teams[id] = { id, name: s(t.name), abbr: s(t.name).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase(), c1: hex(t.c1, '#4b5563'), c2: hex(t.c2, '#1f2937'), squad: s(t.squad, 20), league: s(t.league, 80), city: s(t.city), record: '0–0', sponsors: [], merch: [], teamPass: 49.99, added: true };
-  if (/^data:image\/(png|webp|jpeg);base64,[a-z0-9+/=]+$/i.test(t.logo || '') || /^assets\/logos\/[\w.-]+$/.test(t.logo || '')) x.logoFile = t.logo;
-});
+/* more = what came with them: { logos } (a league keeps each club's logo once) and { guests } (teams they played that have no account) */
+GFN.addTeams = (list, more) => {
+  const logos = (more && more.logos) || {}, pic = v => /^data:image\/(png|webp|jpeg);base64,[a-z0-9+/=]+$/i.test(v || '') || /^assets\/logos\/[\w.-]+$/.test(v || '');
+  (list || []).forEach(t => {
+    const s = (v, n) => String(v || '').replace(/['’]/g, '’').replace(/[<>"&`\\]/g, '').slice(0, n || 60), hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d, id = String(t.id || '').replace(/[^\w-]/g, '');
+    if (!id || GFN.teams[id]) return;
+    const x = GFN.teams[id] = { id, name: s(t.name), abbr: s(t.name).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase(), c1: hex(t.c1, '#4b5563'), c2: hex(t.c2, '#1f2937'), squad: s(t.squad, 24), league: s(t.league, 80), city: s(t.city), record: '0–0', sponsors: [], merch: [], teamPass: 49.99, added: true, since: +t.since || 0 };
+    const logo = pic(t.logo) ? t.logo : t.logoOf && pic(logos[t.logoOf]) ? logos[t.logoOf] : ''; if (logo) x.logoFile = logo;
+    if (!Object.getOwnPropertyDescriptor(x, 'roster') && window.GFNPlayers) Object.defineProperty(x, 'roster', { configurable: true, get() { return GFNPlayers.team(x.id); } });
+  });
+  if (more && more.guests) GFN._guestFilm = more.guests;
+  GFN.link();
+};
 (function () {
-  const demo = window.GFNDemo && GFNDemo.on(); try { GFN.addTeams(demo ? Object.values((JSON.parse(localStorage.getItem('gfn_film')) || {}).teams || {}).filter(t => t.on) : JSON.parse(localStorage.getItem('gfn_teams_more'))); } catch (e) {}
-  if (!demo && window.fetch) addEventListener('load', () => fetch((window.GFNApi ? GFNApi.base : '/api') + '/film?status=1').then(r => r.ok ? r.json() : null).then(j => { if (j && j.teams) localStorage.setItem('gfn_teams_more', JSON.stringify(j.teams)); }, () => {}));
+  const demo = window.GFNDemo && GFNDemo.on();
+  try {
+    if (demo) { const st = JSON.parse(localStorage.getItem('gfn_film')) || {}, logos = {}; // the sandbox: a league team wears its club's logo
+      GFN.addTeams(Object.values(st.teams || {}).filter(t => t.on).map(t => { const lg = t.lg && !t.logo && (st.leagues || {})[t.lg], c = lg && (lg.clubs || []).find(c => GFN.key(c.name) === GFN.key(t.name)); if (c && c.logo) { logos[t.id] = c.logo; return Object.assign({}, t, { logoOf: t.id }); } return t; }), { logos });
+    } else GFN.addTeams(JSON.parse(localStorage.getItem('gfn_teams_more')), JSON.parse(localStorage.getItem('gfn_guests_more')) || {});
+  } catch (e) { GFN.link(); }
+  if (!demo && window.fetch) addEventListener('load', () => fetch((window.GFNApi ? GFNApi.base : '/api') + '/film?status=1').then(r => r.ok ? r.json() : null).then(j => { if (j && j.teams) GFN.keepTeams(j); }, () => {}));
 })();
 
 /* every roster comes from the one player directory (assets/players.js) */
