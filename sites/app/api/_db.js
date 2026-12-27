@@ -8,7 +8,7 @@ const URL_ = process.env.DATABASE_URL || process.env.POSTGRES_URL ||
   process.env[Object.keys(process.env).find(k => /_DATABASE_URL$/.test(k)) || Object.keys(process.env).find(k => /_POSTGRES_URL$/.test(k)) || ''] || '';
 let pool = null, ready = null;
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS gfn_meta (k text PRIMARY KEY, v text NOT NULL)`,
   /* people — role: fan | player (a parent/guardian family account) | coach | scout | admin.
@@ -73,7 +73,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS consents (
      id bigserial PRIMARY KEY, player_slug text NOT NULL, parent_account_id text NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
      terms_version text NOT NULL, privacy text NOT NULL, under13 boolean NOT NULL, signed_name text NOT NULL,
-     ip text, user_agent text, at timestamptz NOT NULL DEFAULT now())`
+     ip text, user_agent text, at timestamptz NOT NULL DEFAULT now())`,
+  /* v4 — the parent PIN (game-day intros: only a parent can approve what goes on air). Four numbers, kept hashed */
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS parent_pin_hash text`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS parent_pin_salt text`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS parent_pin_fails integer NOT NULL DEFAULT 0`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS parent_pin_locked_until timestamptz`
 ];
 
 function configured() { return !!URL_; }

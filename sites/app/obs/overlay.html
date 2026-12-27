@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>GameFilmNow Intros — overlay</title>
+<style>
+@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:block;src:url('../assets/fonts/anton.ttf') format('truetype')}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body.show-bg{background:#101216 repeating-conic-gradient(#181b21 0 25%,#101216 0 50%) 0 0/48px 48px}
+#stage{position:fixed;inset:0}
+#hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:600 15px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#cfd3da;background:rgba(10,10,12,.9);border:1px solid #2a2d35;border-radius:12px;padding:16px 20px;max-width:440px;text-align:center}
+#hint b{color:#ffd200}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="hint" hidden></div>
+<script src="../assets/players.js"></script>
+<script src="../assets/introstage.js"></script>
+<script src="../assets/intros.js"></script>
+<script src="bus.js"></script>
+<script>
+/* The overlay: an empty, see-through page until the control dock sends something to show.
+   overlay.html           what you add in OBS as a Browser source (1920 × 1080)
+   overlay.html?test=1    plays the sample lineup round and round, to check the picture and the sound
+   overlay.html?bg=1      shows a dark checkerboard behind it, for looking at it in a normal browser
+   overlay.html?vol=0.6   how loud names and sound effects are (0 to 1) */
+(function () {
+  var q = new URLSearchParams(location.search), inObs = !!window.obsstudio || /\bOBS\//.test(navigator.userAgent), hint = document.getElementById('hint');
+  if (q.get('bg')) document.body.classList.add('show-bg');
+  var bus = GFNBus('overlay'), pk = {}, ready = { done: 0, total: 0, bad: 0 }, last = { on: false }, set = {};
+  var stage = GFNStage.mount(document.getElementById('stage'), { volume: q.get('vol') ? Math.max(0, Math.min(1, +q.get('vol'))) : 1, onState: function (s) { last = s; tell(); } });
+  function tell(type) { bus.send(type || 'state', { state: last, loaded: Object.keys(pk), ready: ready, obs: inObs, size: [innerWidth, innerHeight] }); }
+  function opts(d) { return { look: d.look || set.look || 'full', speed: +d.speed || +set.speed || 1.25, sfx: d.sfx !== false, hold: !!d.hold, label: d.label, intro: d.intro, outro: d.outro, outLabel: d.outLabel }; }
+
+  bus.on(function (m) {
+    if (m.role !== 'dock') return; var d = m.data || {}, p = pk[d.team];
+    if (m.type === 'load') { set = d.settings || {}; hint.hidden = true;
+      Promise.all((d.teams || []).map(GFNIntro.resolvePkg)).then(function (list) { pk = {}; var urls = []; list.forEach(function (x) { pk[x.id] = x; urls = urls.concat(GFNIntro.media(x)); });
+        ready = { done: 0, total: 0, bad: 0 }; tell(); return stage.preload(urls, function (done, total, bad) { ready = { done: done, total: total, bad: bad }; if (done === total || done % 3 === 0) tell(); }); }).then(function () { tell(); }); }
+    else if (m.type === 'card' && p) { var it = GFNIntro.items(p, [d.slug])[0]; if (it) stage.card(it, opts(d)); }
+    else if (m.type === 'run' && p) { var items = GFNIntro.items(p, d.slugs || []); if (items.length) stage.run(items, opts(d)); }
+    else if (m.type === 'bumper' && p) stage.bumper(GFNIntro.teamOf(p), Object.assign(opts(d), { kind: d.kind }));
+    else if (m.type === 'clear') stage.clear();
+    else if (m.type === 'pause') stage.pause();
+    else if (m.type === 'resume') stage.resume();
+    else if (m.type === 'next') stage.next();
+    else if (m.type === 'ping') tell();
+  });
+  tell('hello'); setInterval(tell, 2000);
+
+  /* check the picture and sound without the dock */
+  if (q.get('test')) GFNIntro.load(['eagles12u', 'storm12u'], { sample: true }).then(function (l) { return Promise.all(l.map(GFNIntro.resolvePkg)); }).then(function (list) {
+    var i = 0; (function loop() { var p = list[i++ % list.length], g = GFNIntro.groups(p).filter(function (x) { return x.id === 'offense'; })[0] || GFNIntro.groups(p)[0];
+      stage.run(GFNIntro.items(p, g.slugs), { label: g.label, look: q.get('look') || 'full', speed: +q.get('speed') || 1.25 }).then(function (ok) { if (ok) setTimeout(loop, 1500); }); })(); });
+  else if (!inObs && !q.get('quiet') && parent === window) { hint.hidden = false; hint.innerHTML = 'This is the <b>overlay</b>. It stays empty until the control dock sends a player.<br>In OBS, add it as a <b>Browser</b> source, 1920 × 1080. <a href="index.html" style="color:#ffd200">How to set it up</a>'; }
+})();
+</script>
+</body>
+</html>

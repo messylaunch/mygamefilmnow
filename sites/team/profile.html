@@ -25,6 +25,8 @@
 <script src="assets/shell.js"></script>
 <script src="assets/plays.js"></script>
 <script src="assets/quickguide.js"></script>
+<script src="assets/introstage.js"></script>
+<script src="assets/intros.js"></script>
 <script>
 if(FRShell.mount('profile',{tape:true})!==false){
   const E=GFN_esc, GP=GFNPlays;
@@ -67,6 +69,7 @@ if(FRShell.mount('profile',{tape:true})!==false){
       </div>
       <div style="display:flex;flex-direction:column;gap:.5rem">
         ${mine?`<button class="btn btn-primary" onclick="GFNPlays.toast('Demo: change your photo (an action shot from game film, or one a parent uploads), your bio and your stats. A parent approves changes.',4200)">Edit profile</button>`:''}
+        ${mine?`<a class="btn btn-ghost" href="intro.html">My game-day intro</a>`:''}
         <a class="btn btn-ghost" href="https://app.mygamefilmnow.com/player.html?p=${p.slug}">See my public profile</a>
       </div>
     </div>
@@ -96,6 +99,7 @@ if(FRShell.mount('profile',{tape:true})!==false){
         </div>
       </div>
       <aside>
+        ${mine||FR.me.coach?`<div class="panel" style="margin-bottom:1.2rem"><div class="panel-head"><h3>Game-day intro</h3><a href="intro.html${FR.me.coach?'?p='+p.slug:''}" id="inEdit">${FR.me.coach?'Open':'Edit'}</a></div><div class="panel-body"><div id="inStage" style="position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#06070b"></div><p id="inLine" style="font-size:.9rem;color:var(--muted);margin:.7rem 0 0"></p><div style="display:flex;gap:.5rem;margin-top:.7rem;flex-wrap:wrap"><button class="btn btn-ghost" id="inPlay" style="flex:1" hidden>▶ Play it</button><a class="btn btn-primary" id="inGo" style="flex:1" href="intro.html${FR.me.coach?'?p='+p.slug:''}">Make my intro</a></div></div></div>`:''}
         ${p.bio?`<div class="panel"><div class="panel-head"><h3>Bio</h3></div><div class="panel-body"><p style="font-size:.95rem;color:var(--muted)">${E(p.bio)}</p></div></div>`:''}
         ${p.stats&&p.stats.length?`<div class="panel" style="margin-top:1.2rem"><div class="panel-head"><h3>Stats</h3>${mine?'<a href="#" onclick="GFNPlays.toast(\'Stats are up to you. Show them or hide them.\');return false">Edit</a>':''}</div><div class="panel-body flush">
           ${p.stats.map(([k,v])=>`<div class="game-row"><div class="gr-info"><b>${E(k)}</b></div><span class="tag tag-gold">${E(v)}</span></div>`).join('')}</div></div>`:''}
@@ -104,6 +108,13 @@ if(FRShell.mount('profile',{tape:true})!==false){
       </aside>
     </div>`;
     if(hasReel) GP.player(document.getElementById('reelBox'), GP.reel(p.slug), { title:E(p.name)+' · '+E(p.reel||'Top 20') });
+    /* the game-day intro card: what plays on the broadcast when this player is introduced (a parent approves it first) */
+    const inS=document.getElementById('inStage');
+    if(inS && window.GFNIntro) GFNIntro.card(p.team,p.slug).then(c=>{ const st=GFNIntro.state(c), par=FRShell.mode()==='parent', shown=c.live||c.pending;
+      document.getElementById('inLine').textContent={ live:'On the broadcast. This plays when '+(mine&&!par?'you\'re':first+' is')+' introduced.', waiting:par?'Waiting for you to approve it.':'Waiting for a parent to say yes.', note:'A parent asked for a change.', off:'Off the broadcast. A parent can put it back.', none:'No intro card yet. Add a picture, a 5-second flex and '+(mine&&!par?'your':'their')+' name.' }[st];
+      document.getElementById('inGo').textContent = st==='waiting'&&par ? 'Look it over' : st==='none' ? (mine&&!par?'Make my intro':'Make the intro') : 'Edit the intro';
+      return Promise.all([GFNIntro.resolveIntro(shown||{}), GFNIntro.resolvePkg(Object.assign({},c.team,{roster:[]}))]).then(([x,t])=>{ const stage=GFNStage.mount(inS,{}), it={ team:t, player:c.player, intro:x||{} }, hold=()=>stage.card(it,{ hold:true, sfx:false, mute:true, speed:1.25 });
+        hold(); const pb=document.getElementById('inPlay'); pb.hidden=!shown; pb.onclick=()=>stage.card(it,{ speed:1.25, sfx:true }).then(ok=>{ if(ok) hold(); }); }); },()=>{ const pn=inS.closest('.panel'); if(pn) pn.remove(); });
     /* every play this player is in, one after another, each with the spotlight on them */
     const ta=document.getElementById('tgAll'); if(ta) ta.onclick=()=>GP.watch(allIds,0,{ title:E(first)+'’s plays', spot:p.slug });
     box.querySelectorAll('.game-row[data-ids]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const ids=a.dataset.ids.split(',').filter(Boolean);

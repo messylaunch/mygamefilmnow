@@ -2,6 +2,12 @@
 
 What's done, what's next, and the notes to carry into the pitch deck.
 
+## Built, waiting on a real OBS test — game-day intros (Dec 27)
+
+- **In OBS:** a control dock lists the two teams; click a player and their intro card plays over the game. One button runs a whole lineup (offense, defense, the whole team) with the team card first and last, at 1.25×.
+- **On the website:** coaches build the roster and lineups and send each parent a private link (`intros.html`). Players make the card: a picture, a 5-second clip, their name in their own voice, three fun facts, three shoutouts. **Only a parent can put it on a broadcast.**
+- On branch `claude/hopeful-newton-m5vqu6`, not on `main`. Tested in Chrome's engine against the real server code; **not yet tried inside OBS on Windows or Mac**. Setup, who can do what and what's untested: [OBS-PLAYER-INTROS.md](OBS-PLAYER-INTROS.md).
+
 ## Done — voice-over in Play Cutter (Dec 26)
 
 - **Record your own voice** over the film: microphone button on the player (or **R**), a 3-2-1 count, then talk while the game plays. Record over a spot to redo it; Undo brings the old take back. The game sound turns down, stays, or goes off under your voice.

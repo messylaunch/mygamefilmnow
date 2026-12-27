@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Game-day intro card — GameFilmNow</title>
+<link rel="icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#0e0f13">
+<style>
+@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/anton.ttf') format('truetype')}
+*{box-sizing:border-box}
+body{margin:0;background:#0e0f13;color:#f3f4f6;font:500 16px/1.55 Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#ffd200}button{font:inherit;cursor:pointer}:focus-visible{outline:2px solid #ffd200;outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 40px}
+.top{display:flex;align-items:center;gap:12px;padding:16px 0;flex-wrap:wrap}
+.top .logo{font-weight:900;font-size:17px;color:#fff;text-decoration:none}.top .logo b{color:#ffd200}
+.who{margin-left:auto;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;border-radius:8px;padding:6px 10px;background:#1e2028;border:1px solid #2c2f3a;color:#a3a9b5}
+.who.parent{background:rgba(46,224,111,.12);border-color:rgba(46,224,111,.4);color:#8af0b0}.who.player{background:rgba(255,210,0,.1);border-color:rgba(255,210,0,.4);color:#ffd200}
+.try{background:#16171d;border:1px dashed #4a4f5e;border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.try p{margin:0;flex:1;min-width:230px;color:#d6d9df;font-size:14.5px}.try b{color:#fff}
+.seg{display:inline-flex;background:#0a0b0e;border:1px solid #2c2f3a;border-radius:10px;padding:3px}.seg button{border:0;background:none;color:#a3a9b5;padding:9px 14px;border-radius:7px;font-weight:800;font-size:14px}.seg button.on{background:#ffd200;color:#0a0a0c}
+.msg{max-width:560px;margin:8vh auto 0;text-align:center}.msg h1{font:400 44px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 10px}.msg p{color:#d6d9df;margin:0 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:11px;background:#ffd200;color:#0a0a0c;font-weight:800;text-decoration:none;border:0;margin:4px}.btn.alt{background:#1e2028;color:#fff;border:1px solid #2c2f3a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="logo" href="./">Game<b>Film</b>Now</a><span class="who" id="who" hidden></span></div>
+  <div id="try" class="try" hidden></div>
+  <div id="card"></div>
+</div>
+<script src="assets/players.js"></script>
+<script src="assets/introstage.js"></script>
+<script src="assets/intros.js"></script>
+<script src="assets/introcard.js"></script>
+<script>
+(function () {
+  var I = GFNIntro, q = new URLSearchParams(location.search), box = document.getElementById('card'), who = document.getElementById('who');
+  var k = (location.hash.match(/k=([A-Za-z0-9_.\-]+)/) || [])[1];
+  function msg(h, p, more) { box.innerHTML = '<div class="msg"><h1>' + h + '</h1><p>' + p + '</p>' + (more || '') + '</div>'; }
+  function label(as) { who.hidden = false; who.className = 'who ' + as; who.textContent = as === 'parent' ? 'Parent' : 'Player'; }
+
+  if (k) {                                   // the private link the coach sent: the parent's, or the player's
+    var p = I.useKey(k);
+    if (!p) return msg('This link has run out', 'Ask your coach for a new one. It takes them a few seconds.');
+    var as = p.k === 'ip' ? 'parent' : 'player'; label(as);
+    document.title = (as === 'parent' ? 'Approve the intro card' : 'My intro card') + ' — GameFilmNow';
+    GFNIntroCard.mount(box, { team: p.team, slug: p.slug, as: as, onError: function (e) { if (e.status === 401) msg('This link doesn\'t open anymore', 'Ask your coach for a new one.'); } });
+    return;
+  }
+  var team = q.get('team'), slug = q.get('p');
+  if (team && slug && I.isSample(team)) {    // the sample teams: everything stays in this browser, so anyone can try both sides
+    var as0 = q.get('as') === 'parent' ? 'parent' : 'player', t = document.getElementById('try');
+    function go(as) { label(as); t.hidden = false;
+      t.innerHTML = '<p><b>This is a sample.</b> Nothing here is saved to GameFilmNow. Try it as the player, send it, then switch to the parent and approve it.</p><div class="seg"><button data-as="player"' + (as === 'player' ? ' class="on"' : '') + '>I\'m the player</button><button data-as="parent"' + (as === 'parent' ? ' class="on"' : '') + '>I\'m the parent</button></div>';
+      t.querySelectorAll('button').forEach(function (b) { b.onclick = function () { history.replaceState(null, '', '?team=' + encodeURIComponent(team) + '&p=' + encodeURIComponent(slug) + '&as=' + b.dataset.as); go(b.dataset.as); }; });
+      GFNIntroCard.mount(box, { team: team, slug: slug, as: as, sample: true, link: true }); }
+    return go(as0);
+  }
+  msg('Your game-day intro card', 'Your coach sends a private link to make this card: a picture, a 5-second clip, your name in your own voice, three fun facts and three shoutouts. A parent approves it before it ever shows on a broadcast.',
+    '<a class="btn" href="?team=eagles12u&p=zach-riddle&as=player">Try a sample card</a><a class="btn alt" href="obs/">How it shows on the broadcast</a>');
+})();
+</script>
+</body>
+</html>

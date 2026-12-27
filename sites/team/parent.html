@@ -104,6 +104,7 @@
 <script src="assets/shell.js"></script>
 <script src="assets/plays.js"></script>
 <script src="assets/scoutmsg.js"></script>
+<script src="assets/intros.js"></script>
 <script>
 if(FRShell.mount('parent')!==false){
 const P=GFNPlays, E=P.esc, me=FR.me, slug=me.slug||'zach-riddle', kid=GFNPlayers.get(slug)||{name:'Zach Riddle',num:17,pos:'RB'};
@@ -159,6 +160,11 @@ function todo(scout){
       return `<button class="todo ${bought>=10?'done':''}" data-href="fundraiser.html"><b>${bought}</b><div><span>Fundraiser · ${bought} of 10 bought</span><small>${named?named+' on '+first+'\'s Top 20 list — send the invites':'Start '+first+'\'s Top 20 list'}</small></div><em>›</em></button>`; })();
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
   document.querySelectorAll('[data-href]').forEach(b=>b.onclick=()=>location.href=b.dataset.href);
+  /* the game-day intro card: nothing the player makes shows on a broadcast until the parent says yes here */
+  if(window.GFNIntro) GFNIntro.card(kid.team||me.teamId||'eagles12u', slug).then(c=>{ const st=GFNIntro.state(c), box=document.getElementById('todo'); if(!box || box.querySelector('[data-intro]')) return;
+    const T={ waiting:['!',first+'\'s intro card needs your OK','Look it over and approve it for game day'], note:['…','You asked '+first+' for a change','The intro card comes back to you when it\'s fixed'], live:['✓','Intro card is on the broadcast','Picture, clip, name, fun facts, shoutouts'], off:['–','Intro card is off the broadcast','Approve it again to put it back'], none:['+','Make '+first+'\'s game-day intro','A picture, a 5-second flex and their name'] }[st];
+    box.insertAdjacentHTML('afterbegin',`<button class="todo ${st==='live'?'done':''}" data-intro style="${st==='waiting'?'border-color:var(--gold)':''}"><b>${T[0]}</b><div><span>${E(T[1])}</span><small>${E(T[2])}</small></div><em>›</em></button>`);
+    box.querySelector('[data-intro]').onclick=()=>location.href='intro.html'; },()=>{});
 }
 document.getElementById('wk').innerHTML=`<div><b>${H.length-open.length}/${H.length}</b><small>homework done</small></div><div><b>2h 10m</b><small>film watched this week</small></div><div><b>${P.tagged(slug).length}</b><small>plays ${E(first)} is tagged in</small></div><div><b>${Object.keys(st.study).length}</b><small>plays in study</small></div><div><b>47</b><small>times ${E(first)}'s plays were liked or saved</small></div>`;
 document.getElementById('hw').innerHTML=H.map(h=>{ const a=P.hwAnswer(h,slug); return `<div class="game-row"><div class="notif-icon">${a?'✅':'📝'}</div><div class="gr-info"><b>${E(h.q)}</b><small>${E(h.by)} · due ${E(h.due)}${a&&h.type!=='watch'?' · answered “'+E(String(a.a).slice(0,40))+'”':''}</small></div>${a?'<span class="tag tag-new">DONE</span>':`<button class="gp-btn pri" data-nudge="${h.id}">📲 Remind ${E(first)}</button>`}</div>`; }).join('')||'<p style="padding:1rem 1.2rem;color:var(--muted)">No homework this week.</p>';

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Game-day intros: roster and lineups — GameFilmNow</title>
+<link rel="icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#0b0c10">
+<style>
+@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/anton.ttf') format('truetype')}
+:root{--bg:#0b0c10;--s1:#14151b;--s2:#1c1e26;--line:#2a2d37;--ink:#f3f4f6;--mut:#a3a9b5;--y:#ffd200;--g:#2ee06f;--r:#ff5a52}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--y)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+.d{font-family:Anton,"Arial Narrow",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+header{padding:20px 0 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .logo{font-weight:900;font-size:17px;color:#fff;text-decoration:none}header .logo b{color:var(--y)}
+header nav{margin-left:auto;display:flex;gap:18px;font-weight:700;font-size:14px;flex-wrap:wrap}header nav a{color:var(--mut);text-decoration:none}header nav a:hover{color:#fff}
+h1{font-size:clamp(34px,5vw,54px);margin:18px 0 6px}.lead{color:#d6d9df;max-width:760px;margin:0 0 20px}
+.b{min-height:44px;padding:0 16px;border-radius:10px;background:var(--s2);border:1px solid var(--line);font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:#fff;white-space:nowrap}
+.b:hover{border-color:#4a4f5e}.b.pri{background:var(--y);border-color:var(--y);color:#0a0a0c}.b.pri:hover{filter:brightness(1.07)}.b.red{background:#3a1614;border-color:#6b2a25;color:#ffb1ab}.b.sm{min-height:36px;padding:0 11px;font-size:13.5px;border-radius:8px}.b.ghost{background:none}.b[disabled]{opacity:.5;cursor:default}
+.box{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px}
+.in{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:#0a0b0e;padding:0 13px}.in::placeholder{color:#6f7684}textarea.in{height:150px;padding:11px 13px;resize:vertical}
+.gate{max-width:460px;margin:6vh auto 0}.gate h2{margin:0 0 6px;font-size:22px}.gate p{color:var(--mut);margin:0 0 14px}.gate form{display:grid;gap:10px}.gate hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.err{color:#ffb1ab;font-weight:700;margin:0}
+/* pick a team */
+.tl{display:grid;gap:8px;margin-top:12px;max-height:60vh;overflow:auto}.tl button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--s2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}.tl button:hover{border-color:var(--y)}
+.tl img,.tl i{width:38px;height:38px;flex:none;object-fit:contain;border-radius:8px}.tl i{display:grid;place-items:center;font:400 16px Anton,Impact,sans-serif;font-style:normal;color:#fff}.tl b{display:block}.tl small{color:var(--mut)}
+/* the team */
+.th{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 16px}.th img{width:64px;height:64px;object-fit:contain}.th h1{margin:0;font-size:clamp(30px,4.4vw,46px)}.th small{display:block;color:var(--mut);font-weight:700;margin-top:4px}.th .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.sample{background:#16171d;border:1px dashed #4a4f5e;border-radius:12px;padding:10px 14px;margin-bottom:14px;color:#d6d9df;font-size:14.5px}.sample b{color:#fff}
+.cols{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}@media(min-width:1040px){.cols{grid-template-columns:minmax(0,1fr) 440px;align-items:start}.side{position:sticky;top:14px}}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font-weight:800;color:var(--mut);white-space:nowrap}.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--y)}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.sum span{background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px}.sum span b{color:var(--y)}
+.next{background:rgba(255,210,0,.08);border:1px solid rgba(255,210,0,.35);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.next p{margin:0;flex:1;min-width:220px}.next b{color:#fff}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--s1);border:1px solid var(--line);border-radius:11px;margin-bottom:6px;flex-wrap:wrap}
+.row .n{font:400 26px/1 Anton,Impact,sans-serif;color:var(--y);width:38px;text-align:center;flex:none}.row .w{flex:1;min-width:140px}.row .w b{display:block}.row .w small{color:var(--mut);font-weight:700}
+.st{font-size:12.5px;font-weight:800;border-radius:999px;padding:5px 10px;white-space:nowrap;border:1px solid var(--line);color:var(--mut)}.st.live{color:#8af0b0;border-color:rgba(46,224,111,.45);background:rgba(46,224,111,.1)}.st.wait{color:var(--y);border-color:rgba(255,210,0,.45);background:rgba(255,210,0,.08)}.st.off{color:#ffb1ab;border-color:#6b2a25}
+.row .a{display:flex;gap:6px}
+.row.ed{flex-wrap:nowrap;gap:8px;padding:8px}.row.ed .in{height:42px}.row.ed .in.num{width:64px;text-align:center;flex:none}.row.ed .in.pos{width:76px;flex:none;text-transform:uppercase}.row.ed .x{flex:none;width:42px;padding:0}
+/* lineups */
+.lu{margin-bottom:12px}.lu h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lu h3 small{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:2px 7px}.lu h3 small.own{color:var(--y);border-color:rgba(255,210,0,.45)}
+.lu h3 .sp{margin-left:auto;display:flex;gap:6px}.lu ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:5px}.lu li{display:flex;align-items:center;gap:10px;background:#0f1015;border:1px solid var(--line);border-radius:9px;padding:6px 8px 6px 10px}
+.lu li i{font-style:normal;color:var(--mut);font-weight:800;width:20px;font-size:13px}.lu li b.n{font:400 20px/1 Anton,Impact,sans-serif;color:var(--y);width:30px;text-align:center}.lu li span{flex:1}.lu li span small{color:var(--mut);font-weight:700;margin-left:6px}
+.lu li button{width:34px;height:34px;border-radius:8px;background:var(--s2);border:1px solid var(--line);font-weight:900;padding:0}.lu li button[disabled]{opacity:.3}.lu .add{display:flex;gap:8px;margin-top:10px}.lu .add select{flex:1}
+.lu p{color:var(--mut);margin:10px 0 0;font-size:14.5px}
+.set{display:grid;gap:14px}.set label.t{display:flex;align-items:center;gap:12px;font-weight:700}.set label.t input{width:22px;height:22px;accent-color:var(--y)}.set h4{margin:0 0 8px;font-size:15px}
+.seg{display:inline-flex;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}.seg button{border:0;background:none;color:var(--mut);padding:9px 14px;border-radius:7px;font-weight:800;font-size:14px}.seg button.on{background:var(--s2);color:#fff}
+.save{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(11,12,16,0),var(--bg) 35%);padding:16px 0 10px;display:flex;gap:10px;align-items:center;z-index:4}.save span{color:var(--mut);font-size:14px}
+/* preview */
+.stage{position:relative;aspect-ratio:16/9;background:#06070b url('assets/clips/c0.jpg') center/cover;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.side h2{margin:0 0 4px;font-size:18px}.side p{color:var(--mut);font-size:14.5px;margin:0 0 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--s2);font-weight:800;font-size:13.5px}.chip small{color:var(--mut);margin-left:5px}.chip.on{background:var(--y);border-color:var(--y);color:#0a0a0c}.chip.on small{color:inherit;opacity:.7}
+.obs{margin-top:14px;font-size:14.5px;color:#d6d9df}.obs b{color:#fff}
+/* dialogs */
+.ov{position:fixed;inset:0;z-index:900;background:rgba(4,5,9,.86);display:grid;place-items:center;padding:16px;overflow:auto}
+.dlg{width:min(560px,100%);background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:20px;max-height:94vh;overflow:auto}.dlg.wide{width:min(1180px,100%);background:#0e0f13}.dlg h3{margin:0 0 4px;font-size:21px}.dlg>p{color:#d6d9df;margin:0 0 14px}
+.dlg .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.dlg .top h3{flex:1;margin:0}
+.lk{margin-bottom:14px}.lk h4{margin:0 0 2px;font-size:15px}.lk small{color:var(--mut);display:block;margin-bottom:8px}.lk .u{display:flex;gap:8px}.lk .u input{flex:1;min-width:0;font:600 13px ui-monospace,Menlo,Consolas,monospace}.lk .m{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#fff;color:#0a0a0c;font-weight:800;border-radius:10px;padding:11px 16px;z-index:999;box-shadow:0 10px 40px rgba(0,0,0,.5);max-width:92vw}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="logo" href="./">Game<b>Film</b>Now</a><nav><a href="obs/">OBS setup</a><a href="obs/#try">Try the overlay</a><a href="coach.html">Coach home</a><a href="help.html">Help</a></nav></header>
+  <div id="page"></div>
+</div>
+<div id="toast" hidden></div>
+<script src="assets/players.js"></script>
+<script src="assets/introstage.js"></script>
+<script src="assets/intros.js"></script>
+<script src="assets/introcard.js"></script>
+<script>
+(function () {
+  var I = GFNIntro, page = document.getElementById('page'), q = new URLSearchParams(location.search);
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var POS = /^(QB|RB|FB|HB|TB|WR|TE|OL|C|G|T|OT|OG|DL|DE|DT|NT|LB|MLB|OLB|ILB|CB|DB|S|FS|SS|K|P|LS|KR|PR|ATH)$/i;
+  var S = { sample: q.get('sample') === '1' || I.demo(), team: q.get('team') || '', tab: 'players', grp: 'all', edit: null, dirty: false };
+  var P = null, PR = null, stage = null, TEAMS = null, MINE = '*';
+  try { if (!S.team) S.team = localStorage.getItem('gfn_intros_team') || ''; } catch (e) {}
+  var O = function () { return { sample: S.sample }; };
+  function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 3200); }
+  function copy(text, said) { var done = function () { toast(said || 'Copied'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(done, function () { old(); }); old();
+    function old() { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Select the text and copy it.'); } t.remove(); } }
+  function label(t) { return [t.name, t.squad].filter(Boolean).join(' '); }
+
+  /* ---------- sign in, or try the sample ---------- */
+  function gate(why) {
+    page.innerHTML = '<div class="gate box"><h2>Set up game-day intros</h2><p>' + E(why || 'Sign in to build your roster, send parents their link and set your lineups.') + '</p>' +
+      '<form id="si"><input class="in" name="email" type="email" placeholder="Email" autocomplete="username" required><input class="in" name="password" type="password" placeholder="Password" autocomplete="current-password" required><p class="err" id="sie" hidden></p><button class="b pri">Sign in</button></form>' +
+      '<p style="margin-top:12px">Coaches: open this page from your team link or your coach account and you\'re already in.</p><hr><button class="b" id="smp" style="width:100%">Try it with the sample team</button></div>';
+    document.getElementById('smp').onclick = function () { S.sample = true; S.team = 'eagles12u'; open(); };
+    document.getElementById('si').onsubmit = function (e) { e.preventDefault(); var f = e.target, btn = f.querySelector('button'), er = document.getElementById('sie'); btn.disabled = true; er.hidden = true;
+      fetch((window.GFNApi ? GFNApi.base : '/api') + '/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', email: f.email.value.trim(), password: f.password.value }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'That didn\'t work.'); return j; }); })
+        .then(function (j) { localStorage.setItem('gfn_staff', JSON.stringify({ token: j.token, user: j.user })); start(); }, function (x) { btn.disabled = false; er.hidden = false; er.textContent = x.message || 'Couldn\'t sign in. Check your connection.'; }); };
+  }
+  /* ---------- pick a team ---------- */
+  function pick(note) {
+    page.innerHTML = '<h1 class="d">Game-day intros</h1><p class="lead">Pick a team to set up its roster, parent links and lineups.</p>' + (note ? '<p class="err">' + E(note) + '</p>' : '') + '<div class="box" style="max-width:620px"><input class="in" id="ts" placeholder="Search teams" autocomplete="off"><div class="tl" id="tl"><p style="color:var(--mut)">Getting the teams…</p></div></div>';
+    var draw = function () { var f = (document.getElementById('ts').value || '').toLowerCase(), L = (TEAMS || []).filter(function (t) { return !f || (label(t) + ' ' + (t.city || '')).toLowerCase().indexOf(f) >= 0; });
+      document.getElementById('tl').innerHTML = L.map(function (t) { return '<button data-id="' + E(t.id) + '">' + (t.logoUrl ? '<img alt="" src="' + E(t.logoUrl) + '">' : '<i style="background:' + E(t.c1 || '#333') + '">' + E((t.name || '?')[0]) + '</i>') + '<div><b>' + E(label(t)) + '</b><small>' + E(t.city || '') + '</small></div></button>'; }).join('') || '<p style="color:var(--mut)">No team by that name.</p>';
+      document.querySelectorAll('#tl button').forEach(function (b) { b.onclick = function () { S.team = b.dataset.id; open(); }; }); };
+    document.getElementById('ts').oninput = draw;
+    I.teams(O()).then(function (l) { if (Array.isArray(MINE)) l = l.filter(function (t) { return MINE.indexOf(t.id) >= 0; }); return Promise.all(l.map(function (t) { return I.resolve(t.logo).then(function (u) { t.logoUrl = u; }); })).then(function () { TEAMS = l.sort(function (a, b) { return label(a).localeCompare(label(b)); }); draw(); }); });
+  }
+  /* ---------- open a team ---------- */
+  function open() {
+    try { localStorage.setItem('gfn_intros_team', S.team); } catch (e) {}
+    page.innerHTML = '<p style="color:var(--mut);margin-top:30px">Getting the team…</p>';
+    return I.manage(S.team, O()).then(function (p) { P = p; P.presets = P.presets || {}; P.presets.custom = P.presets.custom || []; P.show = Object.assign({}, I.SHOW, P.show || {}); S.dirty = false; S.edit = null;
+      return I.resolvePkg(P).then(function (r) { PR = r; draw(); }); },
+      function (e) { if (e.status === 401) return gate('Sign in to set up this team.'); S.team = ''; pick(e.status === 403 ? 'That team isn\'t one of yours. Pick another.' : e.message); });
+  }
+  function reload(keepTab) { var tab = S.tab; return open().then(function () { if (keepTab) { S.tab = tab; draw(); } }); }
+
+  function draw() {
+    var R = P.roster, st = P.status || {}, live = R.filter(function (r) { return (st[r.slug] || {}).live; }).length, wait = R.filter(function (r) { return (st[r.slug] || {}).pending; }).length, none = R.length - R.filter(function (r) { var x = st[r.slug] || {}; return x.live || x.pending; }).length;
+    page.innerHTML = (I.isSample(P.id) ? '<div class="sample"><b>This is the sample team.</b> Change anything you like. It stays in this browser, and it\'s what the “Try it” overlay shows.</div>' : '') +
+      '<div class="th">' + (PR.logo ? '<img alt="" src="' + E(PR.logo) + '">' : '') + '<div><h1 class="d">' + E(label(P)) + '</h1><small>Game-day intros · ' + R.length + ' on the roster</small></div><div class="sp"><button class="b sm" id="chg">Change team</button><a class="b sm" href="obs/">OBS setup</a></div></div>' +
+      '<div class="cols"><div><div class="tabs" role="tablist">' + [['players', 'Players and cards'], ['lineups', 'Lineups'], ['show', 'The show']].map(function (t) { return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pane"></div></div>' +
+      '<aside class="side"><div class="box"><h2>Roster reel</h2><p>The team card, every player in the lineup, then the team card again. In OBS it\'s one click.</p><div class="stage" id="stage"></div><div class="chips" id="chips"></div>' +
+        '<div class="bar"><button class="b pri" id="play">▶ Play</button><button class="b" id="bump">Team card</button><button class="b ghost" id="stop">Stop</button></div>' +
+        '<div class="obs"><b>' + live + ' of ' + R.length + '</b> players have a card a parent approved. The rest show their name, number and the team logo.</div></div></aside></div>';
+    document.getElementById('chg').onclick = function () { S.team = ''; start(true); };
+    page.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; S.edit = null; draw(); }; });
+    stage = GFNStage.mount(document.getElementById('stage'), {}); chips();
+    document.getElementById('play').onclick = function () { var g = grp(); if (!g || !g.slugs.length) return toast('Nobody is in that lineup yet.'); stage.run(I.items(PR, g.slugs), { speed: P.show.speed, look: P.show.look, sfx: P.show.sfx, intro: P.show.intro, outro: P.show.outro, label: g.label, team: I.teamOf(PR) }); };
+    document.getElementById('bump').onclick = function () { stage.bumper(I.teamOf(PR), { speed: P.show.speed, look: P.show.look, sfx: P.show.sfx }); };
+    document.getElementById('stop').onclick = function () { stage.clear(); };
+    ({ players: players, lineups: lineups, show: show })[S.tab](live, wait, none);
+  }
+  function groups() { PR.presets = P.presets; return I.groups(PR); }
+  function grp() { var G = groups(); return G.filter(function (g) { return g.id === S.grp; })[0] || G[0]; }
+  function chips() { var G = groups(), on = grp(); document.getElementById('chips').innerHTML = G.map(function (g) { return '<button class="chip' + (g.id === on.id ? ' on' : '') + '" data-g="' + E(g.id) + '">' + E(g.name) + '<small>' + g.slugs.length + '</small></button>'; }).join('');
+    document.querySelectorAll('#chips .chip').forEach(function (b) { b.onclick = function () { S.grp = b.dataset.g; chips(); }; }); }
+
+  /* ---------- players and their cards ---------- */
+  function stOf(x) { x = x || {}; return x.pending ? ['wait', x.live ? 'Change waiting on parent' : 'Waiting on parent'] : x.note ? ['wait', 'Parent asked for a change'] : x.live ? ['live', 'On the broadcast'] : x.off ? ['off', 'Taken off'] : ['none', x.link ? 'Link sent · no card yet' : 'No card yet']; }
+  function players(live, wait, none) {
+    var pane = document.getElementById('pane'), R = P.roster, st = P.status || {};
+    if (S.edit) return editRoster(pane);
+    pane.innerHTML = '<div class="sum"><span><b>' + live + '</b> on the broadcast</span><span><b>' + wait + '</b> waiting on a parent</span><span><b>' + none + '</b> not started</span></div>' +
+      (!R.length ? '<div class="next"><p><b>Start with your roster.</b> Type it in or paste a list. Number, name, position.</p><button class="b pri" id="ed">Add players</button></div>'
+        : none ? '<div class="next"><p><b>Next: send each parent their link.</b> The player makes the card, the parent approves it. Only a parent can put a kid on the broadcast.</p><button class="b pri" id="all">Copy every parent link</button></div>' : '') +
+      '<div class="bar">' + (R.length ? '<button class="b sm" id="ed">Edit the roster</button>' + (none ? '' : '<button class="b sm" id="all2">Copy every parent link</button>') : '') + '</div>' +
+      R.map(function (r) { var s = stOf(st[r.slug]); return '<div class="row" data-slug="' + E(r.slug) + '"><b class="n">' + E(r.num) + '</b><div class="w"><b>' + E(r.name) + '</b><small>' + E(GFNStage.POS[r.pos] || r.pos || '') + '</small></div><span class="st ' + s[0] + '">' + s[1] + '</span>' +
+        '<div class="a"><button class="b sm" data-links>Links</button><button class="b sm" data-card>Card</button></div></div>'; }).join('');
+    var ed = document.getElementById('ed'); if (ed) ed.onclick = function () { S.edit = R.map(function (r) { return { slug: r.slug, name: r.name, num: r.num, pos: r.pos }; }); if (!S.edit.length) S.edit.push({ name: '', num: '', pos: '' }); players(); };
+    ['all', 'all2'].forEach(function (id) { var b = document.getElementById(id); if (b) b.onclick = function () { allLinks(b); }; });
+    pane.querySelectorAll('[data-links]').forEach(function (b) { b.onclick = function () { links(b.closest('.row').dataset.slug); }; });
+    pane.querySelectorAll('[data-card]').forEach(function (b) { b.onclick = function () { card(b.closest('.row').dataset.slug); }; });
+  }
+  function editRoster(pane) {
+    var L = S.edit;
+    pane.innerHTML = '<div class="bar"><button class="b sm" id="add">＋ Add a player</button><button class="b sm" id="paste">Paste a list</button></div>' +
+      L.map(function (r, i) { return '<div class="row ed" data-i="' + i + '"><input class="in num" inputmode="numeric" maxlength="2" placeholder="#" value="' + E(r.num) + '" aria-label="Number"><input class="in" maxlength="60" placeholder="Player name" value="' + E(r.name) + '" aria-label="Name"><input class="in pos" maxlength="4" placeholder="Pos" value="' + E(r.pos) + '" aria-label="Position"><button class="b red x" aria-label="Remove ' + E(r.name) + '">✕</button></div>'; }).join('') +
+      '<div class="save"><button class="b pri" id="sv">Save the roster</button><button class="b" id="cx">Cancel</button><span>Taking a player off the roster takes their card off the broadcast too.</span></div>';
+    var read = function () { pane.querySelectorAll('.row.ed').forEach(function (row) { var i = +row.dataset.i, f = row.querySelectorAll('input'); L[i].num = f[0].value.replace(/\D/g, ''); L[i].name = f[1].value; L[i].pos = f[2].value.toUpperCase().replace(/[^A-Z]/g, ''); }); };
+    pane.querySelectorAll('.row.ed .x').forEach(function (b) { b.onclick = function () { read(); L.splice(+b.closest('.row').dataset.i, 1); editRoster(pane); }; });
+    document.getElementById('add').onclick = function () { read(); L.push({ name: '', num: '', pos: '' }); editRoster(pane); var rows = pane.querySelectorAll('.row.ed'); rows[rows.length - 1].querySelectorAll('input')[0].focus(); };
+    document.getElementById('cx').onclick = function () { S.edit = null; draw(); };
+    document.getElementById('paste').onclick = function () { read(); var o = dialog('<h3>Paste your roster</h3><p>One player on each line: number, name, position. A list copied from a spreadsheet works.</p><textarea class="in" placeholder="17 Zach Riddle RB&#10;7 Antoine Carter QB&#10;55 Marcus Lee OL"></textarea><div class="bar" style="margin-top:12px"><button class="b pri" data-go>Add them</button><button class="b" data-x>Cancel</button></div>');
+      o.querySelector('[data-go]').onclick = function () { var got = parse(o.querySelector('textarea').value); if (!got.length) return toast('We couldn\'t find any names in that.'); S.edit = L = L.filter(function (r) { return r.name.trim(); }).concat(got); o.remove(); editRoster(pane); toast(got.length + ' added'); }; };
+    document.getElementById('sv').onclick = function () { read(); var b = this, list = L.filter(function (r) { return r.name.trim(); }); b.disabled = true;
+      I.saveRoster(S.team, list, O()).then(function () { toast('Roster saved'); return reload(true); }, function (e) { b.disabled = false; toast(e.message); }); };
+  }
+  function parse(text) {
+    return text.split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+      var parts = l.split(/[\t,;|]+|\s{2,}/).map(function (x) { return x.trim(); }).filter(Boolean); if (parts.length === 1) parts = l.split(/\s+/);
+      var num = '', pos = '', name = []; parts.forEach(function (x) { var m = x.replace(/^#/, ''); if (/^\d{1,2}$/.test(m) && num === '') num = m; else if (POS.test(x) && !pos && name.length) pos = x.toUpperCase(); else name.push(x); });
+      return { name: name.join(' ').slice(0, 60), num: num, pos: pos }; }).filter(function (r) { return /[a-z]/i.test(r.name); });
+  }
+  function dialog(html, wide) { var o = document.createElement('div'); o.className = 'ov'; o.innerHTML = '<div class="dlg' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' + html + '</div>'; document.body.appendChild(o);
+    o.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { o.remove(); }; }); o.onclick = function (e) { if (e.target === o && !wide) o.remove(); }; return o; }
+  /* the two private links for one player */
+  function links(slug) {
+    var r = P.roster.filter(function (x) { return x.slug === slug; })[0], first = r.name.split(' ')[0];
+    var o = dialog('<div class="top"><h3>Links for ' + E(r.name) + '</h3><button class="b sm" data-x>Close</button></div>' +
+      '<div class="lk"><h4>Parent link</h4><small>Send this to ' + E(first) + '\'s parent only. They can fix the card and approve it for the broadcast.</small><div class="u"><input class="in" id="lp" readonly value="Making the link…"><button class="b" data-c="lp">Copy</button></div><div class="m"><button class="b sm" id="msg">Copy a text message to send</button></div></div>' +
+      '<div class="lk"><h4>Player link</h4><small>For ' + E(first) + '. They make the card here. It waits for the parent before it shows anywhere.</small><div class="u"><input class="in" id="lk" readonly value="Making the link…"><button class="b" data-c="lk">Copy</button></div></div>' +
+      '<p style="color:var(--mut);font-size:14px;margin:0">These links are private keys. Anyone holding the parent link can approve this player\'s card, so text it straight to the parent.</p>');
+    var set = function (id, as) { return I.link(S.team, slug, as, O()).then(function (j) { o.querySelector('#' + id).value = j.url; return j.url; }, function (e) { o.querySelector('#' + id).value = e.message; }); };
+    var pl = set('lp', 'parent'); set('lk', 'player');
+    o.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { var v = o.querySelector('#' + b.dataset.c).value; if (/^http/.test(v)) copy(v, 'Link copied'); }; });
+    o.querySelector('#msg').onclick = function () { pl.then(function (u) { if (u) copy('Hi! This is the private link to set up and approve ' + first + '\'s game-day intro for the ' + P.name + ' broadcast: ' + u + ' — a picture, a 5-second clip, ' + first + ' saying their name, three fun facts and three shoutouts. Nothing shows until you approve it.', 'Message copied. Paste it in a text to the parent.'); }); };
+    if ((P.status[slug] || {}).link === 0 || !(P.status[slug] || {}).link) pl.then(function () { (P.status[slug] = P.status[slug] || {}).link = Date.now(); });
+  }
+  function allLinks(btn) {
+    var R = P.roster, out = [], i = 0; btn.disabled = true;
+    (function next() { if (i >= R.length) { btn.disabled = false; btn.textContent = 'Copy every parent link';
+        var o = dialog('<div class="top"><h3>Every parent link</h3><button class="b sm" data-x>Close</button></div><p>One line for each player. Send each parent only their own line.</p><textarea class="in" readonly style="height:260px;font:600 12.5px ui-monospace,Menlo,Consolas,monospace"></textarea><div class="bar" style="margin-top:12px"><button class="b pri" data-go>Copy all</button></div>');
+        o.querySelector('textarea').value = out.join('\n'); o.querySelector('[data-go]').onclick = function () { copy(out.join('\n'), 'All ' + out.length + ' copied'); }; return; }
+      var r = R[i++]; btn.textContent = 'Making links… ' + i + ' of ' + R.length;
+      I.link(S.team, r.slug, 'parent', O()).then(function (j) { out.push('#' + r.num + ' ' + r.name + '\t' + j.url); (P.status[r.slug] = P.status[r.slug] || {}).link = Date.now(); next(); }, function (e) { btn.disabled = false; btn.textContent = 'Copy every parent link'; toast(e.message); }); })();
+  }
+  /* a coach can fix a card or pull it. Putting it on the broadcast is the parent's call. */
+  function card(slug) {
+    var o = dialog('<div class="top"><h3>Player card</h3><button class="b sm" data-x>Close</button></div><div id="cbox"></div>', true), changed = false;
+    GFNIntroCard.mount(o.querySelector('#cbox'), { team: S.team, slug: slug, as: 'coach', sample: S.sample, onDone: function () { changed = true; } });
+    o.querySelector('[data-x]').onclick = function () { o.remove(); if (changed) reload(true); };
+  }
+
+  /* ---------- lineups: who is introduced, in what order ---------- */
+  function lineups() {
+    var pane = document.getElementById('pane'), R = P.roster, by = {}; R.forEach(function (r) { by[r.slug] = r; });
+    var G = I.groups({ roster: R, presets: {} }), auto = {}; ['all', 'offense', 'defense', 'special'].forEach(function (k) { auto[k] = (G.filter(function (g) { return g.id === k; })[0] || { slugs: [] }).slugs; });
+    var NAMES = { all: 'Whole team', offense: 'Offense', defense: 'Defense', special: 'Special teams' };
+    var list = function (key, slugs, own, custom, ci) {
+      var rest = R.filter(function (r) { return slugs.indexOf(r.slug) < 0; });
+      return '<div class="box lu" data-k="' + E(key) + '"><h3>' + (custom ? '<input class="in" style="width:auto;flex:1;min-width:140px;height:40px" maxlength="24" value="' + E(P.presets.custom[ci].name) + '" data-name aria-label="Lineup name">' : E(NAMES[key])) + '<small class="' + (own ? 'own' : '') + '">' + (custom ? 'Your lineup' : own ? 'Your order' : 'Automatic') + '</small>' +
+        '<span class="sp">' + (custom ? '<button class="b sm red" data-del>Delete</button>' : own ? '<button class="b sm" data-auto>Back to automatic</button>' : '') + '</span></h3>' +
+        (slugs.length ? '<ol>' + slugs.map(function (s, i) { var r = by[s]; return r ? '<li><i>' + (i + 1) + '</i><b class="n">' + E(r.num) + '</b><span>' + E(r.name) + '<small>' + E(r.pos || '') + '</small></span><button data-mv="-1" data-i="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Move ' + E(r.name) + ' up">▲</button><button data-mv="1" data-i="' + i + '"' + (i < slugs.length - 1 ? '' : ' disabled') + ' aria-label="Move ' + E(r.name) + ' down">▼</button><button data-rm="' + i + '" aria-label="Take ' + E(r.name) + ' out">✕</button></li>' : ''; }).join('') + '</ol>'
+          : '<p>' + (custom ? 'Nobody yet. Add players below.' : key === 'all' ? 'Add your roster first.' : 'Nobody plays ' + NAMES[key].toLowerCase() + ' by position. Add players below.') + '</p>') +
+        (rest.length ? '<div class="add"><select class="in" aria-label="Add a player"><option value="">Add a player…</option>' + rest.map(function (r) { return '<option value="' + E(r.slug) + '">#' + E(r.num) + ' ' + E(r.name) + (r.pos ? ' · ' + E(r.pos) : '') + '</option>'; }).join('') + '</select></div>' : '') + '</div>'; };
+    pane.innerHTML = '<p style="color:var(--mut);margin:0 0 12px">Each lineup is one button in OBS. We sort players by position to start. Change the order or who is in it, and it stays that way.</p>' +
+      ['offense', 'defense', 'special', 'all'].map(function (k) { var own = (P.presets[k] || []).length > 0; return list(k, own ? P.presets[k] : auto[k], own); }).join('') +
+      P.presets.custom.map(function (c, i) { return list('c' + i, c.slugs, true, true, i); }).join('') +
+      '<div class="bar"><button class="b" id="newl">＋ New lineup</button></div><div class="save"' + (S.dirty ? '' : ' hidden') + '><button class="b pri" id="svl">Save the lineups</button><span>Not saved yet.</span></div>';
+    var arr = function (key, make) { if (key[0] === 'c' && /^c\d+$/.test(key)) return P.presets.custom[+key.slice(1)].slugs; if (make && !(P.presets[key] || []).length) P.presets[key] = auto[key].slice(); return P.presets[key] || auto[key]; };
+    var touch = function () { S.dirty = true; chips(); lineups(); };
+    pane.querySelectorAll('.lu').forEach(function (box) { var key = box.dataset.k;
+      box.querySelectorAll('[data-mv]').forEach(function (b) { b.onclick = function () { var a = arr(key, true), i = +b.dataset.i, j = i + (+b.dataset.mv), t = a[i]; a[i] = a[j]; a[j] = t; touch(); }; });
+      box.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { arr(key, true).splice(+b.dataset.rm, 1); touch(); }; });
+      var sel = box.querySelector('select'); if (sel) sel.onchange = function () { if (sel.value) { arr(key, true).push(sel.value); touch(); } };
+      var au = box.querySelector('[data-auto]'); if (au) au.onclick = function () { delete P.presets[key]; touch(); };
+      var del = box.querySelector('[data-del]'); if (del) del.onclick = function () { P.presets.custom.splice(+key.slice(1), 1); touch(); };
+      var nm = box.querySelector('[data-name]'); if (nm) nm.oninput = function () { P.presets.custom[+key.slice(1)].name = nm.value; S.dirty = true; pane.querySelector('.save').hidden = false; chips(); }; });
+    document.getElementById('newl').onclick = function () { if (P.presets.custom.length >= 8) return toast('Eight extra lineups is the most.'); P.presets.custom.push({ id: 'g' + Date.now().toString(36), name: ['Captains', 'Starters', 'Seniors', 'Rookies'][P.presets.custom.length % 4], slugs: [] }); touch(); };
+    document.getElementById('svl').onclick = save;
+  }
+  function save() { var b = this; b.disabled = true; P.presets.custom = P.presets.custom.filter(function (c) { return (c.name || '').trim(); });
+    I.savePresets(S.team, P.presets, P.show, O()).then(function () { S.dirty = false; toast('Saved. OBS gets it the next time rosters are pulled.'); draw(); }, function (e) { b.disabled = false; toast(e.message); }); }
+
+  /* ---------- the show: how this team's intros look and move ---------- */
+  function show() {
+    var pane = document.getElementById('pane'), W = P.show, seg = function (k, opts) { return '<div class="seg" data-seg="' + k + '">' + opts.map(function (o) { return '<button data-v="' + o[0] + '"' + (String(W[k]) === String(o[0]) ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>'; };
+    pane.innerHTML = '<div class="box set"><div><h4>Speed</h4>' + seg('speed', [[1, 'Normal'], [1.25, 'Faster (1.25×)'], [1.5, 'Fastest (1.5×)']]) + '</div><div><h4>Look</h4>' + seg('look', [['full', 'Full screen'], ['side', 'Side card'], ['bar', 'Bottom bar']]) + '</div>' +
+      '<label class="t"><input type="checkbox" data-t="intro"' + (W.intro ? ' checked' : '') + '>Open a lineup with the team card (logo and motion graphic)</label><label class="t"><input type="checkbox" data-t="outro"' + (W.outro ? ' checked' : '') + '>Close a lineup with the team card</label><label class="t"><input type="checkbox" data-t="sfx"' + (W.sfx ? ' checked' : '') + '>Sound effects</label>' +
+      '<p style="color:var(--mut);margin:0;font-size:14.5px">OBS starts from these when this team is the home team. Whoever runs the broadcast can still change them for one game. The logo, colors and motion graphic come from the team\'s look.</p></div>' +
+      '<div class="save"' + (S.dirty ? '' : ' hidden') + '><button class="b pri" id="svs">Save</button><span>Not saved yet.</span></div>';
+    pane.querySelectorAll('[data-seg] button').forEach(function (b) { b.onclick = function () { var k = b.parentNode.dataset.seg; W[k] = k === 'speed' ? +b.dataset.v : b.dataset.v; S.dirty = true; show(); }; });
+    pane.querySelectorAll('[data-t]').forEach(function (c) { c.onchange = function () { W[c.dataset.t] = c.checked; S.dirty = true; show(); }; });
+    document.getElementById('svs').onclick = save;
+  }
+
+  function start(forcePick) {
+    if (S.sample) { if (!S.team || !I.isSample(S.team)) S.team = forcePick ? '' : 'eagles12u'; return S.team ? open() : pick(); }
+    if (!I.token()) return gate();
+    /* a coach sees only their own teams (and goes straight in when there is one); staff see every team */
+    return I.mine().then(function (m) { MINE = m.teams; if (Array.isArray(MINE)) { if (!MINE.length) return gate('This sign-in isn\'t on a team yet. Ask GameFilmNow to add you.'); if (MINE.indexOf(S.team) < 0) S.team = MINE.length === 1 ? MINE[0] : ''; } if (forcePick && (!Array.isArray(MINE) || MINE.length > 1)) S.team = ''; return S.team ? open() : pick(); },
+      function (e) { if (e.status === 401) { try { localStorage.removeItem('gfn_staff'); } catch (x) {} return gate('Sign in to set up game-day intros.'); } page.innerHTML = '<p class="err" style="margin-top:30px">' + E(e.message) + '</p>'; });
+  }
+  window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  start();
+})();
+</script>
+</body>
+</html>
