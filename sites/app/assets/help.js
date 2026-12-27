@@ -812,7 +812,8 @@
     typed = String(text || '').trim(); if (!typed) return home();
     var p = page(), L = search(typed, 6, { role: p.role, here: p.ids }); note('them', typed);
     if (!L.length) return ticket(guess(typed), typed);
-    if (L[0]._s >= 4 && (L.length < 2 || L[0]._s >= L[1]._s * 1.4)) return show(L[0]);
+    var bare = function (x) { return String(x).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+    if (bare(ques(L[0])) === bare(typed) || (L[0]._s >= 4 && (L.length < 2 || L[0]._s >= L[1]._s * 1.4))) return show(L[0]);   // the question itself, or one clear winner
     home(true);
   }
 

@@ -23,14 +23,14 @@
   var LIST = [
     { id: 'basics', t: 'The basics', d: 'Find your team, get the game, watch it anywhere.', who: 'everyone', len: '1 min', next: 'parent' },
     { id: 'parent', t: 'Add your player', d: 'Team, player, pass, then your OK as the parent.', who: 'parents', len: '1 min', next: 'player' },
-    { id: 'guest', t: 'My team isn\'t on here', d: 'Your player can still make a highlight tape. $40, one time.', who: 'parents', len: '1 min', next: 'reel' },
-    { id: 'player', t: 'Your Film Room', d: 'Do your homework, ask your coach, tag your plays.', who: 'players', len: '1 min', next: 'reel' },
+    { id: 'guest', t: 'My team isn\'t on here', d: 'Your player can still make a highlight tape. $40, one time.', who: 'parents', len: '45 sec', next: 'reel' },
+    { id: 'player', t: 'Your Film Room', d: 'Do your homework, ask your coach, tag your plays.', who: 'players', len: '40 sec', next: 'reel' },
     { id: 'reel', t: 'Make your highlight tape', d: 'Add plays, put them in order, clean them up, pick a beat, save it.', who: 'players', len: '1 min' },
-    { id: 'coach', t: 'Check and post a game', d: 'Check it, post it, give homework.', who: 'coaches', len: '1 min', next: 'player' },
-    { id: 'crew', t: 'Send in the film', d: 'For whoever films the game: paste the link, send it in.', who: 'crew', len: '1 min', next: 'basics' },
-    { id: 'league', t: 'Your league dashboard', d: 'Your numbers, your teams, your coaches.', who: 'leagues', len: '1 min', next: 'coach' },
+    { id: 'coach', t: 'Check and post a game', d: 'Check it, post it, give homework.', who: 'coaches', len: '55 sec', next: 'player' },
+    { id: 'crew', t: 'Send in the film', d: 'For whoever films the game: paste the link, send it in.', who: 'crew', len: '40 sec', next: 'basics' },
+    { id: 'league', t: 'Your league dashboard', d: 'Your numbers, your teams, your coaches.', who: 'leagues', len: '40 sec', next: 'coach' },
     { id: 'staff', t: 'Set up a new team', d: 'From a coach\'s answers to their private links.', who: 'staff', len: '1 min', next: 'cutter' },
-    { id: 'cutter', t: 'Cut a game', d: 'Mark the plays, clean the sound, add your voice, export it.', who: 'staff', len: '2 min', next: 'coach' }
+    { id: 'cutter', t: 'Cut a game', d: 'Mark the plays, clean the sound, add your voice, export it.', who: 'staff', len: '1 min 35 sec', next: 'coach' }
   ];
   var GROUPS = [['everyone', 'Start here'], ['parents', 'Parents'], ['players', 'Players'], ['coaches', 'Coaches'], ['crew', 'Camera crew'], ['leagues', 'League directors'], ['staff', 'GameFilmNow staff']];
 
@@ -83,7 +83,7 @@
       '.gw-steps i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#33353f;color:#fff;font-size:.82rem}.gw-steps button:hover{background:#2c2e38;color:#fff}.gw-steps button.on{background:#ffd200;color:#0a0a0c}.gw-steps button.on i{background:#0a0a0c;color:#ffd200}.gw-steps button:focus-visible,.gw-f button:focus-visible,.gw-end button:focus-visible,.gw-read button:focus-visible,.gw-f a:focus-visible{outline:3px solid #ffd200;outline-offset:2px}' +
       '.gw-f{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.1rem;padding:.35rem 1rem .6rem}.gw-f a,.gw-f button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;color:#ffd200;font-weight:700;font-size:.92rem;white-space:nowrap}.gw-f a:hover,.gw-f button:hover{text-decoration:underline;text-underline-offset:3px}.gw-f .gw-nx{margin-left:auto}@media(max-width:480px){.gw-f{gap:0 .9rem}.gw-f a,.gw-f button{font-size:.86rem}}' +
       '.gw-read{max-height:min(40vh,320px);overflow:auto;padding:.2rem 1rem 1rem;border-top:1px solid #2f3038}.gw-read h4{margin:.9rem 0 .2rem;font:400 1rem/1.2 Anton,"Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#ffd200}.gw-read button{all:unset;box-sizing:border-box;cursor:pointer;display:inline;color:#d5d8df;font-size:1rem;line-height:1.6;border-radius:4px}.gw-read button:hover{color:#fff;background:#2c2e38}.gw-read button.on{color:#0a0a0c;background:#ffd200;box-shadow:0 0 0 2px #ffd200}' +
-      '.gw-end{position:absolute;inset:0;background:rgba(8,8,11,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;animation:gwIn .3s ease both}.gw-end small{color:#b9bec8;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem}' +
+      '.gw-end{position:absolute;inset:0;background:rgba(8,8,11,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;animation:gwIn .3s ease both}.gw-end small{color:#b9bec8;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem}' +
       '.gw-go{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.9rem;width:min(400px,100%);background:#ffd200;color:#0a0a0c;border-radius:16px;padding:.8rem 1rem;animation:gwUp .45s cubic-bezier(.2,1.3,.4,1) .08s both}.gw-go i{flex:none;width:46px;height:46px;border-radius:50%;background:#0a0a0c;display:grid;place-items:center}.gw-go i:before{content:"";border:solid transparent;border-width:9px 0 9px 15px;border-left-color:#ffd200;margin-left:4px}' +
       '.gw-go b{display:block;font:400 1.25rem/1.15 Anton,"Arial Narrow",Impact,sans-serif;text-transform:uppercase}.gw-go em{display:block;font-style:normal;font-size:.88rem;line-height:1.3;margin-top:.15rem}.gw-again{all:unset;cursor:pointer;color:#fff;font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}' +
       '@keyframes gwIn{from{opacity:0}}@keyframes gwUp{from{opacity:0;transform:translateY(26px) scale(.96)}}' +
@@ -93,6 +93,9 @@
       '.gw-p i{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;background:#ffd200;display:grid;place-items:center;box-shadow:0 4px 18px rgba(0,0,0,.55)}.gw-p i:before{content:"";border:solid transparent;border-width:8px 0 8px 13px;border-left-color:#0a0a0c;margin-left:3px}' +
       '.gw-p em{position:absolute;right:8px;bottom:8px;font-style:normal;font-weight:700;font-size:.74rem;background:rgba(10,10,12,.85);color:#fff;padding:.15rem .45rem;border-radius:6px}' +
       '.gw-t b{display:block;padding:.6rem .8rem 0;font-weight:800;font-size:.98rem;line-height:1.25}.gw-t small{display:block;padding:.15rem .8rem .75rem;color:#a3a9b5;font-size:.84rem;line-height:1.35}.gw-t u{display:block;text-decoration:none;padding:.55rem .8rem 0;color:#ffd200;font-weight:800;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase}' +
+      /* a phone turned sideways: the video on the left, everything else beside it, the close button always there */
+      '@media(max-height:500px) and (orientation:landscape){.gw-back{padding:0}.gw-box,.gw-box.tall{display:grid;grid-template-columns:minmax(0,62%) minmax(0,1fr);grid-template-rows:repeat(4,max-content) 1fr;width:100%;max-width:none;min-width:0;height:100vh;height:100dvh;overflow:auto;border:0;border-radius:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);box-sizing:border-box}.gw-box.tall{grid-template-columns:auto minmax(0,1fr)}' +
+      '.gw-box>*{grid-column:2}.gw-box>.gw-v{grid-column:1;grid-row:1/-1;position:sticky;top:0;height:100vh;height:100dvh;display:grid;align-items:center}.gw-box.tall video{width:auto;height:100vh;height:100dvh}.gw-h{position:sticky;top:0;z-index:2;background:#141418;padding:.4rem .4rem .4rem 1rem}.gw-steps{flex-wrap:wrap;overflow:visible}.gw-read{max-height:none;overflow:visible}}' +
       '@media(prefers-reduced-motion:reduce){.gw-end,.gw-go{animation:none}.gw-steps{scroll-behavior:auto}.gw-t{transition:none}.gw-t:hover{transform:none}}';
     document.head.appendChild(s);
   }
@@ -115,7 +118,7 @@
     var me = box, q = function (s) { return me.querySelector(s); }, vid = q('video'), saying = q('.gw-say'), steps = q('.gw-steps'), read = q('.gw-read'), last = -2, on = -1;
     function go(at) { var e = q('.gw-end'); if (e) e.remove(); vid.currentTime = Math.max(0, at); var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
     function tick() { if (!W) return; var c = vid.currentTime, k = -1, i;
-      for (i = 0; i < W.lines.length && W.lines[i][0] <= c + .05; i++) k = i;
+      for (i = 0; i < W.lines.length && W.lines[i][0] <= c + .15; i++) k = i;
       if (k !== last) { last = k; if (k >= 0) saying.textContent = W.lines[k][2]; read.querySelectorAll('button').forEach(function (b, j) { b.classList.toggle('on', j === k); }); }
       for (k = -1, i = 0; i < W.steps.length && W.steps[i][1] <= c + .3; i++) k = i;
       if (k !== on) { on = k; steps.querySelectorAll('button').forEach(function (b, j) { b.classList.toggle('on', j === k); if (j === k) { b.setAttribute('aria-current', 'step'); steps.scrollLeft = b.offsetLeft - steps.offsetLeft - 16; } else b.removeAttribute('aria-current'); }); } }
@@ -133,11 +136,11 @@
       q('.gw-v').insertAdjacentHTML('beforeend', '<div class="gw-end">' + (n ? '<small>Up next</small><button type="button" class="gw-go" data-next><i></i><span><b>' + esc(n.t) + '</b><em>' + esc(n.d) + '</em></span></button>' : '<small>That\'s the last step</small>') + '<button type="button" class="gw-again" data-again>Watch again</button></div>');
       var f = q('.gw-end button'); if (f) f.focus({ preventScroll: true }); });
     words(id, function (w) { if (box !== me) return; W = w; var k = 0;
-      steps.innerHTML = w.steps.map(function (s, i) { return '<button type="button" data-at="' + Math.max(0, s[1] - .3) + '"><i>' + (i + 1) + '</i>' + esc(s[0]) + '</button>'; }).join(''); steps.hidden = false;
+      steps.innerHTML = w.steps.map(function (s, i) { return '<button type="button" data-at="' + s[1] + '"><i>' + (i + 1) + '</i>' + esc(s[0]) + '</button>'; }).join(''); steps.hidden = false;
       read.innerHTML = w.lines.map(function (l) { var h = ''; while (k < w.steps.length && w.steps[k][1] <= l[0] + .4) { h += '<h4>' + (k + 1) + '. ' + esc(w.steps[k][0]) + '</h4>'; k++; } return h + '<button type="button" data-at="' + l[0] + '" aria-label="' + esc(clock(l[0]) + ' ' + l[2]) + '">' + esc(l[2]) + '</button> '; }).join('');
       q('[data-read]').hidden = false;
       try { url = URL.createObjectURL(new Blob([vtt(w)], { type: 'text/vtt' })); var tr = document.createElement('track'); tr.kind = 'captions'; tr.srclang = 'en'; tr.label = 'English'; tr.src = url; vid.appendChild(tr); } catch (e) {}
-      if (step && w.steps[step - 1]) go(w.steps[step - 1][1] - .3); tick(); });
+      if (step && w.steps[step - 1]) go(w.steps[step - 1][1]); tick(); });
     document.addEventListener('keydown', key, true); q('.gw-x').focus();
     var p = vid.play(); if (p && p.catch) p.catch(function () {});
     return true;
