@@ -44,6 +44,7 @@ The sites are **live by default** (no demo banners, no skip buttons, checkout is
 | [`sites/app/`](sites/app/) | Store template (buy & watch, admin grid, coach tools) → **app.mygamefilmnow.com** |
 | [`sites/team/`](sites/team/) | Film room template (play-by-play, highlights, coach/scout) → **team.mygamefilmnow.com** |
 | [`docs/TOP-20-LEAGUES-AND-PHONE-PASS.md`](docs/TOP-20-LEAGUES-AND-PHONE-PASS.md) | **Latest round:** Top 20 highlight builder, $40 Highlight Builder, teams that aren't customers yet, who gets paid, leagues in one go, help center, phone sizes, team colors. Prices as built, and how to go back |
+| [`docs/OBS-PLAYER-INTROS.md`](docs/OBS-PLAYER-INTROS.md) | **Game-day intros in OBS:** player and team intro cards pulled from the website, parent approval, lineups, setup on Windows and Mac (on a branch, not on `main` yet) |
 | [`docs/BROADCAST-SCRIPT.md`](docs/BROADCAST-SCRIPT.md) | **For the booth:** what announcers, camera and scoreboard should do on each play so Play Cutter cuts clean |
 | [`docs/EXPERIMENT-HELP-MENU-DEMO.md`](docs/EXPERIMENT-HELP-MENU-DEMO.md) | **On trial:** quiet help, short menu, demo as a course, and how to go back |
 | [`docs/FILM-WORKFLOW.md`](docs/FILM-WORKFLOW.md) | **How film moves** — crew sends a link → plays get cut → checked → posted → families watch. Who does what, per team |

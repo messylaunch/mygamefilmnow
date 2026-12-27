@@ -145,7 +145,7 @@ function authView(ready){
 
 /* ---------- the desk ---------- */
 const TABS = [
-  ['home', '🏠 Overview', null], ['cases', '📥 Requests', 'cases'], ['film', '🎞️ Film', 'film'], ['cutter', '✂️ Play Cutter', 'film'], ['teams', '⚙️ Teams', 'cases'], ['customers', '🙋 Customers', 'cases'], ['live', '🔴 Live', 'live'], ['chat', '💬 Live chat', 'cases'], ['audit', '📜 Audit', 'cases'], ['leads', '📇 Demo leads', 'leads'],
+  ['home', '🏠 Overview', null], ['cases', '📥 Requests', 'cases'], ['film', '🎞️ Film', 'film'], ['cutter', '✂️ Play Cutter', 'film'], ['intros', '🎤 Game-day intros', 'film'], ['teams', '⚙️ Teams', 'cases'], ['customers', '🙋 Customers', 'cases'], ['live', '🔴 Live', 'live'], ['chat', '💬 Live chat', 'cases'], ['audit', '📜 Audit', 'cases'], ['leads', '📇 Demo leads', 'leads'],
   ['accounts', '👥 Accounts', 'accounts'], ['pages', '✏️ Site words', 'content'], ['looks', '🎨 Team looks', 'content'], ['music', '🎵 Music library', 'music'], ['me', '⚙️ My account', null]
 ];
 function desk(){
@@ -158,7 +158,7 @@ function desk(){
       <div style="display:flex;gap:.5rem"><button class="btn btn-ghost" id="rf">↻ Refresh</button>${box ? '' : '<button class="btn btn-ghost" id="so">Sign out</button>'}</div></div>
     <nav class="sd-tabs">${tabs.map(t => `<button data-t="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}${t[0] === 'cases' && open ? `<span class="ct">${open}</span>` : ''}</button>`).join('')}</nav>
     <section id="body"></section>`;
-  P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const away = { film: 'film.html', teams: 'team-setup.html', cutter: 'play-cutter.html' }[b.dataset.t]; if (away) return location.href = away; tab = b.dataset.t; history.replaceState(null, '', '#' + tab); desk(); if (tab === 'home') loadAll().then(() => { if (tab === 'home') home(); }); }); // the Overview catches up on what was just done
+  P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const away = { film: 'film.html', teams: 'team-setup.html', cutter: 'play-cutter.html', intros: 'intros.html' }[b.dataset.t]; if (away) return location.href = away; tab = b.dataset.t; history.replaceState(null, '', '#' + tab); desk(); if (tab === 'home') loadAll().then(() => { if (tab === 'home') home(); }); }); // the Overview catches up on what was just done
   if ($('#so')) $('#so').onclick = () => { GFNStaff.signOut(); document.getElementById('hdr').innerHTML = GFN.header('staff'); start(); };
   $('#rf').onclick = () => loadAll().then(desk);
   ({ home, cases, customers, live, chat, audit, leads, accounts, pages, looks, music, me })[tab]();

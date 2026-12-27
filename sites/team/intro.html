@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game-day intro card — GameFilmNow</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Film Room">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/team.css">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/plays.css">
+<meta name="theme-color" content="#060a10">
+<style>
+  /* the Send / Approve button sits above the app's tab bar on a phone */
+  #card .ic{--bot:calc(78px + env(safe-area-inset-bottom))}
+  #card .ic-b.pri{background:var(--acc,#5fe0ff);border-color:var(--acc,#5fe0ff)}
+  @media(min-width:940px){#card .ic{--bot:0px}}
+  .in-back{display:inline-block;margin-bottom:1rem;font-weight:800;font-size:.9rem;color:var(--muted)}
+  .in-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-top:1.6rem}
+  .in-how div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem}
+  .in-how b{display:block;margin-bottom:.2rem}.in-how span{color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main class="fr-page wide"><div class="container">
+  <a class="in-back" id="back" href="profile.html">‹ Back to the profile</a>
+  <div id="card"></div>
+  <div class="in-how" id="how"></div>
+</div></main>
+<script src="assets/account.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/notify.js"></script>
+<script src="assets/players.js"></script>
+<script src="assets/team.js"></script>
+<script src="assets/teamart.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/plays.js"></script>
+<script src="assets/introstage.js"></script>
+<script src="assets/intros.js"></script>
+<script src="assets/introcard.js"></script>
+<script>
+if(FRShell.mount('profile',{tape:true})!==false){
+  /* who is looking decides what they can do: the player sends it to a parent, the parent approves (with the parent PIN), the coach's fixes wait for the parent too */
+  const q=new URLSearchParams(location.search), mode=FRShell.mode();
+  const slug=(FR.me.coach && q.get('p')) || FR.me.slug, p=GFNPlayers.get(slug)||{}, team=p.team||FR.me.teamId||'eagles12u';
+  const as = mode==='parent' ? 'parent' : mode==='coach' ? 'coach' : 'player', first=(p.name||FR.me.name||'').split(' ')[0];
+  document.getElementById('back').href = mode==='parent' ? 'parent.html' : 'profile.html?p='+encodeURIComponent(slug);
+  document.getElementById('back').textContent = mode==='parent' ? '‹ Back to the parent view' : '‹ Back to the profile';
+  GFNIntroCard.mount(document.getElementById('card'), { team, slug, as, bg:'#060a10' });
+  document.getElementById('how').innerHTML = as==='parent'
+    ? `<div><b>You decide</b><span>Nothing ${GFN_esc(first)} makes shows on a broadcast until you approve it here.</span></div><div><b>Your parent PIN</b><span>Four numbers only you know. We ask for it each time you approve.</span></div><div><b>Change your mind?</b><span>Take the card off the broadcast any time. The name and number still show with the team.</span></div>`
+    : as==='coach' ? `<div><b>You can fix a card</b><span>Your change waits for the parent, like the player's does.</span></div><div><b>You can pull a card</b><span>Take it off the broadcast right away if something is wrong.</span></div><div><b>Only parents approve</b><span>No one else can put a kid's picture, clip or voice on the broadcast.</span></div>`
+    : `<div><b>1. Make it yours</b><span>A picture, a 5-second flex, your name in your own voice, three fun facts and three shoutouts.</span></div><div><b>2. Send it to your parent</b><span>They look it over and say yes.</span></div><div><b>3. Hear your name on game day</b><span>It plays on the broadcast when your team is introduced.</span></div>`;
+}
+</script>
+<script src="assets/motion.js"></script>
+<script src="assets/links.js"></script>
+</body>
+</html>

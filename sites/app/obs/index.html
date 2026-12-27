@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Game-day intros for OBS — GameFilmNow</title>
+<link rel="icon" href="../assets/icon-192.png">
+<style>
+@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/anton.ttf') format('truetype')}
+:root{--bg:#0b0c10;--s1:#14151b;--s2:#1c1e26;--line:#2a2d37;--ink:#f3f4f6;--mut:#a3a9b5;--y:#ffd200;--g:#2ee06f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--y)}button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.d{font-family:Anton,"Arial Narrow",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+header{padding:26px 0 8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .logo{font-weight:900;font-size:17px;color:#fff;text-decoration:none}header .logo b{color:var(--y)}
+header nav{margin-left:auto;display:flex;gap:18px;font-weight:700;font-size:14px}header nav a{color:var(--mut);text-decoration:none}header nav a:hover{color:#fff}
+h1{font-size:clamp(40px,6.4vw,76px);margin:26px 0 12px}h1 em{font-style:normal;color:var(--y)}
+.lead{font-size:19px;color:#d6d9df;max-width:760px;margin:0 0 22px}
+h2{font-size:34px;margin:56px 0 6px}h2+p{color:var(--mut);margin:0 0 20px;max-width:760px}
+
+/* try it */
+.try{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:stretch}
+.screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.screen video,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.screen video{object-fit:cover}
+.screen .tag,.dockbox .tag{position:absolute;left:10px;top:10px;z-index:3;font-weight:900;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.7);color:#fff;border-radius:5px;padding:4px 8px;pointer-events:none}
+.dockbox{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--s1);min-height:420px;display:flex;flex-direction:column}
+.dockbox .bar{flex:none;height:30px;background:#23252d;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:700;color:var(--mut);gap:8px}
+.dockbox .bar:before{content:"";width:8px;height:8px;border-radius:2px;background:#5a6070}
+.dockbox iframe{flex:1;width:100%;border:0;min-height:0}
+.hint{color:var(--mut);font-size:14.5px;margin:12px 0 0}
+@media(max-width:900px){.try{grid-template-columns:1fr}.dockbox{height:560px}}
+
+/* the two addresses */
+.addr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px}
+.box h3{margin:0 0 4px;font-size:18px}.box p{margin:0 0 12px;color:var(--mut);font-size:14.5px}
+.copy{display:flex;gap:8px}.copy input{flex:1;min-width:0;background:#0a0b0e;border:1px solid var(--line);border-radius:9px;color:#fff;padding:0 12px;height:44px;font:600 14px ui-monospace,Menlo,Consolas,monospace}
+.btn{height:44px;padding:0 18px;border-radius:9px;border:1px solid var(--y);background:var(--y);color:#0a0a0c;font-weight:900;white-space:nowrap}.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:none;color:var(--y)}
+@media(max-width:760px){.addr{grid-template-columns:1fr}}
+
+/* steps */
+.os{display:inline-flex;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px;margin:6px 0 18px}
+.os button{border:0;background:none;color:var(--mut);font-weight:800;padding:8px 18px;border-radius:7px}.os button[aria-pressed=true]{background:var(--y);color:#0a0a0c}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+ol.steps>li{counter-increment:s;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 74px;position:relative}
+ol.steps>li:before{content:counter(s);position:absolute;left:18px;top:16px;width:40px;height:40px;border-radius:10px;background:var(--y);color:#0a0a0c;display:grid;place-items:center;font:400 24px Anton,Impact,sans-serif}
+ol.steps h3{margin:0 0 6px;font-size:19px}ol.steps p{margin:0 0 8px;color:#d6d9df}ol.steps p:last-child{margin-bottom:0}
+kbd{font:700 13.5px Inter,"Segoe UI",system-ui,sans-serif;background:#262933;border:1px solid #3a3e4b;border-bottom-width:2px;border-radius:6px;padding:1px 7px;white-space:nowrap;color:#fff}
+ul.set{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}ul.set li{padding-left:26px;position:relative;color:#d6d9df}
+ul.set li:before{content:"";position:absolute;left:4px;top:.5em;width:10px;height:6px;border:solid var(--g);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
+[data-os]{display:none}body[data-show=win] [data-os=win],body[data-show=mac] [data-os=mac]{display:inline}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:860px){.grid3{grid-template-columns:1fr}}
+.grid3 .box h3{font-size:17px}.grid3 .box p{margin:0}
+details{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:0 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:800;padding:15px 0;list-style:none;display:flex;align-items:center;gap:10px}summary::-webkit-details-marker{display:none}
+summary:before{content:"";width:8px;height:8px;border:solid var(--y);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .15s;flex:none}details[open] summary:before{transform:rotate(45deg)}
+details p{margin:0 0 14px;color:#d6d9df}
+footer{margin:60px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body data-show="win">
+<div class="wrap">
+<header>
+  <a class="logo" href="../index.html">▶ Game<b>Film</b>Now</a>
+  <nav><a href="#try">Try it</a><a href="#setup">Set it up</a><a href="#before">Before game day</a><a href="#fix">If something's off</a></nav>
+</header>
+
+<h1 class="d">Player intros, <em>right inside OBS</em></h1>
+<p class="lead">Pick tonight's two teams. Their rosters, lineups and intro cards come straight from GameFilmNow. Tap a player to put them on screen with their picture or clip, their own voice saying their name, three fun facts and three shoutouts. Or play a whole lineup with one button.</p>
+
+<h2 class="d" id="try">Try it right here</h2>
+<p>The small panel is what sits inside OBS. The big picture is what your viewers see. Tap a team, then tap a player. These are sample teams.</p>
+<div class="try">
+  <div class="screen"><span class="tag">What viewers see</span>
+    <video src="../assets/clips/c0.mp4" poster="../assets/clips/c0.jpg" muted loop autoplay playsinline></video>
+    <iframe id="ov" title="Overlay" src="overlay.html?quiet=1" allow="autoplay"></iframe>
+  </div>
+  <div class="dockbox"><div class="bar">GFN Intros</div><iframe id="dk" title="Control dock" src="dock.html?sample=1" allow="autoplay"></iframe></div>
+</div>
+<p class="hint">Sound: tap anything in the panel first, then you'll hear the names. In OBS the sound always plays.</p>
+
+<h2 class="d" id="setup">Set it up in OBS</h2>
+<p>Do this once on the computer that runs your broadcast. It takes about three minutes. You need OBS Studio 28 or newer.</p>
+<div class="os" role="group" aria-label="Your computer"><button id="osWin" aria-pressed="true">Windows</button><button id="osMac" aria-pressed="false">Mac</button></div>
+
+<div class="addr" style="margin-bottom:14px">
+  <div class="box"><h3>1 · The control dock</h3><p>The small panel you click during the game.</p><div class="copy"><input id="uDock" readonly aria-label="Control dock address"><button class="btn" data-copy="uDock">Copy</button></div></div>
+  <div class="box"><h3>2 · The overlay</h3><p>The see-through layer that shows on your stream.</p><div class="copy"><input id="uOver" readonly aria-label="Overlay address"><button class="btn" data-copy="uOver">Copy</button></div></div>
+</div>
+
+<ol class="steps">
+  <li><h3>Add the control dock</h3>
+    <p>In OBS, open the <kbd>Docks</kbd> menu <span data-os="win">at the top of the OBS window</span><span data-os="mac">in the menu bar at the top of your screen</span> and choose <kbd>Custom Browser Docks…</kbd></p>
+    <p>Under <b>Dock Name</b> type <kbd>GFN Intros</kbd>. Under <b>URL</b> paste address 1. Click <kbd>Apply</kbd>, then <kbd>Close</kbd>.</p>
+    <p>A small window appears. Drag it to the side of OBS until it snaps in, next to your other panels. Make it narrow. It's built for that.</p></li>
+  <li><h3>Add the overlay to your game scene</h3>
+    <p>Click the scene you use for the game. Under <b>Sources</b> click <kbd>+</kbd> and pick <kbd>Browser</kbd>. Name it <kbd>GameFilmNow Intros</kbd> and click <kbd>OK</kbd>.</p>
+    <ul class="set">
+      <li><b>URL:</b> paste address 2</li>
+      <li><b>Width</b> 1920 and <b>Height</b> 1080</li>
+      <li>Tick <b>Control audio via OBS</b> (this is what puts the kids' voices on your stream)</li>
+      <li>Leave <b>Shutdown source when not visible</b> and <b>Refresh browser when scene becomes active</b> unticked</li>
+    </ul>
+    <p style="margin-top:10px">Click <kbd>OK</kbd>. In the Sources list, drag it to the <b>top</b> so it sits over your camera. If your canvas isn't 1920 × 1080, right-click it → <kbd>Transform</kbd> → <kbd>Fit to screen</kbd>.</p></li>
+  <li><h3>Hear it yourself (optional)</h3>
+    <p>In the <b>Audio Mixer</b>, find <b>GameFilmNow Intros</b>, click its <span data-os="win">three dots</span><span data-os="mac">three dots</span> → <kbd>Advanced Audio Properties</kbd> and set <b>Audio Monitoring</b> to <kbd>Monitor and Output</kbd>. Now you hear the names in your headphones too.</p></li>
+  <li><h3>Sign in and pick tonight's teams</h3>
+    <p>In the dock, sign in with your GameFilmNow staff or camera-crew login. Type the home team, then the away team, and click <kbd>Pull the rosters</kbd>.</p>
+    <p>The green dot at the top of the dock means the overlay is connected. The dock remembers the game, so if OBS restarts you're right back where you were.</p></li>
+  <li><h3>Run the show</h3>
+    <p>Tap a team to drop its roster down. Tap a player and they're on screen. Tap <kbd>▶ Play offense</kbd> (or defense, special teams, the whole team) and it runs every player in that lineup, with the team's card first and last.</p>
+    <p><kbd>Clear</kbd> (or the <kbd>Esc</kbd> key) takes everything off right away. The little arrow in the corner folds the dock down to one line when you don't need it.</p></li>
+</ol>
+
+<h2 class="d" id="before">Before game day</h2>
+<p>Nothing gets typed in during the game. It's all set on the website ahead of time, and the dock just pulls it.</p>
+<div class="grid3">
+  <div class="box"><h3>Players make their card</h3><p>From the private link their coach sends, or their profile: a picture, a 5-second clip, a recording of their name, three fun facts and three shoutouts. <a href="../intro.html?team=eagles12u&p=zach-riddle&as=player">Try a sample card</a></p></div>
+  <div class="box"><h3>A parent says yes</h3><p>Nothing a kid adds or changes goes on air until their parent approves it. Parents can also take a card down any time. <a href="../intro.html?team=eagles12u&p=zach-riddle&as=parent">See the parent's side</a></p></div>
+  <div class="box"><h3>Coaches set the lineups</h3><p>Offense, defense, special teams or your own groups, in the order you want them called. <a href="../intros.html">Open game-day intros</a></p></div>
+</div>
+
+<h2 class="d" id="fix">If something's off</h2>
+<p>The fixes for the things most likely to happen.</p>
+<details><summary>The dot in the dock isn't green</summary>
+  <p>The overlay isn't answering. Check that the Browser source is in the scene you're on and that its URL is address 2 from this page. Both addresses have to come from this same website. Then right-click the source → <kbd>Refresh</kbd> or open its properties and click <kbd>Refresh cache of current page</kbd>.</p>
+  <p>Still not green? Open <kbd>Tools</kbd> → <kbd>WebSocket Server Settings</kbd> in OBS, tick <kbd>Enable WebSocket server</kbd>, click <kbd>Show Connect Info</kbd> and copy the password. In the dock, open <b>OBS connection</b> at the bottom, paste the password and click <kbd>Connect</kbd>. The dock now sends players through OBS itself.</p></details>
+<details><summary>I can see the card but can't hear the name</summary>
+  <p>Open the Browser source's properties and tick <b>Control audio via OBS</b>. Then check the <b>GameFilmNow Intros</b> slider in the Audio Mixer isn't muted. To hear it in your own headphones, set Audio Monitoring to <b>Monitor and Output</b> (step 3 above).</p></details>
+<details><summary>A player shows only their name and number</summary>
+  <p>That player doesn't have an approved card yet. Either they haven't made one, or it's waiting for their parent. The coach can see who's missing and send the parent a link from <a href="../intros.html">Game-day intros</a>. Click <b>Get the newest rosters</b> in the dock after it's approved.</p></details>
+<details><summary>The card looks small or sits in a corner</summary>
+  <p>The Browser source should be 1920 wide and 1080 high. Right-click it → <kbd>Transform</kbd> → <kbd>Fit to screen</kbd>.</p></details>
+<details><summary>Check the picture and sound without the dock</summary>
+  <p>Open <a id="tUrl" href="overlay.html?test=1&bg=1" target="_blank" rel="noopener">the test overlay</a>. It plays the sample lineup round and round. You can also paste that address into the Browser source for a moment to check your scene.</p></details>
+
+<footer>GameFilmNow · Game-day intros · Works with OBS Studio 28 and newer on Windows and Mac.</footer>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $('uDock').value = new URL('dock.html', location.href).href; $('uOver').value = new URL('overlay.html', location.href).href;
+  function os(v) { document.body.dataset.show = v; $('osWin').setAttribute('aria-pressed', v === 'win'); $('osMac').setAttribute('aria-pressed', v === 'mac'); }
+  $('osWin').onclick = function () { os('win'); }; $('osMac').onclick = function () { os('mac'); };
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) os('mac');
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-copy]'); if (!b) return; var i = $(b.dataset.copy); i.select();
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(i.value).then(done, function () { document.execCommand('copy'); done(); }); else { document.execCommand('copy'); done(); } });
+  /* pass messages between the two frames, for browsers where they can't reach each other directly */
+  addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data || !e.data.gfnbus) return; for (var i = 0; i < frames.length; i++) if (frames[i] !== e.source) frames[i].postMessage(e.data, location.origin); });
+})();
+</script>
+</body>
+</html>

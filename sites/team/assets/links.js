@@ -50,10 +50,10 @@
   }
   function goTo(url) { if (realSession() && isOurs(url)) GFNAcct.server.handoff(url).then(function (to) { location.href = to; }); else location.href = url; }
   /* a coach's tools live on two sites — one row of links ties them together.
-     Any page can drop in <nav data-coachhub="sched|look|fans|booth|fund|guide"></nav>. */
+     Any page can drop in <nav data-coachhub="sched|look|intros|fans|booth|fund|guide"></nav>. */
   var HUB = [['sched', '📅 Schedule & games', 'https://app.mygamefilmnow.com/coach.html'], ['look', '🎨 Team look', 'https://app.mygamefilmnow.com/coach.html#look'],
     ['film', '✅ Film: check + post', 'https://app.mygamefilmnow.com/film.html'], ['setup', '⚙️ Team setup', 'https://app.mygamefilmnow.com/team-setup.html'],
-    ['fans', '📇 Fans & emails', 'https://app.mygamefilmnow.com/crm.html'], ['booth', '🎬 Film Booth', 'https://team.mygamefilmnow.com/coach.html'],
+    ['intros', '🎤 Game-day intros', 'https://app.mygamefilmnow.com/intros.html'], ['fans', '📇 Fans & emails', 'https://app.mygamefilmnow.com/crm.html'], ['booth', '🎬 Film Booth', 'https://team.mygamefilmnow.com/coach.html'],
     ['fund', '💸 Fundraiser', 'https://team.mygamefilmnow.com/fundraiser.html'], ['guide', '📚 Coach guide', 'https://app.mygamefilmnow.com/academy.html#coach']];
   function hub() {
     var els = document.querySelectorAll('[data-coachhub]'); if (!els.length) return;

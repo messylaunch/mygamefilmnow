@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>GameFilmNow Intros — control dock</title>
+<link rel="icon" href="../assets/icon-192.png">
+<link rel="stylesheet" href="dock.css">
+</head>
+<body>
+<header id="top">
+  <button id="mini" class="ic" title="Fold the dock away" aria-label="Fold the dock away"><i></i></button>
+  <div class="ttl"><b>Intros</b><span id="match"></span></div>
+  <span id="dot" class="dot" title="Overlay"></span>
+  <button id="clear" class="b red" title="Take everything off the screen (Esc)">Clear</button>
+</header>
+<div id="air" hidden></div>
+<main id="body"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/players.js"></script>
+<script src="../assets/introstage.js"></script>
+<script src="../assets/intros.js"></script>
+<script src="bus.js"></script>
+<script src="dock.js"></script>
+</body>
+</html>

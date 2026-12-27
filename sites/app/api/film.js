@@ -107,3 +107,4 @@ module.exports = async (req, res) => {
     return L.send(res, 200, answer({ ok: true, id: r.id, made: r.made, had: r.had, families: r.families, mail: r.mail.map(m => ({ subject: m.subject, how: m.how, to: m.to.map(p => ({ name: p.name })) })) }));
   } catch (e) { console.error(e); return L.send(res, 500, { error: 'Something went wrong on our side. Try again.' }); }
 };
+module.exports.who = who; // api/intro.js: the same sign-ins open game-day intros
