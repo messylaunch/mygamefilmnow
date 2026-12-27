@@ -84,9 +84,10 @@ montage instead. A real tall clip would be better.
 > a team jogging out from the bottom of the frame, seen from behind. Top third is sky and lights, calm enough
 > for a headline. Slow push forward. Documentary, film grain. No text.
 
-## 3. Bumpers for the how-to videos
+## 3. Bumpers for the how-to videos (optional)
 
-Each how-to video opens and closes on a plain card. A short moving background would make them feel finished.
+Each how-to video opens and closes on a card that is already animated: the steps pop in, then get ticked off. A
+short moving background behind it would be a bonus, not a need.
 
 | File | Size | Length |
 |---|---|---|
@@ -97,7 +98,7 @@ Each how-to video opens and closes on a plain card. A short moving background wo
 > right, shallow focus. Center of frame stays dark and empty for a title. No people, no text.
 
 Goes in: `tools/tutorials/`. Tell Claude when they're in: the recorder gets a few lines to lay the title over
-them, and the eight videos are re-recorded.
+them, and the ten videos are put back together (no filming needed).
 
 ## 4. Who's it for (five pictures)
 
@@ -148,15 +149,16 @@ Goes in: `sites/start/assets/`, `sites/app/assets/`, `sites/team/assets/`.
 
 ## 8. A better voice for the how-to videos (optional)
 
-The eight videos are read by a free computer voice so they can be re-recorded any time for nothing. It's clear
-but plain. Two ways Higgsfield can do better:
+The ten videos are read by a free computer voice, a deep, friendly man, so they can be re-recorded any time for
+nothing. Two ways Higgsfield can do better:
 
-- **A warmer stock voice.** Friendly adult, unhurried, a coach talking to a parent. Not an announcer.
+- **A more human stock voice.** Deep, warm, relaxed, a man helping a friend. Not an announcer. Five were tried out
+  on Dec 27, 2026 (Onyx, Andre, Xavier, Miles, Gideon). Gideon is the deepest. Then the account hit its daily limit.
 - **Your own voice.** Record about a minute of yourself reading anything in a quiet room. Higgsfield makes a
   voice from it and it reads every script. Families trust a real person from the company.
 
 The words are already written: each video's lines are in `tools/tutorials/scripts/*.js` (`say:`). Claude sends
-them over, gets the audio back, and re-records. About 8 minutes of speech in all.
+them over, gets the audio back, and re-records. About 9 minutes of speech in all, one long read per video.
 
 ---
 

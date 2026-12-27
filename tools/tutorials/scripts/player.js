@@ -1,19 +1,17 @@
-/* A player's first look at the Film Room (the player app). */
+/* A player's first look at the Film Room (the player app). Comes after parent, hands you to: reel. */
 module.exports = {
-  title: 'Your Film Room', who: 'players', mins: 1,
-  h: 'Your', y: 'Film Room', sub: 'Homework, your plays, and your highlight reel.',
-  say: 'This is your Film Room. Here is how to use it.',
+  title: 'Your Film Room', who: 'players', next: 'reel',
+  h: 'This is', y: 'your Film Room', sub: 'Homework, questions, and your best plays.',
+  say: 'What\'s up? This is your Film Room. Let me show you around. We\'ll do your homework, ask your coach a question, and tag your plays.',
   start: '/sites/team/index.html?demo=player',
   steps: [
-    { h: 'Start', y: 'on Home', sub: 'Coach\'s homework is always on top.', say: 'Home shows your week. Your coach\'s homework is always on top, so do that first.', point: 'main .btn-primary' },
-    { h: 'Go to', y: 'the play', sub: 'One tap takes you to the exact play.', say: 'Tap the button, and it takes you to the exact play your coach picked.', click: 'main .btn-primary', hold: 2 },
-    { h: 'Ask', y: 'your coach', sub: 'Your question goes to Coach with the play attached.', say: 'Not sure what you were supposed to do? Type a question under the play. It goes to your coach with the play attached.', type: ['#cInput', 'Coach, do I block down here?'] },
-    { h: 'Next', y: 'play', sub: 'Or tap any play in the list.', say: 'Tap Next play to keep going, or pick any play from the list.', click: '.btn-primary:has-text("Next play")', hold: 1.2,
-      after: async pg => { for (let i = 0; i < 12 && await pg.locator('#tagBtn.tagged').count(); i++) { await pg.locator('.btn-primary:has-text("Next play")').click(); await pg.waitForTimeout(400); } } },
-    { h: 'Tag', y: 'yourself', sub: 'Tagged plays are saved for your reel.', say: 'When you are in a play, tap Tag me. Tagged plays are saved for your highlight reel.', click: '#tagBtn', hold: .8 },
-    { h: 'Your', y: 'highlight reel', sub: 'Highlight Mode is a one-time unlock.', say: 'Now tap Reel. This is where your highlight tape lives. Highlight Mode is a one time unlock, so ask a parent.', click: 'a[href="highlights.html"]', hold: 1.5 },
-    { h: 'Pick, order,', y: 'add music', sub: 'Then publish. You and a parent decide who sees it.', say: 'Once it is open, pick your best plays, put them in order, and add music. Then publish it to your profile. You and a parent decide who can see it.',
-      go: '/sites/team/highlights.html?demo=unlock', before: pg => pg.addStyleTag({ content: '#gpToast{display:none!important}' }), point: '#publishBtn', hold: 1 }
+    { step: 'Do your homework', cue: 'homework', h: 'Start', y: 'at the top', sub: 'What coach needs is always first.', say: 'Step one, do your homework. Whatever your coach needs from you is always right here at the top.', point: 'main .btn-primary' },
+    { h: 'Go to', y: 'the play', sub: 'One tap, and you\'re there.', say: 'Tap it, and it takes you straight to the play he picked.', click: 'main .btn-primary', hold: 1.6 },
+    { step: 'Ask your coach', cue: 'ask your coach', h: 'Type', y: 'your question', sub: 'It goes to Coach with the play attached.', say: 'Step two, ask your coach. Not sure what you had on this play? Type it right here. He gets your question and the play together.', type: ['#cInput', 'Coach, do I block down here?'] },
+    { h: 'Next', y: 'play', sub: 'Or tap any play in the list.', say: 'Ready to keep going? Hit Next play.', click: '.btn-primary:has-text("Next play")', hold: 1,
+      after: async pg => { for (let i = 0; i < 12 && await pg.locator('#tagBtn.tagged').count(); i++) { await pg.locator('.btn-primary:has-text("Next play")').click(); await pg.waitForTimeout(350); } } },
+    { step: 'Tag your plays', cue: 'tag your plays', h: 'That\'s you?', y: 'Tag it', sub: 'Tagged plays are saved for your tape.', say: 'Step three, tag your plays. Any time you see yourself out there, tap Tag me. That play gets saved for your highlight tape.', click: '#tagBtn', hold: .8 },
+    { h: 'Your', y: 'Top 20', sub: 'Every play you tag is waiting here.', say: 'And that tape lives right here, under Top 20.', click: 'a[href="highlights.html"]', hold: 1.4 }
   ],
-  bye: 'That\'s it. Go watch your plays.', endH: 'Go watch', endY: 'your plays.', endSub: 'Homework first. Then the reel.'
+  bye: 'That\'s your Film Room. Homework first, then the fun stuff. Next up, let\'s go build your highlight tape.', endH: 'You\'re', endY: 'ready.'
 };

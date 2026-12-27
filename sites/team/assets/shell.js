@@ -96,7 +96,7 @@ ${wait ? `
         <p>Your account is all you need to watch games. If your kid is on a team, add them and a <b>Player Pass</b> opens their film.</p>
         <a class="btn btn-primary btn-lg btn-block" href="https://app.mygamefilmnow.com/account.html#addplayer">Add my player</a>
         <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href="https://app.mygamefilmnow.com/index.html">Watch games in the store</a>
-        <p style="margin-top:1rem;font-size:.9rem;text-align:left"><b>Team not on GameFilmNow?</b> Your player can still build a highlight tape from any game you buy. The <a href="https://app.mygamefilmnow.com/account.html#addplayer">Highlight Builder</a> is $40, one time.</p>`}
+        <p style="margin-top:1rem;font-size:.9rem;text-align:left"><b>Team not on GameFilmNow?</b> Your player can still build a highlight tape from any game you buy. The <a href="https://app.mygamefilmnow.com/account.html#addplayer">Highlight Builder</a> is $40, one time. <a href="https://app.mygamefilmnow.com/academy.html#watch-guest" data-walk="guest">▶ Watch how</a></p>`}
         <p style="margin-top:1rem;font-size:.86rem"><a href="https://app.mygamefilmnow.com/academy.html#watch-parent" data-walk="parent">▶ Watch how it works</a></p>`
       : `
         <h1>The player app</h1>

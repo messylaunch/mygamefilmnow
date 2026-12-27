@@ -8,7 +8,7 @@ Everything YOU need to do, in order, with copy-paste prompts where a prompt help
 >   Don't run prompts C2 or D1.
 > - **What to install and connect now is in [`LAUNCH-CHECKLIST.md`](LAUNCH-CHECKLIST.md).** Use that, not C1.
 > - **A1 is out of date:** the sites are hosted on Vercel, not SiteGround.
-> - **F3 is partly done:** eight how-to videos are recorded and on the site ([`TUTORIAL-VIDEOS.md`](TUTORIAL-VIDEOS.md)).
+> - **F3 is partly done:** ten how-to videos are recorded and on the site ([`TUTORIAL-VIDEOS.md`](TUTORIAL-VIDEOS.md)).
 > - **Still good as written:** A2 to A4 (test with three real people), B (real prices, testimonials, logo), E (GoHighLevel), F1 and F2 (marketing).
 
 ---

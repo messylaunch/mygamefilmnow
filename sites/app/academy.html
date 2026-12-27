@@ -112,7 +112,7 @@ function catalog(){
   const fit = u ? ({ player:'parents', coach:'coaches', fan:'fans', league:'leagues', scout:'coaches', admin:'everyone' })[u.role] : null;
   P.innerHTML = `<section class="ac-hero"><h1>GameFilmNow <em>guides</em></h1>
     <p>Short guides, a few steps each. Finish one and you get a certificate.${fit ? ` Start with <b>${E(AC.TRACKS.find(t => t.id === fit).label)}</b>.` : ''}</p></section>
-    <section class="ac-sec ac-watch" id="watch"><h2>Watch how it works</h2><p>Short videos of the real pages, with a voice. On a phone you get the phone version.</p><div id="watchGrid"></div></section>
+    <section class="ac-sec ac-watch" id="watch"><h2>Watch how it works</h2><p>I'll walk you through it, one step at a time. Tap a step to jump right to it, or read the words instead.</p><div id="watchGrid"></div></section>
     ${AC.progress('etiquette').passed ? '' : `<div class="ac-first"><div><b>New here? Start with Good Sport.</b><small>How we cheer, chat and share. About 5 minutes.</small></div><a class="btn btn-primary" href="#etiquette">Start</a></div>`}
     <div class="ac-tracks">${[{ id: 'all', label: 'All', icon: '' }].concat(AC.TRACKS).map(t => `<button type="button" data-tr="${t.id}" class="${track === t.id ? 'on' : ''}" aria-pressed="${track === t.id}">${t.icon} ${t.label}</button>`).join('')}</div>
     ${AC.TRACKS.filter(t => track === 'all' || t.id === track).map(t => { const list = AC.COURSES.filter(c => c.track === t.id); if (!list.length) return '';
@@ -206,7 +206,7 @@ function route(){
   if (!h) return catalog();
   if (h === 'watch' || h.indexOf('watch-') === 0) {   // #watch jumps to the videos, #watch-parent also plays that one
     catalog(); const w = document.getElementById('watch'); if (w) w.scrollIntoView({ block: 'start' });
-    if (h.length > 6 && window.GFNWalk) GFNWalk.open(h.slice(6)); return;
+    if (h.length > 6 && window.GFNWalk) { const w = h.slice(6).split('-'); GFNWalk.open(w[0], +w[1] || 0); } return;   // #watch-reel-3 starts at step 3
   }
   let c = AC.course(h), lid = null;
   if (!c) { const k = h.indexOf('-'); c = AC.course(h.slice(0, k)); lid = h.slice(k + 1); }

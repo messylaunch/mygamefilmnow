@@ -433,7 +433,7 @@
     { id: 'cert', cat: 'fix', k: 'certificate finish quiz print name', q: 'How do I get a certificate?',
       a: 'Finish the steps and get the quick check right. Then type your name and print it or save it.' },
     { id: 'videos', cat: 'fix', k: 'how to videos watch voice short where', q: 'Where are the how-to videos?',
-      a: 'In this bubble under <b>How-to videos</b>, and at the top of the guides page. Each one is a minute or two, with a voice.', go: ['See the videos', ACAD + '#watch'], kid: 'In this bubble under <b>How-to videos</b>. Each one is about a minute, with a voice.' }
+      a: 'In this bubble under <b>How-to videos</b>, and at the top of the guides page. Each one is a minute or two and goes step by step. Tap a step to jump to it, or tap Read it to see the words.', go: ['See the videos', ACAD + '#watch'], kid: 'In this bubble under <b>How-to videos</b>. Each one is about a minute and goes step by step. Tap a step to jump to it.' }
   ];
 
   /* ---------- which questions belong to which page: [what to call the page, the ids people ask there, best first] ---------- */
@@ -517,6 +517,23 @@
     return '<a class="' + cls + '" href="' + esc(u) + '">' + esc(g[0]) + '</a>';
   }
   function moreLink(f) { return f.more && !kidMode() ? '<a class="gh-ml" href="' + esc(route(f.more)) + '">Read the guide</a>' : ''; }
+
+  /* the how-to video that shows this very thing being done, and the step it starts at (walk.js). A player only gets the Film Room ones */
+  var WATCH = {
+    findteam: ['basics', 1], gotlink: ['basics', 2], acct: ['basics', 2], where: ['basics', 3], pbp: ['basics', 3],
+    addplayer: ['parent'], playerpass: ['parent', 3], room: ['parent'], consent: ['parent', 4], hidekid: ['parent', 4], birthyear: ['parent', 4],
+    noteam: ['guest'], guest: ['guest'], tapecost: ['guest', 3],
+    homefirst: ['player', 1], roomuse: ['player'], hw: ['player', 1], studyq: ['player', 2], tag: ['player', 3],
+    tape: ['reel'], reel: ['reel'], spot: ['reel', 3], music: ['reel', 4],
+    turn: ['coach', 1], posting: ['coach'], fixfilm: ['coach', 1], booth: ['coach', 3],
+    crewsend: ['crew', 1], ytlink: ['crew', 1], crewcall: ['crew', 2], crewcam: ['crew', 2],
+    leaguesee: ['league'], leaguecsv: ['league', 1], leaguecoach: ['league', 3],
+    staffteam: ['staff'], cutrule: ['cutter', 2], cutspeed: ['cutter', 1], cutvoice: ['cutter', 4], cutexport: ['cutter', 5]
+  };
+  function watchBtn(f, cls) {
+    var w = WATCH[f.id], W = window.GFNWalk; if (!w || !W || !W.get(w[0]) || W.all().indexOf(w[0]) < 0 || (kidMode() && ['player', 'reel'].indexOf(w[0]) < 0)) return '';
+    return '<button type="button" class="' + cls + '" data-walk="' + w[0] + '"' + (w[1] ? ' data-step="' + w[1] + '"' : '') + '>▶ Watch it done</button>';
+  }
 
   /* ---------- search: any word order, and a typo or two is fine ---------- */
   function words(t) { return String(t).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9$]+/g, ' ').split(' ').filter(Boolean); }
@@ -665,7 +682,7 @@
       el.querySelector('[data-cats]').innerHTML = q ? '' : '<button type="button" data-c="all" class="' + (cat === 'all' ? 'on' : '') + '">All</button>' + cats.map(function (c) { return '<button type="button" data-c="' + c[0] + '" class="' + (cat === c[0] ? 'on' : '') + '">' + c[1] + '</button>'; }).join('');
       el.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { cat = b.dataset.c; list(); }; });
       el.querySelector('[data-list]').innerHTML = items.length ? items.map(function (f, n) {
-        var act = goBtn(f, 'hc-go') + moreLink(f) + (f.ticket ? '<button type="button" data-tk="' + f.ticket + '">Open a request</button>' : '');
+        var act = goBtn(f, 'hc-go') + watchBtn(f, 'hc-w') + moreLink(f) + (f.ticket ? '<button type="button" data-tk="' + f.ticket + '">Open a request</button>' : '');
         return '<details id="q-' + f.id + '"' + (q && n === 0 ? ' open' : '') + '><summary>' + hi(esc(f.q)) + '</summary><div>' + hi(ans(f, false)) + (f.pic ? sketch(f.pic) : '') + (act ? '<div class="hc-act">' + act + '</div>' : '') + '</div></details>'; }).join('')
         : '<div class="hc-none">No answer for that yet. <button type="button" data-ask>Send it to a person</button></div>';
       var a = el.querySelector('[data-ask]'); if (a) a.onclick = function () { GFNHelp.ticket(guess(q), q); };
@@ -729,7 +746,7 @@
       '.gh-t{margin:1rem 0 .1rem;font-size:.84rem;font-weight:700;color:#a3a9b5}.gh-l{border-top:1px solid #2a2b33}.gh-l button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:.7rem;align-items:center;width:100%;min-height:50px;padding:.6rem .1rem;border-bottom:1px solid #2a2b33;font-weight:600;font-size:1rem;line-height:1.35}.gh-l button:after{content:"›";margin-left:auto;color:#ffd200;font-size:1.3rem;line-height:1}.gh-l button:hover,.gh-l button:focus-visible{color:#ffd200}.gh-l button.gh-p{color:#ffd200;font-weight:700}' +
       '.gh-none{margin:.2rem 0 .8rem;font-size:1rem}.gh-all{display:inline-flex;align-items:center;min-height:44px;margin-top:.3rem;color:#ffd200;font-weight:700;font-size:.95rem}' +
       '.gh-a h3{margin:.2rem 0 .5rem;font:700 1.12rem/1.3 ' + F + ';letter-spacing:0;text-transform:none;color:#fff}.gh-a p{margin:0;font-size:1rem;line-height:1.55;color:#e6e8ee}.gh-a p b{color:#fff}' +
-      '.gh-acts{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin-top:.9rem}.gh-acts:empty{display:none}.gh-ml{display:inline-flex;align-items:center;min-height:44px;color:#ffd200;font-weight:700;font-size:.95rem;text-decoration:underline;text-underline-offset:3px}' +
+      '.gh-acts{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin-top:.9rem}.gh-acts:empty{display:none}.gh-w{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:48px;padding:.5rem 1rem;border-radius:12px;border:1.5px solid #ffd200;color:#ffd200;font-weight:800;font-size:.95rem}.gh-w:hover{background:rgba(255,210,0,.12)}.gh-w:focus-visible{outline:3px solid #fff}.gh-ml{display:inline-flex;align-items:center;min-height:44px;color:#ffd200;font-weight:700;font-size:.95rem;text-decoration:underline;text-underline-offset:3px}' +
       '.gh-go{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:#ffd200;color:#0a0a0c;font-weight:800;font-size:1rem;padding:.55rem 1.1rem;border-radius:12px;text-align:center}.gh-go:hover{background:#ffdf4d}.gh-go:focus-visible{outline:3px solid #fff}.gh-go[disabled]{opacity:.6}' +
       '.gh-c{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 .2rem;padding-top:1rem;border-top:1px solid #2a2b33}.gh-c button,.gh-why button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;font-size:.95rem;font-weight:700;padding:.4rem .9rem;border-radius:10px;border:1px solid #3a3b45}.gh-c button:hover,.gh-c button:focus-visible,.gh-why button:hover,.gh-why button:focus-visible{border-color:#ffd200;color:#ffd200}' +
       '.gh-why{display:flex;flex-wrap:wrap;gap:.4rem;margin:.1rem 0 1rem}.gh-why button[aria-pressed=true]{background:#ffd200;color:#0a0a0c;border-color:#ffd200}' +
@@ -784,7 +801,7 @@
     head('Need a hand?', 'You\'re on: ' + page().name, true); join(false);
     var a = ans(f), asked = typed;
     note('them', ques(f)); note('helper', plain(a));
-    body.innerHTML = '<div class="gh-a"><h3>' + esc(ques(f)) + '</h3><p>' + a + '</p><div class="gh-acts">' + goBtn(f, 'gh-go') + moreLink(f) + '</div></div>' +
+    body.innerHTML = '<div class="gh-a"><h3>' + esc(ques(f)) + '</h3><p>' + a + '</p><div class="gh-acts">' + goBtn(f, 'gh-go') + watchBtn(f, 'gh-w') + moreLink(f) + '</div></div>' +
       '<div class="gh-c">' + (f.ticket ? '<button type="button" data-tk>Open a request</button><button type="button" data-ok>That helped</button>' : '<button type="button" data-ok>That helped</button><button type="button" data-tk>Ask a person</button>') + '</div>';
     body.querySelector('[data-ok]').onclick = function () { home(); };
     body.querySelector('[data-tk]').onclick = function () { ticket(f.ticket || guess(asked), asked); };
@@ -802,11 +819,11 @@
   /* ---------- how-to videos: the ones for this person ---------- */
   function basics() {
     var W = window.GFNWalk, kid = kidMode();
-    head('How-to videos', 'A voice walks you through it', true); join(true);
+    head('How-to videos', 'I\'ll walk you through it, step by step', true); join(true);
     if (!W) { body.innerHTML = kid ? '<p class="gh-none">The videos aren\'t here right now. Try again in a minute.</p>' : '<video class="gh-v" controls playsinline preload="metadata" poster="' + esc(route(STORE + 'assets/walk/basics.jpg')) + '" src="' + esc(route(STORE + 'assets/walk/basics.mp4')) + '"></video>'; }
     else {
       var ids = W.mine().filter(function (id) { return W.all().indexOf(id) >= 0; });
-      if (kid) ids = ['player'].filter(function (id) { return W.get(id); });   // a player gets the Film Room one, never the store or the parent one
+      if (kid) ids = ['player', 'reel'].filter(function (id) { return W.get(id); });   // a player gets the Film Room ones, never the store or the parent ones
       else if (isRoom()) ids = ids.filter(function (id) { return id !== 'basics'; }).concat(['basics']);
       body.innerHTML = '<div class="gh-vids">' + ids.map(function (id) { var v = W.get(id); return '<button type="button" data-walk="' + id + '"><img alt="" loading="lazy" src="' + esc(W.poster(id, true)) + '"><span><b>' + esc(v.t) + '</b><small>' + esc(v.len) + ' · ' + esc(v.d) + '</small></span></button>'; }).join('') + '</div>' +
         (kid ? '' : '<a class="gh-all" href="' + esc(route(STORE + 'academy.html#watch')) + '">See every video →</a>');

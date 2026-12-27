@@ -1,7 +1,7 @@
 # Walkthrough Video Scripts
 ### Exactly which screens to record and what to say
 
-> **Dec 26, 2026:** eight how-to videos now exist and are on the site, recorded from the real pages with a
+> **Dec 26, 2026:** ten how-to videos now exist and are on the site, recorded from the real pages with a
 > voice and a phone version: the basics, add your player, the Film Room, check and post a game, send in the
 > film, the league dashboard, set up a new team, and Play Cutter. See [TUTORIAL-VIDEOS.md](TUTORIAL-VIDEOS.md).
 > They cover V1, V5 and V7 below. The rest of this page is still useful as scripts for **selling** videos you
