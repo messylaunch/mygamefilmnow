@@ -101,26 +101,29 @@
     });
     body.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { D[b.dataset.x] = ''; save(); drawPick(); }; });
     if ($('pull')) $('pull').onclick = pull;
-    if ($('useSample')) $('useSample').onclick = function () { D.sample = true; D.home = 'eagles12u'; D.away = 'storm12u'; save(); loadTeams(); };
-    if ($('useLive')) $('useLive').onclick = function () { D.sample = false; D.home = D.away = ''; save(); loadTeams(); };
+    if ($('useSample')) $('useSample').onclick = function () { pullSeq++; D.sample = true; D.home = 'eagles12u'; D.away = 'storm12u'; save(); loadTeams(); };
+    if ($('useLive')) $('useLive').onclick = function () { pullSeq++; D.sample = false; D.home = D.away = ''; save(); loadTeams(); };
     if ($('signOut')) $('signOut').onclick = function () { localStorage.removeItem('gfn_staff'); D.home = D.away = ''; save(); loadTeams(); };
     if ($('signIn')) $('signIn').onsubmit = function (e) { e.preventDefault(); var f = e.target, btn = f.querySelector('button'), se = $('signErr'); btn.disabled = true; se.hidden = true;
       fetch((window.GFNApi ? GFNApi.base : '/api') + '/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', email: f.email.value.trim(), password: f.password.value }) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'That didn\'t work.'); return j; }); })
         .then(function (j) { write('gfn_staff', { token: j.token, user: j.user }); loadTeams(); }, function (x) { btn.disabled = false; se.hidden = false; se.textContent = x.message || 'Couldn\'t sign in. Check your connection.'; }); };
   }
-  function loadTeams() { TEAMS = null; drawPick(); I.teams({ sample: sample() }).then(function (l) { return Promise.all(l.map(function (t) { return I.resolve(t.logo).then(function (u) { t.logoUrl = u; }); })).then(function () { return l; }); }).then(function (l) { TEAMS = l.sort(function (a, b) { return label(a).localeCompare(label(b)); }); if (ids().some(function (id) { return !TEAMS.some(function (t) { return t.id === id; }); })) { D.home = D.away = ''; save(); } drawPick(); }); }
+  /* only the newest answer counts: a slow answer for the real teams must not land on top of the sample teams picked meanwhile */
+  var teamSeq = 0, pullSeq = 0;
+  function loadTeams() { var n = ++teamSeq; TEAMS = null; drawPick(); I.teams({ sample: sample() }).then(function (l) { return Promise.all(l.map(function (t) { return I.resolve(t.logo).then(function (u) { t.logoUrl = u; }, function () {}); })).then(function () { return l; }); }, function () { return []; }).then(function (l) { if (n !== teamSeq) return; TEAMS = l.sort(function (a, b) { return label(a).localeCompare(label(b)); }); if (ids().some(function (id) { return !TEAMS.some(function (t) { return t.id === id; }); })) { D.home = D.away = ''; save(); } drawPick(); }); }
 
   /* ---------- 2. pull the rosters, lineups and cards ---------- */
   function pull(quiet) {
-    var want = ids(); if (!want.length) return; var btn = $('pull'); if (btn) { btn.disabled = true; btn.textContent = 'Pulling the rosters…'; }
+    var want = ids(); if (!want.length) return; var n = ++pullSeq, btn = $('pull'); if (btn) { btn.disabled = true; btn.textContent = 'Pulling the rosters…'; }
     return I.load(want, { sample: sample() }).then(function (list) {
+      if (n !== pullSeq) return;
       if (!list.length) throw new Error('Those teams don\'t have a roster on the website yet.');
       PK = {}; list.forEach(function (p) { PK[p.id] = p; }); write('gfn_intros_pk', { at: Date.now(), ids: want, sample: sample(), teams: list });
       /* a new game starts from the home team's saved show settings (the website holds them); the operator can still change them here */
       var game = want.join('|'), hs = (list[0] || {}).show; if (hs && D.game !== game) { D.game = game; if (hs.look) D.look = hs.look; if (hs.speed) D.speed = +hs.speed; D.bump = hs.intro !== false || hs.outro !== false; D.sfx = hs.sfx !== false; save(); }
       return Promise.all(list.map(I.resolvePkg)).then(function (r) { RES = {}; r.forEach(function (p) { RES[p.id] = p; }); err = ''; if (!D.open || !Object.keys(D.open).length) D.open = {}; drawGame(); sendLoad(); if (quiet === true) toast('Rosters are up to date.'); });
-    }, function (x) { err = x.status === 401 ? 'Sign in to pull these rosters.' : x.message || 'Couldn\'t get the rosters.'; if (x.status === 401) localStorage.removeItem('gfn_staff'); if (Object.keys(PK).length) toast(err, 4000); else if (TEAMS) drawPick(); else loadTeams(); });
+    }).catch(function (x) { if (n !== pullSeq) return; if (!x.status) console.error(x); err = x.status === 401 ? 'Sign in to pull these rosters.' : x.message || 'Couldn\'t get the rosters.'; if (x.status === 401) localStorage.removeItem('gfn_staff'); if (Object.keys(PK).length) toast(err, 4000); else if (TEAMS) drawPick(); else loadTeams(); });
   }
 
   /* ---------- 3. the game: two teams, each folds open to its lineups and roster ---------- */
