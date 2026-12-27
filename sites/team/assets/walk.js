@@ -24,7 +24,7 @@
     { id: 'crew', t: 'Send in the film', d: 'For whoever films the game: paste the link, send it in.', who: 'crew', len: '40 sec' },
     { id: 'league', t: 'Your league dashboard', d: 'Every team and every sale on one page.', who: 'leagues', len: '35 sec' },
     { id: 'staff', t: 'Set up a new team', d: 'From a coach\'s answers to their private links.', who: 'staff', len: '1 min' },
-    { id: 'cutter', t: 'Play Cutter: cut as you watch', d: 'Mark plays on the fly, clean up the sound, export.', who: 'staff', len: '1 min' }
+    { id: 'cutter', t: 'Play Cutter: cut as you watch', d: 'Mark plays on the fly, clean up the sound, add your voice, export.', who: 'staff', len: '2 min' }
   ];
   var GROUPS = [['everyone', 'Start here'], ['parents', 'Parents'], ['players', 'Players'], ['coaches', 'Coaches'], ['crew', 'Camera crew'], ['leagues', 'League directors'], ['staff', 'GameFilmNow staff']];
 

@@ -126,7 +126,7 @@ Still to come (planned, not built): refunding a card from the Staff Desk, tourna
 - **Voice-over:** the microphone button records your own voice while the game plays (press **R**). Record over a spot to redo it. The game sound turns down under you. It goes into the exported clips and `all-plays.mp4`; a game played from its YouTube link keeps YouTube's sound.
 - **Export**, then on the game in the film board press **Add playlist.json**. There's nothing to upload: the site plays the YouTube video from each play's start to its end.
 - Target: team film up within 24 hours, the public recording within 72.
-- Video: **Play Cutter: cut as you watch** (a bit over 1 minute). More: [`FILM-WORKFLOW.md`](FILM-WORKFLOW.md), [`play-cutter/README.md`](../play-cutter/README.md).
+- Video: **Play Cutter: cut as you watch** (under 2 minutes; it shows voice-over too). More: [`FILM-WORKFLOW.md`](FILM-WORKFLOW.md), [`play-cutter/README.md`](../play-cutter/README.md).
 
 ## 7. Camera crew (Film uploader)
 

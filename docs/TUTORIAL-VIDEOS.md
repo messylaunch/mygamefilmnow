@@ -2,7 +2,7 @@
 
 Eight short videos of the real pages. A voice walks through each one and the same words are on the screen.
 Every video comes in two shapes: wide for computers and tall for phones. Whoever is watching gets the one
-that fits their screen without doing anything. They run from 35 seconds to about 1 minute 20.
+that fits their screen without doing anything. They run from 35 seconds to about 1 minute 45.
 
 | Video | For | What it shows |
 |---|---|---|
@@ -13,7 +13,7 @@ that fits their screen without doing anything. They run from 35 seconds to about
 | Send in the film | Camera crew | Paste the link, send it in |
 | Your league dashboard | League directors | Teams, purchases, changes, coach activity |
 | Set up a new team | Staff only | From a coach's answers to their private links, and the audit |
-| Play Cutter: cut as you watch | Staff only | Mark plays on the fly, trim, clean up the sound, export |
+| Play Cutter: cut as you watch | Staff only | Mark plays on the fly, trim, clean up the sound, record your voice, export |
 
 ## Where people find them
 
@@ -48,6 +48,10 @@ Each video is a short script: `tools/tutorials/scripts/<name>.js`. A step looks 
 
 `h` and `y` are the words on screen (`y` is the yellow part), `sub` is the small line, `say` is what the voice
 reads, and `click` is the thing on the page to press. Change the words and record it again.
+
+The Play Cutter video presses a real Record button, so its script also has a `mic` line: the words a pretend
+microphone "hears" while it records. Nobody hears them in the video. They make the level bar move the way it
+does for a person.
 
 ## Recording them again
 

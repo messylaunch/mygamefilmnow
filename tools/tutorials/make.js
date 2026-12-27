@@ -6,6 +6,8 @@
      node tools/tutorials/make.js basics --phone  just the phone one      (--desk for the other)
      node tools/tutorials/make.js basics --dry    run the steps fast, no video: checks every button is still where the script says
 
+   A script that records sound on the page (the Play Cutter's voice-over) gives a line for the microphone to "hear":  mic: 'Great block by number twelve.'
+
    Needs: a local copy of the three sites answering at $TUT_BASE (default http://localhost:8080, with /sites/app/… paths),
    ffmpeg, Playwright with Chromium, and the voice (see say.py). Scripts live in scripts/<id>.js. Results go to sites/app/assets/walk/. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), { execFileSync } = require('child_process');
@@ -79,10 +81,10 @@ async function target(pg, sel) {   // the first match that is really on screen
   for (let i = 0; i < n; i++) { const b = await L.nth(i).boundingBox().catch(() => null); if (b && b.width > 4 && b.height > 4) return L.nth(i); }
   return null;
 }
-async function aim(pg, sel, problems, label) {
+async function aim(pg, sel, problems, label, still) {   // still: don't scroll the page to it (for a button on a sheet pinned to the screen, where scrolling only moves what's behind it)
   let loc = null; for (let i = 0; i < 20 && !loc; i++) { loc = await target(pg, sel); if (!loc) await wait(250); }
   if (!loc) { problems.push(`${label}: nothing on the page matches ${sel}`); return null; }
-  await loc.evaluate(e => { const r = e.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 70) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); window.__tut && __tut.aim(e); }).catch(() => {});
+  await loc.evaluate((e, still) => { const r = e.getBoundingClientRect(); if (!still && (r.top < 70 || r.bottom > innerHeight - 70)) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); window.__tut && __tut.aim(e); }, !!still).catch(() => {});
   await wait(DRY ? 150 : 650);
   return loc;
 }
@@ -103,7 +105,7 @@ async function play(pg, T, shape, voice, problems) {
     if (fill) { await until(Math.min(900, secs * 300));
       for (const [sel, text] of fill) { const loc = await aim(pg, sel, problems, label); if (!loc) continue; await press(pg, loc, S.touch); if (text) await pg.keyboard.type(text, { delay: DRY ? 0 : slow ? 110 : 60 }); await wait(DRY ? 0 : 250); } }
     if (point || click) {
-      const loc = await aim(pg, click || point, problems, label);
+      const loc = await aim(pg, click || point, problems, label, pick(s, 'still', shape));
       if (loc && click) { await until(Math.max(1100, secs * 1000 - 500)); await press(pg, loc, S.touch); }
     } else if (!fill) await pg.evaluate(() => window.__tut && __tut.rest()).catch(() => {});
     if (after) { await wait(DRY ? 100 : 350); await after(pg, shape).catch(e => problems.push(`${label}: after() failed: ${e.message.split('\n')[0]}`)); }
@@ -196,11 +198,19 @@ async function make(browser, T, shape) {
 }
 
 (async () => {
-  fs.mkdirSync(WORK, { recursive: true }); const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let bad = 0;
+  /* the browser gets a pretend microphone that says yes without asking, so a script can press a Record button */
+  const FLAGS = ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'];
+  fs.mkdirSync(WORK, { recursive: true }); const browser = await chromium.launch({ args: FLAGS }); let bad = 0;
   for (const id of ids.length ? ids : all) {
     if (!all.includes(id)) { console.log(`No script called ${id}. There are: ${all.join(', ')}`); bad++; continue; }
     const T = { id, ...require(path.join(HERE, 'scripts', id + '.js')) }; console.log(`${id}: ${T.title}`); fs.mkdirSync(path.join(WORK, id), { recursive: true });
-    for (const shape of only.filter(s => !T.only || T.only === s)) { const problems = await make(browser, T, shape); problems.forEach(p => console.log('  ! ' + p)); bad += problems.length; }
+    let b = browser;
+    if (T.mic && !DRY) {   // that microphone "hears" this line, over and over, so the level bar moves the way it does for a person
+      const heard = path.join(WORK, id, 'mic.wav'); ff('-i', speak(id, [T.mic])[0].file, '-af', 'apad=pad_dur=1.2', '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', heard);
+      b = await chromium.launch({ args: [...FLAGS, '--use-file-for-fake-audio-capture=' + heard] });
+    }
+    for (const shape of only.filter(s => !T.only || T.only === s)) { const problems = await make(b, T, shape); problems.forEach(p => console.log('  ! ' + p)); bad += problems.length; }
+    if (b !== browser) await b.close();
   }
   await browser.close(); if (DRY) console.log(`Dry run pictures: ${WORK}/<id>/dry-*.png`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

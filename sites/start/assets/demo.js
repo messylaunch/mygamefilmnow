@@ -203,7 +203,7 @@ window.GFNSite = (function () {
     p.querySelector('#gdExit').onclick = function () { if (!confirm('Leave demo mode? Everything you did in the sandbox is cleared.')) return; GFNDemo.exit(); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') p.classList.remove('open'); });
   }
-  function load(f) { if (!BASE || document.querySelector('script[data-kit="' + f + '"]')) return; var s = document.createElement('script'); s.src = BASE + f + '?v=11'; s.defer = true; s.dataset.kit = f; document.head.appendChild(s); }
+  function load(f) { if (!BASE || document.querySelector('script[data-kit="' + f + '"]')) return; var s = document.createElement('script'); s.src = BASE + f + '?v=12'; s.defer = true; s.dataset.kit = f; document.head.appendChild(s); }
   function ui() {
     load('staff.js'); load('walk.js'); load('help.js'); load('tips.js');
     if (!isOn() || document.querySelector('.gd-fab')) return;
