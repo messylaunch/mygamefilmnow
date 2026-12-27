@@ -266,6 +266,6 @@ if enc.wait():
 
 g = ("[1:a]highpass=f=65,equalizer=f=135:t=q:w=1:g=3,equalizer=f=320:t=q:w=1:g=-1.5,equalizer=f=3600:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=2.6:attack=8:release=140,loudnorm=I=-16:TP=-2:LRA=9,aresample=48000,asplit[vo][key];"
      f"[3:a]aresample=48000,volume=0.13,afade=t=in:d=0.8,afade=t=out:st={TOT - 1.6:.2f}:d=1.6[bed];[bed][key]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=450[duck];"
-     "[vo][duck][2:a]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.89,apad[a]")
+     "[vo][duck][2:a]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.8,apad[a]")
 subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y", "-i", str(tmp / "v.mp4"), "-i", str(tmp / "voice.wav"), "-i", str(tmp / "fx.wav"), "-stream_loop", "-1", "-i", P["music"],
                 "-filter_complex", g, "-map", "0:v", "-map", "[a]", "-t", f"{TOT:.2f}", "-c:v", "copy", "-c:a", "aac", "-b:a", "80k", "-ac", "1", "-movflags", "+faststart", P["mp4"]], check=True)

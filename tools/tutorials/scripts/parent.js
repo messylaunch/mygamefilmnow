@@ -11,12 +11,12 @@ module.exports = {
     { step: 'Pick your player', h: 'Find', y: 'their name', sub: 'Not on the roster? Type it in.', say: 'Step two, pick your player. If they\'re not on the list yet, type their name, and we\'ll check it with the coach.',
       fill: [['#gfnModal label.ap-row:has(input[value="luis-ramos"])']], click: '#apForm button[type=submit]' },
     { step: 'Get the pass', h: 'One pass,', y: 'the whole season', sub: 'Every game, cut play by play.', say: 'Step three, get the pass. That\'s every game this season, cut up play by play.', click: '#apForm button[type=submit]' },
-    { h: 'Pay', y: 'for the pass', sub: 'Online pay not open yet? You send a request.', say: 'Pay for it right here. If your team can\'t take cards online yet, you\'ll send a request, and we\'ll reach out to you.', click: '#gfnPay', hold: .6 },
+    { h: 'Pay', y: 'for the pass', sub: 'Online pay not open yet? You send a request.', say: 'Pay for it right here. If your team can\'t take cards online yet, you\'ll send a request, and we\'ll reach out to you.', click: '#gfnPay', tap: .25, expect: ['#gfnModal', 'one step left'], hold: .6 },
     { step: 'Give your OK', h: 'Nothing shows', y: 'until you sign', sub: 'You\'re the parent. You\'re in charge.', say: 'Step four is the important one. Give your OK. Nothing about your kid shows up anywhere until you say so.', click: '#gfnModal a[href^="consent.html"]', hold: .6 },
     { h: 'A little', y: 'about them', sub: 'Only the birth year. Never an address or a phone.', say: 'Tell us a little about them. We only ask for the birth year. Never an address, and never their phone.',
       point: '#ky', after: async pg => { await pg.selectOption('#ky', '2014'); }, hold: .3 },
-    { h: 'Who can', y: 'see the profile?', sub: 'Change it any time.', say: 'Now you choose who sees the profile. Everybody, just family, or people you approve. You can change your mind any time.', click: 'label:has(input[name="pv"]) >> nth=1' },
-    { h: 'Sign', y: 'your name', sub: 'Tick the boxes, then type your full name.', say: 'Tick these boxes, type your name to sign it, and tap the button.', fill: [['#c1'], ['#c2'], ['#c3'], ['#sig', 'John Smith']], click: '#go', hold: 1.3 },
+    { h: 'Who can', y: 'see the profile?', sub: 'Change it any time.', say: 'Now you choose who sees the profile. Everybody, just family, or people you approve. You can change your mind any time.', click: 'label:has(input[name="pv"]) >> nth=1', tap: .5 },
+    { h: 'Sign', y: 'your name', sub: 'Tick the boxes, then type your full name.', say: 'Tick these boxes, type your name to sign it, and tap the button.', fill: [['#c1'], ['#c2'], ['#c3'], ['#sig', 'John Smith']], click: '#go', expect: ['main', 'is in'], hold: 1.1 },
     { h: 'Your player', y: 'is in', sub: 'Every game the team posts lands on your account.', say: 'Look at that. Your player is in. Every game the team posts goes straight to your account.', point: 'main .btn-primary' }
   ],
   bye: 'Nice work. That was the hard part. Next up, hand the phone to your player, and I\'ll show them their Film Room.', endH: 'Your player', endY: 'is in.'

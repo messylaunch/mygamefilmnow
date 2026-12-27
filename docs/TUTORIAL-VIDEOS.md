@@ -49,7 +49,7 @@ fits their screen without doing anything.
   again once payments are on.
 - The highlight tape video shows the three demo beats. If those are swapped or licensed differently before
   launch, record `reel` again.
-- The voice is a free computer voice (Kokoro), a blend of two men, set a little deeper and a quarter quicker
+- The voice is a free computer voice (Kokoro), a blend of two men, set a little deeper and a third quicker
   than it is by nature. It costs nothing to redo. A more human voice, or your own, is in
   [HIGGSFIELD-BRIEF.md](HIGGSFIELD-BRIEF.md) §8.
 - How to put the film on a TV is an Academy lesson, not a video. It's different on every TV.
@@ -69,6 +69,9 @@ Each video is a short script: `tools/tutorials/scripts/<name>.js`. A line looks 
 - `h` and `y` are the words on screen (`y` is the yellow part), `sub` is the small line, `say` is what he says.
 - `click` is the thing on the page to press. `type` and `fill` type into boxes. `before` and `after` can do
   anything else by hand, such as dragging: see `reel.js`.
+- `tap: .3` presses 30% of the way through the line instead of at the end, so he can talk about what just opened.
+- `expect` is what should be on the page after the tap (`'#tagBtn.tagged'`, or `['body', 'Posted']`). A button can be
+  there and still do the wrong thing, such as removing a tag. This catches it, in `--dry` too.
 - At the top of the script, `say` is the hello and the plan, `bye` is the goodbye, and `next` is the video it
   leads into. Change `next` here and in the `LIST` in `assets/walk.js` together, so what he says matches the button.
 

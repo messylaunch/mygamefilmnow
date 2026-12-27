@@ -10,7 +10,7 @@ Needs:  pip install sherpa-onnx soundfile numpy scipy
 Voice:  $TUT_MIX, a blend of the pack's voices by number. Default "16:.75,17:.25": a clear, friendly man (Michael) with a little of a deeper
         one (Onyx). Onyx alone is deeper but blurs its "ee" sounds ("league" comes out "leg"). "3:1" is the woman from the first videos.
 Deeper: $TUT_DEEP, how many half-steps lower than the voice really is (default 1.5). Past 2 it starts to blur.
-Speed:  $TUT_SPEED (default 1.26: a quarter quicker than the voice is by nature).
+Speed:  $TUT_SPEED (default 1.32: a third quicker than the voice is by nature, about 1.2 times the first videos).
 """
 import json
 import os
@@ -26,7 +26,8 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 M = Path(os.environ.get("TUT_VOICE") or Path(__file__).resolve().parent / "kokoro-multi-lang-v1_0")
-MIX, SPEED, DEEP, PAUSE = os.environ.get("TUT_MIX", "16:.75,17:.25"), float(os.environ.get("TUT_SPEED", 1.26)), float(os.environ.get("TUT_DEEP", 1.5)), .15
+MIX, SPEED, DEEP, PAUSE = os.environ.get("TUT_MIX", "16:.75,17:.25"), float(os.environ.get("TUT_SPEED", 1.32)), float(os.environ.get("TUT_DEEP", 1.5)), .15
+READ = float(os.environ.get("TUT_READ", 1.0))      # how quickly the voice itself reads, before it is tightened up
 LOW = 2 ** (-DEEP / 12)     # how much slower the "tape" runs
 
 
@@ -102,7 +103,7 @@ def main():
             shown = said
         parts, marks, t, sr = [], [], 0.0, 24000
         for k, (a, b) in enumerate(zip(said, shown)):
-            r = tts.generate(a, sid=len(voices) - 1, speed=1 / LOW)      # read a touch quick, then slowed down like a tape: a bigger, deeper voice
+            r = tts.generate(a, sid=len(voices) - 1, speed=READ / LOW)      # read a touch quick, then slowed down like a tape: a bigger, deeper voice
             sr, x = r.sample_rate, np.asarray(r.samples, dtype="float32")
             if DEEP:
                 x = resample_poly(x, 1000, round(1000 * LOW)).astype("float32")

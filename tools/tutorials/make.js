@@ -13,6 +13,8 @@
 
    A script is scripts/<id>.js. A line with  step: 'Find your team'  starts a new step: it gets the big STEP card, and it is one
    of the things listed in the opening plan and ticked off at the end.  next: 'parent'  is the video it hands you to.
+   click presses at the end of the line. tap: .3  presses 30% of the way through instead, so he can talk about what opened.
+   expect: '#tagBtn.tagged'  or  expect: ['body', 'Posted']  stops a take where the button was there but did the wrong thing.
    A script that records sound on the page (the Play Cutter's voice-over) gives a line for the microphone to "hear":  mic: '…'
 
    Needs: a local copy of the three sites answering at $TUT_BASE (default http://localhost:8080, with /sites/app/… paths, and able to
@@ -32,7 +34,7 @@ const run = (cmd, a) => { try { return execFileSync(cmd, a, { stdio: ['ignore', 
    page: how wide the page is laid out. ui: where it sits in the picture. zoom: the closest the camera goes. fill: how much of the width the thing should take. */
 const SHAPE = {
   desk: { w: 1280, h: 720, view: { width: 1600, height: 775 }, page: 1024, ui: { x: 0, y: 0, w: 1280, h: 620 }, bar: 8, zoom: 1.34, fill: .46 },
-  phone: { w: 720, h: 1280, view: { width: 900, height: 1265 }, page: 390, ui: { x: 0, y: 252, w: 720, h: 1012 }, bar: 14, zoom: 1.2, fill: .94, touch: true }
+  phone: { w: 720, h: 1280, view: { width: 900, height: 1265 }, page: 390, ui: { x: 0, y: 252, w: 720, h: 1012 }, bar: 14, zoom: 1.1, fill: .94, touch: true }
 };
 const PACE = 1.2, GAP = .12;          // PACE: everything that isn't talking moves this much faster than the first set of videos did
 
@@ -112,7 +114,14 @@ const where = loc => loc.evaluate(e => { const r = e.getBoundingClientRect(); re
 async function aim(pg, sel, R, label, still) {   // still: don't scroll the page to it (for a button on a sheet pinned to the screen, where scrolling only moves what's behind it)
   let loc = null; for (let i = 0; i < 24 && !loc; i++) { loc = await target(pg, sel); if (!loc) await wait(200); }
   if (!loc) { R.problems.push(`${label}: nothing on the page matches ${sel}`); return null; }
-  await loc.evaluate((e, still) => { const r = e.getBoundingClientRect(); if (!still && (r.top < 70 || r.bottom > innerHeight - 70)) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); window.__tut && __tut.aim(e); }, !!still).catch(() => {});
+  await loc.evaluate((e, [still, dry]) => {
+    const r = e.getBoundingClientRect(), H = innerHeight; let top = 0;
+    if (!still) {   // bars that stay put at the top of the screen: bring it out from under them
+      for (const x of document.querySelectorAll('body *')) { const c = getComputedStyle(x); if (c.position !== 'sticky' && c.position !== 'fixed') continue; if (x.contains(e) || e.contains(x)) continue;
+        const b = x.getBoundingClientRect(), t = c.position === 'sticky' ? parseFloat(c.top) : b.top; if (!(t >= -2 && t < H * .3) || b.height > H * .4 || b.width < innerWidth * .4 || b.height < 20) continue;
+        const o = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if ((c.position === 'sticky' && x.parentElement.contains(e)) || (o && x.contains(o))) top = Math.max(top, t + b.height); }
+      if (r.top < Math.max(70, top + 12) || r.bottom > H - 70) { e.style.scrollMarginTop = top + 'px'; e.scrollIntoView({ block: 'center', behavior: dry ? 'instant' : 'smooth' }); } }
+    window.__tut && __tut.aim(e); }, [!!still, DRY]).catch(() => {});
   if (DRY) { await wait(150); return loc; }
   let last = null; for (let i = 0; i < 9; i++) { await wait(90); const b = await where(loc); if (b && last && Math.abs(b[1] - last[1]) + Math.abs(b[0] - last[0]) < .002 && i > 1) { last = b; break; } last = b; }   // until it stops sliding
   if (last) R.look(last);
@@ -128,10 +137,10 @@ async function press(pg, loc, mobile, R, quiet) {
 const hands = (pg, R, label) => ({
   async drag(sel, dx, dy, ms = 900) {   // hold it, slide it, let go. dx, dy in page pixels
     const loc = await aim(pg, sel, R, label); if (!loc) return; const b = await loc.boundingBox(), k = await pg.evaluate(() => innerWidth), z = 1; void k; void z;
-    const x = b.x + b.width / 2, y = b.y + b.height / 2, n = DRY ? 6 : Math.round(ms / 28), ease = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
-    await pg.mouse.move(x, y); await pg.evaluate(() => window.__tut && __tut.grab(1)).catch(() => {}); R.tap(); await pg.mouse.down(); await wait(DRY ? 30 : 160);
-    for (let i = 1; i <= n; i++) { const t = ease(i / n), px = x + dx * t, py = y + dy * t; await pg.mouse.move(px, py); await pg.evaluate(([x, y]) => window.__tut && __tut.hold(x, y, 1), [px, py]).catch(() => {}); await wait(DRY ? 5 : 18); }
-    await wait(DRY ? 20 : 220); await pg.mouse.up(); await pg.evaluate(() => window.__tut && __tut.grab(0)).catch(() => {}); R.away(.9);
+    const x = b.x + b.width / 2, y = b.y + b.height / 2, n = DRY ? 14 : Math.round(ms / 28), ease = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+    await pg.mouse.move(x, y); await pg.evaluate(() => window.__tut && __tut.grab(1)).catch(() => {}); R.tap(); await pg.mouse.down(); await wait(DRY ? 60 : 160);
+    for (let i = 1; i <= n; i++) { const t = ease(i / n), px = x + dx * t, py = y + dy * t; await pg.mouse.move(px, py); await pg.evaluate(([x, y]) => window.__tut && __tut.hold(x, y, 1), [px, py]).catch(() => {}); await wait(DRY ? 16 : 18); }
+    await wait(DRY ? 120 : 220); await pg.mouse.up(); await pg.evaluate(() => window.__tut && __tut.grab(0)).catch(() => {}); R.away(.9);
   },
   async tapAt(sel, fx, fy) {            // tap a spot on something: fx, fy are how far across and down (0 to 1)
     const loc = await aim(pg, sel, R, label, true); if (!loc) return; const b = await loc.boundingBox(), x = b.x + b.width * fx, y = b.y + b.height * fy;
@@ -151,11 +160,14 @@ async function play(pg, T, shape, voice, R) {
     const until = async ms => { const left = start + (DRY ? Math.min(ms, 60) : ms) - Date.now(); if (left > 0) await wait(left); };
     if (s.step) await until(700);        // the STEP card is across the picture: nothing moves until it leaves
     if (fill) { await until(Math.min(900, secs * 300));
-      for (const [sel, text] of fill) { const loc = await aim(pg, sel, R, label); if (!loc) continue; await press(pg, loc, S.touch, R, true); if (text) await pg.keyboard.type(text, { delay: DRY ? 0 : slow ? 85 : 38 }); await wait(DRY ? 0 : 130); } }
+      for (const [sel, text, how] of fill) { const loc = await aim(pg, sel, R, label); if (!loc) continue; await press(pg, loc, S.touch, R, true); if (text && how === 'paste') { await wait(DRY ? 0 : 200); await loc.fill(text); } else if (text) await pg.keyboard.type(text, { delay: DRY ? 0 : slow ? 85 : 38 }); await wait(DRY ? 0 : 130); } }
     if (point || click) {
       const loc = await aim(pg, click || point, R, label, pick(s, 'still', shape));
-      if (loc && click) { await until(Math.max(900, secs * 1000 - 700)); await press(pg, loc, S.touch, R); }
+      if (loc && click) { const tap = pick(s, 'tap', shape); await until(tap ? Math.max(s.step ? 1000 : 500, secs * 1000 * tap) : Math.max(900, secs * 1000 - 700)); await press(pg, loc, S.touch, R); }
     } else if (!fill) { R.away(0); await pg.evaluate(() => window.__tut && __tut.rest()).catch(() => {}); }
+    if (s.expect) {   // the button was there, but did it do the right thing?
+      const [sel, words] = [].concat(s.expect), good = await pg.waitForFunction(([sel, words]) => [...document.querySelectorAll(sel)].some(e => e.getClientRects().length && (!words || e.textContent.includes(words))), [sel, words], { timeout: 4000 }).then(() => true, () => false);
+      if (!good) R.problems.push(`${label}: expected to see ${sel}${words ? ` saying "${words}"` : ''} after that`); }
     if (after) { await wait(DRY ? 100 : 280); await after(pg, shape, hand).catch(e => R.problems.push(`${label}: after() failed: ${e.message.split('\n')[0]}`)); }
     await until(Math.max(secs * 1000 + GAP * 1000, hold + secs * 1000, click ? secs * 1000 + 600 : 0));
     if (DRY) await pg.screenshot({ path: path.join(WORK, T.id, `dry-${shape}-${String(i + 1).padStart(2, '0')}.png`) }).catch(() => {});
@@ -182,7 +194,7 @@ function look(shape) {
     .m{position:absolute;${ph ? 'left:262px;top:26px;width:44px;height:28px' : 'right:238px;top:646px;width:44px;height:32px'}}
     .bg{position:absolute;inset:0;background:radial-gradient(110% 80% at 18% 8%,#23252e 0,#0a0a0c 64%)}.bg:before{content:"";position:absolute;inset:auto 0 0 0;height:${ph ? 128 : 74}px;background:repeating-linear-gradient(90deg,#1d5c33 0 9.6%,#1a522e 9.6% 10%,rgba(255,255,255,.55) 10% 10.25%)}
     .clogo{position:absolute;left:${ph ? 52 : 76}px;top:${ph ? 74 : 52}px;font-size:${ph ? 36 : 30}px}.cm{position:absolute;left:${ph ? 396 : 356}px;top:${ph ? 70 : 48}px;width:66px;height:${ph ? 62 : 54}px}
-    .ct{position:absolute;left:${ph ? 52 : 76}px;${ph ? 'top:176px;width:616px;font-size:100px' : 'top:170px;width:560px;font-size:88px'}}.cs{position:absolute;color:#c6cad3;left:${ph ? 54 : 78}px;${ph ? 'width:600px;font-size:33px' : 'width:500px;font-size:25px'};line-height:1.35}
+    .ct{position:absolute;left:${ph ? 52 : 76}px;${ph ? 'top:176px;width:616px;font-size:100px' : 'top:170px;width:590px;font-size:88px'}}.ct em{display:block}.cs{position:absolute;color:#c6cad3;left:${ph ? 54 : 78}px;${ph ? 'width:600px;font-size:33px' : 'width:500px;font-size:25px'};line-height:1.35}
     .it{position:absolute;display:flex;align-items:center;gap:${ph ? 22 : 18}px;font-family:Anton;text-transform:uppercase;background:#17181d;border:2px solid #2f313a;border-radius:18px;${ph ? 'left:50px;width:620px;height:92px;font-size:41px;padding:0 20px' : 'left:690px;width:520px;height:72px;font-size:31px;padding:0 15px'}}.it u{text-decoration:none;flex:none;width:${ph ? 58 : 46}px;height:${ph ? 58 : 46}px;border-radius:12px;background:#ffd200;color:#0a0a0c;display:grid;place-items:center}.it.off u{background:#2c2e37;color:#8d929e}
     .ck{position:absolute;border-radius:50%;background:#ffd200;display:grid;place-items:center;width:${ph ? 66 : 54}px;height:${ph ? 66 : 54}px}.ck:after{content:"";width:34%;height:56%;border:solid #0a0a0c;border-width:0 .4em .4em 0;transform:rotate(43deg) translate(-8%,-10%);font-size:${ph ? 18 : 15}px}
     .nx{position:absolute;display:flex;align-items:center;background:#ffd200;color:#0a0a0c;border-radius:20px;${ph ? 'left:50px;width:620px;height:148px;padding:0 30px;gap:26px;bottom:176px' : 'left:76px;width:540px;height:112px;padding:0 24px;gap:22px;bottom:118px'}}.nx i{flex:none;width:${ph ? 84 : 66}px;height:${ph ? 84 : 66}px;border-radius:50%;background:#0a0a0c;display:grid;place-items:center}.nx i:after{content:"";border:solid transparent;border-width:${ph ? '16px 0 16px 25px' : '13px 0 13px 20px'};border-left-color:#ffd200;margin-left:6px}.nx small{display:block;font-weight:800;letter-spacing:.1em;font-size:${ph ? 22 : 17}px}.nx b{font:400 ${ph ? 42 : 33}px/1.08 Anton;text-transform:uppercase}
