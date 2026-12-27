@@ -44,7 +44,7 @@ The dock and the overlay must use the same address root (both `app.mygamefilmnow
 On `app…/intros.html`:
 
 1. **Roster.** Type it in or paste a list (number, name, position).
-2. **Links.** Each player has two private links. The **parent link** can change the card and approve it. The **player link** can change the card, and the change waits for the parent. "Copy every parent link" makes one line per player for a text or email.
+2. **Links.** Each player has two private links. The **parent link** can change the card and approve it. The **player link** can change the card, and the change waits for the parent. "Copy every parent link" makes one line per player for a text or email. If a link went to the wrong person, open **Links** for that player and click **Make new links**: the old ones stop opening.
 3. **Lineups.** Offense, Defense and Special teams start sorted by position. Reorder them, add or remove players, or make new lineups.
 4. **The show.** Speed, look, team card first and last, sound effects. OBS starts from the home team's settings and the person running OBS can still change them for one game.
 5. **Preview.** The roster reel plays right on the page.
@@ -64,6 +64,7 @@ Changes reach OBS the next time someone clicks **Pull the rosters** or **Get the
 - A parent can send a change back with a note ("pick a picture in your uniform").
 - In the player app the parent sets a four-number **parent PIN** and types it each time they approve. Five wrong tries locks it for 15 minutes.
 - Fun facts and shoutouts are checked for phone numbers, links, social media names and unkind words before they save, in the browser and again on the server.
+- Taking a player off the roster deletes their card and files and shuts off their links.
 - Pictures are shrunk to 1080 px in the browser. Clips are cut to 5 seconds with no sound. The name recording is cut to 4 seconds. Each file is 4 MB or less.
 
 ## Where it lives
@@ -81,7 +82,7 @@ Changes reach OBS the next time someone clicks **Pull the rosters** or **Get the
 
 Tested here, in Chrome's engine:
 
-- The server: 60 checks with storage held in memory. Among them: a player or a coach cannot approve; an old card stays on air while a change waits; declined files are deleted; wrong file types and oversized files are refused; the PIN locks after five wrong tries.
+- The server: 79 checks with storage held in memory. Among them: a player or a coach cannot approve; an old card stays on air while a change waits; declined files are deleted; wrong file types and oversized files are refused; the PIN locks after five wrong tries; replaced links stop working; a removed player's files are deleted; three saves sent at the same moment all stick.
 - The whole path in a browser against that server: staff add a roster, a player uploads a picture, a clip and a name recording from a phone-sized screen, the parent approves from their link, the dock pulls the roster and the overlay plays the card.
 - The dock and overlay as two separate pages, all three looks, lineups, pause, next, clear, the folded dock.
 - The coach page and both card editors on computer and phone widths.

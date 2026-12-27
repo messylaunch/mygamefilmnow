@@ -20,7 +20,7 @@
    PUT  ?team=&slug=&kind=photo|video|audio   raw file, max 4 MB → { url }
    POST { act:'roster_save', team, roster:[{slug?,name,num,pos}] }      (staff / crew / that team)
    POST { act:'presets_save', team, presets, show }                     (staff / crew / that team)
-   POST { act:'link', team, slug, as:'parent'|'player' }                (staff / crew / that team) → { url }
+   POST { act:'link', team, slug, as:'parent'|'player', fresh? }        (staff / crew / that team) → { url }; fresh: the old links stop working
    POST { act:'card_save', team, slug, card, approve?, pin? }           → waits for the parent, unless a parent approves it here
    POST { act:'card_ok' | 'card_no', team, slug, note?, pin? }          (a parent)
    POST { act:'card_off', team, slug, pin? }                            (a parent, staff, crew, that team) → off the air
@@ -35,7 +35,7 @@ const KINDS = { photo: { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 
 const TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm', wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', weba: 'audio/webm' };
 const FILE = /^([a-z0-9_-]{1,60})\.([a-z0-9-]{1,80})\.(photo|video|audio)\.([a-f0-9]{20})\.(jpg|png|webp|mp4|webm|wav|mp3|m4a|weba)$/, OURS = /^\/api\/intro\?file=([\w.-]+)$/;
 const idOf = s => L.clean(s, 60).replace(/[^a-z0-9_-]/gi, ''), slugOk = s => /^[a-z0-9-]{1,80}$/.test(s || '');
-const EMPTY = () => ({ roster: [], presets: {}, show: {}, cards: {}, links: {} });
+const EMPTY = () => ({ roster: [], presets: {}, show: {}, cards: {}, links: {}, rev: {} });
 const SHOW = { speed: 1.25, look: 'full', intro: true, outro: true, sfx: true };
 
 /* is this really the kind of file it says it is? (the first bytes) */
@@ -174,7 +174,21 @@ module.exports = async (req, res) => {
 
     const t = st.teams[team];
     if (!team || !t) return L.send(res, 404, { error: 'That team isn\'t set up on GameFilmNow yet.' });
-    const doc = await load(team), save = () => L.writeDoc('intro-' + team, doc);
+    const doc = await load(team);
+    /* write only the part this request changed, onto the newest copy, then look that it stuck: two families saving at the same moment must not undo each other */
+    const J = JSON.stringify, save = async part => {
+      for (let i = 0; i < 4; i++) {
+        const now = await load(team);
+        if (part === 'card') now.cards[slug] = doc.cards[slug];
+        else if (part === 'roster') { now.roster = doc.roster; now.presets = doc.presets; for (const k of Object.keys(now.cards)) if (!doc.cards[k]) delete now.cards[k]; for (const k of Object.keys(now.links)) if (!(k in doc.links)) delete now.links[k]; Object.assign(now.rev, doc.rev); }
+        else if (part === 'presets') { now.presets = doc.presets; now.show = doc.show; }
+        else if (part === 'link') { if (doc.links[slug]) now.links[slug] = doc.links[slug]; now.rev[slug] = doc.rev[slug] || 0; }
+        await L.writeDoc('intro-' + team, now);
+        const got = await load(team);
+        if (part === 'card' ? J(got.cards[slug]) === J(doc.cards[slug]) : part === 'roster' ? J(got.roster) === J(doc.roster) : part === 'presets' ? J([got.presets, got.show]) === J([doc.presets, doc.show]) : (got.rev[slug] || 0) === (doc.rev[slug] || 0) && (got.links[slug] || 0) === (doc.links[slug] || 0)) return;
+      }
+      throw new Error('intro save did not stick: ' + team);
+    };
 
     /* ---- the coach's page ---- */
     if (req.method === 'GET' && q.get('manage')) {
@@ -186,21 +200,28 @@ module.exports = async (req, res) => {
     if (req.method === 'POST' && (b.act === 'roster_save' || b.act === 'presets_save' || b.act === 'link')) {
       if (!mine(team)) return L.send(res, me ? 403 : 401, { error: me ? 'That\'s not one of your teams.' : 'Sign in to set up intros.' });
       if (b.act === 'roster_save') {
-        doc.roster = cleanRoster(b.roster, doc.roster); doc.presets = cleanPresets(doc.presets, doc.roster);
+        const was = doc.roster; doc.roster = cleanRoster(b.roster, doc.roster); doc.presets = cleanPresets(doc.presets, doc.roster);
         const bad = doc.roster.map(r => check(r.name, 60)).find(r => !r.ok); if (bad) return L.send(res, 400, { error: bad.why });
-        await save(); await L.audit(me, 'intros', 'roster-saved', F.label(t), { players: doc.roster.length });
+        /* a player who comes off the roster: their card and files are deleted and their private links stop working */
+        const gone = was.filter(r => !doc.roster.some(x => x.slug === r.slug)), dead = [];
+        for (const g of gone) { const c = doc.cards[g.slug]; if (c) { dead.push(...files(c.live), ...files(c.pending)); delete doc.cards[g.slug]; } delete doc.links[g.slug]; doc.rev[g.slug] = (doc.rev[g.slug] || 0) + 1; }
+        await save('roster'); for (const f of dead) await L.del('intro/' + f).catch(() => {});
+        await L.audit(me, 'intros', 'roster-saved', F.label(t), { players: doc.roster.length, removed: gone.length });
         return L.send(res, 200, { ok: true, roster: doc.roster });
       }
       if (b.act === 'presets_save') {
         doc.presets = cleanPresets(b.presets, doc.roster); if (b.show) doc.show = cleanShow(b.show);
-        await save(); await L.audit(me, 'intros', 'lineups-saved', F.label(t));
+        await save('presets'); await L.audit(me, 'intros', 'lineups-saved', F.label(t));
         return L.send(res, 200, { ok: true });
       }
       const r = doc.roster.find(x => x.slug === slug); if (!r) return L.send(res, 404, { error: 'Save the roster first, then get the link.' });
       const as = b.as === 'player' ? 'ik' : 'ip', host = String(req.headers['x-forwarded-host'] || req.headers.host || ''), site = /^(app\.mygamefilmnow\.com|gamefilmnow-app\.vercel\.app|gamefilmnow-[a-z0-9-]+-messylaunchs-projects\.vercel\.app)$/.test(host) ? 'https://' + host : SITE;
-      if (as === 'ip') { doc.links[slug] = Date.now(); await save(); }
-      await L.audit(me, 'intros', as === 'ip' ? 'parent-link-made' : 'player-link-made', r.name + ' · ' + F.label(t));
-      return L.send(res, 200, { url: `${site}/intro.html#k=${L.sign({ k: as, team, slug, exp: Date.now() + 200 * DAY })}` });
+      /* fresh: the links made before stop working (one went to the wrong person, say) */
+      if (b.fresh) doc.rev[slug] = (doc.rev[slug] || 0) + 1;
+      if (as === 'ip') doc.links[slug] = Date.now();
+      if (b.fresh || as === 'ip') await save('link');
+      await L.audit(me, 'intros', b.fresh ? 'links-replaced' : as === 'ip' ? 'parent-link-made' : 'player-link-made', r.name + ' · ' + F.label(t));
+      return L.send(res, 200, { url: `${site}/intro.html#k=${L.sign({ k: as, team, slug, v: doc.rev[slug] || 0, exp: Date.now() + 200 * DAY })}` });
     }
 
     /* ---- one player's card ---- */
@@ -208,7 +229,7 @@ module.exports = async (req, res) => {
     const onRoster = doc.roster.find(x => x.slug === slug);
     /* who is this, for this card? a parent's link, a player's link, the family account, or the team's people */
     let role = '', acct = null;
-    if (link && link.team === team && link.slug === slug) role = link.k === 'ip' ? 'parent' : 'player';
+    if (link && link.team === team && link.slug === slug && (link.v || 0) === (doc.rev[slug] || 0)) role = link.k === 'ip' ? 'parent' : 'player';
     else if (mine(team)) role = 'coach';
     else if (D.configured()) {
       const c = await require('./account').customer(req).catch(() => null);
@@ -231,6 +252,9 @@ module.exports = async (req, res) => {
       if (!ext) return L.send(res, 400, { error: kind === 'photo' ? 'Send a JPG, PNG or WebP picture.' : kind === 'video' ? 'Send an MP4 or WebM clip.' : 'That recording didn\'t come through. Try again.' });
       let buf; try { buf = await L.rawBody(req, MAX); } catch (e) { return L.send(res, 413, { error: 'That file is over 4 MB. Use a shorter clip or a smaller picture.' }); }
       if (!buf.length || !looks(buf, ext)) return L.send(res, 400, { error: 'That file can\'t be read. Try another one.' });
+      /* files that were sent but never saved on a card don't pile up: the newest few are kept */
+      try { const used = new Set(files(cd.live).concat(files(cd.pending))), spare = ((await L.list({ prefix: 'intro/' + team + '.' + slug + '.' })).blobs || []).filter(x => !used.has(x.pathname.slice(6))).sort((a, c) => new Date(a.uploadedAt) - new Date(c.uploadedAt));
+        while (spare.length >= 8) await L.del(spare.shift().pathname).catch(() => {}); } catch (e) {}
       const name = `${team}.${slug}.${kind}.${crypto.randomBytes(10).toString('hex')}.${ext}`;
       await L.put('intro/' + name, buf, { access: 'private', addRandomSuffix: false, contentType: TYPES[ext] });
       return L.send(res, 200, { url: '/api/intro?file=' + name });
@@ -243,12 +267,12 @@ module.exports = async (req, res) => {
       if (b.approve) {
         const p = await parent(); if (!p.ok) return L.send(res, 403, { error: p.no, code: p.code });
         cd.live = x.card; delete cd.pending; delete cd.off; cd.note = ''; cd.okAt = Date.now();
-        await save(); await sweep(before, cd); await L.audit(by, 'intros', 'card-approved', label);
+        await save('card'); await sweep(before, cd); await L.audit(by, 'intros', 'card-approved', label);
         return L.send(res, 200, { ok: true, live: true });
       }
       if (same(x.card, cd.live) && !cd.off) delete cd.pending;
       else cd.pending = Object.assign(x.card, { by: role === 'family' ? 'player' : role, at: Date.now() });
-      cd.note = ''; await save(); await sweep(before, cd);
+      cd.note = ''; await save('card'); await sweep(before, cd);
       if (cd.pending) await L.audit(by, 'intros', 'card-waiting', label);
       return L.send(res, 200, { ok: true, live: false, waiting: !!cd.pending });
     }
@@ -256,13 +280,13 @@ module.exports = async (req, res) => {
       const p = await parent(); if (!p.ok) return L.send(res, 403, { error: p.no, code: p.code });
       if (b.act === 'card_ok' && cd.pending) { cd.live = bare(cd.pending); delete cd.off; cd.okAt = Date.now(); cd.note = ''; }
       if (b.act === 'card_no') cd.note = L.cleanText(b.note, 200);
-      delete cd.pending; await save(); await sweep(before, cd);
+      delete cd.pending; await save('card'); await sweep(before, cd);
       await L.audit(by, 'intros', b.act === 'card_ok' ? 'card-approved' : 'card-sent-back', label);
       return L.send(res, 200, { ok: true });
     }
     if (b.act === 'card_off') {
       if (role !== 'coach') { const p = await parent(); if (!p.ok) return L.send(res, 403, { error: p.no, code: p.code }); }
-      cd.live = null; cd.off = true; delete cd.pending; await save(); await sweep(before, cd);
+      cd.live = null; cd.off = true; delete cd.pending; await save('card'); await sweep(before, cd);
       await L.audit(by, 'intros', 'card-taken-off', label);
       return L.send(res, 200, { ok: true });
     }

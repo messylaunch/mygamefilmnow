@@ -181,7 +181,7 @@ window.GFNIntro = (function () {
   function link(team, slug, as, o) {
     as = as === 'player' ? 'player' : 'parent';
     if (local(team, o)) { var s = st(); s.links = s.links || {}; if (as === 'parent') s.links[slug] = Date.now(); write(K, s); return Promise.resolve({ url: ROOT + 'intro.html?team=' + encodeURIComponent(team) + '&p=' + encodeURIComponent(slug) + '&as=' + as, sample: true }); }
-    return api('', { act: 'link', team: team, slug: slug, as: as });
+    return api('', { act: 'link', team: team, slug: slug, as: as, fresh: !!(o && o.fresh) });
   }
 
   /* ---------- one player's card: what's on air, and what's waiting for a parent ---------- */
